@@ -39,7 +39,7 @@ Two parts:
    ffmpeg -f lavfi -i "aevalsrc='0.9*sin(2*PI*(45+80*exp(-t*18))*t)*exp(-t*7)+0.25*(random(0)*2-1)*exp(-t*30)':s=48000:d=1.2" -af loudnorm=I=-14:TP=-1 -ac 2 n_thud.wav
    ffmpeg -f lavfi -i "anoisesrc=c=pink:a=0.5:d=0.9,afade=t=in:d=0.45:curve=exp,afade=t=out:st=0.45:d=0.45,highpass=f=400,lowpass=f=5000" -af loudnorm=I=-14:TP=-1 -ac 2 -ar 48000 n_whoosh.wav
    ```
-3. Put the playtester photos in `remotion/public/img/` as `pt1.jpg` and `pt2.jpg`. They are not in git.
+3. Put the playtester photos in `remotion/public/img/` as `pt1.jpg` and `pt2.jpg`. They are not in git. The logo, `logo.png`, is in git.
 4. Render:
    ```bash
    cd ../remotion && npm install && npm run render

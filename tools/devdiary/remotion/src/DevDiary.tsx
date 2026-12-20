@@ -157,7 +157,7 @@ const Outro: React.FC = () => {
   const o = interpolate(f, [40, 56], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const end = interpolate(f, [150, 180], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return <>
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 760, textAlign: 'center', opacity: o, fontFamily: BAR, fontWeight: 700, fontSize: 40, letterSpacing: '0.12em', color: '#fff' }}>
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 860, textAlign: 'center', opacity: o, fontFamily: BAR, fontWeight: 700, fontSize: 40, letterSpacing: '0.12em', color: '#fff' }}>
       PLAY NOW · <span style={{ color: GREEN }}>yuvalsapir1111.github.io/paraxitical</span>
     </div>
     <AbsoluteFill style={{ background: '#000', opacity: end }} />

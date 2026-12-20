@@ -140,10 +140,8 @@ export const Title: React.FC<{ sub?: string; tagline?: string; big?: number }> =
   const so = interpolate(f, [16, 30], [0, 1], C), to = interpolate(f, [34, 50], [0, 1], C);
   const glow = '0 0 30px rgba(255,255,255,0.35), 0 0 90px rgba(125,255,176,0.28), 0 6px 30px rgba(0,0,0,0.9)';
   return <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
-    <div style={{ opacity: o, transform: `scale(${s})`, fontFamily: OSW, fontWeight: 700, fontSize: big, letterSpacing: '0.03em', color: '#fff', textShadow: glow, lineHeight: 1 }}>
-      PARA<span style={{ color: GREEN }}>XI</span>TICAL
-    </div>
-    {sub && <div style={{ opacity: so, marginTop: 18, fontFamily: BAR, fontWeight: 600, fontSize: 48, letterSpacing: '0.55em', color: GOLD, paddingLeft: '0.55em', textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>{sub}</div>}
+    <Img src={staticFile('img/logo.png')} style={{ opacity: o, transform: `scale(${s})`, width: big * 6.8, filter: 'drop-shadow(0 8px 30px rgba(0,0,0,0.95)) drop-shadow(0 0 40px rgba(125,255,176,0.18))' }} />
+    {sub && <div style={{ opacity: so, marginTop: 4, fontFamily: BAR, fontWeight: 600, fontSize: 48, letterSpacing: '0.55em', color: GOLD, paddingLeft: '0.55em', textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>{sub}</div>}
     {tagline && <div style={{ opacity: to, position: 'absolute', bottom: 120, fontFamily: BAR, fontWeight: 600, fontSize: 36, letterSpacing: '0.08em', color: '#eee', background: 'rgba(6,6,8,0.7)', padding: '10px 26px' }} dangerouslySetInnerHTML={{ __html: tagline }} />}
   </AbsoluteFill>;
 };
