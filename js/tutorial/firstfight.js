@@ -11,9 +11,9 @@ import { rescueDue, startRescue } from './rescue.js';
 export const LESSONS = 3;
 // what each lesson fight sends once its script lets the waves go, and the card before it
 const LESSON = {
-  1: { waves: [['grunt', 'ghoul', 'grunt']], title: 'The Worm', card: ['THE WORM', 'You are the green worm inside this body.'] },
-  2: { waves: [['grunt', 'ghoul', 'knight', 'grunt', 'ghoul']], title: 'Throw', card: ['THROW THEM', 'The Lord lends you a gift: Hurl.'] },
-  3: { waves: [['grunt', 'ghoul', 'grunt'], ['ghoul', 'zealot', 'grunt', 'ghoul']], title: 'On Your Own', card: ['ON YOUR OWN', 'Everything you learned, with no help.'] },
+  1: { waves: [['grunt', 'ghoul', 'grunt']], title: 'The Worm', card: 'THE WORM' },
+  2: { waves: [['grunt', 'ghoul', 'knight', 'grunt', 'ghoul']], title: 'Throw', card: 'THROW THEM' },
+  3: { waves: [['grunt', 'ghoul', 'grunt'], ['ghoul', 'zealot', 'grunt', 'ghoul']], title: 'On Your Own', card: 'ON YOUR OWN' },
 };
 
 export class AppFirstFight {
@@ -27,7 +27,9 @@ export class AppFirstFight {
     if (n >= 2) r.spells.hurl = Math.max(1, r.spells.hurl || 0);
     g.saveRun();
     this.ui.clear();
-    this.ui.lessonCard(n, LESSONS, L.card[0], L.card[1], () => (g.run?.tutorial ? this.embark(m, null) : this.town()));
+    const go = () => this.ui.lessonCard(n, LESSONS, L.card, '', () => (g.run?.tutorial ? this.embark(m, null) : this.town()));
+    // the story in two lines, before the first fight only; a click skips it (December 20 playtest, Nitzan: too much text)
+    if (n === 1) this.ui.storyIntro(go); else go();
   }
 
   // ---------- inside a lesson fight ----------
@@ -47,39 +49,38 @@ export class AppFirstFight {
     const F = this.firstFight, b = this.battle, T = this.teach; if (!F || !b) return;
     F.beat = beat; F.t = 0;
     log('first_fight', { lesson: F.n, beat });
-    const say = (big, small = '') => T.words(`<b>${big}</b>${small ? `<small>${small}</small>` : ''}`);
+    // one short line, in big letters: non-gamers don't read more than that (December 20 playtest, Nitzan)
+    const say = (big) => T.words(`<b>${big}</b>`);
     const fade = (s) => setTimeout(() => { if (this.firstFight === F && F.beat === beat) T.words(null); }, s * 1000);
     // lesson 1
     if (beat === 'watch') {
       const e = b.spawnEnemy('grunt', 1); e.hp = e.hpMax = 14; F.watchFoe = e;
-      say('YOUR BODY FIGHTS ON ITS OWN', 'just watch it');
+      say('YOUR BODY FIGHTS ALONE · WATCH');
     } else if (beat === 'move') {
       b.inputLock = false; F.moved = 0; F.lastP = null;
-      say('YOU ARE THE WORM', 'move your mouse: that green worm is you');
+      say('MOVE THE MOUSE · YOU ARE THE WORM');
     } else if (beat === 'hold') {
       T.words(null);
       b.host.dmg = F.hostDmg * 0.04; // the body holds back: these two are for the worm
       for (const side of [1, 1]) b.spawnEnemy('grunt', side);
     } else if (beat === 'drop') {
-      say('LIFT IT HIGH · LET GO', 'drag up, then release');
+      say('DRAG IT UP · LET GO');
     } else if (beat === 'rest') {
-      say('NOW IT MUST REST', 'watch the hand at the bottom fill up');
+      say('WAIT FOR THE HAND TO FILL');
     // lesson 2
     } else if (beat === 'throw') {
       b.host.dmg = F.hostDmg * 0.04;
       for (const side of [1, 1]) b.spawnEnemy('grunt', side);
-      say('A NEW GIFT · HURL', 'hold a foe, flick the mouse, let go');
+      say('NEW GIFT · HURL');
       fade(4);
     } else if (beat === 'crash') {
       F.hurl0 = T.stats('hurl').prompted + T.stats('hurl').unprompted;
-      say('THROW ONE INTO ANOTHER', 'thrown foes hurt whatever they hit');
+      say('THROW ONE INTO ANOTHER');
     // every lesson ends with a wave to clear
     } else if (beat === 'use') {
       b.host.dmg = F.hostDmg;
-      if (F.n === 1) say('CLEAR THEM', 'the body fights, you grab');
-      else if (F.n === 2) say('CLEAR THEM', 'big ones are too heavy to lift: your body fights those');
-      else say('ON YOUR OWN', 'no help this time');
-      fade(F.n === 2 ? 5 : 4);
+      say(F.n === LESSONS ? 'ON YOUR OWN' : 'CLEAR THEM');
+      fade(3);
       b.nextWave();
     }
   }
@@ -105,26 +106,26 @@ export class AppFirstFight {
     }
     if (F.beat === 'hold') {
       if (!T.lessonNow && !b.grab && foes.some(e => e.grabbable() && Math.abs(e.pos.x - b.host.pos.x) < 8))
-        T.lesson('grasp', { words: 'HOLD IT', again: false, onDone: () => this.firstBeat('drop') });
+        T.lesson('grasp', { words: 'CLICK AND HOLD ON IT', again: false, onDone: () => this.firstBeat('drop') });
       if (b.grab && !T.lessonNow) this.firstBeat('drop');
       return;
     }
     if (F.beat === 'drop') { if (!b.grab) this.firstBeat('rest'); return; }
     if (F.beat === 'rest') {
-      if (b.ready('grasp', true) && !F.nowSaid && F.t > 2.5) { F.nowSaid = true; T.words('<b>NOW — AGAIN</b><small>on your own</small>'); }
+      if (b.ready('grasp', true) && !F.nowSaid && F.t > 2.5) { F.nowSaid = true; T.words('<b>NOW DO IT AGAIN</b>'); }
       if (b.grab && F.nowSaid) { T.words(null); this.firstBeat('use'); }
       return;
     }
     if (F.beat === 'throw') {
       // the slowed trace lesson on the first foe that comes close; the first throw moves on
       if (!T.lessonNow && !F.taught && F.t > 1.5 && b.ready('grasp', true) && foes.some(e => e.grabbable() && Math.abs(e.pos.x - b.host.pos.x) < 9))
-        F.taught = T.lesson('hurl', { words: 'THROW IT', again: false, onDone: (ok) => { if (ok) this.firstBeat('crash'); else F.taught = false; } });
+        F.taught = T.lesson('hurl', { words: 'GRAB · FLICK · LET GO', again: false, onDone: (ok) => { if (ok) this.firstBeat('crash'); else F.taught = false; } });
       return;
     }
     if (F.beat === 'crash') {
       const thrown = T.stats('hurl').prompted + T.stats('hurl').unprompted - F.hurl0;
       if (thrown >= 2 || F.t > 22) this.firstBeat('use');
-      else if (F.t > 9 && !T.hintId && !b.grab && b.ready('grasp', true) && !F.hinted) { F.hinted = true; T.hint('hurl'); }
+      else if (F.t > 5 && !T.hintId && !b.grab && b.ready('grasp', true) && !F.hinted) { F.hinted = true; T.hint('hurl'); }
     }
   }
   // Grasp and Hurl were taught in the fights: no practice yard for them on the way into town

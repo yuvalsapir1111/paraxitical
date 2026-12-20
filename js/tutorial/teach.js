@@ -113,7 +113,7 @@ export class Teacher {
     this.lessonsThisFight++;
     b.lessonSlow = this.lessonNow.slow;
     this.show(id, target);
-    this.words(`<b>${opts.words || 'TRACE IT'}</b><small>${GESTURE[id]?.words || ''}</small>`);
+    this.words(`<b>${opts.words || GESTURE[id]?.words || 'TRACE IT'}</b>`); // one line only (December 20, Nitzan)
     SFX.lord?.();
     log('lesson_start', { id });
     return true;
@@ -176,7 +176,7 @@ export class Teacher {
     const m = this.game.meta; log('empty_click');
     if (m.seenTips?.bodySwings || this.clickNoted) return;
     this.clickNoted = true; m.seenTips = m.seenTips || {}; m.seenTips.bodySwings = true; this.game.saveMeta();
-    floatText(e.center.add({ x: 0, y: 1.8 * e.scale, z: 0 }), 'THE BODY SWINGS BY ITSELF · YOU DRAW', 'grey big');
+    floatText(e.center.add({ x: 0, y: 1.8 * e.scale, z: 0 }), 'THE BODY ATTACKS · YOU DRAW', 'grey big');
   }
   // the gift a struggling player most likely wants. Only gifts this fight allows: in a practice yard only that yard's
   // gift, so the Leech yard can never ask for HOLD (December 19 playtest: "it asks for a gesture whose spell I don't have")
@@ -209,7 +209,7 @@ export class Teacher {
     if (L) {
       L.t += dt;
       if (L.phase === 'again') {
-        if (L.wait > 0) { L.wait -= dt; if (L.wait <= 0) { this.battle.lessonSlow = Math.max(0.5, L.slow); this.words(`<b>AGAIN</b><small>on your own</small>`); } }
+        if (L.wait > 0) { L.wait -= dt; if (L.wait <= 0) { this.battle.lessonSlow = Math.max(0.5, L.slow); this.words(`<b>AGAIN</b>`); } }
         else if ((L.stall += dt) > 4 && !this.ghost) this.show(L.id, this.targetFor(L.id)); // stuck: the path comes back
       }
       // a lesson can't hang forever: if no foe fits for a long while, let it go
@@ -225,10 +225,10 @@ export class Teacher {
       const t = id && this.targetFor(id);
       if (t && Math.abs(t.pos.x - b.host.pos.x) < 9) { this.lesson(id, { words: `NEW GIFT · ${SPELLS[id].name.toUpperCase()}` }); return; }
     }
-    // struggling quietly: 8 seconds with foes near and nothing cast → the path for a gesture not yet known
+    // struggling quietly: 5 seconds (8 after the tutorial) with foes near and nothing cast → the path for a gesture not yet known
     const near = b.enemies.some(e => !e.dead && !(e.ally > 0) && Math.abs(e.pos.x - b.host.pos.x) < 9);
     if (near && !b.grab && !this.app.training) this.idleT += dt; else this.idleT = 0;
-    if (this.idleT > 8 && !this.hintId) { this.idleT = 0; const id = this.guess(null); if (id) this.hint(id); }
+    if (this.idleT > (this.game.run?.tutorial ? 5 : 8) && !this.hintId) { this.idleT = 0; const id = this.guess(null); if (id) this.hint(id); }
   }
 }
 

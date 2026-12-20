@@ -675,6 +675,11 @@ missions of a step-by-step town with yards and picture cards). It sits next to Y
 - **Recharges keep real time in slow motion** (Dec 20, Rotem's playtest): while a lesson slows the world, gift
   cooldowns still count down at normal speed (`cdDt` in `Battle.update`). Before, a missed try at 18% speed made Grasp's
   5 s recharge last about 28 s. In the three tutorial fights every recharge is also halved (`cdMul`).
+- **Less text, bigger text** (Dec 20, Nitzan's playtest: "too much text, didn't read anything" and "too small"):
+  every tutorial prompt is one line of about 6 words at 46px (no small second line); lesson cards show only
+  "Tutorial n / 3" and the title. The story is a 2-line card before fight 1 ("You are a worm that rides bodies for the
+  Lord. / Kill his 3 enemies, or your green fire goes out."), skipped by a click, gone after 6 s. During the tutorial
+  the gold-path hint comes after 5 s of being stuck (8 s later in the game).
 
 ## Implementation gaps
 
