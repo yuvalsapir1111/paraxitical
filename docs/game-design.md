@@ -672,6 +672,9 @@ missions of a step-by-step town with yards and picture cards). It sits next to Y
   Amit's playtest: in the Leech practice yard, two missed swipes made the hint ask for HOLD (Grasp), which is switched off
   in that yard. Now a yard's hint is always its own gift, and near-miss words only name allowed gifts. A slowed lesson no
   longer asks "AGAIN" for a gift with a recharge over 4 s (Leech, Vortex, Sever...), which left the player stuck.
+- **Recharges keep real time in slow motion** (Dec 20, Rotem's playtest): while a lesson slows the world, gift
+  cooldowns still count down at normal speed (`cdDt` in `Battle.update`). Before, a missed try at 18% speed made Grasp's
+  5 s recharge last about 28 s. In the three tutorial fights every recharge is also halved (`cdMul`).
 
 ## Implementation gaps
 
