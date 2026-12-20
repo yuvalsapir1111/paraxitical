@@ -39,10 +39,13 @@ export class UILessons {
     const SC = { tower: 'climb → cash out', essence: 'kill → fire → body', goal: 'win → boss → kill', aging: 'old → dead', wager: 'bet more, win more', advisors: 'ghosts see death' };
     for (const k in SC) if (C[k]) C[k][1] = `${lessonScene(k)}<div class="tc-cap">${SC[k]}</div>`;
     let i = 0;
+    // a card is a name from C, or { t, body, stay } made by the caller (the town's station cards, js/ui/stations.js);
+    // stay: no auto-advance, the player reads it and clicks on
     const show = () => {
-      const [t, body] = C[kinds[i]] || ['', ''];
-      this.over.innerHTML = `<div class="lord tcard-wrap" data-act="tcNext"><div class="lord-eye small">${eyeSVG(1)}</div><div class="tcard"><div class="tc-t">${t}</div>${body}</div><div class="lord-hint">${TAP}</div></div>`;
-      clearTimeout(this.autoT); const n0 = i; this.autoT = setTimeout(() => { if (i === n0 && this.over.querySelector('[data-act=tcNext]')) this.actions.tcNext(); }, 7000);
+      const k = kinds[i], own = k && typeof k === 'object';
+      const [t, body] = own ? [k.t, k.body] : C[k] || ['', ''];
+      this.over.innerHTML = `<div class="lord tcard-wrap ${own ? 'station-card' : ''}" data-act="tcNext"><div class="lord-eye small">${eyeSVG(1)}</div><div class="tcard"><div class="tc-t">${t}</div>${body}</div><div class="lord-hint">${TAP}</div></div>`;
+      clearTimeout(this.autoT); const n0 = i; if (!own || !k.stay) this.autoT = setTimeout(() => { if (i === n0 && this.over.querySelector('[data-act=tcNext]')) this.actions.tcNext(); }, 7000);
     };
     this.act('tcNext', () => { clearTimeout(this.autoT); i++; if (i >= kinds.length) { this.over.innerHTML = ''; done && done(); } else show(); });
     SFX.lord();
@@ -55,10 +58,20 @@ export class UILessons {
     this.clear();
     SFX.lord();
     this.over.innerHTML = `<div class="lord tut-choice"><div class="yt-k">A new run</div><div class="yt-t">PARAXITICAL</div>
-      <div class="yt-s">The tutorial is played inside your real run.</div>
+      <div class="yt-s">Three short fights teach the basics, inside your real run.</div>
       <div class="tc-btns"><button class="btn big green" data-act="tutPlay">▶ Play with tutorial</button><button class="btn" data-act="tutSkip">Play without tutorial</button></div></div>`;
     this.act('tutPlay', () => { this.over.innerHTML = ''; done(true); });
     this.act('tutSkip', () => { this.over.innerHTML = ''; done(false); });
+  }
+  // before each tutorial fight: which one, and what it is about (js/tutorial/firstfight.js). Click or wait.
+  lessonCard(n, of, title, line, done) {
+    SFX.lord();
+    const pips = Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    this.over.innerHTML = `<div class="lord your-turn lesson-card" data-act="lcNext"><div class="yt-k">Tutorial ${n} / ${of}</div><div class="lc-pips">${pips}</div><div class="yt-t">${esc(title)}</div><div class="yt-s">${esc(line)}</div><div class="lord-hint">${TAP}</div></div>`;
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; clearTimeout(this.autoT); this.over.innerHTML = ''; done && done(); };
+    clearTimeout(this.autoT); this.autoT = setTimeout(go, 3200);
+    this.act('lcNext', go);
   }
   yourTurn(done) {
     SFX.lord();

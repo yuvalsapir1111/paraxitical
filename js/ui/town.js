@@ -35,10 +35,11 @@ export class UITown {
     // tutorial: places the worm doesn't need yet stay shut in fog; newly opened ones pulse until used
     const TAG = { missions: 'Fight', worm: 'Learn', weaponsmith: 'Weapons', armourer: 'Armour', apothecary: 'Potions', advisors: 'Ask', ledger: 'Goal', leave: 'Leave', host: 'Body' };
     // the one place to go next, on the first run: a big bouncing arrow
-    const open = (id) => g.isOpen(id), coach = (id) => g.needsCoach(id);
+    // a place never opened yet glows with NEW until its first visit, which explains it (js/ui/stations.js)
+    const open = (id) => g.isOpen(id), fresh = (id) => !g.run.tutorial && !this.stationSeen(id), coach = (id) => g.needsCoach(id) || fresh(id);
     const spots = SPOTS.map(s => open(s.id)
       ? `<div class="hspot ${coach(s.id) ? 'coach' : ''}" data-act="tab" data-arg="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%;${crop(s)}"></div>
-      <div class="hlabel ${coach(s.id) ? 'coach' : ''}" id="hl-${s.id}" style="left:${s.lx}%;top:${s.ly}%"><div class="hn plaque">${g.run.tutorial ? TAG[s.id] : s.name}</div><div class="hv" ${g.run.tutorial ? "style=\"display:none\"" : ""}>${coach(s.id) ? TAG[s.id] : s.verb}</div></div>`
+      <div class="hlabel ${coach(s.id) ? 'coach' : ''}" id="hl-${s.id}" style="left:${s.lx}%;top:${s.ly}%"><div class="hn plaque">${g.run.tutorial ? TAG[s.id] : s.name}</div><div class="hv" ${g.run.tutorial ? "style=\"display:none\"" : ""}>${fresh(s.id) ? `<b class="hnew">NEW</b> ${s.verb}` : coach(s.id) ? TAG[s.id] : s.verb}</div></div>`
       : `<div class="hshut" data-id="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%"></div>`).join('');
     // the Tower: its own building, open from year 10, shut for a while after a death inside
     const tWait = g.towerWait(), tOpen = tWait === 0;
@@ -88,11 +89,12 @@ export class UITown {
     }
   }
   // First run: one big arrow over the place to go next, with a line saying why. Moved (not rebuilt) when a panel closes.
+  // (since December 19 the tutorial is over before the first town, so this only shows on that first visit)
   nudge(SPOTS) {
     const g = this.game, H = this.root.querySelector('.hamlet');
     if (!H) return;
     H.querySelectorAll('.nudge-arrow, .nudge-tip').forEach(e => e.remove());
-    if (!g.run.tutorial) return;
+    if (!g.run.tutorial && !(g.run.missionsDone <= g.constructor.TUT_END && !g.run.tutSkipped && !g.meta.skipLessons)) return;
     const coach = (id) => g.needsCoach(id), open = (id) => g.isOpen(id);
     const shop = ['weaponsmith', 'armourer', 'apothecary'].find(coach);
     const learn = open('worm') && Object.keys(SKILL_TREE).some(k => g.skillState(k) === 'ready');
@@ -159,6 +161,8 @@ export class UITown {
   openTab(t) {
     if (!SELLERS[t]) this.game.touch(t); // the tutorial stops pointing at a place once it has been visited (a shop: once something is bought there)
     document.querySelectorAll(`[data-arg="${t}"].coach, #hl-${t}.coach`).forEach(e => e.classList.remove('coach'));
+    document.querySelector(`#hl-${t} .hnew`)?.remove();
+    if (this.stationIntro(t, () => this.openTab(t))) return; // the first visit: what this place is for, then the place
     if (t === 'missions') this.panelMissions();
     else if (SELLERS[t]) this.panelMarket(t);
     else if (t === 'advisors') this.panelAdvisors();

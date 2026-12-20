@@ -303,7 +303,8 @@ export class UIPanels {
       q('.stree').innerHTML = treeHtml(); q('.sdetail').innerHTML = detailHtml(); const ps = q('.pas-list'); if (ps) ps.innerHTML = pasHtml();
       q('.wxp').textContent = r.xp;
     };
-    this.panel(`<h2>The Cathedral</h2><div class="sub">${GLYPH.xp} <b class="wxp" style="color:var(--glow)">${r.xp}</b></div>
+    // the worm's XP, big and plain (December 19 playtest: the XP text was too small to notice)
+    this.panel(`<h2>The Cathedral</h2><div class="xp-big">${GLYPH.xp}<b class="wxp">${r.xp}</b><span class="xp-k">XP</span><span class="xp-s">spend it to learn new gifts</span></div>
       <div class="skillwrap ${r.tutorial && r.missionsDone < 4 ? '' : 'with-pas'}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
       ${r.tutorial && r.missionsDone < 4 ? '' : `<div class="pas-col frame"><div class="pas-h">Passives <small>last the whole run</small></div><div class="pas-list">${pasHtml()}</div></div>`}</div>`);
     this.act('spick', (s) => { if (s === pick) return; pick = s; refresh(); });

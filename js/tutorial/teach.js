@@ -104,8 +104,10 @@ export class Teacher {
   }
 
   // ---------- a lesson: slow, show, wait for the stroke; then once more without help ----------
+  // only a gift this fight lets the worm use: owned, and allowed here (a practice yard turns the others off)
+  usable(id) { const b = this.battle; return !!b && (this.game.run?.spells?.[id] || 0) > 0 && b.has(id); }
   lesson(id, opts = {}) {
-    const b = this.battle; if (!b || this.lessonNow) return false;
+    const b = this.battle; if (!b || this.lessonNow || !this.usable(id)) return false;
     const target = opts.target || this.targetFor(id); if (!target) return false;
     this.lessonNow = { id, phase: 'show', t: 0, stall: 0, again: opts.again !== false, slow: opts.slow ?? 0.18, onDone: opts.onDone, words: opts.words };
     this.lessonsThisFight++;
@@ -124,7 +126,7 @@ export class Teacher {
   }
   // a struggling player: the path again, without slowing anything
   hint(id) {
-    if (this.lessonNow || this.hintId) return;
+    if (this.lessonNow || this.hintId || !this.usable(id)) return;
     const target = this.targetFor(id); if (!target) return;
     this.hintId = id; this.show(id, target);
     this.words(`<b>${GESTURE[id]?.words || ''}</b>`);
@@ -143,7 +145,10 @@ export class Teacher {
     if (this.hintId) { this.clear(); }
     const L = this.lessonNow;
     if (!L || (id !== L.id && !(L.id === 'grasp' && id === 'hurl'))) return;
-    if (L.phase === 'show' && L.again) {
+    // "again" only for a gift that is ready again at once: a long recharge (Leech, Vortex...) would leave the player
+    // stuck on AGAIN with nothing that works, while the gold path keeps asking (December 19 playtest, Amit)
+    const cdLong = (SPELLS[id].cd || 0) > 4 && id !== 'grasp';
+    if (L.phase === 'show' && L.again && !cdLong) {
       L.phase = 'again'; L.stall = 0; L.wait = 1.1; // let the first one play out before asking again
       this.clearGhost();
       this.battle.lessonSlow = 0;
@@ -173,8 +178,12 @@ export class Teacher {
     this.clickNoted = true; m.seenTips = m.seenTips || {}; m.seenTips.bodySwings = true; this.game.saveMeta();
     floatText(e.center.add({ x: 0, y: 1.8 * e.scale, z: 0 }), 'THE BODY SWINGS BY ITSELF · YOU DRAW', 'grey big');
   }
+  // the gift a struggling player most likely wants. Only gifts this fight allows: in a practice yard only that yard's
+  // gift, so the Leech yard can never ask for HOLD (December 19 playtest: "it asks for a gesture whose spell I don't have")
   guess(reason) {
-    const r = this.game.run; const owned = (id) => (r.spells[id] || 0) > 0 && this.battle?.ready(id, true);
+    const yard = this.app.training?.spell;
+    const owned = (id) => this.usable(id) && this.battle?.ready(id, true);
+    if (yard && !this.app.training.T?.needs) return owned(yard) ? yard : null;
     const byReason = { 'CLOSE THE LOOP': 'vortex', 'ONE MORE TURN': 'puppet', 'STRAIGHT DOWN': 'ground', 'STRAIGHT UP': 'leech', 'FASTER': null, 'LONGER': null };
     const want = byReason[reason];
     if (want && owned(want)) return want;

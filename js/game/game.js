@@ -686,8 +686,8 @@ export class Game {
     const at = Game.TUT_OPEN[id];
     return at == null || r.missionsDone >= at;
   }
-  // the tutorial lasts this many missions (one pip each on the badge); then it says it is over
-  static TUT_END = 8;
+  // the tutorial is this many fights (one pip each on the badge; js/tutorial/firstfight.js LESSONS); then the town opens
+  static TUT_END = 3;
   // missions done before each bug-man kind starts to trickle in (it also comes once its year, ENEMIES[k].from, is reached)
   static BUG_AT = { locust: 5, wasp: 7, mantis: 9, beetle: 12 };
   endTutorial(skipped = false) {

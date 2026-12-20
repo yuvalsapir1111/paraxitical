@@ -1,5 +1,5 @@
-// PARAXITICAL — the saviour scene, played at the end of the very first fight (tutorial).
-// The player fights the first level normally. As the last foe is about to fall, an ambush of foes far beyond the
+// PARAXITICAL — the saviour scene, played at the end of the third and last tutorial fight (js/tutorial/firstfight.js).
+// The player clears that fight's waves on their own. As the last foe is about to fall, an ambush of foes far beyond the
 // body's strength pours in from both sides; the body is beaten to the ground and sight turns red. A green beam
 // falls from the sky, one of the Lord's great worm-ridden casters descends in it and kills every foe with a
 // different high gift (smite, vortex, sever, boil, puppet, leech, ground, and a last wrath). He leans over the
@@ -18,7 +18,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBUSH = ['knight', 'locust', 'brute', 'mantis', 'BOSS:choirColossus', 'knight', 'wasp', 'beetle', 'grunt', 'locust', 'BOSS:bellAbbot', 'brute', 'mantis', 'ghoul', 'knight', 'locust'];
 const LINES = ['YOU WILL ONE DAY BE AS STRONG AS ME, WORM.', 'FOR NOW, BIDE YOUR TIME.'];
 
-// the moment to spring the ambush: the first fight's last wave is out and at most one foe still stands
+// the moment to spring the ambush: the last tutorial fight's last wave is out and at most one foe still stands
 export function rescueDue(app) {
   const b = app.battle, g = app.game;
   if (!b || b.result || app.rescue || g.meta.introSeen || !g.run.tutorial) return false;
@@ -85,7 +85,7 @@ export function updateRescue(app, dt) {
       }
       S.n++;
     }
-    if (S.pt > 2.2 && !S.said) { S.said = true; app.ui.waveText('TOO MANY'); }
+    if (S.pt > 2.2 && !S.said) { S.said = true; app.ui.waveText('TOO MANY TO BEAT'); }
     if (S.pt > 7 || h.hp <= h.hpMax * 0.07) {
       // the body falls
       go('fallen');
@@ -113,6 +113,7 @@ export function updateRescue(app, dt) {
       core.position.set(x, 1.2, 0.4); core.scale.set(4, 4, 1); R.fx.add(core);
       S.beam = { m, core, x };
       SFX.lord?.(); SFX.possess?.();
+      app.ui.waveText('THE LORD SENDS HELP'); // December 19 playtest: "it isn't clear that someone comes to rescue you"
     }
     return;
   }

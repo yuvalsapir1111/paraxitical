@@ -122,7 +122,7 @@ export class BattleInput {
     // dragging that does nothing must look like it did nothing (a cooldown already shows its own clock), and say why when it can
     if ((ui.castN || 0) === castBefore && (this._fizzleT || 0) === fizzBefore) {
       ui.trailFizzle();
-      T?.fizzle(stroke, nearMiss(stroke, Object.keys(this.run.spells).filter(k => this.run.spells[k] > 0)));
+      T?.fizzle(stroke, nearMiss(stroke, Object.keys(this.run.spells).filter(k => this.run.spells[k] > 0 && this.has(k)))); // only gifts allowed here
     }
   }
   castStroke(stroke) {

@@ -1,5 +1,5 @@
 // PARAXITICAL — boot, state machine, frame loop, input routing, town walking.
-// The App runs the game's flow from screen to screen. Its practice yard and scripted first fight live in
+// The App runs the game's flow from screen to screen. Its practice yard and the three tutorial fights live in
 // js/tutorial/practice.js and js/tutorial/firstfight.js.
 import * as THREE from 'three';
 import { R, initRenderer, updateCamera, tick, render } from './engine/render.js';
@@ -23,7 +23,7 @@ import { MenuFight } from './battle/menufight.js';
 import { GFX } from './engine/gfx.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
-import { AppFirstFight } from './tutorial/firstfight.js';
+import { AppFirstFight, LESSONS } from './tutorial/firstfight.js';
 import { mixin } from './engine/mixin.js';
 
 class App {
@@ -64,16 +64,15 @@ class App {
     this.ui.missions = null;
     this.ui.clear();
     if (this.game.run.tutorial) {
-      // first run: a weak body is overrun, one of the Lord's great casters saves it and shows what you could become.
-      // Then the Lord says why: the doom, the grand plan, the gifts. Then the rules in pictures.
-      // first the worm picks a body; the rescue story plays at the start of its first mission, in that body (embark)
+      // first run: the worm picks a body, then three short tutorial fights teach the basics (js/tutorial/firstfight.js).
+      // The third ends with a swarm no worm could beat and the Lord's great caster saving the body (rescue.js).
       this.ui.lordSpeech(this.game.meta.introSeen ? ['AGAIN, WORM. FROM THE BEGINNING.'] : ['A NEW WORM. FIND A BODY.'], () => this.chart());
     } else this.ui.lordSpeech(['AGAIN, WORM.', 'TWO HUNDRED AND FIFTY YEARS. NOT ONE MORE.'], () => this.chart());
   }
 
   // ---------- the opening ----------
-  // The saviour scene now plays at the end of the first fight (js/tutorial/rescue.js): the body is overrun, falls, and one of
-  // the Lord's great casters descends in a green beam, kills every foe, heals the body and walks it to the hamlet.
+  // The saviour scene plays at the end of the third tutorial fight (js/tutorial/rescue.js): the body is overrun, falls, and
+  // one of the Lord's great casters descends in a green beam, kills every foe, heals the body and walks it to the hamlet.
 
   // ---------- run flow: continuing a run, the chart, possession, the town, setting out ----------
   continueRun() {
@@ -87,8 +86,12 @@ class App {
   }
   _continueRun() {
     this.ui.missions = null;
-    if (this.game.host) this.town(); else this.chart();
+    const r = this.game.run;
+    if (this.game.host && this.inLessons()) this.startLesson(r.missionsDone + 1); // a reload in the middle of the tutorial fights
+    else if (this.game.host) this.town(); else this.chart();
   }
+  // the first run's tutorial fights are still ahead (the town opens after the third)
+  inLessons() { const g = this.game, r = g.run; return !!r?.tutorial && !g.meta.skipLessons && (r.missionsDone || 0) < LESSONS; }
 
   chart() {
     const g = this.game;
@@ -152,7 +155,8 @@ class App {
       b.root.parent?.remove(b.root); b.shadow.parent?.remove(b.shadow);
       R.camZoom = 1; R.camY = 0;
       this.cut = null;
-      this.town(true);
+      if (this.inLessons()) this.startLesson(this.game.run.missionsDone + 1); // the first run: straight into the tutorial fights
+      else this.town(true);
     }
   }
 
@@ -184,16 +188,12 @@ class App {
     const lines = [];
     for (const n of news) if (n.lord) lines.push(n.lord);
     const cards = [];
-    if (r.tutorial) {
-      const at = { 1: ['years'], 2: ['armourer'], 3: ['weaponsmith', 'aging'], 4: ['essence'], 5: ['ready', 'wager'], 6: ['apothecary', 'leave'], 8: ['boss'] }[r.missionsDone] || []; // one picture per return
-      for (const k of at) if (!seen['town_' + k]) { seen['town_' + k] = true; cards.push(k); }
-      if (cards.length) g.saveMeta();
-    }
+    // the town's own places explain themselves the first time each is opened (js/ui/stations.js)
     if (g.towerOpen() && !seen.town_tower) { seen.town_tower = true; cards.push('tower'); g.saveMeta(); } // the Tower opens: show how it works once
     const toasts = news.filter(n => n.toast).map(n => n.toast);
     if (toasts.length && !r.tutorial) setTimeout(() => this.ui.toast(toasts.join(' · '), 4200), 600); // the first run shows, it doesn't tell
-    // the last lesson is behind you: say so, open everything, give the hamlet its full names back
-    const after = () => { if (r.tutorial && r.missionsDone >= Game.TUT_END) { g.endTutorial(); this.ui.tutorialComplete(() => { this.ui.town(); this.maybeTrain(); }); } else this.maybeTrain(); };
+    // the tutorial fights are behind you: say so, then the goal in one picture; every place in town is open
+    const after = () => { if (this.tutJustDone) { this.tutJustDone = false; this.ui.tutorialComplete(() => this.ui.teachCards(['goal'], () => { this.ui.town(); this.maybeTrain(); })); } else this.maybeTrain(); };
     const showCards = () => { if (cards.length) this.ui.teachCards(cards, after); else after(); };
     const boons = () => this.ui.boonChoice(showCards); // the Lord's gifts come before any lesson
     if (lines.length) this.ui.lordSpeech(lines, boons); else boons();
@@ -214,7 +214,9 @@ class App {
   // the badge's Skip: the run goes on as it is, every place opens, no more lessons or practice
   skipTutorial() {
     this.game.endTutorial(true);
-    if (this.training) this.endTraining(false);
+    this.markBasicsTrained();
+    if (this.skipLesson()) { /* a tutorial fight in progress ends as won; finishBattle goes on to town */ }
+    else if (this.training) this.endTraining(false);
     else if (this.state === 'town') this.ui.town();
     this.ui.toast('Tutorial skipped. Everything is open.', 3000);
   }
@@ -240,9 +242,7 @@ class App {
     if (!LOOK25 && !PUPPET.ready) return this.whenArt(() => this.embark(mission, contract));
     if (!BAKED.ready) { this.ui.loading(true, 'Shaping the flesh'); BAKED.promise.then(() => { this.ui.loading(false); this.embark(mission, contract); }); return; } // the baked 3D models
     const g = this.game;
-    const first = g.run.tutorial && g.run.missionsDone === 0 && !g.meta.skipLessons; // the scripted first fight (Part C, step 2)
-    // the first mission opens with the story, played in the body the worm just chose: overrun, saved, shown its smallness
-    if (first) mission = { ...mission, waves: [['grunt', 'ghoul', 'grunt', 'ghoul']], title: mission.title };
+    const lesson = g.run.tutorial && !g.meta.skipLessons ? mission.lesson || 0 : 0; // one of the three tutorial fights (firstfight.js)
     if (typeof contract === 'number' || (contract && contract.stake > g.run.le)) contract = null;
     const stake = contract?.stake || 0;
     if (contract?.elite) mission = { ...mission, elite: contract.elite };
@@ -261,8 +261,8 @@ class App {
     this.ui.battleHUD(this.battle);
     this.setMusic(mission.boss ? 'boss' : 'battle');
     this.teach.battleStart();
-    log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, first });
-    if (first) this.startFirstFight();
+    log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
+    if (lesson) this.startFirstFight(lesson);
   }
   // ---------- battle flow: each frame of a fight, and its end ----------
   updateBattle(dt) {
@@ -288,6 +288,10 @@ class App {
     rep.kills = b.stats.kills; rep.creative = b.stats.creative; rep.hostName = hostName; rep.hostStats = hostStats;
     rep.coin = Math.round(g.run.le - (this.leBefore ?? g.run.le));
     rep.leBefore = this.leBefore; rep.leAfter = g.run.le;
+    // the tutorial fights run back to back with no results screen; after the third, the whole town opens
+    const lesson = g.run.tutorial && !rep.hostDied && !rep.runEnd ? this.mission.lesson || 0 : 0;
+    if (lesson && lesson < LESSONS) { b.dispose(); this.ui.missions = null; this.news = []; return this.startLesson(lesson + 1); }
+    if (lesson >= LESSONS) { g.endTutorial(); this.markBasicsTrained(); this.tutJustDone = true; quiet = true; }
     // everything beyond the three numbers is told in the hamlet instead
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
@@ -369,7 +373,7 @@ class App {
     updateCamera(dt);
     render();
     this.ui.drawTrails(dt);
-    this.ui.tutBadge(this.state !== 'title' && !this.rescue && !this.firstFight);
+    this.ui.tutBadge(this.state !== 'title' && !this.rescue);
   }
 
   // ---------- input ----------

@@ -57,7 +57,7 @@ export class UIResults {
         <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? (rep.wagerReturn ?? stake) : '0'}</div></div>
       </div>` : ''}
       <div class="rgrid">
-        ${cell('xp', `<div class="rcell xp"><div class="rv" data-to="${xp}">0</div><div class="rk">XP</div>`)}
+        ${cell('xp', `<div class="rcell xp"><div class="rv" data-to="${xp}">0</div><div class="rk">XP</div><div class="rxp-s">learn gifts in the Cathedral</div>`)}
         ${cell('ess', `<div class="rcell ess ${coin < 0 ? 'neg' : ''}"><div class="rv" data-to="${coin}">0</div><div class="rk">Essence</div>`)}
         ${cell('fav', `<div class="rcell fav"><div class="rv" data-to="${fav}">0</div><div class="rk">Favour${won && tier ? ` <b>${fmtM(tier.mult)}</b>` : ''}</div>`)}
       </div>

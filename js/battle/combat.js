@@ -181,6 +181,9 @@ export class Battle {
     if (this.result && this.endT > 2.4) return;
     let dt = rawDt * TUNE.gameSpeed;
     if (this.slowmo > 0) { this.slowmo -= rawDt; dt *= 0.25; }
+    // gift recharges keep real time while a lesson slows the world: slowed, a 5 s Grasp took about 28 s to come back
+    // after a missed try (December 20 playtest, Rotem)
+    const cdDt = Math.min(dt, 0.05);
     // while a new gift is being taught the world slows, so the gesture can be tried calmly (js/tutorial/teach.js decides when)
     if (this.lessonSlow) dt *= this.lessonSlow;
     if (this.hitstop > 0) { this.hitstop -= rawDt; dt *= 0.05; }
@@ -224,7 +227,7 @@ export class Battle {
     }
 
     // spell cooldowns (Grasp's clock waits until the grip ends)
-    for (const k in this.cds) if (this.cds[k] > 0 && !(k === 'grasp' && this.grab)) this.cds[k] = Math.max(0, this.cds[k] - dt);
+    for (const k in this.cds) if (this.cds[k] > 0 && !(k === 'grasp' && this.grab)) this.cds[k] = Math.max(0, this.cds[k] - (this.lessonSlow ? cdDt : dt));
     if (this.grab && this.grab.t > this.holdMax()) {
       floatText(this.grab.actors[0].center.add(V(0, 1.4, 0)), 'YOUR GRIP SLIPS', 'grey');
       this.releaseGrab(true);
@@ -991,7 +994,8 @@ export class Battle {
   cdMul(id) {
     const m = this.mods;
     const own = id === 'grasp' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
-    return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1);
+    const lesson = this.mission?.lesson && this.run?.tutorial ? 0.5 : 1; // the three tutorial fights: gifts recharge twice as fast
+    return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1) * lesson;
   }
   startCd(id, sec = SPELLS[id].cd) {
     if (this.game.devNoCd) return;

@@ -186,3 +186,11 @@ body.practice [id^="sp-"].tr-off { display: none !important; }
 .contract-how .ch-step.bad i { border-color: #c43a3a; color: #ff7a6a; }
 .contract-how .ch-note { margin-top: 14px; font-size: 14px; color: var(--bone2); font-style: italic; }
 .contract-how .tc-btns { justify-content: center; }
+
+/* the card before each tutorial fight (js/ui/lessons.js lessonCard) */
+.lesson-card .lc-pips { display: flex; gap: 10px; }
+.lesson-card .lc-pips i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--glow); }
+.lesson-card .lc-pips i.on { background: var(--glow); box-shadow: 0 0 10px rgba(157, 255, 176, 0.6); }
+/* the town's station cards (js/ui/stations.js) */
+.station-card .tcard .tc-say b { color: var(--glow); font-weight: 600; }
+.tc-i .tc-xp { font-family: var(--f-head); font-size: 54px; line-height: 84px; color: var(--glow); text-shadow: 0 0 16px rgba(157, 255, 176, 0.55); }

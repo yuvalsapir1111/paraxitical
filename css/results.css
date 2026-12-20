@@ -118,3 +118,8 @@
 .po-fav.told .pf-next { opacity: 1; transform: none; }
 .po-fav.full.told .pf-next { color: #1d5a2c; font-size: 18px; }
 .po-fav.full.told .pf-bar { box-shadow: 0 0 18px rgba(157, 255, 176, 0.9); }
+
+/* XP on the payout: bigger, and says where it goes (December 19 playtest) */
+.results .rcell.xp .rv { font-size: 54px; color: #1f5a2c; }
+.results .rcell.xp .rk { font-size: 17px; color: #1f5a2c; font-weight: 700; }
+.rxp-s { margin-top: 4px; font-size: 13px; line-height: 1.2; color: #2c5a33; font-style: italic; }

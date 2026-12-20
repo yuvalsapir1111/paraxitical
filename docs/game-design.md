@@ -642,6 +642,40 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
 ### Code layout (Dec 18)
 - The code is grouped by feature for three people working at once: `js/engine`, `js/game`, `js/battle`, `js/world`, `js/ui`, `js/tutorial`, `js/art`, `js/sculpt`, and one stylesheet per feature in `css/`. The Battle, UI and App classes are each split into feature files joined with `js/engine/mixin.js`. The map is in `CONTRIBUTING.md`. Nothing a player sees changed.
 
+### The basics tutorial: three fights, and the town explains itself (Dec 19)
+From Amit's playtest (19.12): the tutorial was too long, it wasn't clear that someone comes to save you, and the XP was
+easy to miss. Chosen by Omer. This replaces the old first run (one scripted fight with the rescue at its end, then 8
+missions of a step-by-step town with yards and picture cards). It sits next to Yuval's 3-minute plan
+([tutorial-3min-plan.md](tutorial-3min-plan.md)) and covers part of it.
+- **The first run** (`startRun` → pick a body → possession) goes straight into **three short tutorial fights**, back to
+  back with no results screen in between (`js/tutorial/firstfight.js`). A card comes before each: "TUTORIAL 1 / 3 · THE
+  WORM" with three pips (`lessonCard` in `js/ui/lessons.js`). In every one the body can't fall below 30% health.
+  1. **The worm:** the body fights on its own (watch), you are the worm (move the mouse), hold a foe, lift it and let go,
+     the gift must rest, then grab again and clear three foes.
+  2. **Throw:** the Lord lends **Hurl** for good. A slowed trace lesson on the first foe ("THROW IT"), then "THROW ONE
+     INTO ANOTHER" until two more throws (or 22 s), then a wave with one knight: "big ones are too heavy to lift: your
+     body fights those".
+  3. **On your own:** two small waves of light foes with no prompts. As the last foe is about to fall, the swarm comes
+     ("TOO MANY TO BEAT"), the body falls, **"THE LORD SENDS HELP"** shows as the green beam comes down, and the Lord's
+     great caster saves the body (`js/tutorial/rescue.js`, unchanged otherwise, still skippable from the fall).
+- After the third fight the tutorial is over: **the whole town is open** (`Game.TUT_END` = 3), Grasp and Hurl count as
+  practised (no yards), then the Lord's lines, TUTORIAL COMPLETE and the goal card (kill 3 great ones).
+- **Each place explains itself the first time it is opened** (`js/ui/stations.js`): Mission Board (jobs, years, danger,
+  then the years card), Cathedral (XP buys new gifts), Armourer, Weaponsmith, Apothecary, the host card (bodies age), the
+  Goal (the 3 great ones) and the Black Well (leaving a body). Until then the place's label shows a green **NEW** tag.
+  Once per profile (`meta.seenTips.station_<id>`); a new tutorial run shows them again. Skipping the tutorial keeps them.
+- The badge (TUTORIAL, 3 pips, Skip) shows during the tutorial fights too; Skip in a fight counts it as won and goes to
+  the town.
+- **XP is big:** the Cathedral shows it in a glowing box (52 px number, "spend it to learn new gifts"), and the payout's
+  XP number is larger with "learn gifts in the Cathedral" under it.
+- **Gesture lessons only ask for a gift the fight allows** (`Teacher.usable`, `guess` in `js/tutorial/teach.js`). Bug from
+  Amit's playtest: in the Leech practice yard, two missed swipes made the hint ask for HOLD (Grasp), which is switched off
+  in that yard. Now a yard's hint is always its own gift, and near-miss words only name allowed gifts. A slowed lesson no
+  longer asks "AGAIN" for a gift with a recharge over 4 s (Leech, Vortex, Sever...), which left the player stuck.
+- **Recharges keep real time in slow motion** (Dec 20, Rotem's playtest): while a lesson slows the world, gift
+  cooldowns still count down at normal speed (`cdDt` in `Battle.update`). Before, a missed try at 18% speed made Grasp's
+  5 s recharge last about 28 s. In the three tutorial fights every recharge is also halved (`cdMul`).
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

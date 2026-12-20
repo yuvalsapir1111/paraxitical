@@ -378,3 +378,12 @@
 .hamlet.h3d .hspot { opacity: 1; background: none; filter: none; border-radius: 12px; }
 .hamlet.h3d .hspot:hover { background: radial-gradient(ellipse at 50% 60%, rgba(157, 255, 176, 0.08), transparent 70%); }
 .hamlet.h3d .h-fog { opacity: 0.6; }
+
+/* the Cathedral's XP: big and plain (December 19 playtest: too small to notice) */
+.panel .xp-big { display: inline-flex; align-items: center; gap: 12px; margin: 6px 0 18px; padding: 8px 22px 8px 14px; border: 1px solid var(--glow); border-radius: 6px; background: rgba(20, 60, 30, 0.35); box-shadow: 0 0 18px rgba(157, 255, 176, 0.25); }
+.panel .xp-big svg.gl { width: 40px; height: 40px; color: var(--glow); }
+.panel .xp-big .wxp { font-family: var(--f-head); font-size: 52px; line-height: 1; color: var(--glow); text-shadow: 0 0 16px rgba(157, 255, 176, 0.55); }
+.panel .xp-big .xp-k { font-family: var(--f-head); font-size: 30px; letter-spacing: 0.12em; color: #fff; }
+.panel .xp-big .xp-s { font-size: 18px; color: var(--bone2); font-style: italic; margin-left: 6px; }
+/* a place never opened yet (js/ui/stations.js) */
+.hlabel .hnew { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 3px; background: var(--glow); color: #0b1a0f; font-style: normal; font-size: 0.8em; letter-spacing: 0.08em; }
