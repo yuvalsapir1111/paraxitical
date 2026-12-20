@@ -67,8 +67,8 @@ export const Caption: React.FC<{ tag: string; text: string; tagBg?: string; tagC
   const D = dur || durationInFrames;
   const o = fadeIO(f, D, 10, 10), y = interpolate(f, [0, 14], [26, 0], { ...C, easing: ease });
   return <div style={{ position: 'absolute', left: 110, bottom: 118, width, opacity: o, transform: `translateY(${y}px)` }}>
-    <div style={{ display: 'inline-block', background: tagBg, color: tagColor, fontFamily: BAR, fontWeight: 700, fontSize: 27, letterSpacing: '0.16em', padding: '4px 14px 3px', marginBottom: 14 }}>{tag}</div>
-    <div style={{ fontFamily: BAR, fontWeight: 600, fontSize: 52, lineHeight: 1.18, color: '#fff', textShadow: '0 3px 16px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.8)' }}>{text}</div>
+    <div style={{ display: 'inline-block', background: tagBg, color: tagColor, fontFamily: BAR, fontWeight: 700, fontSize: 27, letterSpacing: '0.16em', padding: '4px 14px 3px', marginBottom: 0 }}>{tag}</div><br />
+    <div style={{ display: 'inline-block', background: 'rgba(6,6,8,0.78)', padding: '12px 24px 14px', boxShadow: '0 10px 40px rgba(0,0,0,0.55)', fontFamily: BAR, fontWeight: 600, fontSize: 50, lineHeight: 1.2, color: '#fff', textShadow: '0 2px 6px rgba(0,0,0,0.9)' }}>{text}</div>
   </div>;
 };
 
@@ -111,7 +111,7 @@ export const Counter: React.FC<{ label: string; to: number; prefix?: string }> =
   const f = useCurrentFrame(), { durationInFrames } = useVideoConfig();
   const v = Math.round(interpolate(f, [8, 50], [0, to], { ...C, easing: ease })), o = fadeIO(f, durationInFrames, 8, 10);
   return <div style={{ position: 'absolute', right: 80, top: 250, textAlign: 'right', opacity: o }}>
-    <div style={{ fontFamily: BAR, fontWeight: 700, fontSize: 26, letterSpacing: '0.2em', color: '#fff', textShadow: '0 2px 10px #000' }}>{label}</div>
+    <div style={{ display: 'inline-block', background: 'rgba(6,6,8,0.78)', padding: '4px 12px', fontFamily: BAR, fontWeight: 700, fontSize: 26, letterSpacing: '0.2em', color: '#fff' }}>{label}</div>
     <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 120, lineHeight: 1, color: GOLD, textShadow: '0 4px 24px rgba(0,0,0,0.8)' }}>{prefix}{v}</div>
   </div>;
 };
@@ -144,6 +144,6 @@ export const Title: React.FC<{ sub?: string; tagline?: string; big?: number }> =
       PARA<span style={{ color: GREEN }}>XI</span>TICAL
     </div>
     {sub && <div style={{ opacity: so, marginTop: 18, fontFamily: BAR, fontWeight: 600, fontSize: 48, letterSpacing: '0.55em', color: GOLD, paddingLeft: '0.55em', textShadow: '0 2px 14px rgba(0,0,0,0.9)' }}>{sub}</div>}
-    {tagline && <div style={{ opacity: to, position: 'absolute', bottom: 120, fontFamily: BAR, fontWeight: 500, fontSize: 34, letterSpacing: '0.1em', color: '#ddd' }} dangerouslySetInnerHTML={{ __html: tagline }} />}
+    {tagline && <div style={{ opacity: to, position: 'absolute', bottom: 120, fontFamily: BAR, fontWeight: 600, fontSize: 36, letterSpacing: '0.08em', color: '#eee', background: 'rgba(6,6,8,0.7)', padding: '10px 26px' }} dangerouslySetInnerHTML={{ __html: tagline }} />}
   </AbsoluteFill>;
 };

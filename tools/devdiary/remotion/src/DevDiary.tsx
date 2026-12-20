@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { Footage, VersionTag, RecTag, ChapterBadge, Caption, QuoteCard, Stamp, Banner, Counter, Flash, Whoosh, Polaroid, Title, OSW, BAR, GOLD, GREEN, fadeIO } from './ui';
 
-export const TOTAL = 3480;
+export const TOTAL = 3580;
 const S: React.FC<{ a: number; b: number; children: React.ReactNode; name?: string }> = ({ a, b, children, name }) =>
   <Sequence from={a} durationInFrames={b - a} name={name}>{children}</Sequence>;
 
@@ -12,8 +12,8 @@ const vol = (f: number, len: number, inF: number, outF: number, v: number) =>
 const Music: React.FC = () => <>
   <S a={0} b={650}><Audio src={staticFile('audio/n_menu.wav')} volume={(f) => vol(f, 650, 12, 60, 0.95)} /></S>
   <S a={600} b={2680}><Audio src={staticFile('audio/n_battle.wav')} volume={(f) => vol(f, 2080, 40, 50, 0.62)} /></S>
-  <S a={2640} b={3330}><Audio src={staticFile('audio/n_boss.wav')} volume={(f) => vol(f, 690, 30, 60, 0.62)} /></S>
-  <S a={3290} b={TOTAL}><Audio src={staticFile('audio/n_menu.wav')} trimBefore={300} volume={(f) => vol(f, TOTAL - 3290, 30, 70, 0.95)} /></S>
+  <S a={2640} b={3430}><Audio src={staticFile('audio/n_boss.wav')} volume={(f) => vol(f, 790, 30, 60, 0.62)} /></S>
+  <S a={3390} b={TOTAL}><Audio src={staticFile('audio/n_menu.wav')} trimBefore={300} volume={(f) => vol(f, TOTAL - 3390, 30, 70, 0.95)} /></S>
 </>;
 
 const BigNumber: React.FC = () => {
@@ -23,7 +23,7 @@ const BigNumber: React.FC = () => {
   return <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: o }}>
     <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 330, lineHeight: 0.95, color: GOLD, textShadow: '0 10px 50px rgba(0,0,0,0.8)' }}>{v}</div>
     <div style={{ fontFamily: OSW, fontWeight: 700, fontSize: 84, letterSpacing: '0.08em', color: '#fff', marginTop: 6 }}>PLAYTESTERS</div>
-    <div style={{ fontFamily: BAR, fontWeight: 500, fontSize: 36, color: '#e8e8e8', marginTop: 26, opacity: interpolate(f, [30, 45], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
+    <div style={{ fontFamily: BAR, fontWeight: 600, fontSize: 38, color: '#fff', marginTop: 26, background: 'rgba(6,6,8,0.7)', padding: '10px 26px', opacity: interpolate(f, [30, 45], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }}>
       Every session went into a shared sheet. We read every note. Then we changed the game.
     </div>
   </AbsoluteFill>;
@@ -87,10 +87,10 @@ export const DevDiary: React.FC = () => (
     <S a={925} b={1040}><QuoteCard head="FIRST IMPRESSIONS" quote="It took me a long time to understand what I'm even doing." who="Shabo" /></S>
     <S a={1040} b={1120}><QuoteCard head="THE LOOK" quote="I didn't like the visuals." who="Dan" rot={1.2} x={900} /></S>
     <S a={1125} b={1250}><Stamp text="ROCKS DON'T HIT" x={700} y={330} rot={-9} /></S>
-    <S a={1145} b={1250}><Stamp text="NEW GAME LOADS THE OLD SAVE" x={1080} y={500} rot={4} size={64} /></S>
-    <S a={1165} b={1250}><Stamp text="SCREEN DOESN'T FIT" x={820} y={680} rot={-5} /></S>
+    <S a={1145} b={1250}><Stamp text="EVERY BUILDING UNLOCKED AT ONCE" x={1080} y={500} rot={4} size={60} /></S>
+    <S a={1165} b={1250}><Stamp text="NEW POWER? WHERE?" x={820} y={680} rot={-5} /></S>
     <S a={1185} b={1250}><Stamp text="WHAT ARE YEARS?" x={1380} y={300} rot={8} size={60} /></S>
-    <S a={1225} b={1290}><Banner text="FIXED THE SAME DAY ✓" y={880} /></S>
+    <S a={1225} b={1290}><Banner text="FIXED WITHIN A DAY ✓" y={880} /></S>
 
     {/* ---------- chapter 3: the look, 2D to 3D ---------- */}
     <S a={1290} b={1530}><Footage src="old2d_battle" from={5} dim={0.05} zoom={[1.0, 1.12]} pos="50% 80%" /></S>
@@ -124,27 +124,27 @@ export const DevDiary: React.FC = () => (
     <S a={2340} b={2440}><QuoteCard head="TOO MUCH TEXT" quote="I didn't read any of it." who="Nitzan" rot={1.5} x={880} y={420} /></S>
     <S a={2385} b={2440}><Stamp text="TOO MUCH TEXT" x={1300} y={720} rot={-7} /></S>
     <S a={2445} b={2540}><Caption tag="NOW" text="Three short fights: the worm, the throw, on your own. Then the Lord's mage saves you." /></S>
-    <S a={2545} b={2638}><Caption tag="NOW" text="One short line per prompt. Cooldowns no longer crawl in slow motion." /></S>
+    <S a={2545} b={2638}><Caption tag="NOW" text="Cooldowns no longer crawl in slow motion, and each town station explains itself on your first visit." /></S>
 
-    {/* ---------- chapter 6: still listening ---------- */}
+    {/* ---------- chapter 6: still open ---------- */}
     <S a={2640} b={2905}><Footage src="new_boss" from={0} dim={0.35} zoom={[1.0, 1.06]} /></S>
-    <S a={2905} b={3065}><Footage src="new_battle" from={12} dim={0.55} blur={2} zoom={[1.04, 1.0]} /></S>
-    <S a={2644} b={3065}><ChapterBadge n={6} title="STILL LISTENING" /><Whoosh /></S>
+    <S a={2905} b={3165}><Footage src="new_battle" from={10} dim={0.62} blur={3} zoom={[1.04, 1.0]} /></S>
+    <S a={2644} b={3165}><ChapterBadge n={6} title="NOT FIXED YET" /><Whoosh /></S>
     <S a={2640} b={2652}><Flash /></S>
     <S a={2660} b={2785}><QuoteCard head="TOO HARD?" quote="It's fun, but a bit too hard. A group takes 200 of my 300 HP in a second." who="Gal" size={46} /></S>
     <S a={2790} b={2905}><QuoteCard head="WHO'S DRIVING?" quote="I can't control where my body walks. It walks straight into them." who="Omri" rot={1} size={48} /></S>
-    <S a={2915} b={3060}><Caption tag="NEXT" text="Steering and a dodge for the host. Staggered enemy blows. A bigger circle for Vortex." /></S>
-    <S a={2930} b={3060}><Banner text="TO BE FIXED IN THE NEXT UPDATE..." y={330} /></S>
+    <S a={2910} b={3165}><OpenList /></S>
+    <S a={3065} b={3165}><Banner text="AND THERE ARE STILL MANY NEW ISSUES TO TEND TO..." y={960} size={52} /></S>
 
     {/* ---------- verdict ---------- */}
-    <S a={3060} b={3300}><Footage src="new_battle" from={4} dim={0.3} zoom={[1.0, 1.07]} /></S>
-    <S a={3060} b={3072}><Flash /></S>
-    <S a={3070} b={3300}><QuoteCard head="VERDICT" quote="Really cool. Great for a web game." who="Ori" x={620} y={280} w={860} rot={-1.5} size={46} /></S>
-    <S a={3120} b={3300}><QuoteCard head="WOULD PLAY AGAIN" quote="I'd play it tomorrow." who="Y. Meushar" x={1330} y={545} w={740} rot={2} size={46} /></S>
-    <S a={3170} b={3300}><QuoteCard head="FIRST LOOK" quote="Loved the concept and all the variables." who="Omri" x={640} y={830} w={820} rot={-0.5} size={44} /></S>
+    <S a={3160} b={3400}><Footage src="new_battle" from={4} dim={0.3} zoom={[1.0, 1.07]} /></S>
+    <S a={3160} b={3172}><Flash /></S>
+    <S a={3170} b={3400}><QuoteCard head="VERDICT" quote="Really cool. Great for a web game." who="Ori" x={620} y={280} w={860} rot={-1.5} size={46} /></S>
+    <S a={3220} b={3400}><QuoteCard head="WOULD PLAY AGAIN" quote="I'd play it tomorrow." who="Y. Meushar" x={1330} y={545} w={740} rot={2} size={46} /></S>
+    <S a={3270} b={3400}><QuoteCard head="FIRST LOOK" quote="Loved the concept and all the variables." who="Omri" x={640} y={830} w={820} rot={-0.5} size={44} /></S>
 
     {/* ---------- outro ---------- */}
-    <S a={3300} b={TOTAL}>
+    <S a={3400} b={TOTAL}>
       <Footage src="new_boss" from={1} dim={0.66} blur={4} zoom={[1.0, 1.06]} />
       <Title sub="A PARASITE'S GAMBLE" big={170} />
       <Outro />
@@ -162,4 +162,30 @@ const Outro: React.FC = () => {
     </div>
     <AbsoluteFill style={{ background: '#000', opacity: end }} />
   </>;
+};
+
+// the issues players raised that are still open in the live game (Playtester Log, Bugs and balance tab)
+const OPEN = [
+  ['No steering or dodge for the host', 'Omri, Ori'],
+  ['Groups hit too hard, too fast', 'Gal'],
+  ['Vortex circle misread with a mouse', 'Gal'],
+  ['Essence is your life? Nobody said', 'Y. Meushar'],
+  ['A contract asks for Bone Spikes you lack', 'Y. Meushar'],
+  ['The story is still unclear', 'Amit'],
+];
+const OpenList: React.FC = () => {
+  const f = useCurrentFrame();
+  const C = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const };
+  const o = interpolate(f, [0, 10, 240, 255], [0, 1, 1, 0], C);
+  return <div style={{ position: 'absolute', left: 260, top: 210, width: 1400, opacity: o, background: 'rgba(6,6,8,0.86)', border: '2px solid rgba(216,38,43,0.6)', padding: '28px 44px 30px', boxShadow: '0 30px 80px rgba(0,0,0,0.6)' }}>
+    <div style={{ fontFamily: BAR, fontWeight: 700, fontSize: 28, letterSpacing: '0.24em', color: '#ff5a5a', marginBottom: 14 }}>STILL OPEN IN THE LIVE GAME</div>
+    {OPEN.map(([t, who], i) => {
+      const k = interpolate(f, [12 + i * 12, 22 + i * 12], [0, 1], C);
+      return <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 22, opacity: k, transform: `translateX(${(1 - k) * -30}px)`, padding: '9px 0', borderTop: i ? '1px solid rgba(255,255,255,0.12)' : 'none' }}>
+        <span style={{ fontFamily: OSW, fontWeight: 700, fontSize: 44, color: '#ff4040', width: 40 }}>✗</span>
+        <span style={{ fontFamily: BAR, fontWeight: 600, fontSize: 46, color: '#fff', flex: 1 }}>{t}</span>
+        <span style={{ fontFamily: BAR, fontWeight: 500, fontSize: 30, color: '#b9b2a4' }}>{who}</span>
+      </div>;
+    })}
+  </div>;
 };
