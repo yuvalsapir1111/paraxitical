@@ -76,7 +76,7 @@ function getOutlineMat(thick = 0.03) {
       }`,
     side: THREE.BackSide, fog: true,
   });
-  mat.uniforms.uThick.value = thick;
+  mat.uniforms.uThick.value = thick; mat.userData.isInkOutline = true;
   outlineMats.set(thick, mat);
   return mat;
 }
@@ -105,7 +105,9 @@ export function inked(geo, mat, outline = true, thick = 0.03) {
 // ---------- Setup ----------
 export function initRenderer(canvas) {
   R.ramp = makeRamp();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !GFX.low, powerPreference: 'high-performance' });
+  // no antialiasing on the page's own buffer when the post-processing draws into it: only one flat rectangle ever lands
+  // there, so it smoothed nothing and cost four times the memory
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !GFX.low && !LOOK25, powerPreference: 'high-performance' });
   renderer.setPixelRatio(pixelRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   R.renderer = renderer;
@@ -232,6 +234,7 @@ export function render() {
   const t = performance.now(), dt = Math.min(0.1, (t - lastRender) / 1000); lastRender = t;
   R.impact = Math.max(0, (R.impact || 0) - dt * 4.5);
   R.hurtLook = (R.hurtLook || 0) + ((R.hurtTarget || 0) - (R.hurtLook || 0)) * Math.min(1, dt * 3);
+  R.beforeRender?.();
   if (R.composer) {
     const u = R.composer.grade.uniforms;
     u.uTime.value = t * 0.001 % 10;

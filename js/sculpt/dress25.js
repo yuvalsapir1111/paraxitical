@@ -7,7 +7,9 @@
 // The game's look since the 3D update; ?look=classic turns it off (js/sculpt/flag.js).
 import * as THREE from 'three';
 import { defOf, anatomy, sculptWeapon, stumpCap, glowSprite, PROP_SCULPTS } from './models.js';
-import { partMesh, sculptMat } from './look.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { partMesh } from './look.js';
+import { FusedBody } from './fuse.js';
 import { unpack } from './pack.js';
 import { GEAR_IDS, WEAPON_OF, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
@@ -118,18 +120,25 @@ function reskin(geo, from, to) {
   for (const [name, g] of Object.entries(geo)) {
     const pat = g.attributes.aPat.array;
     if (!pat.some(p => p === 5)) { out[name] = g; continue; }
-    const h = g.clone(), col = h.attributes.color.array.slice();
-    for (let i = 0; i < pat.length; i++) if (pat[i] === 5) for (let c = 0; c < 3; c++) col[i * 3 + c] = Math.min(1, col[i * 3 + c] * k[c]);
-    h.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const at = g.attributes.color, w = at.itemSize, col = at.array.slice(), top = at.normalized ? 255 : 1; // baked parts hold bytes
+    for (let i = 0; i < pat.length; i++) if (pat[i] === 5) for (let c = 0; c < 3; c++) col[i * w + c] = Math.min(top, col[i * w + c] * k[c] + (top > 1 ? 0.5 : 0));
+    const h = new THREE.BufferGeometry(); // the other attributes are shared, not copied
+    for (const n of ['position', 'normal', 'aPat']) h.setAttribute(n, g.attributes[n]);
+    h.setIndex(g.index); h.setAttribute('color', new THREE.BufferAttribute(col, w, at.normalized));
     out[name] = h;
   }
   RESKIN.set(key, out);
   return out;
 }
-function holder(parent, geo, mat, thick = 0.011) {
-  const h = new THREE.Group(); h.rotation.y = -Math.PI / 2; parent.add(h);
-  const m = partMesh(geo, { thick, mat }); h.add(m);
-  return h;
+let EYES = null; const EYE_MATS = new Map();
+function eyePair() {
+  if (!EYES) EYES = mergeGeometries([0.042, -0.042].map(z => { const p = B(0.106, 0.124, z); return new THREE.SphereGeometry(0.0155, 12, 10).translate(p.x, p.y, p.z); }));
+  return EYES;
+}
+function eyeMat(glows, color) {
+  const k = glows ? color : 'pale';
+  if (!EYE_MATS.has(k)) EYE_MATS.set(k, glows ? new THREE.MeshBasicMaterial({ color, fog: true }) : new THREE.MeshToonMaterial({ color: 0xcfc6ac }));
+  return EYE_MATS.get(k);
 }
 
 // Dress `body` as `kind`. Returns false when there is no sculpt for it (the caller falls back to the puppet).
@@ -139,12 +148,14 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   const { sp, opts } = partsFor(kind);
   let geo = partsFor(kind).geo;
   if (skin != null && skin !== sp.skin) geo = reskin(geo, sp.skin, skin);
-  const mat = sculptMat(); body.mats.push(mat); // one material per body: hit flashes stay on this body
-  // hide the old build; parasites and boss props added later are left to the caller
-  const keep = new Set(); body.wormTail?.traverse(o => keep.add(o));
-  for (const m of body._baseMeshes || []) if (!keep.has(m)) m.visible = false;
-  if (body.cape) body.cape.visible = false;
-  if (body.tabard) body.tabard.visible = false;
+  // Parts are noted here and drawn as one mesh at the end (js/sculpt/fuse.js). `id` names the part's geometry.
+  const parts = [], tint = skin != null && skin !== sp.skin ? ':' + skin : '';
+  const holder = (joint, g, id, thick = 0.011, off = null) => { if (g) parts.push({ joint, geo: g, id, thick, off }); };
+  // drop the old build (it used to stay on, hidden, and cost its upkeep every frame); a parasite's own pieces stay
+  // (_baseMeshes was listed before the parasite grew, so it holds none of it. Some parasites name the whole torso or head
+  // as their tail: the old blocks in there used to be kept and showed through the sculpt.)
+  for (const m of body._baseMeshes || []) m.removeFromParent();
+  body._baseMeshes = []; body.cape = body.tabard = null;
   body.dressed = true; body.sculpted = true; body.sp25 = sp;
 
   // a fit group between the scaled container and the hips: the game rescales `inner` freely (elites, bosses)
@@ -153,17 +164,17 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
 
   // joints moved to the sculpt's proportions
   body.hips.position.set(0, sp.hipY, 0);
-  holder(body.hips, geo.pelvis, mat);
+  holder(body.hips, geo.pelvis, 'pelvis');
   body.torso.position.copy(B(0, 0.06, 0));
-  holder(body.torso, geo.torso, mat);
+  holder(body.torso, geo.torso, 'torso');
   body.head.position.copy(B(0.03, 0.55, 0));
-  holder(body.head, geo.head, mat, 0.009);
+  holder(body.head, geo.head, 'head', 0.009);
   // arms: shoulder group = the Body's arm, an elbow group under it carries the forearm and the hand
   const arm = (g, side, ua, fa) => {
     g.position.copy(B(-0.01, 0.4, side * sp.sw));
-    holder(g, geo[ua], mat);
+    holder(g, geo[ua], ua);
     const el = new THREE.Group(); el.position.copy(B(0, -sp.ua, 0)); el.rotation.x = -0.35; g.add(el);
-    holder(el, geo[fa], mat);
+    holder(el, geo[fa], fa);
     const hand = new THREE.Group(); hand.position.copy(B(0.012, -sp.fa - 0.055 * sp.hand, 0)); el.add(hand);
     return [el, hand];
   };
@@ -171,9 +182,9 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   [body.elR, body.handR] = arm(body.armR, -1, 'uaF', 'faF');
   const leg = (g, side, th, sh) => {
     g.position.copy(B(0, -0.03, side * sp.hw));
-    holder(g, geo[th], mat);
+    holder(g, geo[th], th);
     const kn = new THREE.Group(); kn.position.copy(B(0, -sp.th, 0)); kn.rotation.x = 0.08; g.add(kn);
-    holder(kn, geo[sh], mat);
+    holder(kn, geo[sh], sh);
     return kn;
   };
   body.knL = leg(body.legL, 1, 'thN', 'shN');
@@ -186,32 +197,28 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   for (const slot of ['chest', 'legs', 'feet', 'shoulders', 'head']) {
     const id = gear?.[slot];
     if (!id) continue;
-    for (const [part, g] of Object.entries(gearGeo(id))) if (J[part]) holder(J[part], g, mat, part === 'head' ? 0.009 : 0.011);
+    for (const [part, g] of Object.entries(gearGeo(id))) if (J[part]) holder(J[part], g, id + '/' + part, part === 'head' ? 0.009 : 0.011);
   }
   if (bulk) { const w = Math.pow(bulk, 0.8); fit.scale.x *= w; fit.scale.z *= w; } // a mightier body is broader, not taller
 
   // eyes: a glow, or a pale eyeball with an iris (hidden for closed helms)
-  const old = body.eyes || [];
-  body.eyes = [0.042, -0.042].map((z, i) => {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 12, 10), sp.eyeGlow ? (old[i]?.material || new THREE.MeshBasicMaterial({ color: sp.eyes })) : new THREE.MeshToonMaterial({ color: 0xcfc6ac }));
-    if (sp.eyeGlow) e.material = new THREE.MeshBasicMaterial({ color: sp.eyes, fog: true });
-    e.position.copy(B(0.106, 0.124, z)); body.head.add(e);
-    if (sp.eyeGlow) e.add(glowSprite(sp.eyes, 0.09));
-    if (sp.eyes === 0x000000) e.visible = false;
-    return e;
-  });
+  // both in one mesh, with materials shared by every body (they are only ever swapped, never changed)
+  const e = new THREE.Mesh(eyePair(), eyeMat(sp.eyeGlow, sp.eyes));
+  body.head.add(e); body.eyes = [e];
+  if (sp.eyeGlow) for (const z of [0.042, -0.042]) { const s = glowSprite(sp.eyes, 0.09); s.position.copy(B(0.106, 0.124, z)); e.add(s); }
+  if (sp.eyes === 0x000000) e.visible = false;
   body.eyeGlow25 = !!sp.eyeGlow;
 
   // weapon in the right hand, a shield on the left forearm
   const wk = WEAPON_OF[gear?.weapon] ?? WEAPON[weapon] ?? opts.weapon;
   if (wk === 'bow') { // a bow in the left hand
     const w = new THREE.Group(); body.handL.add(w);
-    holder(w, weaponGeo('bow'), mat, 0.008);
+    holder(w, weaponGeo('bow'), 'w:bow', 0.008);
     body.bow = w; body.weapon25 = wk;
   } else if (wk && wk !== 'none') {
     const w = new THREE.Group(); body.handR.add(w);
     w.rotation.x = -0.35; // tip a little up from the forearm line
-    holder(w, weaponGeo(wk), mat, 0.008);
+    holder(w, weaponGeo(wk), 'w:' + wk, 0.008);
     body.weapon = w; body.weapon25 = wk;
   }
   // parts that move on their own (wings), on a pivot at their root
@@ -220,7 +227,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
     if (!geo[k] || !J[joint]) continue;
     if (k === 'hat' && gear?.head) continue; // a bought helmet replaces the class's hat or hood
     const p = new THREE.Group(); p.position.copy(B(...at)); J[joint].add(p);
-    holder(p, geo[k], mat, 0.006); pivots[k] = p;
+    holder(p, geo[k], k, 0.006); pivots[k] = p;
   }
   if (opts.wings) flapWings(body, [pivots.wingN, pivots.wingF].filter(Boolean), opts.wings);
   // candle flames and other lights on the torso
@@ -229,12 +236,20 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   }
   if (shield ?? opts.offhand === 'shield') {
     const s = new THREE.Group(); body.elL.add(s);
-    const h = holder(s, weaponGeo('shield'), mat, 0.009);
-    h.children[0].position.set(0.03, -sp.fa * 0.55, 0.085);
+    holder(s, weaponGeo('shield'), 'w:shield', 0.009, new THREE.Vector3(0.03, -sp.fa * 0.55, 0.085));
     body.shield = s;
   }
   body.dims = { ...body.dims, legLen: sp.hipY * FIT, torsoH: 0.55 };
+  // one mesh for the lot, added last so its joints are placed before it; its flash is this body's own
+  const f = new FusedBody(kind + tint + '|' + parts.map(p => p.id).join(','), parts, body.u25 = flashUniforms());
+  body.root.add(f); body.mats.push(f.material); body.fused = [f];
   return true;
+}
+
+const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) } });
+// a part of the body (with everything below it) is about to be cut off: it takes its share of the sculpt along
+export function release25(body, piece) {
+  for (const f of [...body.fused || []]) { const g = f.release(piece); if (g) body.fused.push(g); }
 }
 
 // Wings that lie folded down the back ('fold': a twitch while walking) or beat without rest ('fly').

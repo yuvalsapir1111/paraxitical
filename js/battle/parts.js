@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { R, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { propMesh } from '../sculpt/dress25.js';
+import { claimGlows, claimDisc } from '../engine/swarm.js';
 export const hasRelic = (run, k) => !!run.relics?.includes(k);
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -66,6 +67,8 @@ export class Actor {
     this.rendCount = 0;
     R.actors.add(body.root);
     R.actors.add(body.shadow);
+    claimGlows(body.root);
+    if (body.shadow.geometry.parameters?.radius) claimDisc(body.shadow, body.shadow.geometry.parameters.radius);
     this.sync();
   }
   get center() { return V(this.pos.x, this.pos.y + 1.05 * this.scale, this.pos.z); }

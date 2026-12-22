@@ -1,18 +1,21 @@
 // PARAXITICAL 2.5D — post-processing for the sculpted look: bloom on glows (eyes, fire, the worm's green),
 // then a grade that pulls the colours toward the painted art (less colour, teal shadows, contrast,
-// vignette, film grain). The grade runs after OutputPass, in display space.
+// vignette, film grain). The grade works in display space: it converts each colour it reads itself, which saves the
+// separate full-screen OutputPass that used to run before it.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export function makeComposer(renderer, scene, camera) {
   const comp = new EffectComposer(renderer);
   comp.addPass(new RenderPass(scene, camera));
-  comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.45, 0.88));
-  comp.addPass(new OutputPass());
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.45, 0.88);
+  // one invalid pixel (NaN) anywhere in the scene would be blurred over half the screen as black: keep it out of the bloom
+  bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader
+    .replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/, '$1 if (any(isnan(texel))) texel = vec4(0.0);');
+  comp.addPass(bloom);
   const grade = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uImpact: { value: 0 }, uHurt: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
@@ -20,11 +23,12 @@ export function makeComposer(renderer, scene, camera) {
     // uHurt (the body near death: colour drains and the edges darken red) were added in the December 22 polish
     fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uImpact; uniform float uHurt; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+      vec3 px(vec2 p){ return clamp(sRGBTransferOETF(vec4(texture2D(tDiffuse, p).rgb, 1.0)).rgb, 0.0, 1.0e4); } // linear light -> display
       void main(){
-        vec3 c = texture2D(tDiffuse, vUv).rgb;
+        vec3 c = px(vUv);
         if (uImpact > 0.001) {
           vec2 d = (vUv - 0.5) * uImpact * 0.014;
-          c.r = texture2D(tDiffuse, vUv + d).r; c.b = texture2D(tDiffuse, vUv - d).b;
+          c.r = px(vUv + d).r; c.b = px(vUv - d).b;
           c *= 1.0 + uImpact * 0.12;
         }
         float l = dot(c, vec3(0.3,0.59,0.11));

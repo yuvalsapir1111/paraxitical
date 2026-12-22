@@ -4,6 +4,8 @@ import { R, toon, inked, mulberry } from '../engine/render.js';
 import { grunge, stoneBlocks, cobbles, emblem, stainedGlass, wood, parchment, glow, lordEye } from '../engine/textures.js';
 import { ART } from '../art/art.js';
 import { GFX } from '../engine/gfx.js';
+import { mergeStatic, dropBatches, live } from './batch.js';
+import { claimGlows } from '../engine/swarm.js';
 
 const G = {};
 function geo() {
@@ -25,9 +27,11 @@ function geo() {
 export const SCENE = { kind: null, stations: [], eye: null, sky: null, lights: [] };
 
 const LANTERN_LIGHTS = { n: 0 };
+R.beforeRender = () => SCENE.hidden?.();
 
 export function clearWorld() {
   const W = R.world;
+  dropBatches(W); SCENE.hidden = null;
   while (W.children.length) W.remove(W.children[0]);
   for (const l of SCENE.lights) l.parent?.remove(l);
   SCENE.lights = []; LANTERN_LIGHTS.n = 0; SCENE.stations = []; SCENE.eye = null; SCENE.sky = null;
@@ -131,7 +135,7 @@ function paintedBackdrop(key, z = -60, w = 150, h = 84, y = 22) {
   m.position.set(0, y, z);
   m.renderOrder = -1;
   R.world.add(m);
-  return true;
+  return m;
 }
 
 // ---------- Reusable props ----------
@@ -154,7 +158,7 @@ function banner(x, y, z, w, h, color, kind, sway = true) {
   const mat = new THREE.MeshToonMaterial({ map: emblem(color, '#b89a52', true, kind), gradientMap: R.ramp, side: THREE.DoubleSide, alphaTest: 0.5 });
   const geo = new THREE.PlaneGeometry(w, h, 1, 8);
   geo.translate(0, -h / 2, 0);
-  const m = new THREE.Mesh(geo, mat);
+  const m = live(new THREE.Mesh(geo, mat));
   m.position.set(x, y, z);
   R.world.add(m);
   // rod
@@ -199,7 +203,7 @@ function candles(x, z, n, rng, base = 0) {
 }
 
 function lantern(x, y, z, green = true) {
-  const g = new THREE.Group();
+  const g = live(new THREE.Group()); // it swings
   const frame = toon(0x1a1a1a, { rimStr: 0.6 });
   const body = inked(G.box, frame, true, 0.02); body.scale.set(0.5, 0.7, 0.5); g.add(body);
   const top = inked(G.cone4, frame, true, 0.02); top.scale.set(0.5, 0.35, 0.5); top.position.y = 0.52; g.add(top);
@@ -393,7 +397,7 @@ function outdoor(world, rng) {
     const arm = inked(G.box, wm, true, 0.04); arm.scale.set(3, 0.35, 0.35); arm.position.set(x + 1.3, 6.8, -7); R.world.add(arm);
     if (style !== 'steppe') {
       const rope = new THREE.Mesh(G.box, toon(0x5a4a30)); rope.scale.set(0.05, 1.4, 0.05); rope.position.set(x + 2.4, 6, -7); R.world.add(rope);
-      const body = inked(G.box, toon(0x2a2a26), true, 0.04); body.scale.set(0.5, 1.5, 0.35); body.position.set(x + 2.4, 4.5, -7); R.world.add(body);
+      const body = live(inked(G.box, toon(0x2a2a26), true, 0.04)); body.scale.set(0.5, 1.5, 0.35); body.position.set(x + 2.4, 4.5, -7); R.world.add(body);
       const ph = rng() * 6; R.animated.push((t) => { body.rotation.z = Math.sin(t * 0.8 + ph) * 0.06; });
     } else {
       const skull = inked(G.sph, toon(0xc9c2b0), true, 0.03); skull.scale.setScalar(0.6); skull.position.set(x, 7.4, -7); R.world.add(skull);
@@ -454,12 +458,29 @@ export function buildArena(world) {
   const interior = ['spires', 'cathedral', 'tombs', 'abbey'].includes(world.style);
   if (interior) { atmosphere(p, 30, 120); cathedral(world, rng); }
   else { atmosphere(p, 40, 150); outdoor(world, rng); }
-  paintedBackdrop('bg_' + world.id, -21.5, 156, 52, 17); // painted art is 3:1
+  const back = paintedBackdrop('bg_' + world.id, -21.5, 156, 52, 17); // painted art is 3:1
   // arena edges: dark stone posts so thrown bodies have walls to splat on
   const em = stoneMat(p.stone, 0.6);
   for (const sx of [-19, 19]) {
     const post = inked(G.box, em, true, 0.05); post.scale.set(1.0, 9, 1.4); post.position.set(sx, 4.5, -3.2); R.world.add(post);
     const cap = inked(G.prism, em, true, 0.05); cap.scale.set(1.6, 1.8, 1.8); cap.position.set(sx, 9.9, -3.2); R.world.add(cap);
+  }
+  claimGlows(R.world);
+  // still pieces become a few big ones; with a painted backdrop, what stands behind it is only drawn when the view
+  // reaches past the painting's edge (a very tall window)
+  const { behind } = mergeStatic(R.world, { split: back ? -21.6 : -Infinity });
+  if (back) {
+    const things = [...behind, SCENE.sky, ...R.world.children.filter(o => o.isSprite && o.position.z < -21.6)].filter(Boolean), v = new THREE.Vector3();
+    SCENE.hidden = () => { // called before each frame: do the four corners of the view land on the painting?
+      const cam = R.camera; let in4 = true;
+      cam.updateMatrixWorld();
+      for (let i = 0; i < 4 && in4; i++) {
+        v.set(i & 1 ? 1 : -1, i & 2 ? 1 : -1, 0.5).unproject(cam).sub(cam.position);
+        const k = (-21.5 - cam.position.z) / v.z, x = cam.position.x + v.x * k, y = cam.position.y + v.y * k;
+        in4 = v.z < 0 && Math.abs(x) < 77.5 && y > -8.5 && y < 42.5;
+      }
+      for (const o of things) o.visible = !in4;
+    };
   }
 }
 
@@ -540,7 +561,7 @@ export function buildTown(world) {
   const crowdM = toon(0x16191a, { rimStr: 0.5 });
   const crowd = [];
   for (let i = 0; i < 14; i++) {
-    const c = new THREE.Group();
+    const c = live(new THREE.Group());
     const body = inked(G.cone, crowdM, true, 0.03); body.scale.set(0.9, 1.9, 0.7); body.position.y = 0.95; c.add(body);
     const head = inked(G.sph, crowdM, true, 0.03); head.scale.setScalar(0.42); head.position.y = 2.05; c.add(head);
     if (rng() < 0.4) { const hat = inked(G.cyl8, crowdM, true, 0.02); hat.scale.set(0.9, 0.08, 0.9); hat.position.y = 2.3; c.add(hat); }
@@ -627,6 +648,7 @@ export function buildTown(world) {
     if (rng() < 0.5) { const c = inked(G.box, wm, true, 0.04); c.scale.set(0.9, 0.9, 0.9); c.position.set(x + 1.1, 0.45, 5.8); c.rotation.y = rng(); R.world.add(c); }
   }
   dust(p.accent, 40);
+  mergeStatic(R.world); claimGlows(R.world);
   SCENE.stations = stations;
   return stations;
 }
@@ -647,6 +669,7 @@ export function buildVoid(palette) {
     s.scale.set(w, h, w); s.position.set(-90 + i * 6 + rng() * 3, h / 2, -40 - rng() * 30); R.world.add(s);
     const sp = inked(G.cone4, cm, true, 0.06); sp.scale.set(w * 0.9, w * 2.6, w * 0.9); sp.rotation.y = Math.PI / 4; sp.position.set(s.position.x, h + w * 1.3, s.position.z); R.world.add(sp);
   }
+  mergeStatic(R.world);
   dust(palette.accent, 60);
 }
 
@@ -887,6 +910,7 @@ export function buildTown3D(world) {
   }
   R.animated.push((t, dt) => { for (const P of Object.values(places)) { const k = P.hot ? 1 : 0; P.on += (k - P.on) * Math.min(1, dt * 8); P.glow.material.opacity = P.on * 0.4; } });
   SCENE.places = places;
+  mergeStatic(W); claimGlows(W);
   return places;
 }
 // where each place of the 3D hamlet falls on screen, as % of the window: { id: { l, t, w, h, lx, ly } }

@@ -47,20 +47,19 @@ export function unpack(buf) {
     const n = h.n;
     const qp = new Int16Array(buf, base + h.p, n * 3), qn = new Int8Array(buf, base + h.nr, n * 3);
     const qc = new Uint8Array(buf, base + h.c, n * 3), qa = new Uint8Array(buf, base + h.a, n);
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), pat = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      for (let k = 0; k < 3; k++) {
-        pos[i * 3 + k] = h.min[k] + ((qp[i * 3 + k] + 32768) / 65535) * h.span[k];
-        nor[i * 3 + k] = qn[i * 3 + k] / 127;
-        col[i * 3 + k] = qc[i * 3 + k] / 255;
-      }
-      pat[i] = qa[i];
+    // positions become floats; normals, colours and patterns stay bytes, which the graphics card reads as they are
+    const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4);
+    const [mx, my, mz] = h.min, kx = h.span[0] / 65535, ky = h.span[1] / 65535, kz = h.span[2] / 65535;
+    for (let i = 0, a = 0, b = 0; i < n; i++, a += 3, b += 4) {
+      pos[a] = mx + (qp[a] + 32768) * kx; pos[a + 1] = my + (qp[a + 1] + 32768) * ky; pos[a + 2] = mz + (qp[a + 2] + 32768) * kz;
+      nor[b] = qn[a]; nor[b + 1] = qn[a + 1]; nor[b + 2] = qn[a + 2];
+      col[b] = qc[a]; col[b + 1] = qc[a + 1]; col[b + 2] = qc[a + 2]; col[b + 3] = 255;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setAttribute('aPat', new THREE.BufferAttribute(pat, 1));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+    g.setAttribute('aPat', new THREE.BufferAttribute(new Uint8Array(qa), 1));
     g.setIndex(new THREE.BufferAttribute(h.wide ? new Uint32Array(buf.slice(base + h.i, base + h.i + h.ni * 4)) : new Uint16Array(buf, base + h.i, h.ni), 1));
     g.computeBoundingSphere();
     parts[name] = g;

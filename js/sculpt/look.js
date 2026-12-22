@@ -1,6 +1,7 @@
 // PARAXITICAL 2.5D prototype — the look: cel ramp, painted surface patterns, grime, ink hatching in shadow,
 // cold rim light, metal glints and inverted-hull ink outlines.
 import * as THREE from 'three';
+import { BONES_GLSL } from './fuse.js';
 
 let RAMP = null;
 function ramp() {
@@ -22,15 +23,22 @@ float fb(vec3 x){ return vn(x)*0.55+vn(x*2.3)*0.3+vn(x*5.1)*0.15; }
 export const U = { uRim: { value: new THREE.Color(0x8fd0a8) }, uRimStr: { value: 0.22 }, uHatch: { value: 1 } };
 
 // One material for every sculpted part: vertex colours carry the paint, aPat the surface pattern.
+// opts.bones: the joint matrices of a fused body (js/sculpt/fuse.js), whose vertices are placed by their joint;
+// opts.u: flash and glow uniforms to share with another material
 export function sculptMat(opts = {}) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp() });
   if (opts.emissive) { m.emissive = new THREE.Color(opts.emissive); m.emissiveIntensity = opts.emissiveIntensity ?? 1; }
-  m.userData.u = { uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) } };
+  m.userData.u = opts.u || { uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, m.userData.u);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aPat; varying float vPat; varying vec3 vObj; varying vec3 vObjN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPat = aPat; vObj = position; vObjN = normal;');
+    if (opts.bones) {
+      sh.uniforms.uB = opts.bones;
+      sh.vertexShader = sh.vertexShader.replace('attribute float aPat;', BONES_GLSL).replace('vPat = aPat;', 'transformed = boneP(position); vPat = aFx.x;')
+        .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = boneN(normal);');
+    }
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform vec3 uRim; uniform float uRimStr; uniform float uHatch; uniform float uFlash; uniform vec3 uFlashColor; uniform float uGlow; uniform vec3 uGlowColor;
@@ -90,13 +98,15 @@ float patMask = 0.0;
   gl_FragColor.rgb *= 1.0 - uHatch * hatch * 0.45 * (1.0 - smoothstep(0.3, 0.42, shade));
   gl_FragColor.rgb += uGlowColor * uGlow * (0.35 + rimF * 1.6);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uFlashColor, uFlash);
+  if (any(isnan(gl_FragColor.rgb))) gl_FragColor.rgb = vec3(0.02, 0.03, 0.025); // a sliver with no normal: bloom would smear one bad pixel into a black screen
 }`);
   };
-  m.customProgramCacheKey = () => 'hb25-sculpt' + (opts.emissive ? 'e' : '');
+  m.customProgramCacheKey = () => 'hb25-sculpt' + (opts.emissive ? 'e' : '') + (opts.bones ? 'f' : '');
   return m;
 }
 
 // ---------- outline ----------
+export const INK = new THREE.Color(0x050806); // the outline colour every body shares
 const OUT = new Map();
 export function outlineMat(thick = 0.012, color = 0x050806) {
   const key = thick + ':' + color;

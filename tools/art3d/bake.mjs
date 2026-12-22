@@ -13,9 +13,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 // the game imports 'three' through the page's import map: point Node at this folder's copy instead
 const threeURL = pathToFileURL(path.join(here, 'node_modules/three/build/three.module.js')).href;
+const addonsURL = pathToFileURL(path.join(here, 'node_modules/three/examples/jsm/')).href;
 register('data:text/javascript,' + encodeURIComponent(`
   export async function resolve(spec, ctx, next) {
     if (spec === 'three') return { url: ${JSON.stringify(threeURL)}, shortCircuit: true };
+    if (spec.startsWith('three/addons/')) return { url: ${JSON.stringify(addonsURL)} + spec.slice(13), shortCircuit: true };
     return next(spec, ctx);
   }`));
 

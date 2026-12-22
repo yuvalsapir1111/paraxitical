@@ -8,7 +8,7 @@ import { dressBody, PUPPET } from '../art/puppet.js';
 import { dressBug, BUG_TINT } from './bugs.js';
 import { dressPuppetGear } from '../art/gearlook.js';
 import { dressHostFrames, animateFrames } from '../art/hostart.js';
-import { dress25, has25, stump25, hostKind } from '../sculpt/dress25.js';
+import { dress25, has25, stump25, release25, hostKind } from '../sculpt/dress25.js';
 
 const G = {};
 function geos() {
@@ -338,6 +338,7 @@ export class Body {
       // cap on the part
       part.add(mesh(G.stump, G.meat, 0.18, 1, 0.18, 0, 0, 0, false));
     }
+    if (this.fused) release25(this, part);
     const wp = new THREE.Vector3(); part.getWorldPosition(wp);
     const v = vel.clone().add(new THREE.Vector3((Math.random() - 0.5) * 3, Math.random() * 3, (Math.random() - 0.5) * 2));
     addGib(part, v, new THREE.Vector3((Math.random() - 0.5) * spin, (Math.random() - 0.5) * spin, (Math.random() - 0.5) * spin), name === 'torso' ? 0.35 * this.scale : 0.18 * this.scale, 2.0);
@@ -639,7 +640,8 @@ export function makeBossBody(id, world) {
   b.boss = true;
   if (has25(id)) { // the sculpt carries its own props: hide everything the build added but the parasite
     const keep = new Set(); b.wormTail?.traverse(o => keep.add(o));
-    b.inner.traverse(o => { if (o.isMesh && !keep.has(o)) o.visible = false; });
+    const old = []; b.inner.traverse(o => { if (o.isMesh && !keep.has(o)) old.push(o); });
+    for (const o of old) o.removeFromParent();
     dress25(b, id, { boss: true });
   } else dressBody(b, id);
   return b;
