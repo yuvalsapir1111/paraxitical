@@ -67,11 +67,20 @@ export class UILessons {
   lessonCard(n, of, title, line, done) {
     SFX.lord();
     const pips = Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
-    this.over.innerHTML = `<div class="lord your-turn lesson-card" data-act="lcNext"><div class="yt-k">Tutorial ${n} / ${of}</div><div class="lc-pips">${pips}</div><div class="yt-t">${esc(title)}</div><div class="yt-s">${esc(line)}</div><div class="lord-hint">${TAP}</div></div>`;
+    this.over.innerHTML = `<div class="lord your-turn lesson-card" data-act="lcNext"><div class="yt-k">Tutorial ${n} / ${of}</div><div class="lc-pips">${pips}</div><div class="yt-t">${esc(title)}</div>${line ? `<div class="yt-s">${esc(line)}</div>` : ''}<div class="lord-hint">${TAP}</div></div>`;
     let gone = false;
     const go = () => { if (gone) return; gone = true; clearTimeout(this.autoT); this.over.innerHTML = ''; done && done(); };
     clearTimeout(this.autoT); this.autoT = setTimeout(go, 3200);
     this.act('lcNext', go);
+  }
+  // the story before the first tutorial fight: two lines, a click skips it (December 20 playtest, Nitzan)
+  storyIntro(done) {
+    SFX.lord();
+    this.over.innerHTML = `<div class="lord your-turn story-intro" data-act="siNext"><div class="lord-eye small">${eyeSVG(1)}</div><div class="si-l">You are a worm that rides bodies for the Lord.</div><div class="si-l">Kill his 3 enemies, or your green fire goes out.</div><div class="lord-hint">click to skip</div></div>`;
+    let gone = false;
+    const go = () => { if (gone) return; gone = true; clearTimeout(this.autoT); this.over.innerHTML = ''; done && done(); };
+    clearTimeout(this.autoT); this.autoT = setTimeout(go, 6000);
+    this.act('siNext', go);
   }
   yourTurn(done) {
     SFX.lord();
