@@ -21,12 +21,15 @@ register('data:text/javascript,' + encodeURIComponent(`
     return next(spec, ctx);
   }`));
 
-const { KIND, WEAPON_KINDS, PROP_KINDS, sculptParts, sculptWeaponGeo, sculptGear, sculptProp } = await import(pathToFileURL(path.join(root, 'js/sculpt/dress25.js')).href);
-const { pack } = await import(pathToFileURL(path.join(root, 'js/sculpt/pack.js')).href);
+const { KIND, WEAPON_KINDS, PROP_KINDS, sculptParts, sculptWeaponGeo, sculptGear, sculptProp, sculptCaps } = await import(pathToFileURL(path.join(root, 'js/sculpt/dress25.js')).href);
+const { pack: packWith, quantise } = await import(pathToFileURL(path.join(root, 'js/sculpt/pack.js')).href);
 
 const THREE = await import(threeURL);
 const { MeshoptSimplifier: MS } = await import('meshoptimizer');
 await MS.ready;
+const { MeshoptEncoder } = await import('meshoptimizer');
+await MeshoptEncoder.ready;
+const pack = (geo, meta = {}) => packWith(Object.fromEntries(Object.entries(geo).map(([k, g]) => [k, quantise(g)])), meta, MeshoptEncoder);
 // Simplify a sculpted part with meshoptimizer: flat stretches lose most vertices, colour and pattern edges stay.
 // err is relative to the part's size; ratio is the most triangles to keep.
 function simplify(g, ratio = 0.3, err = 0.0035) {
@@ -63,6 +66,8 @@ const save = (file, buf, entry) => {
   console.log(`${file}: ${(z.byteLength / 1024).toFixed(0)} KB (${(buf.byteLength / 1024).toFixed(0)} KB unzipped)`);
 };
 
+const BOSS_KINDS = ['bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite'];
+const late = (k) => k.startsWith('host_') || BOSS_KINDS.includes(k);
 for (const kind of Object.keys(KIND)) {
   if (want.length && !want.includes(kind)) continue;
   const t = Date.now();
@@ -70,7 +75,7 @@ for (const kind of Object.keys(KIND)) {
   const v0 = Object.values(geo).reduce((n, g) => n + g.attributes.position.count, 0);
   slim(geo);
   const verts = `${v0} -> ` + Object.values(geo).reduce((n, g) => n + g.attributes.position.count, 0);
-  save(`${kind}.bin`, pack(geo, { sp, opts }), { file: `${kind}.bin`, kind, ...(kind.startsWith('host_') ? { lazy: true } : {}) }); // class bodies load after the rest
+  save(`${kind}.bin`, pack(geo, { sp, opts }), { file: `${kind}.bin`, kind, ...(late(kind) ? { lazy: true } : {}) }); // class bodies, then bosses, load after the rest
   console.log(`  ${kind}: ${verts} vertices, ${((Date.now() - t) / 1000).toFixed(1)} s`);
 }
 if (!want.length || want.includes('gear')) {
@@ -88,6 +93,7 @@ if (!want.length || want.includes('weapons')) {
 if (!want.length || want.includes('props')) {
   const geo = {};
   for (const k of PROP_KINDS) geo[k] = sculptProp(k);
+  Object.assign(geo, sculptCaps()); // and the stumps left by cut limbs
   slim(geo);
   save('props.bin', pack(geo), { file: 'props.bin', kind: 'props' });
 }

@@ -138,12 +138,12 @@ export function stainedGlass(seed = 1, colors = ['#a12a2a', '#3f8a5a', '#2c5a6a'
   g.beginPath(); g.moveTo(8, 256); g.lineTo(8, 70); g.quadraticCurveTo(8, 8, 64, 4); g.quadraticCurveTo(120, 8, 120, 70); g.lineTo(120, 256); g.closePath(); g.clip();
   // voronoi-ish panes
   const pts = []; for (let i = 0; i < 26; i++) pts.push([r() * 128, r() * 256, colors[Math.floor(r() * colors.length)]]);
-  const img = g.createImageData(128, 256);
+  const img = g.createImageData(128, 256), cols = pts.map(p => new THREE.Color(p[2])), px = Float64Array.from(pts, p => p[0]), py = Float64Array.from(pts, p => p[1]);
   for (let y = 0; y < 256; y++) for (let x = 0; x < 128; x++) {
     let best = 1e9, best2 = 1e9, bi = 0;
-    for (let i = 0; i < pts.length; i++) { const d = (pts[i][0] - x) ** 2 + (pts[i][1] - y) ** 2; if (d < best) { best2 = best; best = d; bi = i; } else if (d < best2) best2 = d; }
+    for (let i = 0; i < pts.length; i++) { const dx = px[i] - x, dy = py[i] - y, d = dx * dx + dy * dy; if (d < best) { best2 = best; best = d; bi = i; } else if (d < best2) best2 = d; }
     const edge = Math.sqrt(best2) - Math.sqrt(best) < 2.2;
-    const col = new THREE.Color(pts[bi][2]);
+    const col = cols[bi];
     const k = edge ? 0.05 : 0.75 + ((x * 7 + y * 3) % 11) / 40;
     const o = (y * 128 + x) * 4;
     img.data[o] = col.r * 255 * k; img.data[o + 1] = col.g * 255 * k; img.data[o + 2] = col.b * 255 * k; img.data[o + 3] = 255;

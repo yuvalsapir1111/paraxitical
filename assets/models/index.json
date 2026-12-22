@@ -10,7 +10,8 @@
   },
   {
    "file": "bellAbbot.bin",
-   "kind": "bellAbbot"
+   "kind": "bellAbbot",
+   "lazy": true
   },
   {
    "file": "brute.bin",
@@ -18,7 +19,8 @@
   },
   {
    "file": "choirColossus.bin",
-   "kind": "choirColossus"
+   "kind": "choirColossus",
+   "lazy": true
   },
   {
    "file": "gear.bin",
@@ -100,7 +102,8 @@
   },
   {
    "file": "motherHooks.bin",
-   "kind": "motherHooks"
+   "kind": "motherHooks",
+   "lazy": true
   },
   {
    "file": "props.bin",
@@ -108,7 +111,8 @@
   },
   {
    "file": "rivalParasite.bin",
-   "kind": "rivalParasite"
+   "kind": "rivalParasite",
+   "lazy": true
   },
   {
    "file": "wasp.bin",
@@ -124,33 +128,33 @@
   }
  ],
  "v": {
-  "host.bin": "c576d47267",
-  "grunt.bin": "450403bd30",
-  "knight.bin": "98be1a53b0",
-  "ghoul.bin": "bdeeddb8c3",
-  "brute.bin": "807b069112",
-  "bellAbbot.bin": "7bb7ca5e13",
-  "weapons.bin": "c96b7cd581",
-  "gear.bin": "824407086e",
-  "archer.bin": "88ddda5709",
-  "zealot.bin": "d3a4472c21",
-  "locust.bin": "4e7b17f6a4",
-  "mantis.bin": "4a4c8b2ac1",
-  "wasp.bin": "5827a8f907",
-  "beetle.bin": "51315851ce",
-  "motherHooks.bin": "c3e49ec5b3",
-  "choirColossus.bin": "bfd5636159",
-  "rivalParasite.bin": "e324e19027",
-  "props.bin": "5c38092f14",
-  "host_butcher.bin": "78129f6048",
-  "host_gravedigger.bin": "437e2de32f",
-  "host_guard.bin": "356b40c827",
-  "host_hunter.bin": "7e84c1435a",
-  "host_monk.bin": "54de6e7d4e",
-  "host_pilgrim.bin": "20bfad820e",
-  "host_ringer.bin": "4dc525039c",
-  "host_squire.bin": "3a8728ab29",
-  "host_widow.bin": "75cc62d76d",
-  "host_witch.bin": "8d28bc5b40"
+  "host.bin": "1c6a7f1130",
+  "grunt.bin": "1eefafb797",
+  "knight.bin": "42b3bbb72a",
+  "ghoul.bin": "bbfa06dd52",
+  "brute.bin": "5f1224b288",
+  "bellAbbot.bin": "609e7c5e70",
+  "weapons.bin": "ccb7b110a9",
+  "gear.bin": "a69d6a9228",
+  "archer.bin": "de8dc34724",
+  "zealot.bin": "68fe7c44f2",
+  "locust.bin": "9b5c206019",
+  "mantis.bin": "649a6a726d",
+  "wasp.bin": "97481e7697",
+  "beetle.bin": "2de45cb3ee",
+  "motherHooks.bin": "1d0bf2d91f",
+  "choirColossus.bin": "cca131d3ed",
+  "rivalParasite.bin": "c11d30f432",
+  "props.bin": "9b59526b8e",
+  "host_butcher.bin": "1f30f5e369",
+  "host_gravedigger.bin": "1b9c754e5c",
+  "host_guard.bin": "4dbcf8c9f5",
+  "host_hunter.bin": "65120d833a",
+  "host_monk.bin": "e642b01ecb",
+  "host_pilgrim.bin": "02ce4e7365",
+  "host_ringer.bin": "6f2ce9e839",
+  "host_squire.bin": "2d9545aa8d",
+  "host_widow.bin": "2afd2abb4e",
+  "host_witch.bin": "0626452b7d"
  }
 }

@@ -11,7 +11,8 @@ export class UITrail {
   trailFizzle() { const t = this.trails[this.trails.length - 1]; if (t) { t.grey = true; t.t = 0; } SFX.fizzle(); }
   drawTrails(dt) {
     const c = this.tctx, d = devicePixelRatio;
-    c.clearRect(0, 0, this.trailCanvas.width, this.trailCanvas.height);
+    // a canvas nobody draws on is left alone: clearing it made the browser upload a whole screen of nothing each frame
+    if (this.trailDirty) { c.clearRect(0, 0, this.trailCanvas.width, this.trailCanvas.height); this.trailDirty = false; }
     const drawPts = (pts, alpha, grey = false) => {
       if (pts.length < 2) return;
       c.lineCap = 'round'; c.lineJoin = 'round';
@@ -27,6 +28,7 @@ export class UITrail {
       }
       c.setLineDash([]);
     };
+    if (this.liveStroke || this.trails.length) this.trailDirty = true;
     if (this.liveStroke) drawPts(this.liveStroke, 1);
     this.drawWorm(dt);
     for (let i = this.trails.length - 1; i >= 0; i--) {
@@ -50,6 +52,7 @@ export class UITrail {
       if (d > gap) { s.x = a.x + dx / d * gap; s.y = a.y + dy / d * gap; }
       s.x += Math.sin(W.t * 9 + i * 0.9) * 0.35; s.y += Math.cos(W.t * 7 + i * 0.7) * 0.25; // wriggle
     }
+    this.trailDirty = true;
     const c = this.tctx, k = devicePixelRatio, down = P.down;
     c.save(); c.globalCompositeOperation = 'lighter';
     // drawing a gift: the worm gathers light as the stroke grows

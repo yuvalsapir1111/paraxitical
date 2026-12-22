@@ -41,7 +41,7 @@ class Swarm extends THREE.Mesh {
     const g = new THREE.InstancedBufferGeometry();
     g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv);
     super(g, mat);
-    this.attrs = attrs; this.cap = 0; this.list = [];
+    this.isSwarm = true; this.attrs = attrs; this.cap = 0; this.list = []; this.turn = 1;
     this.frustumCulled = false; this.matrixAutoUpdate = false; this.raycast = () => {};
     this.grow(64);
   }
@@ -56,12 +56,12 @@ class Swarm extends THREE.Mesh {
     if (n > this.cap) this.grow(Math.ceil(n / 64) * 64 + 64);
     let k = 0;
     for (let i = 0; i < n; i++) if (shown(L[i])) this.write(L[i], k++);
-    L.length = 0;
+    L.length = 0; this.turn++;
     this.visible = k > 0; this.geometry.instanceCount = k;
     if (k) for (const [name, w] of this.attrs) { const a = this[name]; a.clearUpdateRanges(); a.addUpdateRange(0, k * w); a.needsUpdate = true; }
   }
 }
-const shown = (o) => { if (o.material.opacity <= 0) return false; for (; o; o = o.parent) if (!o.visible) return false; return true; };
+const shown = (o) => { if (o.material.opacity <= 0) return false; for (; o; o = o.parent) { if (!o.visible) return false; if (o.isScene) return true; } return false; };
 
 class Glows extends Swarm {
   constructor(m) {
@@ -96,7 +96,7 @@ function claim(o, s) {
   if (o.userData.swarm) return;
   o.userData.swarm = s;
   o.layers.disableAll(); // no camera draws it on its own any more
-  o.updateMatrixWorld = function (force) { Object.getPrototypeOf(o).updateMatrixWorld.call(this, force); this.userData.swarm.list.push(this); };
+  o.updateMatrixWorld = function (force) { Object.getPrototypeOf(o).updateMatrixWorld.call(this, force); const s = this.userData.swarm; if (this.userData.told !== s.turn) { this.userData.told = s.turn; s.list.push(this); } }; // once a frame, however often it is placed
 }
 // additive, depth-tested glows in the main scene (not in a portrait's or the shop's own little scene)
 export function claimGlows(root) {

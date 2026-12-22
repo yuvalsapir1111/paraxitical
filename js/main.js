@@ -21,6 +21,7 @@ import { Teacher, log } from './tutorial/teach.js';
 import { updateRescue } from './tutorial/rescue.js';
 import { MenuFight } from './battle/menufight.js';
 import { GFX } from './engine/gfx.js';
+import { warmShaders, readyScene } from './engine/warm.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
 import { AppFirstFight, LESSONS } from './tutorial/firstfight.js';
@@ -241,6 +242,10 @@ class App {
   embark(mission, contract = null) {
     if (!LOOK25 && !PUPPET.ready) return this.whenArt(() => this.embark(mission, contract));
     if (!BAKED.ready) { this.ui.loading(true, 'Shaping the flesh'); BAKED.promise.then(() => { this.ui.loading(false); this.embark(mission, contract); }); return; } // the baked 3D models
+    if (LOOK25 && mission.boss && !BAKED.lazyReady && BAKED.lazy && !this._bossWait) { // the great ones load last: a boss fight waits for them
+      this._bossWait = true; this.ui.loading(true, 'Shaping the flesh');
+      BAKED.lazy.then(() => { this.ui.loading(false); this.embark(mission, contract); this._bossWait = false; }); return;
+    }
     const g = this.game;
     const lesson = g.run.tutorial && !g.meta.skipLessons ? mission.lesson || 0 : 0; // one of the three tutorial fights (firstfight.js)
     if (typeof contract === 'number' || (contract && contract.stake > g.run.le)) contract = null;
@@ -261,6 +266,7 @@ class App {
     this.ui.battleHUD(this.battle);
     this.setMusic(mission.boss ? 'boss' : 'battle');
     this.teach.battleStart();
+    if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
     if (lesson) this.startFirstFight(lesson);
   }
@@ -319,9 +325,7 @@ class App {
   // ---------- the Tower ----------
   startTower() { this.towerEmbark(this.game.startTower()); }
   towerEmbark(m) {
-    this.embark(m, 0);
-    const b = this.battle, t = this.game.run.tower;
-    b.host.hp = Math.max(1, Math.round(b.host.hpMax * t.hpFrac));
+    this.embark(m, 0); // which carries the body's wounds from floor to floor
   }
   finishTower(b) {
     const g = this.game, hostName = g.host.name;
@@ -440,6 +444,7 @@ async function boot() {
   app.bindInput();
   if (DEV_BUILD) initDev(app);
   app.title();
+  if (LOOK25) await readyScene().catch(console.warn);
   let last = performance.now();
   const loop = (now) => {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw);
@@ -449,6 +454,7 @@ async function boot() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
+  setTimeout(() => warmShaders().catch(console.warn), 400); // the shaders for the hamlet and every arena, behind the title
   const bootEl = document.getElementById('boot');
   bootEl.classList.add('gone');
   setTimeout(() => bootEl.remove(), 1200);

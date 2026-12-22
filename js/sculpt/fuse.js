@@ -18,7 +18,7 @@ vec3 boneN(vec3 n){ int b = int(aFx.y + 0.5) * 3; vec3 r0 = uB[b].xyz, r1 = uB[b
   return normalize(vec3(dot(cross(r1, r2), n), dot(cross(r2, r0), n), dot(cross(r0, r1), n)) + vec3(1e-20)); }
 `;
 
-function depthMat(uB) {
+export function depthMat(uB) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uB = uB;
@@ -38,7 +38,7 @@ const INK_FS = `#include <fog_pars_fragment>
 uniform vec3 uC; void main(){ gl_FragColor = vec4(uC,1.0);
 #include <fog_fragment>
 }`;
-function inkMat(uB) {
+export function inkMat(uB) {
   const u = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); u.uC = { value: INK }; u.uB = uB;
   return new THREE.ShaderMaterial({ uniforms: u, vertexShader: INK_VS, fragmentShader: INK_FS, side: THREE.BackSide, fog: true });
 }

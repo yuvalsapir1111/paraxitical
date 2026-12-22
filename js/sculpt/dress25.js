@@ -6,7 +6,7 @@
 // Body's left (armL, legL), its far side the right (armR, the weapon arm).
 // The game's look since the 3D update; ?look=classic turns it off (js/sculpt/flag.js).
 import * as THREE from 'three';
-import { defOf, anatomy, sculptWeapon, stumpCap, glowSprite, PROP_SCULPTS } from './models.js';
+import { defOf, anatomy, sculptWeapon, stumpCap, addCap, capGeo, glowSprite, PROP_SCULPTS } from './models.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { partMesh } from './look.js';
 import { FusedBody } from './fuse.js';
@@ -74,21 +74,26 @@ export function loadBaked(base = 'assets/models/') {
       const idx = await (await fetch(base + 'index.json', { cache: 'no-cache' })).json();
       const one = async ({ file, kind, weapons }) => {
         const res = await fetch(base + file + '?v=' + idx.v[file]); // gzip inside, unzipped here (servers may not)
-        const { meta, parts } = unpack(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+        const { meta, parts } = await unpack(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
         if (weapons) for (const [k, g] of Object.entries(parts)) WCACHE.set(k, g);
         else if (kind === 'gear') for (const [k, g] of Object.entries(parts)) GCACHE.set(k, g);
-        else if (kind === 'props') for (const [k, g] of Object.entries(parts)) PCACHE.set(k, g);
+        else if (kind === 'props') for (const [k, g] of Object.entries(parts)) k.startsWith('cap:') ? addCap(k.slice(4), g) : PCACHE.set(k, g);
         else CACHE.set(kind, { sp: meta.sp, opts: meta.opts, geo: parts });
       };
       await Promise.all(idx.models.filter(m => !m.lazy).map(one));
-      // the class bodies: one at a time in the background
-      BAKED.lazy = (async () => { for (const m of idx.models.filter(m => m.lazy)) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } })();
+      // the class bodies, then the bosses, three at a time in the background; a boss fight waits for them (App.embark)
+      BAKED.lazy = (async () => {
+        const Q = idx.models.filter(m => m.lazy).sort((a, b) => b.kind.startsWith('host_') - a.kind.startsWith('host_'));
+        const worker = async () => { for (let m; (m = Q.shift());) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } };
+        await Promise.all([worker(), worker(), worker()]);
+        BAKED.lazyReady = true;
+      })();
     } catch (e) { console.warn('2.5D: no baked models, sculpting live', e); }
     BAKED.ready = true;
   })();
   return BAKED.promise;
 }
-if (LOOK25) loadBaked();
+if (LOOK25 && typeof document !== 'undefined') loadBaked(); // not in the bake tool
 
 // the body kind for a host: its class's own body once that is loaded, else the base host
 export function hostKind(host) {
@@ -269,11 +274,17 @@ function flapWings(body, wings, how) {
   };
 }
 
+const capRadius = (sp, name) => 1.1 * (name.startsWith('arm') ? sp.arm[0] : name.startsWith('leg') ? sp.leg[0] : name === 'head' ? sp.neck * 1.3 : sp.belly[0]);
+// every cap any body can need: { 'cap:0.055': geometry }
+export function sculptCaps() {
+  const out = {};
+  for (const id of Object.values(KIND)) { const sp = defOf(id).spec; for (const n of ['arm', 'leg', 'head', 'torso']) { const r = capRadius(sp, n); out['cap:' + r.toFixed(3)] = capGeo(r); } }
+  return out;
+}
 // A meat-and-bone cap for a cut: on the body (facing the lost part) or on the part (facing the body).
 export function stump25(body, name, onPart) {
   const sp = body.sp25;
-  const r = name.startsWith('arm') ? sp.arm[0] : name.startsWith('leg') ? sp.leg[0] : name === 'head' ? sp.neck * 1.3 : sp.belly[0];
-  const cap = stumpCap(r * 1.1);
+  const cap = stumpCap(capRadius(sp, name));
   const up = name === 'head' || name === 'torso'; // these parts leave upward
   cap.rotation.x = (up ? onPart : !onPart) ? Math.PI : 0;
   return cap;

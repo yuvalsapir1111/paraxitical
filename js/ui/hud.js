@@ -49,10 +49,13 @@ export class UIHud {
     if (!H) return;
     const h = b.host, g = this.game;
     const hp = Math.max(0, h.hp);
-    H.hp.textContent = `${Math.ceil(hp)} / ${h.hpMax}`;
-    H.hpb.style.width = `calc(${hp / h.hpMax * 100}% - 2px)`;
-    H.lag.style.width = `calc(${hp / h.hpMax * 100}% - 2px)`;
-    H.le.textContent = Math.round(g.run.le);
+    // written only when they change: a write makes the browser lay the page out again, every frame
+    if (H.lastHp !== hp || H.lastMax !== h.hpMax) {
+      H.lastHp = hp; H.lastMax = h.hpMax;
+      H.hp.textContent = `${Math.ceil(hp)} / ${h.hpMax}`;
+      H.hpb.style.width = H.lag.style.width = `calc(${hp / h.hpMax * 100}% - 2px)`;
+    }
+    const le = Math.round(g.run.le); if (H.lastLe !== le) H.le.textContent = H.lastLe = le;
     const d = g.decree, step = d.steps[Math.min(g.run.decreeStep, d.steps.length - 1)];
     const frac = Math.min(1, g.run.sat / step.sat);
     if (this._lastFrac !== frac) {

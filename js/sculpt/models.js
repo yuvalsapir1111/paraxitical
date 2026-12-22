@@ -296,9 +296,10 @@ export class Rig {
 }
 
 const CAPS = new Map();
-function stumpCap(r) {
+export const addCap = (key, geo) => CAPS.set(key, geo); // baked ones (props.bin)
+export function capGeo(r) {
   const key = r.toFixed(3);
-  if (!CAPS.has(key)) {
+  if (!CAPS.has(key)) { // sculpting one takes 15 to 40 ms, which froze the fight at the first cut limb: bake.mjs makes them all
     const S = new Sculpt()
       .add({ t: 'ell', at: [0, -0.01, 0], r: [r * 1.05, r * 0.45, r * 1.05], c: C.meat, pat: 'skin', k: 0.01, rough: [r * 0.12, 1 / r * 1.5] })
       .add({ t: 'cyl', at: [0.0, 0.005, 0.0], r: r * 0.3, h: r * 0.32, e: r * 0.12, c: C.bone, pat: 'none', k: 0.005 })
@@ -306,7 +307,9 @@ function stumpCap(r) {
       .paint({ t: 'cyl', at: [0.0, 0.005, 0.0], r: r * 0.31, h: r * 0.4, c: C.bone, pat: 'none' });
     CAPS.set(key, S.mesh(Math.max(0.004, r / 10)));
   }
-  return partMesh(CAPS.get(key), { thick: 0.007 });
+  return CAPS.get(key);
+}
+function stumpCap(r) { return partMesh(capGeo(r), { thick: 0.007 });
 }
 
 let GLOW_TEX = null;

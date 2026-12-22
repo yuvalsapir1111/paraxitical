@@ -20,11 +20,11 @@ export function initFX() {
   FX.blood.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   FX.blood.frustumCulled = false;
   FX.bloodData = new Float32Array(MAX_BLOOD * 8); // x y z vx vy vz life size
-  for (let i = 0; i < MAX_BLOOD; i++) { FX.bloodData[i * 8 + 6] = 0; hide(FX.blood, i); }
+  FX.blood.count = 0; FX.blood.visible = false; // only the drops in the air are drawn (updateBlood)
   R.fx.add(FX.blood);
 
   // ground blood: 16 splat shapes (Kenney Splat Pack, CC0), one instanced mesh per shape, tinted per stain
-  FX.splatTex = new THREE.TextureLoader().load('assets/vfx/kenney-splats.png');
+  FX.splatTex = new THREE.TextureLoader().load('assets/vfx/kenney-splats.webp');
   FX.splatTex.colorSpace = THREE.SRGBColorSpace;
   const dm = new THREE.MeshBasicMaterial({ map: FX.splatTex, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, transparent: true, depthWrite: false, opacity: 0.94 });
   FX.decalGeos = []; FX.decalMeshes = [];
@@ -35,22 +35,21 @@ export function initFX() {
     for (let j = 0; j < uv.count; j++) uv.setXY(j, ((k % 4) + uv.getX(j)) / 4, (3 - Math.floor(k / 4) + uv.getY(j)) / 4);
     FX.decalGeos.push(g);
     const im = new THREE.InstancedMesh(g, dm, per);
-    im.frustumCulled = false; im.userData.next = 0;
-    for (let i = 0; i < per; i++) { hide(im, i); im.setColorAt(i, FX.bloodColor); }
+    im.frustumCulled = false; im.userData.next = 0; im.userData.cap = per;
+    im.setColorAt(0, FX.bloodColor); im.count = 0; im.visible = false; // counts the stains on the ground (decal)
     R.fx.add(im); FX.decalMeshes.push(im);
   }
   FX.poolMat = new THREE.MeshBasicMaterial({ map: FX.splatTex, color: 0x6a0a0e, fog: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, transparent: true, depthWrite: false, opacity: 0.9 });
   FX.pools = [];
   initSprites();
 }
-function hide(im, i) { _m.makeScale(0, 0, 0); im.setMatrixAt(i, _m); }
 
 export function clearFX() {
-  for (let i = 0; i < MAX_BLOOD; i++) { FX.bloodData[i * 8 + 6] = 0; hide(FX.blood, i); }
-  for (const im of FX.decalMeshes) { for (let i = 0; i < im.count; i++) hide(im, i); im.instanceMatrix.needsUpdate = true; }
+  for (let i = 0; i < MAX_BLOOD; i++) FX.bloodData[i * 8 + 6] = 0;
+  for (const im of FX.decalMeshes) { im.count = im.userData.next = 0; im.visible = false; }
   for (const p of FX.pools) p.obj.parent?.remove(p.obj);
   FX.pools.length = 0;
-  FX.blood.instanceMatrix.needsUpdate = true;
+  FX.blood.count = 0; FX.blood.visible = false;
   for (const g of FX.gibs) g.obj.parent?.remove(g.obj);
   FX.gibs.length = 0;
   for (const r of FX.rings) { r.obj.parent?.remove(r.obj); RING_POOL.push(r.obj); }
@@ -85,18 +84,20 @@ const DECAL_REDS = [0x7a0c10, 0x5e080c, 0x8e1418, 0x4a0609, 0x6a0a0e].map(c => n
 export function decal(x, z, size = 1) {
   if (TUNE.gore <= 0) return;
   const im = FX.decalMeshes[Math.floor(Math.random() * 16)];
-  const i = im.userData.next; im.userData.next = (i + 1) % im.count;
+  const i = im.userData.next; im.userData.next = (i + 1) % im.userData.cap;
+  im.count = Math.max(im.count, i + 1); im.visible = true;
   _e.set(0, Math.random() * 6.28, 0); _q.setFromEuler(_e);
   const sx = size * (0.6 + Math.random() * 0.8);
   _s.set(sx * (1 + Math.random() * 0.6), 1, sx * 1.5); // deeper front-to-back: the camera sees the ground at a low angle
   _p.set(x, 0.045 + Math.random() * 0.01, Math.max(-2.5, Math.min(2.5, z)));
   _m.compose(_p, _q, _s);
   im.setMatrixAt(i, _m); im.setColorAt(i, DECAL_REDS[Math.floor(Math.random() * DECAL_REDS.length)]);
-  im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
+  im.instanceMatrix.addUpdateRange(i * 16, 16); im.instanceMatrix.needsUpdate = true; // this stain only
+  im.instanceColor.addUpdateRange(i * 3, 3); im.instanceColor.needsUpdate = true;
 }
 
 function updateBlood(dt) {
-  const d = FX.bloodData;
+  const d = FX.bloodData; let n = 0; // the live drops, packed together
   for (let i = 0; i < MAX_BLOOD; i++) {
     const o = i * 8;
     if (d[o + 6] <= 0) continue;
@@ -107,7 +108,7 @@ function updateBlood(dt) {
       if (Math.random() < 0.35) decal(d[o], d[o + 2], 0.12 + d[o + 7] * 0.12);
       d[o + 6] = 0;
     }
-    if (d[o + 6] <= 0) { hide(FX.blood, i); continue; }
+    if (d[o + 6] <= 0) continue;
     const s = d[o + 7];
     _p.set(d[o], d[o + 1], d[o + 2]);
     // stretch along velocity for a liquid streak look
@@ -116,9 +117,10 @@ function updateBlood(dt) {
     _q.setFromEuler(_e);
     _s.set(s * (1 + Math.min(2.5, vl * 0.12)), s, s);
     _m.compose(_p, _q, _s);
-    FX.blood.setMatrixAt(i, _m);
+    FX.blood.setMatrixAt(n++, _m);
   }
-  FX.blood.instanceMatrix.needsUpdate = true;
+  FX.blood.count = n; FX.blood.visible = n > 0;
+  if (n) { const a = FX.blood.instanceMatrix; a.clearUpdateRanges(); a.addUpdateRange(0, n * 16); a.needsUpdate = true; }
 }
 
 // ---------- Gibs (detached parts and organs) ----------
@@ -395,11 +397,11 @@ function flushSprites() {
 const atlases = [];
 let atlas = null;
 function initSprites() {
-  for (const f of ['kenney-particles.png', 'kenney-fire-smoke.png']) {
+  for (const f of ['kenney-particles.webp', 'kenney-fire-smoke.webp']) {
     const t = new THREE.TextureLoader().load('assets/vfx/' + f); t.colorSpace = THREE.SRGBColorSpace; atlases.push(t);
   }
   atlases.push(FX.splatTex); // 2 = the blood splats
-  { const t = new THREE.TextureLoader().load('assets/vfx/kenney-spells.png'); t.colorSpace = THREE.SRGBColorSpace; atlases.push(t); } // 3 = the spell set
+  { const t = new THREE.TextureLoader().load('assets/vfx/kenney-spells.webp'); t.colorSpace = THREE.SRGBColorSpace; atlases.push(t); } // 3 = the spell set
   atlas = atlases[0];
 }
 function makeSprite(a) {

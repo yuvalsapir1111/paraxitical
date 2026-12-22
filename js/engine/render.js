@@ -53,7 +53,7 @@ export function toon(color, opts = {}) {
 // ---------- Ink outline (inverted hull with smoothed normals) ----------
 const outlineGeoCache = new WeakMap();
 const outlineMats = new Map();
-function getOutlineMat(thick = 0.03) {
+export function getOutlineMat(thick = 0.03) {
   if (outlineMats.has(thick)) return outlineMats.get(thick);
   const mat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uColor: { value: new THREE.Color(0x040605) }, uThick: { value: thick } }]),
@@ -111,6 +111,8 @@ export function initRenderer(canvas) {
   renderer.setPixelRatio(pixelRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   R.renderer = renderer;
+  // asking whether a shader compiled makes the browser stop and wait for it: only done where the game is being worked on
+  renderer.debug.checkShaderErrors = /^(localhost|127\.|$)/.test(location.hostname);
   const scene = new THREE.Scene();
   R.scene = scene;
   scene.fog = new THREE.Fog(0x1b2420, 46, 130);

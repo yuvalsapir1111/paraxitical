@@ -1,66 +1,76 @@
 // PARAXITICAL 2.5D — a compact file format for baked sculpt meshes (written by tools/art3d/bake.mjs, read by dress25.js).
-// One .bin per model: [uint32 header length][header JSON][pad to 4][data]. Each part stores positions as int16
-// within its box, normals as int8, colours as uint8 RGB, the pattern id as uint8 and a uint16/uint32 index.
+// One .bin per model, gzipped: [uint32 header length][header JSON][pad to 4][data]. Each part's vertices are 16 bytes
+// (position as int16 within the part's box, normal int8, pattern id, colour RGB uint8), coded with its triangles by
+// meshoptimizer: about a third of the size of the plain numbers, nothing lost, and unpacked in a millisecond or two.
 import * as THREE from 'three';
+import { MeshoptDecoder } from '../lib/meshopt_decoder.js';
 
 const pad4 = (n) => (n + 3) & ~3;
+const STRIDE = 16; // x y z (int16), 0, nx ny nz (int8), pattern, r g b, 0
 
-// parts: { name: BufferGeometry }, meta: any JSON -> ArrayBuffer
-export function pack(parts, meta = {}) {
-  const head = { meta, parts: {} };
-  const chunks = []; let off = 0;
-  const push = (arr) => { const o = off; chunks.push(arr); off += pad4(arr.byteLength); return o; };
-  for (const [name, g] of Object.entries(parts)) {
-    const P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, A = g.attributes.aPat.array, I = g.index.array;
-    const n = P.length / 3, min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
-    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = P[i * 3 + k]; if (v < min[k]) min[k] = v; if (v > max[k]) max[k] = v; }
-    const span = max.map((m, k) => Math.max(1e-6, m - min[k]));
-    const qp = new Int16Array(n * 3), qn = new Int8Array(n * 3), qc = new Uint8Array(n * 3), qa = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      for (let k = 0; k < 3; k++) {
-        qp[i * 3 + k] = Math.round(((P[i * 3 + k] - min[k]) / span[k]) * 65535 - 32768);
-        qn[i * 3 + k] = Math.round(Math.max(-1, Math.min(1, N[i * 3 + k])) * 127);
-        qc[i * 3 + k] = Math.round(Math.max(0, Math.min(1, C[i * 3 + k])) * 255);
-      }
-      qa[i] = A[i];
+// quantise a BufferGeometry's floats: { n, min, span, verts, index }
+export function quantise(g) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, A = g.attributes.aPat.array;
+  const n = P.length / 3, min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { const v = P[i * 3 + k]; if (v < min[k]) min[k] = v; if (v > max[k]) max[k] = v; }
+  const span = max.map((m, k) => Math.max(1e-6, m - min[k]));
+  const verts = new Uint8Array(n * STRIDE), S = new Int16Array(verts.buffer), B = new Int8Array(verts.buffer);
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) {
+      S[i * 8 + k] = Math.round(((P[i * 3 + k] - min[k]) / span[k]) * 65535 - 32768);
+      B[i * 16 + 8 + k] = Math.round(Math.max(-1, Math.min(1, N[i * 3 + k])) * 127);
+      verts[i * 16 + 12 + k] = Math.round(Math.max(0, Math.min(1, C[i * 3 + k])) * 255);
     }
-    const qi = n < 65536 ? Uint16Array.from(I) : Uint32Array.from(I);
-    head.parts[name] = { n, ni: I.length, min, span, wide: n >= 65536,
-      p: push(qp), nr: push(qn), c: push(qc), a: push(qa), i: push(qi) };
+    verts[i * 16 + 11] = A[i];
   }
-  const hj = new TextEncoder().encode(JSON.stringify(head));
-  const start = pad4(4 + hj.byteLength);
+  return { n, min, span, verts, index: Uint32Array.from(g.index.array) };
+}
+
+// parts: { name: quantise(geometry) }, meta: any JSON, E: MeshoptEncoder (tools only, the game never packs) -> ArrayBuffer
+export function pack(parts, meta, E) {
+  const head = { v: 2, meta, parts: {} }, chunks = []; let off = 0;
+  const push = (arr) => { const o = off; chunks.push(arr); off += arr.byteLength; return [o, arr.byteLength]; };
+  for (const [name, q] of Object.entries(parts)) {
+    const index = q.index.slice(), [remap, n] = E.reorderMesh(index, true, true); // the order the graphics card (and the coder) likes
+    const verts = new Uint8Array(n * STRIDE);
+    for (let i = 0; i < q.n; i++) if (remap[i] !== 0xffffffff) verts.set(q.verts.subarray(i * STRIDE, (i + 1) * STRIDE), remap[i] * STRIDE);
+    head.parts[name] = { n, ni: index.length, min: q.min, span: q.span,
+      vb: push(E.encodeVertexBufferLevel(verts, n, STRIDE, 2, 1)), ib: push(E.encodeIndexBuffer(new Uint8Array(index.buffer), index.length, 4)) };
+  }
+  const hj = new TextEncoder().encode(JSON.stringify(head)), start = pad4(4 + hj.byteLength);
   const out = new Uint8Array(start + off);
   new DataView(out.buffer).setUint32(0, hj.byteLength, true);
   out.set(hj, 4);
   let o = start;
-  for (const c of chunks) { out.set(new Uint8Array(c.buffer, c.byteOffset, c.byteLength), o); o += pad4(c.byteLength); }
+  for (const c of chunks) { out.set(c, o); o += c.byteLength; }
   return out.buffer;
 }
 
 // ArrayBuffer -> { meta, parts: { name: BufferGeometry } }
-export function unpack(buf) {
+export async function unpack(buf) {
+  await MeshoptDecoder.ready;
   const len = new DataView(buf).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
-  const base = pad4(4 + len), parts = {};
+  const base = pad4(4 + len), parts = {}, src = ([o, l]) => new Uint8Array(buf, base + o, l);
   for (const [name, h] of Object.entries(head.parts)) {
-    const n = h.n;
-    const qp = new Int16Array(buf, base + h.p, n * 3), qn = new Int8Array(buf, base + h.nr, n * 3);
-    const qc = new Uint8Array(buf, base + h.c, n * 3), qa = new Uint8Array(buf, base + h.a, n);
+    const n = h.n, V = new Uint8Array(n * STRIDE), S = new Int16Array(V.buffer), B = new Int8Array(V.buffer);
+    MeshoptDecoder.decodeVertexBuffer(V, n, STRIDE, src(h.vb));
+    const wide = n >= 65536, index = wide ? new Uint32Array(h.ni) : new Uint16Array(h.ni);
+    MeshoptDecoder.decodeIndexBuffer(new Uint8Array(index.buffer), h.ni, wide ? 4 : 2, src(h.ib));
     // positions become floats; normals, colours and patterns stay bytes, which the graphics card reads as they are
-    const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4);
+    const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4), pat = new Uint8Array(n);
     const [mx, my, mz] = h.min, kx = h.span[0] / 65535, ky = h.span[1] / 65535, kz = h.span[2] / 65535;
-    for (let i = 0, a = 0, b = 0; i < n; i++, a += 3, b += 4) {
-      pos[a] = mx + (qp[a] + 32768) * kx; pos[a + 1] = my + (qp[a + 1] + 32768) * ky; pos[a + 2] = mz + (qp[a + 2] + 32768) * kz;
-      nor[b] = qn[a]; nor[b + 1] = qn[a + 1]; nor[b + 2] = qn[a + 2];
-      col[b] = qc[a]; col[b + 1] = qc[a + 1]; col[b + 2] = qc[a + 2]; col[b + 3] = 255;
+    for (let i = 0, a = 0, b = 0, s = 0, w = 0; i < n; i++, a += 3, b += 4, s += 8, w += 16) {
+      pos[a] = mx + (S[s] + 32768) * kx; pos[a + 1] = my + (S[s + 1] + 32768) * ky; pos[a + 2] = mz + (S[s + 2] + 32768) * kz;
+      nor[b] = B[w + 8]; nor[b + 1] = B[w + 9]; nor[b + 2] = B[w + 10]; pat[i] = V[w + 11];
+      col[b] = V[w + 12]; col[b + 1] = V[w + 13]; col[b + 2] = V[w + 14]; col[b + 3] = 255;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
     g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
-    g.setAttribute('aPat', new THREE.BufferAttribute(new Uint8Array(qa), 1));
-    g.setIndex(new THREE.BufferAttribute(h.wide ? new Uint32Array(buf.slice(base + h.i, base + h.i + h.ni * 4)) : new Uint16Array(buf, base + h.i, h.ni), 1));
+    g.setAttribute('aPat', new THREE.BufferAttribute(pat, 1));
+    g.setIndex(new THREE.BufferAttribute(index, 1));
     g.computeBoundingSphere();
     parts[name] = g;
   }
