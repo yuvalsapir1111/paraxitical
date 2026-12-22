@@ -38,14 +38,14 @@ export class UIPanels {
     // danger for THIS host: green / amber / red, recomputed when an elite contract adds a foe
     const RD = { safe: ['You\'ll manage', 'rd-safe'], fight: ['A real fight', 'rd-fight'], deadly: ['Likely death', 'rd-deadly'] };
     const ready = (i) => { const c = i === sel ? offers[i]?.[pick] : null; return g.readiness(c?.elite ? { ...ms[i], elite: c.elite } : ms[i]); };
-    const rdHtml = (i) => { const k = ready(i); return `<div class="pready ${RD[k.level][1]}" title="Danger for ${esc(g.host.name)}: gear, spells and body counted">${RD[k.level][0]}</div>`; };
+    const rdHtml = (i) => { const k = ready(i); return `<div class="pready ${RD[k.level][1]}" title="How dangerous this is for you: the worm\'s gifts, then the body and its gear">${RD[k.level][0]}</div>`; };
     const advice = () => {
       const lv = ms.map((m, i) => ({ m, l: ready(i).level }));
       const dec = lv.find(x => x.m.decree), hard = lv.find(x => x.m.tier === 'hard');
-      if (dec) return dec.l === 'deadly' ? `<b>Not ready for the Great One.</b> Buy better gear (armour first) and learn spells, then come back.`
+      if (dec) return dec.l === 'deadly' ? `<b>Not ready for the Great One.</b> Learn or deepen gifts in the Cathedral, buy armour, then come back.`
         : dec.l === 'fight' ? `<b>The Great One would be a close fight.</b> More armour would make it safer.` : `<b>You are ready for the Great One.</b>`;
       if (hard && hard.l !== 'deadly') return `<b>${esc(g.host.name)} is strong enough for harder work.</b> Hard jobs pay far more.`;
-      if (hard) return `Hard jobs would likely kill ${esc(g.host.name)}. Grow stronger first: gear, spells.`;
+      if (hard) return `Hard jobs would likely kill ${esc(g.host.name)}. Grow the worm in the Cathedral first, then buy gear.`;
       if (!g.run.tutorial && !g.hardOpen()) { const N = g.constructor.HARD_NEEDS, mw = Math.min(N.medium, g.run.mediumWins || 0), ub = Math.min(N.upgrades, g.run.upgradesBought || 0);
         return `${GLYPH.lock} <b>Hard jobs</b> (much bigger pay) open when you have won ${N.medium} medium jobs <b>${mw}/${N.medium}</b> and bought ${N.upgrades} upgrades <b>${ub}/${N.upgrades}</b>.`; }
       return '';

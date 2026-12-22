@@ -111,7 +111,7 @@ export class BattleInput {
     this.game.ui.trailEnd(stroke);
     P.mode = 'none';
     const T = this.game.ui.app?.teach;
-    if (stroke.length < 4) {
+    if (stroke.length < 4 && Math.hypot(sx - stroke[0].x, sy - stroke[0].y) < 45) { // (a very fast flick has few points but goes far)
       if (P.graspDenied) this.ready('grasp');
       else if (P.downOn && !(this.clicks?.length > 1)) T?.emptyClick(P.downOn); // a click on a foe: the body attacks, not you
       P.graspDenied = false; return;
@@ -126,23 +126,23 @@ export class BattleInput {
     }
   }
   castStroke(stroke) {
-    const g = classifyStroke(stroke, (t) => this.gestureCastable(t));
+    const g = classifyStroke(stroke, (t) => this.gestureCastable(t), (t) => this.gestureReady(t));
     if (!g) return;
+    const REACH = 200; // px: a swipe that touches nobody still finds the nearest foe this close to it
     if (g.type === 'swipeDown') {
-      const ts = this.enemiesAlong(stroke, 70);
+      const ts = this.enemiesAlong(stroke, 70, REACH);
       if (ts.length) this.castGround(ts);
     } else if (g.type === 'slash') {
-      if (this.has('sever')) this.castSever(screenToWorld(g.a.x, g.a.y), screenToWorld(g.b.x, g.b.y));
-      else { const ts = this.enemiesAlong(stroke, 60); if (ts.length && g.down) this.castGround(ts); }
+      this.castSever(...this.aimCut(stroke, g, REACH));
     } else if (g.type === 'swipeUp') {
-      if (this.has('leech')) this.castLeech(this.enemiesAlong(stroke, 70));
-      else if (this.has('sever')) this.castSever(screenToWorld(g.a.x, g.a.y), screenToWorld(g.b.x, g.b.y));
+      if (this.has('leech')) this.castLeech(this.enemiesAlong(stroke, 70, REACH).filter(e => !e.dead));
+      else this.castSever(...this.aimCut(stroke, g, REACH));
     } else if (g.type === 'zigzag') {
-      this.castSmite(screenToWorld(g.cx, g.cy));
+      this.castSmite(this.aimSpot(screenToWorld(g.cx, g.cy), 2.4));
     } else if (g.type === 'circle') {
-      this.castVortex(screenToWorld(g.cx, g.cy));
+      this.castVortex(this.aimSpot(screenToWorld(g.cx, g.cy), 3));
     } else if (g.type === 'spiral') {
-      const e = this.pickActor(g.cx, g.cy, (o) => !o.dead && !o.boss) || this.nearestTo(screenToWorld(g.cx, g.cy));
+      const e = this.pickActor(g.cx, g.cy, (o) => !o.dead && !o.boss && !o.prop && !(o.ally > 0)) || this.nearestTo(screenToWorld(g.cx, g.cy), 8);
       if (e) this.castPuppet(e);
     }
   }
@@ -154,12 +154,36 @@ export class BattleInput {
     if (t === 'zigzag') return this.has('smite');
     if (t === 'swipeDown') return this.has('ground');
     if (t === 'swipeUp') return this.has('leech') || this.has('sever');
-    if (t === 'slash') return this.has('sever') || this.has('ground');
+    if (t === 'slash') return this.has('sever');
     return false;
   }
+  gestureReady(t) {
+    const id = { circle: 'vortex', spiral: 'puppet', zigzag: 'smite', swipeDown: 'ground', slash: 'sever', swipeUp: this.has('leech') ? 'leech' : 'sever' }[t];
+    if (id === 'ground' && this.enemies.some(e => e.pinT > 0 && !e.dead)) return true; // stomping a pinned foe is free
+    return this.ready(id, true);
+  }
+  // aim help: a shape drawn over empty ground slides to the nearest foe, if one is close enough to have been meant
+  aimSpot(w, r) {
+    const foes = this.enemies.filter(e => !e.dead && !e.prop && !(e.ally > 0)); let best = null, bd = 6.5;
+    for (const e of foes) { const d = Math.abs(e.pos.x - w.x); if (d <= r) return w; if (d < bd) { bd = d; best = e; } }
+    if (best) w.x = best.pos.x;
+    return w;
+  }
+  // a slash that would pass over or under everybody is lifted or lowered, at the same slant, onto the nearest foe
+  aimCut(stroke, g, reach) {
+    const a = screenToWorld(g.a.x, g.a.y), b = screenToWorld(g.b.x, g.b.y), dx = b.x - a.x, dy = b.y - a.y;
+    if (Math.abs(dx) < 0.05) return [a, b];
+    const at = (e) => a.y + (e.pos.x - a.x) * dy / dx, foes = this.enemies.filter(e => !e.dead && !e.prop && !(e.ally > 0));
+    const lo = Math.min(a.x, b.x) - 1.5, hi = Math.max(a.x, b.x) + 1.5;
+    if (foes.some(e => { const h = (at(e) - e.pos.y) / e.scale; return h >= 0 && h <= 2.2 && e.pos.x > lo && e.pos.x < hi; })) return [a, b];
+    const e = this.enemiesAlong(stroke, 70, reach).find(o => foes.includes(o)); if (!e) return [a, b];
+    const lift = e.pos.y + 1.2 * e.scale - at(e); a.y += lift; b.y += lift;
+    return [a, b];
+  }
 
-  enemiesAlong(stroke, px) {
-    const out = [];
+  // the foes a stroke touches, nearest first; with `reach`, a stroke that touches nobody takes the nearest living one
+  enemiesAlong(stroke, px, reach = 0) {
+    const out = []; let near = null, nd = reach;
     const sc = { x: 0, y: 0 };
     for (const e of this.enemies) {
       if ((e.dead && !e.corpse) || e.grabbed) continue;
@@ -167,14 +191,16 @@ export class BattleInput {
       let best = 1e9;
       for (let i = 1; i < stroke.length; i++) best = Math.min(best, distSeg(sc, stroke[i - 1], stroke[i]));
       if (best < px * Math.max(1, e.scale * 0.8)) out.push([best, e]);
+      else if (best < nd && !e.dead && !e.prop && !(e.ally > 0)) { nd = best; near = e; }
     }
+    if (!out.length && near) return [near];
     out.sort((a, b) => a[0] - b[0]);
     return out.map(o => o[1]);
   }
 
-  nearestTo(w) {
-    let best = null, bd = 4;
-    for (const e of this.enemies) { if (e.dead || e.boss) continue; const d = e.center.distanceTo(w); if (d < bd) { bd = d; best = e; } }
+  nearestTo(w, bd = 4) {
+    let best = null;
+    for (const e of this.enemies) { if (e.dead || e.boss || e.prop || e.ally > 0) continue; const d = e.center.distanceTo(w); if (d < bd) { bd = d; best = e; } }
     return best;
   }
 

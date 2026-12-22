@@ -4,7 +4,8 @@ import { MISSION_TIERS, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAME
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
-export const READY = { safe: 1.4, fight: 0.65 };
+// (from the played-out fights: green lost the body about 1 time in 12, amber about every second time, red 19 times in 20)
+export const READY = { safe: 1.6, fight: 0.8 };
 const pick = (a) => a[Math.floor(R() * a.length)];
 const randi = (a, b) => a + Math.floor(R() * (b - a + 1));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -315,13 +316,13 @@ export class Game {
   }
 
   // ---------- missions ----------
-  // how strong the worm and its host have grown: missions keep pace, so no tier stays safe forever
+  // how strong the worm has grown: missions keep pace, so no tier stays safe forever. Only the worm counts: before
+  // December 22 the body's gear counted too, so 1000 essence of gear made every job as much harder as five new gifts did
   power() {
-    const r = this.run, h = this.host;
+    const r = this.run;
     const spells = Object.values(r.spells).reduce((a, t) => a + (t > 0 ? 1 + (t - 1) * 0.5 : 0), 0);
     const passives = Object.values(r.passives).reduce((a, n) => a + n, 0);
-    const ups = h ? Object.values(h.upgrades).reduce((a, n) => a + n, 0) + this.gearValue(h) / 100 : 0; // ~100 essence of gear ≈ one old Smith rank
-    return Math.max(0, spells - 1) * 0.3 + passives * 0.1 + ups * 0.15;
+    return Math.max(0, spells - 1) * 0.4 + passives * 0.12;
   }
   // the worm's level: every gift learned and every tier and passive rank bought (a new run is 1: Grasp alone)
   wormLevel() {
@@ -335,36 +336,43 @@ export class Game {
   static heavyScale(k) { return { hp: 0.6 + 0.4 * k, armor: 0.35 + 0.65 * k, dmg: 0.8 + 0.2 * k }; }
 
   // ---------- readiness: how dangerous a mission is for THIS host ----------
-  // A rough duel on paper: how long the host lasts against the worst wave versus how long it takes to clear it.
-  // Counts the host's stats and age, gear, the worm's spells and tiers, passives and relics. ratio > 1 means the host
-  // should outlast the wave. Enemy numbers mirror Battle.enemyStats / spawnBoss in js/battle/combat.js.
+  // A duel on paper: how much health the mission costs. Two fighters share the killing, and they add up: the body's own
+  // blows (stats, age, gear) and the worm's gifts, whose damage has nothing to do with the body. The gifts also hold foes
+  // off, so fewer blows land. (Before December 22 the gifts only multiplied the body's blows: a strong worm in a weak
+  // body was shown far more danger than there was.) The numbers were fitted to about 660 fights the game played out by
+  // itself, over every gift, tier, kind of body and difficulty. Enemy numbers mirror Battle.enemyStats / spawnBoss.
+  // ratio = 1 / the share of max health lost at the worst point: under 1 the host should die.
+  static GIFT_DPS = { grasp: 5, hurl: 6, ground: 4, leech: 8, rend: 5, vortex: 6, smite: 11, sever: 11, boil: 7, puppet: 6 };
+  // what the worm itself brings to a fight: damage a second, and the share of blows its grip lets through
+  wormForce(e = this.hostEffective()) {
+    const r = this.run, own = Object.entries(r.spells).filter(([, t]) => t > 0);
+    const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1);
+    return { dps: 0.9 * own.reduce((a, [s, t]) => a + (Game.GIFT_DPS[s] || 5) * (1 + (t - 1) * 0.3), 0) * mul / e.cdMul,
+      through: 1 / (1 + 0.055 * own.reduce((a, [, t]) => a + 1 + (t - 1) * 0.3, 0)) };
+  }
   readiness(m) {
-    const r = this.run, e = this.hostEffective();
-    const spells = Object.entries(r.spells).filter(([, t]) => t > 0);
-    const spellK = 1 + spells.reduce((a, [, t]) => a + 0.4 + (t - 1) * 0.15, 0) + Object.values(r.passives || {}).reduce((a, n) => a + n * 0.05, 0);
-    const dps = e.dmg * e.atkSpeed * (1 + (e.cleave - 1) * 0.5) * (1 + e.crit) * spellK;
+    const r = this.run, e = this.hostEffective(), worm = this.wormForce(e);
+    const dps = 0.93 * e.dmg * e.atkSpeed * (1 + (e.cleave - 1) * 0.25) * (1 + e.crit) + worm.dps;
     const yearF = 1 + r.year / RULES.runYears * 1.3, diffF = 0.9 + m.difficulty * 0.15;
     const k = TUNE.difficulty * TUNE.enemyStats * yearF * diffF;
     const H = Game.heavyScale(this.heavyK());
     const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * 0.5), dps: d.dmg * (0.8 + 0.35 * k) * (hv ? H.dmg : 1) / d.cd }; };
     const waves = m.waves.map(w => w.map(foe));
-    if (m.boss && BOSSES[m.boss]) {
+    if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ hp: f.hp * CONTRACT_KINDS.elite.hpMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
+    if (m.boss && BOSSES[m.boss]) { // a boss shrugs off most of what stops a common foe: its health counts three times
       const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08);
-      waves.push([{ hp: d.hp * kb * 0.8, dps: d.dmg * (0.6 + 0.4 * kb) / d.cd }]); // bosses have a weak point: count 80% of the health
+      waves.push([{ hp: d.hp * kb * 3, dps: d.dmg * (0.6 + 0.4 * kb) / d.cd }]);
     }
-    if (m.elite) { const d = ENEMIES[m.elite]; const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ hp: f.hp * CONTRACT_KINDS.elite.hpMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
-    // health carries over between waves (Battle.nextWave heals only 10%), so add up the damage of the whole mission:
-    // the share of max health each wave takes, minus the 10% heal, at its worst point. (Before December 18 only the single
-    // worst wave counted, so a long mission could say "ready" for a host that died before the boss.)
+    // health carries over between waves (Battle.nextWave heals 10%), so the damage of the whole mission adds up
+    const dodge = this.host.archetype === 'hunter' ? 0.75 : 1;
     let lost = 0, peak = 0;
     for (const w of waves) {
       if (!w.length) continue;
       const hp = w.reduce((a, f) => a + f.hp, 0);
-      const byDps = [...w].sort((a, b) => b.dps - a.dps), engaged = Math.min(3, w.length);
-      const incoming = byDps.slice(0, engaged).reduce((a, f) => a + f.dps, 0) * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3));
-      const clear = hp / Math.max(0.1, dps);
-      lost += incoming * clear * 0.7 / e.hpMax; peak = Math.max(peak, lost); // 0.7: foes fall during the wave, so the blows thin out
-      lost = Math.max(0, lost - 0.1);
+      const incoming = w.reduce((a, f) => a + f.dps, 0) * Math.pow(w.length, -0.74) // a crowd waits its turn: twice the foes, a fifth more blows
+        * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through;
+      lost += 0.665 * incoming * hp / Math.max(0.1, dps) / e.hpMax; peak = Math.max(peak, lost);
+      lost = Math.max(0, lost - 0.07);
     }
     const ratio = peak <= 0 ? 9 : 1 / peak;
     const level = ratio >= READY.safe ? 'safe' : ratio >= READY.fight ? 'fight' : 'deadly';

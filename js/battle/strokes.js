@@ -1,89 +1,91 @@
 // PARAXITICAL — gesture geometry: which spell a drawn stroke is (classifyStroke), and the line tests the spells use.
 import { clamp } from './parts.js';
 // ---------- gesture classification ----------
-// measure a stroke once: the numbers both the strict and the forgiving reads use
+// "Autocorrect" (December 22): a stroke is judged by its overall shape, never by exact limits. The path is redrawn as
+// evenly spaced points and smoothed, so a shaky hand, a slow or rushed stroke, a hook at the end or a small drawing do not
+// matter; every shape then gets a score from 0 to 1 and the best one the player CAN cast wins.
+// Quiet on purpose: a corrected cast looks exactly like a clean one.
+const N = 40;
+const clamp01 = (v) => clamp(v, 0, 1);
+const ramp = (v, a, b) => clamp01((v - a) / (b - a)); // 0 at a, 1 at b (b may be the smaller one)
+function even(pts, n) {
+  let len = 0; const at = [0];
+  for (let i = 1; i < pts.length; i++) at.push(len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  if (len < 1) return null;
+  const out = []; let k = 1;
+  for (let i = 0; i < n; i++) {
+    const d = len * i / (n - 1);
+    while (k < pts.length - 1 && at[k] < d) k++;
+    const f = clamp01((d - at[k - 1]) / (at[k] - at[k - 1] || 1)), a = pts[k - 1], b = pts[k];
+    out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+  }
+  return out;
+}
+const smooth = (p) => p.map((q, i) => { // the two ends stay where the hand put them
+  if (!i || i === p.length - 1) return q;
+  return { x: (p[i - 1].x + q.x * 2 + p[i + 1].x) / 4, y: (p[i - 1].y + q.y * 2 + p[i + 1].y) / 4 };
+});
+// how often the path turns back along one direction; a turn counts once it has come back a fifth of the drawing's size
+function turnsBack(p, ux, uy, size) {
+  let n = 0, dir = 0, ext = p[0].x * ux + p[0].y * uy;
+  for (const q of p) {
+    const v = q.x * ux + q.y * uy;
+    if (!dir) { if (Math.abs(v - ext) > size * 0.2) { dir = Math.sign(v - ext); ext = v; } continue; }
+    if ((v - ext) * dir > 0) ext = v;
+    else if ((ext - v) * dir > size * 0.2) { n++; dir = -dir; ext = v; }
+  }
+  return n;
+}
 function measure(pts) {
-  const rs = [pts[0]];
-  let acc = 0, len = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    acc += d; len += d;
-    if (acc >= 10) { rs.push(pts[i]); acc = 0; }
+  if (pts.length < 2) return null;
+  let p = even(pts, N); if (!p) return null;
+  p = smooth(smooth(smooth(p)));
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, cx = 0, cy = 0, len = 0, turn = 0, wig = 0, last = null;
+  for (let i = 0; i < N; i++) {
+    const q = p[i]; minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y); cx += q.x / N; cy += q.y / N;
+    if (!i) continue;
+    const dx = q.x - p[i - 1].x, dy = q.y - p[i - 1].y; len += Math.hypot(dx, dy);
+    const a = Math.atan2(dy, dx);
+    if (last != null) { let d = a - last; if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; turn += d; wig += Math.abs(d); }
+    last = a;
   }
-  if (rs.length < 3) return null;
-  const a = pts[0], b = pts[pts.length - 1];
-  const chord = Math.hypot(b.x - a.x, b.y - a.y);
-  let turn = 0, wig = 0;
-  for (let i = 2; i < rs.length; i++) {
-    const a1 = Math.atan2(rs[i - 1].y - rs[i - 2].y, rs[i - 1].x - rs[i - 2].x);
-    const a2 = Math.atan2(rs[i].y - rs[i - 1].y, rs[i].x - rs[i - 1].x);
-    let d = a2 - a1;
-    while (d > Math.PI) d -= Math.PI * 2;
-    while (d < -Math.PI) d += Math.PI * 2;
-    turn += d; wig += Math.abs(d);
-  }
-  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, cx = 0, cy = 0;
-  for (const p of pts) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); cx += p.x; cy += p.y; }
-  cx /= pts.length; cy /= pts.length;
-  // sideways reversals, for the zigzag
-  let rev = 0, lastS = 0, run = 0;
-  for (let i = 1; i < rs.length; i++) {
-    const dx = rs[i].x - rs[i - 1].x; const s = Math.abs(dx) < 2 ? 0 : Math.sign(dx);
-    if (!s) continue;
-    if (s !== lastS) { if (lastS && run > 30) rev++; lastS = s; run = 0; }
-    run += Math.abs(dx);
-  }
-  if (run <= 30) rev = Math.max(0, rev - 1);
-  return { a, b, len, chord, dur: b.t - a.t, straight: chord / (len || 1), absTurn: Math.abs(turn) * 180 / Math.PI,
-    diag: Math.hypot(maxX - minX, maxY - minY), wiggle: 1 - Math.abs(turn) / (wig || 1), cx, cy, bx: (minX + maxX) / 2, by: (minY + maxY) / 2, rev };
+  const a = pts[0], b = pts[pts.length - 1], chord = Math.hypot(b.x - a.x, b.y - a.y), diag = Math.hypot(maxX - minX, maxY - minY);
+  // the main line of the stroke (its longest axis): a hook at either end barely moves it
+  let xx = 0, xy = 0, yy = 0; for (const q of p) { const x = q.x - cx, y = q.y - cy; xx += x * x; xy += x * y; yy += y * y; }
+  const th = Math.atan2(2 * xy, xx - yy) / 2; let ax = Math.cos(th), ay = Math.sin(th);
+  if ((b.x - a.x) * ax + (b.y - a.y) * ay < 0) { ax = -ax; ay = -ay; }
+  const spread = Math.sqrt(xx * yy - xy * xy > 0 ? (xx + yy - Math.hypot(xx - yy, 2 * xy)) / (xx + yy + Math.hypot(xx - yy, 2 * xy)) : 0); // 0: a line, 1: round
+  let back = 0; for (let k = 0; k < 6; k++) back = Math.max(back, turnsBack(p, Math.cos(k * Math.PI / 6), Math.sin(k * Math.PI / 6), diag));
+  return { a, b, len, chord, diag, ax, ay, spread, back, dur: b.t - a.t, straight: chord / (len || 1), turn: Math.abs(turn) * 180 / Math.PI, oneWay: Math.abs(turn) / (wig || 1),
+    cx, cy, bx: (minX + maxX) / 2, by: (minY + maxY) / 2 };
 }
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-function line(m) {
-  const dy = m.b.y - m.a.y, dx = m.b.x - m.a.x;
-  if (dy > 0 && Math.abs(dy) > Math.abs(dx) * 1.6) return { type: 'swipeDown', a: m.a, b: m.b };
-  if (dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.6) return { type: 'swipeUp', a: m.a, b: m.b };
-  return { type: 'slash', a: m.a, b: m.b, down: dy > 0 && Math.abs(dy) > Math.abs(dx) };
+// every shape's score for a measured stroke
+function scores(m) {
+  const S = {};
+  // round shapes keep turning the same way; the number of turns tells a ring from a coil
+  const round = ramp(m.oneWay, 0.35, 0.8) * ramp(m.spread, 0.12, 0.4) * ramp(m.straight, 0.85, 0.5);
+  S.circle = round * ramp(m.turn, 110, 230) * (1 - 0.75 * ramp(m.turn, 430, 600));
+  S.spiral = round * ramp(m.turn, 340, 540);
+  // a zigzag turns back on itself, left then right, so the turns cancel out
+  S.zigzag = (m.back >= 2 ? 1 : m.back === 1 ? 0.45 : 0) * ramp(m.oneWay, 0.88, 0.5) * ramp(m.straight, 0.9, 0.65) * ramp(m.spread, 0.1, 0.34);
+  // straight strokes: which way the main line points
+  const line = ramp(m.straight, 0.35, 0.72) * ramp(m.spread, 0.6, 0.25) * ramp(m.dur, 2600, 1500);
+  const off = Math.atan2(Math.abs(m.ax), Math.abs(m.ay)) * 180 / Math.PI; // degrees away from straight up or down
+  S[m.ay > 0 ? 'swipeDown' : 'swipeUp'] = line * ramp(off, 72, 40);
+  S.slash = line * ramp(off, 12, 42);
+  return S;
 }
-// the clean read: a shape drawn the way the lessons teach it
-function strict(m) {
-  if (m.absTurn >= 560 && m.diag > 50) return { type: 'spiral', cx: m.cx, cy: m.cy };
-  if (m.absTurn >= 250 && m.chord < m.diag * 0.55 && m.diag > 55) return { type: 'circle', cx: m.bx, cy: m.by };
-  if (m.rev >= 2 && m.straight < 0.6 && m.diag > 70 && m.absTurn < 250) return { type: 'zigzag', cx: m.bx, cy: m.by };
-  if (m.straight > 0.82 && m.chord > 80 && m.dur < 520) return line(m);
-  return null;
-}
-// the forgiving read ("autocorrect"): when the clean read fails, or names a gift the player can't cast,
-// take the closest shape the player CAN cast. Quiet on purpose: the cast looks exactly like a clean one.
-function forgiving(m, can) {
-  const opts = [];
-  if (m.diag > 40) {
-    const closed = 1 - clamp01(m.chord / (m.diag || 1));
-    opts.push(['spiral', clamp01((m.absTurn - 380) / 120) * 0.6 + closed * 0.4, () => ({ type: 'spiral', cx: m.cx, cy: m.cy })]);
-    opts.push(['circle', (clamp01((m.absTurn - 150) / 120) * 0.65 + closed * 0.35) * (m.absTurn > 450 ? 0.8 : 1), () => ({ type: 'circle', cx: m.bx, cy: m.by })]);
-  }
-  if (m.diag > 50 && m.absTurn < 400) opts.push(['zigzag', (clamp01(m.rev / 2) * 0.7 + clamp01((0.8 - m.straight) / 0.4) * 0.3) * clamp01(m.wiggle * 1.6), () => ({ type: 'zigzag', cx: m.bx, cy: m.by })]);
-  if (m.chord > 60 && m.dur < 900) {
-    const l = line(m);
-    opts.push([l.type, clamp01((m.straight - 0.55) / 0.3) * 0.8 + clamp01((m.chord - 50) / 60) * 0.2, () => l]);
-    // a sloppy slant counts as a swipe if that's the only straight gift the player has
-    const dy = m.b.y - m.a.y, dx = m.b.x - m.a.x;
-    if (l.type === 'slash' && Math.abs(dy) > Math.abs(dx) * 0.8) {
-      const t = dy > 0 ? 'swipeDown' : 'swipeUp';
-      opts.push([t, clamp01((m.straight - 0.55) / 0.3) * 0.7, () => ({ type: t, a: m.a, b: m.b })]);
-    }
-  }
-  let best = null, bs = 0.5; // below half a match it's a scribble, not a spell
-  for (const [t, sc, mk] of opts) if ((!can || can(t)) && sc > bs) { bs = sc; best = mk; }
-  return best ? best() : null;
-}
-// can(type) says whether the player has a gift for that shape; leave it out for the clean read only
-export function classifyStroke(pts, can) {
+// can(type) says whether the player has a gift for that shape (leave it out to read the shape alone);
+// ready(type) whether that gift is off its cooldown: between two close readings, the one that can be cast now wins
+export function classifyStroke(pts, can, ready) {
   const m = measure(pts);
-  if (!m) return null;
-  const g = strict(m);
-  if (g && (!can || can(g.type))) return g;
-  if (!can) return g;
-  return forgiving(m, can) || g;
+  if (!m || m.diag < 34) return null; // a click or a twitch
+  const S = scores(m); let best = null, bs = 0.16;
+  for (const t in S) { if (can && !can(t)) continue; const v = S[t] * (ready && !ready(t) ? 0.8 : 1); if (v > bs) { bs = v; best = t; } }
+  if (!best) return null;
+  if (best === 'circle' || best === 'zigzag') return { type: best, cx: m.bx, cy: m.by };
+  if (best === 'spiral') return { type: best, cx: m.cx, cy: m.cy };
+  return { type: best, a: m.a, b: m.b, ...(best === 'slash' ? { down: m.ay > 0 && Math.abs(m.ay) > Math.abs(m.ax) } : {}) };
 }
 
 export function distSeg(p, a, b) {

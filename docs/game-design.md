@@ -791,6 +791,24 @@ body parts showed through the sculpt on hosts with the spine leech or eye swarm.
 the Cathedral flashes gold in town with a tag, "New gift ready" or "Upgrade ready", and its button glows. It stops when nothing
 there can be bought (`xpReady` in `js/game/game.js`, `flashCathedral` in `js/ui/town.js`).
 
+### Drawing help and danger rating (December 22, evening)
+**Stronger autocorrect** (`js/battle/strokes.js`): a stroke is evened out and smoothed, every shape gets a score, and the best
+one the player can cast wins. There are no exact limits on time, length or angle any more, so slow, shaky, rushed and small
+drawings work. On about 36,000 made-up sloppy strokes the meant spell came out 97% of the time (78% before); clicks and twitches
+still cast nothing. Between two close readings the gift that is off its cooldown wins.
+**Aim help** (`js/battle/input.js`): a swipe that touches nobody takes the nearest foe within 200 px; Vortex and Smite drawn over
+empty ground slide to the nearest foe; a Sever that would pass over everybody is moved onto the nearest one. Puppet no longer
+picks a stone (it crashed) or a foe that is already a puppet.
+
+**Danger rating** (`Game.readiness`, replaces the formulas above): the body's blows and the worm's gifts are now added up. The gifts
+used to multiply the body's damage, so the body decided nearly everything. The formula was fitted to about 660 fights the game
+played by itself. On the same job, a weak or a strong body moves the rating 2.8x (was 5.7x), and two gifts or all of them 3.3x
+(was 2.4x). `READY`: green from 1.6, amber from 0.8. In those fights green lost the body about 1 time in 12, amber about every
+second time, red 19 times in 20.
+**Mission difficulty follows the worm only** (`Game.power`): gear no longer makes jobs harder (1500 essence of gear used to add 2.5).
+Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
+- *Playtest:* Hard jobs are still almost always red, as before. Decide whether they should be.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
