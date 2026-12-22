@@ -14,17 +14,26 @@ export function makeComposer(renderer, scene, camera) {
   comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.45, 0.88));
   comp.addPass(new OutputPass());
   const grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uImpact: { value: 0 }, uHurt: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv;
+    // uImpact (a big blow: colour fringes split outward from the middle and the frame flares for a moment) and
+    // uHurt (the body near death: colour drains and the edges darken red) were added in the December 22 polish
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uImpact; uniform float uHurt; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
       void main(){
         vec3 c = texture2D(tDiffuse, vUv).rgb;
+        if (uImpact > 0.001) {
+          vec2 d = (vUv - 0.5) * uImpact * 0.014;
+          c.r = texture2D(tDiffuse, vUv + d).r; c.b = texture2D(tDiffuse, vUv - d).b;
+          c *= 1.0 + uImpact * 0.12;
+        }
         float l = dot(c, vec3(0.3,0.59,0.11));
-        c = mix(vec3(l), c, 0.85);
+        c = mix(vec3(l), c, 0.85 - uHurt * 0.45);
         c = mix(c * vec3(0.84, 1.0, 0.96), c, smoothstep(0.1, 0.55, l));
         c = (c - 0.45) * 1.08 + 0.45;
-        c *= 1.0 - 0.32 * pow(length((vUv - 0.5) * vec2(1.1, 1.3)), 2.2);
+        float vg = pow(length((vUv - 0.5) * vec2(1.1, 1.3)), 2.2);
+        c *= 1.0 - (0.32 + uHurt * 0.35) * vg;
+        c = mix(c, vec3(0.32, 0.02, 0.02), clamp(uHurt * vg * 0.9, 0.0, 0.35));
         c += (h(vUv * 900.0 + uTime) - 0.5) * 0.03;
         gl_FragColor = vec4(c, 1.0);
       }`,

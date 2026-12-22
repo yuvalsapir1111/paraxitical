@@ -144,7 +144,14 @@ export function initRenderer(canvas) {
   return R;
 }
 
-const pixelRatio = () => GFX.low ? Math.min(window.devicePixelRatio || 1, 1) * 0.8 : Math.min(window.devicePixelRatio || 1, 2);
+// High keeps the screen's own sharpness, but never more than ~4.2 million pixels (a 4K screen at 2x was 33 million
+// pixels through bloom and the grade), and Auto trims it further (GFX.res) before giving up and dropping to Low
+const pixelRatio = () => {
+  if (GFX.low) return Math.min(window.devicePixelRatio || 1, 1) * 0.8;
+  const px = window.innerWidth * window.innerHeight, cap = Math.sqrt(4.2e6 / Math.max(1, px));
+  return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, cap) * (GFX.res || 1));
+};
+GFX.onRes = () => { if (R.renderer) { R.renderer.setPixelRatio(pixelRatio()); resize(); } };
 // switch quality without a reload: resolution, shadows and post-processing (antialiasing changes on the next load)
 function applyGfx(low) {
   R.renderer.setPixelRatio(pixelRatio());
@@ -155,6 +162,7 @@ function applyGfx(low) {
 
 export function resize() {
   const w = window.innerWidth, h = window.innerHeight;
+  if (Math.abs(R.renderer.getPixelRatio() - pixelRatio()) > 0.01) R.renderer.setPixelRatio(pixelRatio());
   R.renderer.setSize(w, h, false);
   R.composer?.setSize(w, h);
   R.camera.aspect = w / h;
@@ -164,15 +172,32 @@ export function resize() {
   R.camera.updateProjectionMatrix();
 }
 
+// camera shake (December 22 polish): smooth layered noise instead of a fresh random jolt each frame, so it reads as a
+// blow and not as jitter; big shakes also roll the view a touch. A kick is a short sprung shove in one direction
+// (a blow lands to the right: the view jolts right and settles back)
+let shT = 0;
+const wob = (t, a) => Math.sin(t + a) * 0.5 + Math.sin(t * 2.31 + a * 1.7) * 0.3 + Math.sin(t * 4.73 + a * 2.3) * 0.2;
+const kick = { x: 0, y: 0, vx: 0, vy: 0 };
+export function addKick(dx, dy = 0) {
+  const m = R.shakeMul ?? 1;
+  kick.vx += dx * 9 * m; kick.vy += dy * 9 * m;
+}
 export function updateCamera(dt) {
   R.camX += (R.camTargetX - R.camX) * Math.min(1, dt * 2.2);
   const s = R.shake;
-  R.shake = Math.max(0, R.shake - dt * 2.8);
-  const sx = (Math.random() - 0.5) * s * 1.2, sy = (Math.random() - 0.5) * s * 1.2;
+  R.shake = Math.max(0, R.shake - dt * (2.4 + s * 0.8));
+  shT += Math.min(dt, 0.05) * 26;
+  const amp = s * (0.45 + 0.55 * Math.min(1, s)); // small shakes stay small; big ones grow faster
+  const sx = wob(shT, 0) * amp * 0.85, sy = wob(shT, 3.1) * amp * 0.85;
+  // the kick: a stiff, well-damped spring back to rest
+  const kd = Math.min(dt, 1 / 30);
+  kick.vx += (-kick.x * 320 - kick.vx * 24) * kd; kick.vy += (-kick.y * 320 - kick.vy * 24) * kd;
+  kick.x += kick.vx * kd; kick.y += kick.vy * kd;
   R.punch += (R.punchTarget - R.punch) * Math.min(1, dt * 2.5);
   const z = 44 / (R.camZoom * (1 + R.punch));
-  R.camera.position.set(R.camX + sx, 6.5 + R.camY + sy, z);
-  R.camera.lookAt(R.camX + sx * 0.5, R.camLook + R.camY * 0.6, 0);
+  R.camera.position.set(R.camX + sx + kick.x, 6.5 + R.camY + sy + kick.y, z);
+  R.camera.lookAt(R.camX + sx * 0.5 + kick.x * 0.6, R.camLook + R.camY * 0.6 + kick.y * 0.6, 0);
+  R.camera.rotation.z += wob(shT * 0.7, 7.7) * amp * 0.02;
 }
 export function addShake(v) { R.shake = Math.min(1.6, R.shake + v * (R.shakeMul ?? 1)); }
 
@@ -200,8 +225,19 @@ export function pxPerUnit() {
 export function tick(t, dt) {
   for (const a of R.animated) a(t, dt);
 }
+let lastRender = 0;
+// a big blow: the colours split and the frame flares (the grade pass in js/sculpt/post.js; High graphics only)
+export function addImpact(v) { R.impact = Math.min(1, (R.impact || 0) + v * (R.shakeMul ?? 1)); }
 export function render() {
-  if (R.composer) { R.composer.grade.uniforms.uTime.value = performance.now() * 0.001 % 10; R.composer.render(); }
+  const t = performance.now(), dt = Math.min(0.1, (t - lastRender) / 1000); lastRender = t;
+  R.impact = Math.max(0, (R.impact || 0) - dt * 4.5);
+  R.hurtLook = (R.hurtLook || 0) + ((R.hurtTarget || 0) - (R.hurtLook || 0)) * Math.min(1, dt * 3);
+  if (R.composer) {
+    const u = R.composer.grade.uniforms;
+    u.uTime.value = t * 0.001 % 10;
+    if (u.uImpact) { u.uImpact.value = R.impact; u.uHurt.value = R.hurtLook; }
+    R.composer.render();
+  }
   else R.renderer.render(R.scene, R.camera);
 }
 

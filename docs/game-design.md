@@ -706,6 +706,43 @@ From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait
 - The class bodies are baked (assets/models/host_*.bin, about 3 MB together) and load in the background after the rest; until one arrives the host wears the base body.
 - **Tutorial body pick:** in a tutorial run the first card is always a strong Guard (might 16+, vigor 17+, age 18–21, lives well past the world's lifespan, Iron Hide, priced within reach). It glows and is marked "Take this one"; the other two are darkened (still pickable). The new player takes it without weighing stats they do not yet understand.
 
+### Polish pass: sound, feel, look, speed (Dec 22, on the `polish` branch, not yet published)
+
+**Sound.** Effects are now recorded sounds layered over the old synthesis, not synthesis alone. The bank is in
+`assets/sfx/` (262 short mono Ogg takes, about 1.8 MB, all CC0). Its sources are Kenney, OpenGameArt (artisticdude,
+EZduzziteh, Independent.nu, rubberduck) and Freesound; credits are in `assets/sfx/LICENSE.txt`, and
+`index.json` lists the takes per sound.
+- A sound never plays the same take twice running, and its pitch varies a little.
+- Each sound is panned to where it happens on the field. Off-screen sounds are a little quieter.
+- Each sound has a limit on how many copies can start at once, so a crowd fight doesn't turn into a wall of noise.
+- Big moments (smite, keg, boss roar, deaths, victory) push the music down for a moment.
+- Below 30% health, the whole mix goes dull behind a closing low-pass.
+- The mix ends in a glue compressor and then a limiter.
+- New sounds: footfalls of the heaviest foes, cries from foes as they attack and die, bodies falling, arrows
+  landing, a war horn per wave, a cooldown-ready chime, a thunder smite, a keg explosion, and bone cracks on crits.
+- `?sfx=classic` plays the old all-synth effects, for comparing.
+
+**Feel.**
+- Camera shake is smooth layered noise instead of per-frame jitter, and big shakes roll the view slightly.
+- Blows give a sprung kick of the view in the direction of the hit.
+- Every melee hit has a beat of hit-stop: 0.04 s, 0.065 s on a kill, 0.085 s on a crit. Heavy blows on the host
+  stop the world for 0.06 s.
+- Damage numbers pop with a springy swell and arc sideways.
+
+**Look (High graphics).** The grade pass adds two effects:
+- Big blows split the colours outward and flare the frame for a moment.
+- Near death, the colour drains and the edges of sight darken red.
+
+**Speed.**
+- Particle sprites are drawn as instanced batches: at most 16 draw calls, instead of one per sprite (up to 520).
+  `?sprites=classic` keeps the old way.
+- Rings and lines are pooled, and so are the damage-number elements.
+- Bodies that have lain still for 2.5 s stop casting shadows.
+- Past 20 corpses, the oldest sink into the ground instead of popping out of sight.
+- High caps rendering at about 4.2 million pixels.
+- On Auto, a slow fight first lowers the resolution in steps, down to 70%, and only then drops to Low.
+- Measured on the stress test: about 20% less CPU time per frame than `main`.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

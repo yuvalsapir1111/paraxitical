@@ -1,0 +1,38 @@
+Sound effects in this folder: all CC0 (public domain), trimmed, made mono and loudness-matched for PARAXITICAL.
+
+- Kenney (www.kenney.nl): Impact Sounds, RPG Audio, Interface Sounds. CC0.
+  punch*, soft*, plate*, metal*, bell*, wood*, rock*, step*, slice*, draw*, chop*, cloth*, leather*, coins* (part), book*, creak*,
+  click*, select*, confirm*, error*, tick*, open*, close*
+- artisticdude (opengameart.org): "RPG Sound Pack" and "Swishes Sound Pack". CC0.
+  swing*, unsheathe*, slime*, chain*, bubble*, ogre*, giant*, beast*, shade*, bite*, coins* (part), swish*
+- EZduzziteh (opengameart.org): "Squish Sounds Effects". CC0.  squish*
+- Independent.nu (opengameart.org): "8 wet squish, slurp impacts". CC0.  splat*
+- rubberduck (opengameart.org): "25 CC0 mud sfx". CC0.  mud*
+
+- Freesound (freesound.org), each one CC0 (checked on its page). Not required by CC0, but credited:
+  bone_0.ogg: "Hard Candy / Bone Crunch" by clif_creates - https://freesound.org/people/clif_creates/sounds/392883/
+  bone_1.ogg: "Necksnap_build.wav" by danielrutterfilms - https://freesound.org/people/danielrutterfilms/sounds/134025/
+  bone_2.ogg: "BreakingNeck.wav" by cinevid - https://freesound.org/people/cinevid/sounds/144159/
+  bone_3.ogg: "BoneSnaping.mp3" by samueleunimancer - https://freesound.org/people/samueleunimancer/sounds/578874/
+  punchX_0.ogg: "Major punch" by janbezouska - https://freesound.org/people/janbezouska/sounds/399183/
+  punchX_1.ogg: "Punch" by NeoSpica - https://freesound.org/people/NeoSpica/sounds/434147/
+  stab_0.ogg: "VERY LOUD Stab.wav" by deleted_user_3277771 - https://freesound.org/people/deleted_user_3277771/sounds/176550/
+  stab_1.ogg: "Sword stab.wav" by ethanchase7744 - https://freesound.org/people/ethanchase7744/sounds/474575/
+  stab_2.ogg: "Squelching SFX [6]" by SoundDesignForYou - https://freesound.org/people/SoundDesignForYou/sounds/649982/
+  meat_0.ogg: "Meaty Damage Impact" by modusmogulus - https://freesound.org/people/modusmogulus/sounds/779805/
+  meat_1.ogg: "Blocking Arm With Hand" by mmasonghi - https://freesound.org/people/mmasonghi/sounds/321810/
+  gush_0.ogg: "blood squirt gob splash sponge.flac" by kyles - https://freesound.org/people/kyles/sounds/453769/
+  gush_1.ogg: "Gushing Flesh" by magnuswaker - https://freesound.org/people/magnuswaker/sounds/563315/
+  clash_0.ogg: "Sword Clash" by loudernoises - https://freesound.org/people/loudernoises/sounds/334169/
+  clash_1.ogg: "Sword_Clash (7).wav" by JohnBuhr - https://freesound.org/people/JohnBuhr/sounds/326868/
+  clash_2.ogg: "Sword Clash.wav" by Bird_man - https://freesound.org/people/Bird_man/sounds/275159/
+  thunder_0.ogg: "Thunder (Kraków, Poland, 20.05.2013)" by vonz - https://freesound.org/people/vonz/sounds/188767/
+  boom_0.ogg: "bad explosion" by deleted_user_364925 - https://freesound.org/people/deleted_user_364925/sounds/47252/
+  boom_1.ogg: "Explosion" by qubodup - https://freesound.org/people/qubodup/sounds/182429/
+  horn_0.ogg: "war horn.wav" by adharca - https://freesound.org/people/adharca/sounds/539956/
+  braam_0.ogg: "inception-sound.wav" by mikobuntu - https://freesound.org/people/mikobuntu/sounds/255107/
+  bodyfall_0.ogg: "Thud / Falling on wooden floor / Snapping, breaking neck" by Breviceps - https://freesound.org/people/Breviceps/sounds/447922/
+  bodyfall_1.ogg: "Body fall_01.wav" by deleted_user_2104797 - https://freesound.org/people/deleted_user_2104797/sounds/346695/
+  bodyfall_2.ogg: "BodyFall.wav" by 000600 - https://freesound.org/people/000600/sounds/187136/
+  gooey_0.ogg: "Tomato Squish.wav" by kaydinhamby - https://freesound.org/people/kaydinhamby/sounds/382637/
+  gooey_1.ogg: "Gooey Squish" by editor_adp - https://freesound.org/people/editor_adp/sounds/269482/

@@ -53,11 +53,14 @@ export function clearFX() {
   FX.blood.instanceMatrix.needsUpdate = true;
   for (const g of FX.gibs) g.obj.parent?.remove(g.obj);
   FX.gibs.length = 0;
+  for (const r of FX.rings) { r.obj.parent?.remove(r.obj); RING_POOL.push(r.obj); }
+  for (const l of FX.lines) { l.obj.parent?.remove(l.obj); LINE_POOL.push(l.obj); }
   for (const arr of [FX.rings, FX.lines, FX.spikes, FX.timed]) { for (const r of arr) r.obj?.parent?.remove(r.obj); arr.length = 0; }
-  for (const t of FX.texts) t.el.remove();
+  for (const t of FX.texts) dropText(t.el);
   FX.texts.length = 0;
   for (const sp of FX.sprites) { sp.obj.parent?.remove(sp.obj); SPRITE_POOL[sp.obj.userData.atlas].push(sp.obj); }
   FX.sprites.length = 0;
+  if (!SPRITE_CLASSIC) flushSprites();
   clearFloors();
 }
 
@@ -196,9 +199,11 @@ function updateGibs(dt) {
 
 // ---------- Rings, lines, spikes ----------
 const ringGeo = new THREE.RingGeometry(0.85, 1, 48);
+// rings and lines are pooled (they were made and thrown away on every hit: a new material, and for lines a new shape)
+const RING_POOL = [], LINE_POOL = [], lineGeo = new THREE.PlaneGeometry(1, 1);
 export function ring(pos, color = 0x7fbf8a, maxR = 5, dur = 0.5, flat = true) {
-  const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false }));
-  if (flat) m.rotation.x = -Math.PI / 2;
+  const m = RING_POOL.pop() || new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  m.material.color.set(color); m.material.opacity = 0.9; m.rotation.set(flat ? -Math.PI / 2 : 0, 0, 0); m.scale.setScalar(0.1);
   m.position.copy(pos);
   if (flat) m.position.y = Math.max(0.08, pos.y);
   R.fx.add(m);
@@ -206,7 +211,8 @@ export function ring(pos, color = 0x7fbf8a, maxR = 5, dur = 0.5, flat = true) {
 }
 export function line(a, b, color = 0xd8ffe0, width = 0.18, dur = 0.35) {
   const len = a.distanceTo(b);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, width), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+  const m = LINE_POOL.pop() || new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+  m.material.color.set(color); m.material.opacity = 1; m.rotation.set(0, 0, 0); m.scale.set(len, width, 1);
   m.position.copy(a).add(b).multiplyScalar(0.5);
   m.position.z = 1.2;
   m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
@@ -240,12 +246,18 @@ export function timed(obj, dur, update) {
 }
 
 // ---------- Floating text ----------
+// (December 22 polish) the elements are reused, and numbers pop: a springy swell, a small sideways arc, a fall at the end
+const TEXT_POOL = [];
+function dropText(el) { el.style.display = 'none'; if (TEXT_POOL.length < 48) TEXT_POOL.push(el); else el.remove(); }
 export function floatText(pos, text, cls = '') {
-  const el = document.createElement('div');
+  const el = TEXT_POOL.pop() || document.createElement('div');
   el.className = 'ftext ' + cls;
   el.textContent = text;
-  document.getElementById('ftexts').appendChild(el);
-  FX.texts.push({ el, pos: pos.clone(), t: 0, dur: cls.includes('big') ? 1.6 : 1.0 });
+  el.style.display = ''; el.style.opacity = '0';
+  if (!el.parentNode) document.getElementById('ftexts')?.appendChild(el);
+  const num = /^[0-9]+$/.test(text), crit = cls.includes('crit');
+  FX.texts.push({ el, pos: pos.clone(), t: 0, dur: cls.includes('big') ? 1.6 : num ? 0.85 : 1.0, num,
+    vx: num ? (Math.random() - 0.5) * 1.4 : 0, pop: crit ? 1.0 : num ? 0.65 : 0.4 });
 }
 
 const _sc = { x: 0, y: 0 };
@@ -260,14 +272,14 @@ export function updateFX(dt) {
     const k = r.t / r.dur;
     r.obj.scale.setScalar(0.1 + k * r.maxR);
     r.obj.material.opacity = 0.9 * (1 - k);
-    if (k >= 1) { r.obj.parent?.remove(r.obj); r.obj.material.dispose(); FX.rings.splice(i, 1); }
+    if (k >= 1) { r.obj.parent?.remove(r.obj); RING_POOL.push(r.obj); FX.rings.splice(i, 1); }
   }
   for (let i = FX.lines.length - 1; i >= 0; i--) {
     const l = FX.lines[i]; l.t += dt;
     const k = l.t / l.dur;
     l.obj.material.opacity = 1 - k;
-    l.obj.scale.y = 1 - k * 0.8;
-    if (k >= 1) { l.obj.parent?.remove(l.obj); l.obj.geometry.dispose(); l.obj.material.dispose(); FX.lines.splice(i, 1); }
+    l.obj.scale.y = l.width * (1 - k * 0.8);
+    if (k >= 1) { l.obj.parent?.remove(l.obj); LINE_POOL.push(l.obj); FX.lines.splice(i, 1); }
   }
   for (let i = FX.spikes.length - 1; i >= 0; i--) {
     const s = FX.spikes[i]; s.t += dt;
@@ -284,11 +296,13 @@ export function updateFX(dt) {
   for (let i = FX.texts.length - 1; i >= 0; i--) {
     const t = FX.texts[i]; t.t += dt;
     const k = t.t / t.dur;
-    _p.copy(t.pos); _p.y += k * 1.2;
+    _p.copy(t.pos);
+    if (t.num) { _p.x += t.vx * k; _p.y += k * 2.0 - k * k * 1.3; } else _p.y += k * 1.2;
     worldToScreen(_p, _sc);
-    t.el.style.transform = `translate(${_sc.x}px, ${_sc.y}px) translate(-50%, -50%) scale(${1 + (1 - Math.min(1, t.t * 8)) * 0.6})`;
+    const sc = 1 + t.pop * Math.exp(-t.t * 13) * Math.cos(t.t * 24);
+    t.el.style.transform = `translate(${_sc.x.toFixed(1)}px, ${_sc.y.toFixed(1)}px) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
     t.el.style.opacity = String(1 - Math.max(0, (k - 0.6) / 0.4));
-    if (k >= 1) { t.el.remove(); FX.texts.splice(i, 1); }
+    if (k >= 1) { dropText(t.el); FX.texts.splice(i, 1); }
   }
 }
 
@@ -308,6 +322,76 @@ const CELL = { slash: 0, slashWide: 1, scratch: 2, star: 3, starRing: 4, bolt: 5
   sigil5: 48, sigil7: 49, rune: 50, cross: 51, flareStar: 52, halo: 53, ringHard: 54, ringBand: 55, aura: 56, auraB: 57, arc: 58, arcB: 59, boltLong: 60, boltSide: 61, crescent: 62, scorch: 63,
   splat: 32, boom: 16, boomB: 17, boomC: 18, boomD: 19, flash: 20, flashB: 21, flashC: 22, flashD: 23, soot: 24, sootB: 25, sootC: 26, sootD: 27, flame: 28, flameB: 29, fire: 30, fireB: 31 };
 const SPRITE_POOL = [[], [], [], []], MAX_SPRITES = 520;
+// Drawn in batches (December 22 polish): every sprite was its own THREE.Sprite with its own material, so a busy fight
+// drew several hundred of them one call at a time. Now each live sprite is a light record (the same shape as before:
+// obj.position, obj.scale, obj.material.rotation/opacity/color) and they are drawn as camera-facing instances, one batch
+// per atlas x blend x depth test, so at most 16 draw calls. ?sprites=classic keeps the old way for comparing.
+const SPRITE_CLASSIC = typeof location !== 'undefined' && new URLSearchParams(location.search).get('sprites') === 'classic';
+const BATCH_CAP = 384, BATCHES = new Map();
+const SPRITE_VS = `
+attribute vec3 iPos; attribute vec3 iSize; attribute vec4 iCol; attribute vec2 iUV;
+varying vec2 vUv; varying vec4 vCol;
+void main() {
+  vUv = uv * 0.25 + iUV; vCol = iCol;
+  vec4 mv = modelViewMatrix * vec4(iPos, 1.0);
+  float c = cos(iSize.z), s = sin(iSize.z);
+  vec2 p = position.xy * iSize.xy;
+  mv.xy += vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+  gl_Position = projectionMatrix * mv;
+}`;
+const SPRITE_FS = `
+uniform sampler2D map; varying vec2 vUv; varying vec4 vCol;
+void main() {
+  vec4 t = texture2D(map, vUv);
+  gl_FragColor = vec4(t.rgb * vCol.rgb, t.a * vCol.a);
+  if (gl_FragColor.a < 0.002) discard;
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+function spriteBatch(a, add, depth) {
+  const key = a * 4 + (add ? 2 : 0) + (depth ? 1 : 0);
+  let b = BATCHES.get(key);
+  if (b) return b;
+  const geo = new THREE.InstancedBufferGeometry();
+  const quad = new THREE.PlaneGeometry(1, 1);
+  geo.index = quad.index; geo.setAttribute('position', quad.attributes.position); geo.setAttribute('uv', quad.attributes.uv);
+  const attr = (n, k) => { const at = new THREE.InstancedBufferAttribute(new Float32Array(BATCH_CAP * k), k); at.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, at); return at; };
+  b = { pos: attr('iPos', 3), size: attr('iSize', 3), col: attr('iCol', 4), uv: attr('iUV', 2), n: 0 };
+  geo.instanceCount = 0;
+  const mat = new THREE.ShaderMaterial({ uniforms: { map: { value: atlases[a] } }, vertexShader: SPRITE_VS, fragmentShader: SPRITE_FS,
+    transparent: true, depthWrite: false, depthTest: depth, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: true });
+  b.mesh = new THREE.Mesh(geo, mat); b.mesh.frustumCulled = false; b.mesh.renderOrder = add ? 6 : 5;
+  b.geo = geo;
+  BATCHES.set(key, b);
+  return b;
+}
+// a stand-in with the parts of THREE.Sprite the effects touch
+function spriteRec(a) {
+  return { position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1), parent: null, userData: { atlas: a, cell: 0, add: true, depth: true },
+    material: { rotation: 0, opacity: 0, color: new THREE.Color() } };
+}
+function flushSprites() {
+  for (const b of BATCHES.values()) b.n = 0;
+  for (const s of FX.sprites) {
+    const o = s.obj, u = o.userData;
+    if (!u.rec || o.material.opacity <= 0.002) continue;
+    const b = spriteBatch(u.atlas, u.add, u.depth);
+    if (b.n >= BATCH_CAP) continue;
+    const i = b.n++, m = o.material, c = m.color, i3 = i * 3, i4 = i * 4, i2 = i * 2;
+    b.pos.array[i3] = o.position.x; b.pos.array[i3 + 1] = o.position.y; b.pos.array[i3 + 2] = o.position.z;
+    b.size.array[i3] = o.scale.x; b.size.array[i3 + 1] = o.scale.y; b.size.array[i3 + 2] = m.rotation;
+    b.col.array[i4] = c.r; b.col.array[i4 + 1] = c.g; b.col.array[i4 + 2] = c.b; b.col.array[i4 + 3] = m.opacity;
+    const ci = u.cell & 15;
+    b.uv.array[i2] = (ci % 4) * 0.25; b.uv.array[i2 + 1] = 0.75 - Math.floor(ci / 4) * 0.25;
+  }
+  for (const b of BATCHES.values()) {
+    b.geo.instanceCount = b.n;
+    if (b.n) {
+      for (const at of [b.pos, b.size, b.col, b.uv]) { at.clearUpdateRanges(); at.addUpdateRange(0, b.n * at.itemSize); at.needsUpdate = true; }
+      if (b.mesh.parent !== R.fx) R.fx.add(b.mesh);
+    }
+  }
+}
 const atlases = [];
 let atlas = null;
 function initSprites() {
@@ -319,6 +403,7 @@ function initSprites() {
   atlas = atlases[0];
 }
 function makeSprite(a) {
+  if (!SPRITE_CLASSIC) { const r = spriteRec(a); r.userData.rec = true; return r; }
   const t = atlases[a].clone(); t.repeat.set(0.25, 0.25); t.needsUpdate = true;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false }));
   sp.renderOrder = 5; sp.userData.atlas = a;
@@ -330,13 +415,17 @@ export function sprite(cell, pos, o = {}) {
   const ci = cell === 'splat' ? 32 + Math.floor(Math.random() * 16) : CELL[cell] ?? 0, a = ci >> 4, i = ci & 15;
   const obj = SPRITE_POOL[a].pop() || makeSprite(a);
   const m = obj.material;
-  m.map.offset.set((i % 4) * 0.25, 0.75 - Math.floor(i / 4) * 0.25);
   m.color.set(o.color ?? 0xffffff);
-  m.blending = o.add === false ? THREE.NormalBlending : THREE.AdditiveBlending;
-  m.rotation = o.rot || 0; m.opacity = 0; m.depthTest = o.depthTest ?? true;
+  m.rotation = o.rot || 0; m.opacity = 0;
+  if (obj.userData.rec) { const u = obj.userData; u.cell = i; u.add = o.add !== false; u.depth = o.depthTest ?? true; }
+  else {
+    m.map.offset.set((i % 4) * 0.25, 0.75 - Math.floor(i / 4) * 0.25);
+    m.blending = o.add === false ? THREE.NormalBlending : THREE.AdditiveBlending;
+    m.depthTest = o.depthTest ?? true;
+    R.fx.add(obj);
+  }
   const w = o.w ?? o.size ?? 1, h = o.h ?? o.size ?? 1;
   obj.scale.set(w, h, 1); obj.position.copy(pos);
-  R.fx.add(obj);
   const sp = { obj, t: 0, life: o.life ?? 0.25, w, h, op: o.opacity ?? 1, grow: o.grow ?? 0.4, spin: o.spin || 0,
     vel: o.vel ? o.vel.clone() : null, drag: o.drag ?? 0, gravity: o.gravity ?? 0, flick: o.flicker || 0, inT: o.fadeIn ?? 0.08 };
   FX.sprites.push(sp);
@@ -391,6 +480,7 @@ function updateSprites(dt) {
     const a = Math.min(1, k / Math.max(0.001, s.inT)) * (1 - Math.max(0, (k - 0.35) / 0.65));
     s.obj.material.opacity = s.op * a * (s.flick ? 0.55 + 0.45 * Math.random() : 1);
   }
+  if (!SPRITE_CLASSIC) flushSprites();
 }
 const HIT_TINT = [0xe8e0cc, 0xe8e0cc, 0xffc24a, 0xff7a2a, 0xff4a1a];
 // A melee blow lands. tier 1 = a plain body, 2 = sharpened, 3 = well armed, 4 = a terror. dir.x is the swing's side.

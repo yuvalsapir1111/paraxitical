@@ -1,7 +1,7 @@
 // PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, Puppet, Cocoon.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
-import { R, R as R_, addShake } from '../engine/render.js';
+import { R, R as R_, addShake, addImpact } from '../engine/render.js';
 import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilBurstFx, puppetFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
@@ -291,7 +291,7 @@ export class BattleSpells {
         R_.spellLight.position.set(x, 4, 3); R_.spellLight.intensity = 110;
         addShake(1.1); this.hitstop = Math.max(this.hitstop || 0, 0.13);
         R_.punchTarget = 0.12; setTimeout(() => { if (!this.result) R_.punchTarget = 0; }, 260);
-        SFX.thud(1.4); SFX.bell(0.6); SFX.splatter(0.8);
+        addImpact(0.8), SFX.smite ? (SFX.smite(), SFX.splatter(0.8)) : (SFX.thud(1.4), SFX.bell(0.6), SFX.splatter(0.8));
         blood(V(x, 0.4, 0), 16, V(0, 1, 0), 12, 2.2);
         for (const o of this.enemies) {
           if (o.dead || o.grabbed || o.ally > 0 || Math.abs(o.pos.x - x) > R * (o.boss ? 1.4 : 1)) continue;

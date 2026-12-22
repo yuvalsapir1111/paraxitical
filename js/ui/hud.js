@@ -78,7 +78,7 @@ export class UIHud {
       el.classList.toggle('low', !ready);
       el.classList.toggle('held', held);
       const cool = frac > 0 && !held;
-      if (c.cool && !cool && s !== 'rend') { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+      if (c.cool && !cool && s !== 'rend') { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); if (!b.result) SFX.ready?.(); }
       c.cool = cool;
       el.classList.toggle('cooling', cool);
       c.v.style.setProperty('--p', (frac * 100).toFixed(1) + '%');

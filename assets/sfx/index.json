@@ -1,0 +1,374 @@
+{
+"punch": [
+"punch_0.ogg",
+"punch_1.ogg",
+"punch_2.ogg",
+"punch_3.ogg",
+"punch_4.ogg"
+],
+"punchHeavy": [
+"punchHeavy_0.ogg",
+"punchHeavy_1.ogg",
+"punchHeavy_2.ogg",
+"punchHeavy_3.ogg",
+"punchHeavy_4.ogg"
+],
+"soft": [
+"soft_0.ogg",
+"soft_1.ogg",
+"soft_2.ogg",
+"soft_3.ogg",
+"soft_4.ogg"
+],
+"softHeavy": [
+"softHeavy_0.ogg",
+"softHeavy_1.ogg",
+"softHeavy_2.ogg",
+"softHeavy_3.ogg",
+"softHeavy_4.ogg"
+],
+"plate": [
+"plate_0.ogg",
+"plate_1.ogg",
+"plate_2.ogg",
+"plate_3.ogg",
+"plate_4.ogg"
+],
+"plateHeavy": [
+"plateHeavy_0.ogg",
+"plateHeavy_1.ogg",
+"plateHeavy_2.ogg",
+"plateHeavy_3.ogg",
+"plateHeavy_4.ogg"
+],
+"metal": [
+"metal_0.ogg",
+"metal_1.ogg",
+"metal_2.ogg",
+"metal_3.ogg",
+"metal_4.ogg"
+],
+"metalHeavy": [
+"metalHeavy_0.ogg",
+"metalHeavy_1.ogg",
+"metalHeavy_2.ogg",
+"metalHeavy_3.ogg",
+"metalHeavy_4.ogg"
+],
+"bell": [
+"bell_0.ogg",
+"bell_1.ogg",
+"bell_2.ogg",
+"bell_3.ogg",
+"bell_4.ogg"
+],
+"wood": [
+"wood_0.ogg",
+"wood_1.ogg",
+"wood_2.ogg",
+"wood_3.ogg",
+"wood_4.ogg"
+],
+"woodHeavy": [
+"woodHeavy_0.ogg",
+"woodHeavy_1.ogg",
+"woodHeavy_2.ogg",
+"woodHeavy_3.ogg",
+"woodHeavy_4.ogg"
+],
+"rock": [
+"rock_0.ogg",
+"rock_1.ogg",
+"rock_2.ogg",
+"rock_3.ogg",
+"rock_4.ogg"
+],
+"step": [
+"step_0.ogg",
+"step_1.ogg",
+"step_2.ogg",
+"step_3.ogg",
+"step_4.ogg"
+],
+"stepStone": [
+"stepStone_0.ogg",
+"stepStone_1.ogg",
+"stepStone_2.ogg",
+"stepStone_3.ogg",
+"stepStone_4.ogg"
+],
+"slice": [
+"slice_0.ogg",
+"slice_1.ogg"
+],
+"draw": [
+"draw_0.ogg",
+"draw_1.ogg",
+"draw_2.ogg"
+],
+"chop": [
+"chop_0.ogg"
+],
+"cloth": [
+"cloth_0.ogg",
+"cloth_1.ogg",
+"cloth_2.ogg",
+"cloth_3.ogg",
+"cloth_4.ogg",
+"cloth_5.ogg",
+"cloth_6.ogg",
+"cloth_7.ogg"
+],
+"leather": [
+"leather_0.ogg",
+"leather_1.ogg",
+"leather_2.ogg"
+],
+"coins": [
+"coins_0.ogg",
+"coins_1.ogg",
+"coins_2.ogg",
+"coins_3.ogg",
+"coins_4.ogg"
+],
+"book": [
+"book_0.ogg",
+"book_1.ogg",
+"book_2.ogg"
+],
+"creak": [
+"creak_0.ogg",
+"creak_1.ogg",
+"creak_2.ogg"
+],
+"click": [
+"click_0.ogg",
+"click_1.ogg",
+"click_2.ogg",
+"click_3.ogg",
+"click_4.ogg"
+],
+"select": [
+"select_0.ogg",
+"select_1.ogg",
+"select_2.ogg",
+"select_3.ogg",
+"select_4.ogg",
+"select_5.ogg",
+"select_6.ogg",
+"select_7.ogg"
+],
+"confirm": [
+"confirm_0.ogg",
+"confirm_1.ogg",
+"confirm_2.ogg",
+"confirm_3.ogg"
+],
+"error": [
+"error_0.ogg",
+"error_1.ogg",
+"error_2.ogg"
+],
+"tick": [
+"tick_0.ogg",
+"tick_1.ogg",
+"tick_2.ogg"
+],
+"open": [
+"open_0.ogg",
+"open_1.ogg",
+"open_2.ogg",
+"open_3.ogg"
+],
+"close": [
+"close_0.ogg",
+"close_1.ogg",
+"close_2.ogg",
+"close_3.ogg"
+],
+"swish": [
+"swish_0.ogg",
+"swish_1.ogg",
+"swish_2.ogg",
+"swish_3.ogg",
+"swish_4.ogg",
+"swish_5.ogg",
+"swish_6.ogg",
+"swish_7.ogg",
+"swish_8.ogg",
+"swish_9.ogg",
+"swish_10.ogg",
+"swish_11.ogg",
+"swish_12.ogg"
+],
+"swing": [
+"swing_0.ogg",
+"swing_1.ogg",
+"swing_2.ogg"
+],
+"unsheathe": [
+"unsheathe_0.ogg",
+"unsheathe_1.ogg",
+"unsheathe_2.ogg",
+"unsheathe_3.ogg",
+"unsheathe_4.ogg"
+],
+"squish": [
+"squish_0.ogg",
+"squish_1.ogg",
+"squish_2.ogg",
+"squish_3.ogg",
+"squish_4.ogg",
+"squish_5.ogg",
+"squish_6.ogg",
+"squish_7.ogg"
+],
+"splat": [
+"splat_0.ogg",
+"splat_1.ogg",
+"splat_2.ogg",
+"splat_3.ogg",
+"splat_4.ogg",
+"splat_5.ogg",
+"splat_6.ogg",
+"splat_7.ogg"
+],
+"slime": [
+"slime_0.ogg",
+"slime_1.ogg",
+"slime_2.ogg",
+"slime_3.ogg",
+"slime_4.ogg",
+"slime_5.ogg",
+"slime_6.ogg",
+"slime_7.ogg",
+"slime_8.ogg",
+"slime_9.ogg"
+],
+"mud": [
+"mud_0.ogg",
+"mud_1.ogg",
+"mud_2.ogg",
+"mud_3.ogg",
+"mud_4.ogg",
+"mud_5.ogg",
+"mud_6.ogg",
+"mud_7.ogg",
+"mud_8.ogg"
+],
+"chain": [
+"chain_0.ogg",
+"chain_1.ogg",
+"chain_2.ogg",
+"chain_3.ogg",
+"chain_4.ogg"
+],
+"bubble": [
+"bubble_0.ogg",
+"bubble_1.ogg",
+"bubble_2.ogg"
+],
+"ogre": [
+"ogre_0.ogg",
+"ogre_1.ogg",
+"ogre_2.ogg",
+"ogre_3.ogg",
+"ogre_4.ogg"
+],
+"giant": [
+"giant_0.ogg",
+"giant_1.ogg",
+"giant_2.ogg",
+"giant_3.ogg",
+"giant_4.ogg"
+],
+"beast": [
+"beast_0.ogg",
+"beast_1.ogg",
+"beast_2.ogg",
+"beast_3.ogg",
+"beast_4.ogg",
+"beast_5.ogg",
+"beast_6.ogg",
+"beast_7.ogg",
+"beast_8.ogg",
+"beast_9.ogg",
+"beast_10.ogg",
+"beast_11.ogg",
+"beast_12.ogg",
+"beast_13.ogg",
+"beast_14.ogg"
+],
+"shade": [
+"shade_0.ogg",
+"shade_1.ogg",
+"shade_2.ogg",
+"shade_3.ogg",
+"shade_4.ogg",
+"shade_5.ogg",
+"shade_6.ogg",
+"shade_7.ogg",
+"shade_8.ogg",
+"shade_9.ogg",
+"shade_10.ogg",
+"shade_11.ogg",
+"shade_12.ogg",
+"shade_13.ogg",
+"shade_14.ogg"
+],
+"bite": [
+"bite_0.ogg",
+"bite_1.ogg",
+"bite_2.ogg"
+],
+"bone": [
+"bone_0.ogg",
+"bone_1.ogg",
+"bone_2.ogg",
+"bone_3.ogg"
+],
+"punchX": [
+"punchX_0.ogg",
+"punchX_1.ogg"
+],
+"stab": [
+"stab_0.ogg",
+"stab_1.ogg",
+"stab_2.ogg"
+],
+"meat": [
+"meat_0.ogg",
+"meat_1.ogg"
+],
+"gush": [
+"gush_0.ogg",
+"gush_1.ogg"
+],
+"clash": [
+"clash_0.ogg",
+"clash_1.ogg",
+"clash_2.ogg"
+],
+"thunder": [
+"thunder_0.ogg"
+],
+"boom": [
+"boom_0.ogg",
+"boom_1.ogg"
+],
+"horn": [
+"horn_0.ogg"
+],
+"braam": [
+"braam_0.ogg"
+],
+"bodyfall": [
+"bodyfall_0.ogg",
+"bodyfall_1.ogg",
+"bodyfall_2.ogg"
+],
+"gooey": [
+"gooey_0.ogg",
+"gooey_1.ogg"
+]
+}

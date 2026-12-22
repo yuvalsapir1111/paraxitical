@@ -2,12 +2,15 @@
 // The Battle class is split by feature: this file holds the fight's core (setup, the update loop, the host, enemies,
 // damage and death, thrown bodies, cooldowns, the end). grab.js, spells.js, bosses.js and input.js add the rest.
 import * as THREE from 'three';
-import { R, R as R_, addShake, toon } from '../engine/render.js';
+import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { blood, decal, guts, organs, ring, line, spikes, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, boilFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, boilGlowFx, puppetMarkFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
 import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS } from '../game/data.js';
-import { SFX } from '../engine/audio.js';
+import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
+// which cry a kind of foe gives (recorded CC0 voices, see assets/sfx)
+const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
+const at = (x) => sfxAt(x, R.camX || 0);
 import { glow, lordEye } from '../engine/textures.js';
 import { V, clamp, ARENA, hasRelic, Actor, PropBody } from './parts.js';
 import { BattleGrab } from './grab.js';
@@ -160,10 +163,12 @@ export class Battle {
     if (this.waveIdx >= this.waves.length + (this.mission.boss ? 1 : 0)) { this.win(); return; }
     if (isBossWave) {
       this.game.ui.waveText('THE ' + (this.mission.decree ? 'DECREE' : 'GREAT ONE'));
+      SFX.wave?.();
       this.spawnQueue.push({ t: 1.2, boss: this.mission.boss });
       return;
     }
     const list = this.waves[this.waveIdx];
+    if (this.waveIdx > 0) SFX.wave?.();
     this.game.ui.waveText(`WAVE ${this.waveIdx + 1} / ${this.waves.length + (this.mission.boss ? 1 : 0)}`);
     let t = 0.6;
     const r = this.run, gentle = r.tutorial && r.missionsDone < 2;
@@ -198,12 +203,15 @@ export class Battle {
         this.dripT = 0.12 + k * 0.8 + Math.random() * 0.2;
         blood(this.host.center.clone().add(V((Math.random() - 0.5) * 0.5, (Math.random() - 0.3) * 0.8, 0)), 2, V(0, -0.5, 0), 1.2, 0.3);
       }
+      setMuffle(k < 0.3 ? Math.min(0.75, (0.3 - k) / 0.3 * 0.9 + 0.15) : 0);
+      R.hurtTarget = k < 0.35 ? Math.min(1, (0.35 - k) / 0.3) : 0;
       if (k < 0.3) {
         this.beatT = (this.beatT || 0) - rawDt;
         if (this.beatT <= 0) { this.beatT = 0.55 + k * 2; SFX.heartbeat(1 - k); this.game.ui.hurtFlash(0.25 + (0.3 - k) * 1.2); }
       }
     }
 
+    else { setMuffle(0); R.hurtTarget = 0; }
     // waves
     if (!this.result) {
       const alive = this.enemies.filter(e => !e.dead && !(e.ally > 0)).length;
@@ -337,7 +345,7 @@ export class Battle {
       h.mode = 'walk';
     } else if (h.attackCd <= 0) {
       h.attackT = 0; h.hitDone = false;
-      SFX.swing();
+      at(h.pos.x); SFX.swing(clamp(h.cd / 0.9, 0.7, 1.4));
     } else h.mode = (this.grab || this.hostCast > 0) ? 'grip' : 'idle';
   }
 
@@ -362,6 +370,7 @@ export class Battle {
       if (this.cls === "butcher" && h.hp < h.hpMax * 0.3) dmg *= 1.5;
       const crit = Math.random() < eff.crit;
       if (crit) dmg *= 2;
+      if (i === 0) this._lastCrit = crit;
       dmg *= 1 - e.armor;
       this.damage(e, dmg, { cause: 'melee', dir: V(h.facing, 0.3, 0), crit, source: 'host' });
       // how hard this body hits shows on every blow: upgrades and weapons make the flash bigger, hotter and sparkier
@@ -370,7 +379,14 @@ export class Battle {
       if (e.armor > 0.2) metalSparkFx(e.center.clone().add(V(-h.facing * 0.35, 0.3, 0.7)), V(h.facing, 0, 0), Math.min(1.5, e.armor * 2)); // steel rings and sparks
       if (eff.lifesteal && !h.dead) h.hp = Math.min(h.hpMax, h.hp + dmg * eff.lifesteal);
     }
-    if (cleave.length) { SFX.hit(cleave[0].armor > 0.2); }
+    if (cleave.length) {
+      // the blow lands: a beat of hit-stop (longer for a crit or a kill), a shove of the view the way it went
+      const e0 = cleave[0], killed = e0.dead, b = eff.dmgBoost || 1;
+      at(e0.pos.x); SFX.hit(e0.armor > 0.2, clamp(0.85 + (b - 1) * 0.5 + (this._lastCrit ? 0.3 : 0), 0.8, 1.5));
+      this.hitstop = Math.max(this.hitstop || 0, this._lastCrit ? 0.085 : killed ? 0.065 : 0.04);
+      addKick(h.facing * (this._lastCrit ? 0.22 : 0.12), -0.04);
+      if (this._lastCrit) { addShake(0.18); addImpact(0.35); }
+    }
     // widow: finish the weak; bell-ringer: every 6th blow tolls
     if (this.cls === 'widow') for (const e of cleave) if (!e.dead && !e.boss && e.hp < e.hpMax * 0.15) { floatText(e.center.add(V(0, 1, 0)), 'MERCY', 'crit'); this.damage(e, e.hp + 1, { cause: 'melee', dir: V(h.facing, 0.3, 0), source: 'host' }); }
     if (this.cls === 'ringer' && cleave.length && (this.tolls = (this.tolls || 0) + 1) % 6 === 0) {
@@ -388,6 +404,7 @@ export class Battle {
     // only the very heaviest shake the ground as they walk
     if ((e.boss || (e.scale || 1) >= 1.3) && e.mode === 'walk' && !e.airborne && !e.grabbed && (e.stepT = (e.stepT || 0) - dt * (e.speed || 1)) <= 0) {
       e.stepT = 0.9 * (e.scale || 1); stepDustFx(e.pos, e.scale || 1); if (e.boss) addShake(0.06);
+      at(e.pos.x); SFX.step?.(e.boss ? 1 : 0.7);
     }
     if (!(e.boil > 0) && e.pump > 0) { e.pump -= dt * 0.35; e.body.swell = Math.max(0, e.pump); }
     if (e.boil > 0) {
@@ -495,19 +512,20 @@ export class Battle {
       const sp = e.speed * (e.ally > 0 ? 1.2 : 1) * (e.lungeT > 0 ? 4 : 1);
       e.pos.x += e.facing * sp * dt;
       e.mode = 'walk';
-    } else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; }
+    } else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; if (Math.random() < 0.18) { at(e.pos.x); SFX.voice?.(VOICE[e.kind], 0.6); } }
     else e.mode = 'idle';
   }
 
   enemyHit(e, target) {
     let dmg = e.dmg;
     if (e.boss || (e.scale || 1) >= 1.3) { groundShockFx(V(e.pos.x + e.facing * (e.range || 1.6) * 0.8, 0, e.pos.z), e.scale || 1); addShake(0.18); } // the maul meets the earth
+    at(target.pos.x);
     if (target === this.host) {
       this.hurtHost(dmg, e);
     } else {
       this.damage(target, dmg * 1.4, { cause: 'melee', dir: V(e.facing, 0.3, 0), source: 'enemy' });
+      SFX.hit(target.armor > 0.2);
     }
-    SFX.hit(false);
   }
 
   hurtHost(dmg, src) {
@@ -526,6 +544,10 @@ export class Battle {
     this.game.ui.hurtFlash(clamp(dmg / h.hpMax * 4, 0.2, 1));
     if (dmg >= h.hpMax * 0.1) this.game.ui.bigHurt?.(clamp(dmg / h.hpMax * 3, 0.5, 1)); // a heavy blow: the edges of sight flash red
     addShake(0.15 + dmg / h.hpMax);
+    { const away = src ? Math.sign(h.pos.x - src.pos.x) || 1 : 1, k = dmg / h.hpMax;
+      at(h.pos.x); SFX.hurt?.(clamp(0.6 + k * 4, 0.6, 1.5));
+      addKick(away * (0.12 + Math.min(0.3, k * 1.5)), -0.06);
+      if (k > 0.12) { this.hitstop = Math.max(this.hitstop || 0, 0.06); addImpact(0.25 + k); } }
     if (src && src.weight !== 'light') { h.pos.x -= Math.sign(src.pos.x - h.pos.x) * 0.5; }
     if (h.hp <= 0) {
       if (this.hostData.traits.includes('twinSoul') && !this.twinUsed) {
@@ -550,7 +572,7 @@ export class Battle {
     }
     blood(h.center, 50, V(0, 1, 0), 8, 1.4);
     this.slowmo = 1.6;
-    addShake(1);
+    addShake(1); addImpact(0.8); R.hurtTarget = 1;
     SFX.hostDeath();
     this.lose();
   }
@@ -578,6 +600,7 @@ export class Battle {
       metalSparkFx(e.center.clone().add(V(-(o.dir?.x || 1) * 0.4, 0.2, 0.7)), o.dir, 0.7); // the blow glances off the carapace
       if (this.t - (e.shellMsg || 0) > 1.2) { floatText(e.center.add(V(0, e.scale * 0.8, 0)), 'SHELL', 'grey'); e.shellMsg = this.t; SFX.clink(); }
     }
+    at(e.pos.x);
     e.hp -= dmg;
     e.body.setFlash(o.crit ? 1 : 0.7, o.source === 'spell' || o.cause === 'impact' ? 0xc8ffd0 : 0xffffff);
     const dir = o.dir || V(0, 1, 0);
@@ -595,6 +618,8 @@ export class Battle {
 
   kill(e, cause, dir = V(0, 1, 0), dmg = 0, o = {}) {
     if (e.dead) return;
+    at(e.pos.x);
+    if (!e.boss && Math.random() < 0.45) SFX.voice?.(VOICE[e.kind], 0.8);
     e.dead = true; e.hp = 0;
     e.attackT = -1;
     if (e.ally > 0) e.body.setEyes(null);
@@ -638,7 +663,11 @@ export class Battle {
     if (e.corpse && !e.def?.bloodless) setTimeout(() => { if (this.corpses.includes(e) && !e.airborne && !e.grabbed) bloodPool(e.pos.x, e.pos.z, 1.2 + (e.scale || 1) * 0.6); }, 700); // it bleeds out where it lies
     e.mode = 'dead';
     e.grabbed = false;
-    if (e.corpse) { this.corpses.push(e); e.corpseT = 0; }
+    if (e.corpse) {
+      this.corpses.push(e); e.corpseT = 0;
+      const fx = e.pos.x, heavy = e.weight !== 'light', armored = (e.armor || 0) > 0.2;
+      setTimeout(() => { if (!e.airborne && !e.grabbed && !this.result) { at(fx); SFX.fall?.(heavy ? 1 : 0.7, armored); } }, 260 + Math.random() * 120);
+    }
     // rewards
     if (e.team === 'enemy' && !e.isPuppetOrigin) {
       const d = e.def || {};
@@ -657,7 +686,7 @@ export class Battle {
       if (this.stats.combo === 6 || this.stats.combo === 12) this.game.ui.lordSay('pleased');
     }
     addShake(creative ? 0.35 : 0.15);
-    if (creative && dmg > 30) this.hitstop = 0.06;
+    if (creative && dmg > 30) { this.hitstop = Math.max(this.hitstop || 0, 0.07); addImpact(0.3); }
   }
 
   bossDeath(e) {
@@ -665,7 +694,7 @@ export class Battle {
     this.stats.bossKilled = true;
     this.stats.xp += e.def.xp;
     this.slowmo = 2.0;
-    addShake(1.6);
+    addShake(1.6); addImpact(1);
     SFX.bossDeath();
     for (let i = 0; i < 4; i++) setTimeout(() => { const c = e.center.add(V((Math.random() - 0.5) * 2, Math.random() * 2, 0)); blood(c, 80, V((Math.random() - 0.5) * 2, 1, 0), 12, 2); organs(c, 6, null, 10); }, i * 180);
     b.explode(V(0, 1, 0), 14);
@@ -689,12 +718,22 @@ export class Battle {
     for (let i = this.corpses.length - 1; i >= 0; i--) {
       const c = this.corpses[i];
       c.corpseT += dt;
+      // a body that has lain still a while stops casting a shadow (eleven fewer draws each in the shadow pass);
+      // picked up or thrown, it casts again
+      const still = c.corpseT > 2.5 && !c.airborne && !c.grabbed;
+      if (still !== !!c.shadowOff) {
+        c.shadowOff = still;
+        c.body.root?.traverse(o => { if (!o.isMesh) return; if (still) { o.userData.cs = o.castShadow; o.castShadow = false; } else if (o.userData.cs != null) o.castShadow = o.userData.cs; });
+      }
       if (c.corpseT > 30 || !c.corpse) {
         if (c.corpseT > 30) { c.pos.y -= dt * 0.3; if (c.corpseT > 33) { c.remove(); c.corpse = false; } }
         if (!c.corpse) { this.corpses.splice(i, 1); }
       }
     }
-    while (this.corpses.length > 26) { const c = this.corpses.shift(); c.remove(); c.corpse = false; }
+    // too many bodies: the oldest sink into the ground instead of vanishing at once
+    { let over = this.corpses.filter(c => c.corpseT <= 30).length - 20;
+      for (const c of this.corpses) { if (over <= 0) break; if (c.corpseT <= 30 && !c.grabbed && !c.airborne) { c.corpseT = 30; over--; } } }
+    while (this.corpses.length > 30) { const c = this.corpses.shift(); c.remove(); c.corpse = false; }
     // forget fully removed dead enemies
     this.enemies = this.enemies.filter(e => !e.dead || e.corpse || e.fall < 1 || e.airborne || (e.removeT = (e.removeT || 0) + dt) < 18 || (e.remove(), false));
   }
@@ -738,7 +777,8 @@ export class Battle {
     kegFx(c);
     decal(c.x, c.z, 2.2);
     addShake(0.9); this.hitstop = 0.08;
-    SFX.thud(1); SFX.crunch(1);
+    at(c.x); SFX.keg ? SFX.keg() : (SFX.thud(1), SFX.crunch(1));
+    addKick(0, 0.25); addImpact(0.6);
     floatText(c.add(V(0, 1, 0)), 'BOOM', 'crit big');
     for (const o of this.enemies) {
       if (o.dead || o.grabbed) continue;
@@ -913,7 +953,7 @@ export class Battle {
     m.position.copy(from);
     R.fx.add(m);
     this.arrows.push({ m, vel: V(vx, vy, (to.z - from.z) / t), life: 4, stuck: false, team: e.ally > 0 ? 'host' : 'enemy', dmg: e.dmg });
-    SFX.bow();
+    at(from.x); SFX.bow();
   }
   updateArrows(dt) {
     for (let i = this.arrows.length - 1; i >= 0; i--) {
@@ -932,7 +972,7 @@ export class Battle {
           for (const o of this.enemies) if (!o.dead && !(o.ally > 0) && Math.abs(a.m.position.x - o.pos.x) < 0.5 && Math.abs(a.m.position.y - o.center.y) < 1) { this.damage(o, a.dmg * 1.4, { cause: 'melee', dir: V(Math.sign(a.vel.x), 0, 0) }); a.life = 0; break; }
         }
         if (a.glob && a.life > 0) a.m.rotation.set(0, 0, 0);
-        if (a.m.position.y <= 0.05) { a.stuck = true; a.m.position.y = 0.1; if (a.glob) a.life = 0; }
+        if (a.m.position.y <= 0.05) { a.stuck = true; a.m.position.y = 0.1; if (a.glob) a.life = 0; else { at(a.m.position.x); SFX.arrowHit?.(false); } }
         if (a.glob && a.life <= 0) { ring(V(a.m.position.x, 0.1, a.m.position.z), 0xb8ff40, 1.2, 0.3); decal(a.m.position.x, a.m.position.z, 0.5); }
       }
       if (a.life <= 0) { a.m.parent?.remove(a.m); this.arrows.splice(i, 1); }
@@ -1064,7 +1104,7 @@ export class Battle {
   get finished() { return this.result && this.endT > 2.4; }
 
   dispose() {
-    R.punchTarget = 0; R.punch = 0; document.body.classList.remove('dying', 'victory');
+    R.punchTarget = 0; R.punch = 0; R.hurtTarget = 0; R.impact = 0; setMuffle(0); document.body.classList.remove('dying', 'victory');
     this.releaseGrab(true);
     for (const e of this.enemies) e.remove();
     for (const p of this.props || []) p.remove();
