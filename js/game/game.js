@@ -182,6 +182,30 @@ export class Game {
     return out;
   }
 
+  // The tutorial's body pick is no puzzle (December 22, Yuval): the first card is a strong, young, long-lived Guard the
+  // worm can afford, with nothing bad hidden in it; the screen dims the other two (js/ui/chart.js), so a new player
+  // just takes it. The others stay ordinary and can still be picked.
+  guideCandidates(cands) {
+    if (!this.run?.tutorial || !cands?.length) return cands;
+    const w = WORLDS.find(x => x.id === cands[0].worldId);
+    let c = cands.find(h => h.archetype === 'guard');
+    if (!c) { c = cands[0]; c.archetype = 'guard'; c.title = 'The Guard'; c.past = makePast('guard', w); }
+    cands.splice(cands.indexOf(c), 1); cands.unshift(c);
+    const tend = ARCH_STATS.guard || {};
+    c.stats = { ...c.stats, might: Math.max(c.stats.might, 16), vigor: Math.max(c.stats.vigor, 17) };
+    for (const k of STAT_KEYS) c.stats[k] = clamp(c.stats[k] + (k === 'will' ? -2 : 0), 3, 20);
+    c.age = c.startAge = randi(18, 21);
+    c.lifespan = Math.max(c.lifespan, w.life[1] + 12);
+    c.fate = { cause: 'age', age: c.lifespan };
+    c.traits = ['ironHide'];
+    c.revealed = { ...c.revealed, might: true, vigor: true, [tend.show || 'might']: true };
+    c.revealedTraits = ['ironHide'];
+    c.knowsFate = true;
+    c.cost = Math.min(c.cost, Math.max(0, Math.floor(this.run.le * 0.8)));
+    c.guided = true;
+    return cands;
+  }
+
   advisorCost(id) { return Math.round(ADVISORS[id].cost * (this.parasiteMods().advisorCost || 1)); }
   consult(host, id) {
     const cost = this.advisorCost(id);

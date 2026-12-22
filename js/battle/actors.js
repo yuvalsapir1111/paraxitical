@@ -8,7 +8,7 @@ import { dressBody, PUPPET } from '../art/puppet.js';
 import { dressBug, BUG_TINT } from './bugs.js';
 import { dressPuppetGear } from '../art/gearlook.js';
 import { dressHostFrames, animateFrames } from '../art/hostart.js';
-import { dress25, has25, stump25 } from '../sculpt/dress25.js';
+import { dress25, has25, stump25, hostKind } from '../sculpt/dress25.js';
 
 const G = {};
 function geos() {
@@ -578,7 +578,8 @@ export function makeHostBody(host, world, parasite) {
     parasite,
   });
   // frame-by-frame painting when the art exists (docs/host-art-spec.md), otherwise the cut-out puppet
-  if (has25('host')) dress25(b, 'host', { weapon: host.weapon, gear: host.gear, skin: b.o.skin, bulk: b.o.bulk }); // every bought piece shows
+  // every bought piece shows; a class body (js/sculpt/hosts.js) keeps the skin of its portrait
+  if (has25('host')) { const k = hostKind(host); dress25(b, k, { weapon: host.weapon, gear: host.gear, skin: k === 'host' ? b.o.skin : undefined, bulk: b.o.bulk }); }
   else if (dressHostFrames(b, host)) { const an = b.animate.bind(b); b.animate = (dt, st) => { an(dt, st); animateFrames(b, dt, st); }; }
   else { dressBody(b, 'host'); dressPuppetGear(b, host); }
   return b;

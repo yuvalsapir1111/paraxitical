@@ -33,6 +33,56 @@
    "kind": "grunt"
   },
   {
+   "file": "host_butcher.bin",
+   "kind": "host_butcher",
+   "lazy": true
+  },
+  {
+   "file": "host_gravedigger.bin",
+   "kind": "host_gravedigger",
+   "lazy": true
+  },
+  {
+   "file": "host_guard.bin",
+   "kind": "host_guard",
+   "lazy": true
+  },
+  {
+   "file": "host_hunter.bin",
+   "kind": "host_hunter",
+   "lazy": true
+  },
+  {
+   "file": "host_monk.bin",
+   "kind": "host_monk",
+   "lazy": true
+  },
+  {
+   "file": "host_pilgrim.bin",
+   "kind": "host_pilgrim",
+   "lazy": true
+  },
+  {
+   "file": "host_ringer.bin",
+   "kind": "host_ringer",
+   "lazy": true
+  },
+  {
+   "file": "host_squire.bin",
+   "kind": "host_squire",
+   "lazy": true
+  },
+  {
+   "file": "host_widow.bin",
+   "kind": "host_widow",
+   "lazy": true
+  },
+  {
+   "file": "host_witch.bin",
+   "kind": "host_witch",
+   "lazy": true
+  },
+  {
    "file": "host.bin",
    "kind": "host"
   },
@@ -91,6 +141,16 @@
   "motherHooks.bin": "c3e49ec5b3",
   "choirColossus.bin": "bfd5636159",
   "rivalParasite.bin": "e324e19027",
-  "props.bin": "5c38092f14"
+  "props.bin": "5c38092f14",
+  "host_butcher.bin": "78129f6048",
+  "host_gravedigger.bin": "437e2de32f",
+  "host_guard.bin": "356b40c827",
+  "host_hunter.bin": "7e84c1435a",
+  "host_monk.bin": "54de6e7d4e",
+  "host_pilgrim.bin": "20bfad820e",
+  "host_ringer.bin": "4dc525039c",
+  "host_squire.bin": "3a8728ab29",
+  "host_widow.bin": "75cc62d76d",
+  "host_witch.bin": "8d28bc5b40"
  }
 }

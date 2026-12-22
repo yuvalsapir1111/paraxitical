@@ -12,6 +12,7 @@ import { unpack } from './pack.js';
 import { GEAR_IDS, WEAPON_OF, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
 import './cast2.js'; // the rest of the cast
+import './hosts.js'; // one host body per class (butcher, monk, witch...)
 
 import { LOOK25 } from './flag.js';
 export { LOOK25 };
@@ -19,6 +20,10 @@ export { LOOK25 };
 // game body kind -> sculpted cast member
 export const KIND = { host: 'hostBase', grunt: 'grunt', knight: 'knight', ghoul: 'ghoul', brute: 'brute', archer: 'archer', zealot: 'zealot',
   locust: 'locust', mantis: 'mantis', wasp: 'wasp', beetle: 'beetle', bellAbbot: 'bellAbbot', motherHooks: 'motherHooks', choirColossus: 'choirColossus', rivalParasite: 'rivalParasite' };
+// the host classes (js/sculpt/hosts.js): host_<archetype>. Their baked files are marked lazy in index.json and load
+// after everything else, so the first screen is not slower; until one is in, the host wears the base body.
+export const HOST_CLASSES = ['butcher', 'gravedigger', 'guard', 'hunter', 'monk', 'pilgrim', 'ringer', 'squire', 'widow', 'witch'];
+for (const a of HOST_CLASSES) KIND['host_' + a] = 'host' + a[0].toUpperCase() + a.slice(1);
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };
 export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook'];
@@ -65,14 +70,17 @@ export function loadBaked(base = 'assets/models/') {
   BAKED.promise = (async () => {
     try {
       const idx = await (await fetch(base + 'index.json', { cache: 'no-cache' })).json();
-      await Promise.all(idx.models.map(async ({ file, kind, weapons }) => {
+      const one = async ({ file, kind, weapons }) => {
         const res = await fetch(base + file + '?v=' + idx.v[file]); // gzip inside, unzipped here (servers may not)
         const { meta, parts } = unpack(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
         if (weapons) for (const [k, g] of Object.entries(parts)) WCACHE.set(k, g);
         else if (kind === 'gear') for (const [k, g] of Object.entries(parts)) GCACHE.set(k, g);
         else if (kind === 'props') for (const [k, g] of Object.entries(parts)) PCACHE.set(k, g);
         else CACHE.set(kind, { sp: meta.sp, opts: meta.opts, geo: parts });
-      }));
+      };
+      await Promise.all(idx.models.filter(m => !m.lazy).map(one));
+      // the class bodies: one at a time in the background
+      BAKED.lazy = (async () => { for (const m of idx.models.filter(m => m.lazy)) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } })();
     } catch (e) { console.warn('2.5D: no baked models, sculpting live', e); }
     BAKED.ready = true;
   })();
@@ -80,6 +88,11 @@ export function loadBaked(base = 'assets/models/') {
 }
 if (LOOK25) loadBaked();
 
+// the body kind for a host: its class's own body once that is loaded, else the base host
+export function hostKind(host) {
+  const k = 'host_' + host?.archetype;
+  return has25(k) && CACHE.has(k) ? k : 'host';
+}
 function partsFor(kind) {
   if (!CACHE.has(kind)) CACHE.set(kind, sculptParts(kind));
   return CACHE.get(kind);
@@ -205,6 +218,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   const pivots = {};
   for (const [k, [joint, at]] of Object.entries(opts.attach || {})) {
     if (!geo[k] || !J[joint]) continue;
+    if (k === 'hat' && gear?.head) continue; // a bought helmet replaces the class's hat or hood
     const p = new THREE.Group(); p.position.copy(B(...at)); J[joint].add(p);
     holder(p, geo[k], mat, 0.006); pivots[k] = p;
   }

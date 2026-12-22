@@ -10,7 +10,7 @@
 <!-- stylesheets by feature (css/); the order matters: base first, shared last -->
 <link rel="stylesheet" href="css/base.css?v=3962bdc36f">
 <link rel="stylesheet" href="css/title.css?v=e361dd2b6b">
-<link rel="stylesheet" href="css/chart.css?v=4c8dca978c">
+<link rel="stylesheet" href="css/chart.css?v=1f0e19d118">
 <link rel="stylesheet" href="css/town.css?v=42f808f9c5">
 <link rel="stylesheet" href="css/tower.css?v=215291b98f">
 <link rel="stylesheet" href="css/battle.css?v=059af4e6fb">
@@ -29,7 +29,7 @@
   "./js/art/gearlook.js": "./js/art/gearlook.js?v=315a7adb12",
   "./js/art/hostart.js": "./js/art/hostart.js?v=d58a5f284f",
   "./js/art/puppet.js": "./js/art/puppet.js?v=285dfee510",
-  "./js/battle/actors.js": "./js/battle/actors.js?v=fb2606bfc7",
+  "./js/battle/actors.js": "./js/battle/actors.js?v=f300f31f47",
   "./js/battle/bosses.js": "./js/battle/bosses.js?v=691daa18ad",
   "./js/battle/bugs.js": "./js/battle/bugs.js?v=508bb7e331",
   "./js/battle/combat.js": "./js/battle/combat.js?v=84a1130f98",
@@ -47,12 +47,13 @@
   "./js/engine/render.js": "./js/engine/render.js?v=29b600a443",
   "./js/engine/textures.js": "./js/engine/textures.js?v=b56cc49d06",
   "./js/game/data.js": "./js/game/data.js?v=5f98ee05d7",
-  "./js/game/game.js": "./js/game/game.js?v=7de12d5b9b",
-  "./js/main.js": "./js/main.js?v=9132d1289d",
+  "./js/game/game.js": "./js/game/game.js?v=13e0e0fe6f",
+  "./js/main.js": "./js/main.js?v=4abf989cd3",
   "./js/sculpt/cast2.js": "./js/sculpt/cast2.js?v=1f456bf624",
-  "./js/sculpt/dress25.js": "./js/sculpt/dress25.js?v=81b24604b9",
+  "./js/sculpt/dress25.js": "./js/sculpt/dress25.js?v=150496037c",
   "./js/sculpt/flag.js": "./js/sculpt/flag.js?v=c8421a85d6",
   "./js/sculpt/gear25.js": "./js/sculpt/gear25.js?v=b5e20b40d1",
+  "./js/sculpt/hosts.js": "./js/sculpt/hosts.js?v=57c125ca35",
   "./js/sculpt/look.js": "./js/sculpt/look.js?v=a11033f9d9",
   "./js/sculpt/models.js": "./js/sculpt/models.js?v=fecd5eca25",
   "./js/sculpt/pack.js": "./js/sculpt/pack.js?v=cdadf94515",
@@ -62,7 +63,7 @@
   "./js/tutorial/practice.js": "./js/tutorial/practice.js?v=024be1ca9f",
   "./js/tutorial/rescue.js": "./js/tutorial/rescue.js?v=933b8d18a6",
   "./js/tutorial/teach.js": "./js/tutorial/teach.js?v=7235cb99cc",
-  "./js/ui/chart.js": "./js/ui/chart.js?v=1383d0e25c",
+  "./js/ui/chart.js": "./js/ui/chart.js?v=11e237e5e4",
   "./js/ui/common.js": "./js/ui/common.js?v=8babda5581",
   "./js/ui/doll.js": "./js/ui/doll.js?v=10faf90731",
   "./js/ui/glyphs.js": "./js/ui/glyphs.js?v=f9a4061a52",
@@ -143,6 +144,6 @@
   var cyc = setInterval(function () { var b = document.getElementById('boot'); if (!b || b.classList.contains('gone')) return clearInterval(cyc); var s = b.querySelector('.boot-sub'); if (!s || s.style.cssText) return clearInterval(cyc); li = (li + 1) % LINES.length; s.style.opacity = 0; setTimeout(function () { s.textContent = LINES[li]; s.style.opacity = ''; }, 300); }, 2200);
 })();
 </script>
-<script type="module" src="js/main.js?v=9132d1289d"></script>
+<script type="module" src="js/main.js?v=4abf989cd3"></script>
 </body>
 </html>

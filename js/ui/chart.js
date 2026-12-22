@@ -94,7 +94,10 @@ export class UIChart {
           ...h.revealedTraits.map(t => `<span class="chip ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>`),
           ...(h.knowsAffinity ? [`<span class="chip good" title="Best mission">▲ ${MISSION_TYPES[h.affinity.best].label}</span>`, `<span class="chip bad" title="Worst mission">▼ ${MISSION_TYPES[h.affinity.worst].label}</span>`] : []),
         ].join('');
-        return `<div class="vcard ${sel === i ? 'sel' : ''}" data-act="selc" data-arg="${i}">
+        // the tutorial's pick: the strong body glows and is marked, the other two are dimmed (still clickable)
+        const guide = cands.some(c => c.guided) ? (h.guided ? 'guided' : 'dimmed') : '';
+        return `<div class="vcard ${sel === i ? 'sel' : ''} ${guide}" data-act="selc" data-arg="${i}">
+          ${h.guided ? '<div class="v-pick plaque">Take this one</div>' : ''}
           <div class="vportrait"><div class="halo"></div><div class="spires">${spiresSVG()}</div><img src="${img}" alt=""><div class="vclass" title="${C.name}: ${C.desc}">${GLYPH[C.icon]}<span>${C.name}</span></div></div>
           <div class="vinfo parchment">
             <div class="vhead"><div class="vt" title="${esc(h.title)}">${esc(h.name)}</div><div class="vcost" title="Essence to possess this body">${GLYPH.essence}${h.cost}</div></div>

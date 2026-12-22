@@ -68,7 +68,7 @@ for (const kind of Object.keys(KIND)) {
   const v0 = Object.values(geo).reduce((n, g) => n + g.attributes.position.count, 0);
   slim(geo);
   const verts = `${v0} -> ` + Object.values(geo).reduce((n, g) => n + g.attributes.position.count, 0);
-  save(`${kind}.bin`, pack(geo, { sp, opts }), { file: `${kind}.bin`, kind });
+  save(`${kind}.bin`, pack(geo, { sp, opts }), { file: `${kind}.bin`, kind, ...(kind.startsWith('host_') ? { lazy: true } : {}) }); // class bodies load after the rest
   console.log(`  ${kind}: ${verts} vertices, ${((Date.now() - t) / 1000).toFixed(1)} s`);
 }
 if (!want.length || want.includes('gear')) {

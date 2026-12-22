@@ -111,7 +111,7 @@ class App {
     const offer = this.offers[i];
     this.state = 'vessel';
     this.offer = offer;
-    this.cands = this.game.makeCandidates(offer);
+    this.cands = this.game.guideCandidates(this.game.makeCandidates(offer));
     const w = WORLDS.find(x => x.id === offer.id);
     buildVoid(w.palette);
     this.ui.vessel(offer, this.cands);

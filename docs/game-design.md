@@ -700,6 +700,12 @@ From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait
 - **Cards wait for a click.** Explanation cards (old age, the Tower, years, the goal...) no longer move on after 7 seconds,
   and a click in their first 0.35 s is ignored.
 
+### A body per class, and a guided first pick (Dec 22)
+- **Every class has its own 3D body**, matching its painted portrait (js/sculpt/hosts.js): the bald Butcher in a bloodied apron, the old Gravedigger in a floppy hat and red scarf, the Guard in a kettle helm, mail and red cape, the long-haired Hunter in a wolf-fur mantle, the tonsured Monk with a rope belt and rosary, the hooded gaunt Pilgrim with a wooden cross, the Bell-Ringer with a bandaged head, rope coil and bell, the young Squire in a red tabard with a gold cross, the Widow in a black veil and red scarf, and the pale red-haired Hedge-Witch in a grey hood. Faces differ too (jaw, nose, brow, beard, hair, skin).
+- All share the base host's proportions, so every bought armour piece still fits. A class's hat or hood is a separate part, left off when a helmet is bought.
+- The class bodies are baked (assets/models/host_*.bin, about 3 MB together) and load in the background after the rest; until one arrives the host wears the base body.
+- **Tutorial body pick:** in a tutorial run the first card is always a strong Guard (might 16+, vigor 17+, age 18–21, lives well past the world's lifespan, Iron Hide, priced within reach). It glows and is marked "Take this one"; the other two are darkened (still pickable). The new player takes it without weighing stats they do not yet understand.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
