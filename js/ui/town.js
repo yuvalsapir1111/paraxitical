@@ -2,7 +2,7 @@
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, SKILL_TREE } from '../game/data.js';
 import { portrait } from './portraits.js';
-import { SCENE, townRects, townHover } from '../world/scenes.js';
+import { SCENE, townRects, townHover, townFlash } from '../world/scenes.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { CLASSES, SELLERS } from '../game/data.js';
@@ -104,6 +104,17 @@ export class UITown {
       : learn ? 'You have enough XP: learn a new gift.' : 'Ready. Pick your next fight.';
     H.insertAdjacentHTML('beforeend', `<div class="nudge-arrow" style="left:${s.lx}%;top:${s.ly}%"></div><div class="nudge-tip plaque" style="left:${s.lx}%;top:${s.ly}%">${tip}</div>`);
   }
+  // XP to spend: the Cathedral flashes gold, with its name and its button, until nothing there can be bought
+  // (refreshTown calls this twice a second, so it stops by itself after the last purchase)
+  flashCathedral() {
+    const what = this.game.xpReady(), lab = document.getElementById('hl-worm');
+    townFlash('worm', !!what);
+    this.root.querySelectorAll('[data-act=tab][data-arg=worm]').forEach(e => e.classList.toggle('xpready', !!what));
+    if (!lab || (lab.dataset.xp || '') === (what || '')) return;
+    lab.dataset.xp = what || ''; lab.querySelector('.hxp')?.remove();
+    if (what) lab.querySelector('.hn').insertAdjacentHTML('beforebegin', `<div class="hxp">${what === 'gift' ? 'New gift ready' : 'Upgrade ready'}</div>`);
+    this.fitLabels();
+  }
   refreshTown() {
     const el = $('#town-plaques');
     if (!el) return;
@@ -112,6 +123,7 @@ export class UITown {
       <div class="sp plaque" title="Years left in the run. Every job spends years (easy few, hard many) and your body ages with them. At 0 the Lord ends the run: kill the 3 great ones first.">${GLYPH.hourglass}<b>${Math.max(0, RULES.runYears - Math.floor(r.year))}</b><span style="color:var(--bone2)">years left</span></div>
       <div class="sp plaque gp" title="Favour toward the next great one (your goal)" data-act="tab" data-arg="ledger">${GLYPH.favour}<b>${Math.round(r.sat)}</b><span style="color:var(--bone2)">/ ${st.sat}</span>${GLYPH.boss}</div>`;
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
+    this.flashCathedral();
   }
   stationLabels(stations) {
     const L = $('#labels');

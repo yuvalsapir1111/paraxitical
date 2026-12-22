@@ -908,6 +908,19 @@ export function buildTown3D(world) {
     P.glow.position.set((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2] - 0.5); P.glow.scale.set((mx[0] - mn[0]) * 1.8, (mx[1] - mn[1]) * 1.4, 1); P.g.add(P.glow);
     P.on = 0;
   }
+  // XP to spend: gold light bursts behind the Cathedral and out of its rose window (townFlash). One flash every 1.5 s,
+  // quick up and slow down, well under the three a second that can harm a photosensitive player
+  {
+    const P = places.worm, gold = (x, y, z, w, h) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0xffd27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.position.set(x, y, z); s.scale.set(w, h, 1); P.g.add(s); return s; };
+    const back = gold(0, 12, -6.5, 34, 38), rose = gold(0, 9.4, 7.4, 19, 19);
+    let c = 0;
+    R.animated.push((t, dt) => {
+      if (!P.flash && !c) return;
+      c += dt / 1.5; if (c >= 1) c = P.flash ? c % 1 : 0; // the last flash fades out instead of being cut
+      const k = c < 0.12 ? c / 0.12 : Math.pow(1 - (c - 0.12) / 0.88, 2);
+      back.material.opacity = c ? k : 0; rose.material.opacity = c ? k : 0;
+    });
+  }
   R.animated.push((t, dt) => { for (const P of Object.values(places)) { const k = P.hot ? 1 : 0; P.on += (k - P.on) * Math.min(1, dt * 8); P.glow.material.opacity = P.on * 0.4; } });
   SCENE.places = places;
   mergeStatic(W); claimGlows(W);
@@ -937,4 +950,5 @@ export function townDisplay(body) {
   body.animate(0.05, { mode: 'idle', facing: 1 });
   if (body.shadow) body.shadow.visible = false;
 }
+export function townFlash(id, on) { const P = SCENE.places?.[id]; if (P) P.flash = on; }
 export function townHover(id, on) { const P = SCENE.places?.[id]; if (P) P.hot = on; }

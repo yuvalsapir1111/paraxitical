@@ -779,6 +779,16 @@ export class Game {
     const p = PASSIVES[id];
     return rank >= p.max ? null : p.cost[rank];
   }
+  // passives stay out of a tutorial run until its fourth mission (the Cathedral's panel hides them too)
+  passivesOpen() { const r = this.run; return !(r.tutorial && r.missionsDone < 4); }
+  // what the worm's XP can buy in the Cathedral right now: 'gift' (a new spell), 'upgrade' (a tier or a passive) or null
+  xpReady() {
+    const r = this.run; if (!r || !this.isOpen('worm')) return null;
+    const spells = Object.keys(SKILL_TREE);
+    if (spells.some(s => this.skillState(s) === 'ready')) return 'gift';
+    const can = (c) => c != null && r.xp >= c;
+    return spells.some(s => r.spells[s] > 0 && can(this.tierCost(s))) || (this.passivesOpen() && Object.keys(PASSIVES).some(p => can(this.passiveCost(p)))) ? 'upgrade' : null;
+  }
   buyPassive(id) {
     const c = this.passiveCost(id);
     if (c == null || this.run.xp < c) return false;

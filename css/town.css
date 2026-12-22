@@ -391,3 +391,15 @@
 .panel .xp-big .xp-s { font-size: 18px; color: var(--bone2); font-style: italic; margin-left: 6px; }
 /* a place never opened yet (js/ui/stations.js) */
 .hlabel .hnew { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 3px; background: var(--glow); color: #0b1a0f; font-style: normal; font-size: 0.8em; letter-spacing: 0.08em; }
+
+/* XP to spend: the Cathedral's name, its button and (in the painted town) the building flash gold, in step with the light in the 3D town */
+@keyframes xpFlash { 0%, 100% { box-shadow: 0 0 0 1px rgba(217, 189, 114, 0.45); } 12% { box-shadow: 0 0 0 2px #ffe2a0, 0 0 26px 4px rgba(255, 210, 122, 0.95); } }
+@keyframes xpSpot { 0%, 100% { opacity: 0.1; } 12% { opacity: 1; } }
+.hlabel.xpready { opacity: 1; z-index: 2; }
+@keyframes xpName { 0%, 100% { filter: none; } 12% { filter: brightness(1.6) drop-shadow(0 0 10px #ffd27a) drop-shadow(0 0 3px #ffe2a0); } }
+.town-nav button.xpready { animation: xpFlash 1.5s ease-out infinite; }
+.hlabel.xpready { animation: xpName 1.5s ease-out infinite; }
+.hamlet .hlabel.xpready .hn.plaque { color: #ffe2a0; }
+.town-nav button.xpready { color: #ffe2a0; position: relative; z-index: 1; }
+.hamlet:not(.h3d) .hspot.xpready:not(.coach):not(:hover) { animation: xpSpot 1.5s ease-out infinite; }
+.hlabel .hxp { width: max-content; margin: 0 auto 5px; padding: 3px 12px; background: var(--gold2); color: #14110a; border-radius: 3px; font-family: var(--f-head); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }

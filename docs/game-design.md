@@ -787,6 +787,10 @@ body parts showed through the sculpt on hosts with the spine leech or eye swarm.
 (`css/town.css`) had not downloaded. A stylesheet that fails is now asked for again and the loading screen waits for it
 (`index.html`), and `sw.js` retries a dropped download twice.
 
+**XP to spend (December 22):** while the worm has enough XP for anything in the Cathedral (a new gift, a spell tier or a passive),
+the Cathedral flashes gold in town with a tag, "New gift ready" or "Upgrade ready", and its button glows. It stops when nothing
+there can be bought (`xpReady` in `js/game/game.js`, `flashCathedral` in `js/ui/town.js`).
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
