@@ -154,7 +154,6 @@ export const TRAITS = {
   longArm:   { name: 'Long Reach', good: true, desc: '+35% melee reach.' },
   brittle:   { name: 'Brittle Bones', good: false, desc: 'Takes 25% more damage.' },
   devoutR:   { name: 'Devout and Resisting', good: false, desc: 'Fights the worm: upkeep +40%.' },
-  coward:    { name: 'Coward', good: false,   desc: 'Backs away when badly hurt.' },
   drunkard:  { name: 'Drunkard', good: false, desc: '-15% damage, +10% health.' },
   cursed:    { name: 'Cursed Blood', good: false, desc: 'Ages 30% faster.' },
   plague:    { name: 'Plague-Touched', good: false, desc: 'Carries a sickness that will kill them early.' },

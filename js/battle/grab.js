@@ -71,6 +71,17 @@ export class BattleGrab {
       if (Math.random() < 0.08) blood(a.center, 1, V(0, -1, 0), 1, 0.3);
     }
     if (this.grab !== g) return; // a slam may have torn the last body free
+    // a held stone or keg swept into a foe strikes it: it tears out of the grip and flies on along the same line, so
+    // rocks can be slammed into foes without a perfect throw (December 22 playtest: throwing them level was too hard)
+    for (const a of [...g.actors]) {
+      if (!a.prop || !a.grabbed || a.gone) continue;
+      const sp = Math.hypot(a.vel.x, a.vel.y);
+      if (sp < 3) continue; // only a moving stone strikes; one held still against a foe just rests there
+      const hit = this.enemies.find(o => !o.dead && !o.grabbed && !o.champion && !(o.ally > 0) && Math.abs(o.pos.z - a.pos.z) <= 1.8 + o.scale
+        && Math.hypot(o.pos.x - a.pos.x, (o.pos.y + o.scale) - (a.pos.y + a.scale)) < 0.75 * (a.scale + o.scale));
+      if (hit) this.strikeFromGrip(a, hit);
+      if (this.grab !== g) return;
+    }
     // tendrils from the host's hand to each held body
     const hand = this.host.dead ? this.pointer.world.clone() : this.host.body.handPos ? this.host.body.handPos() : this.host.center;
     for (const a of g.actors) if (a.grabbed) { graspFx(a.center.clone().setZ(a.pos.z + 0.8), hand.clone().setZ(1)); graspHoldFx(a.center.clone().setZ(a.pos.z + 0.9)); }
@@ -148,6 +159,24 @@ export class BattleGrab {
     SFX.slam(); SFX.crunch(0.6 + 0.4 * k);
     a.vel.y = 4; a.pos.y = 0.35; // a little bounce
     this.game.ui.tutorialDone('slam');
+  }
+
+  // let a held stone go into a foe at the speed it was swept, at least fast enough to count as a hurled one
+  strikeFromGrip(a, o) {
+    const g = this.grab;
+    const v = V(a.vel.x, a.vel.y, 0);
+    if (Math.abs(v.x) < 2) v.x = (Math.sign(o.pos.x - a.pos.x) || 1) * 2;
+    const len = v.length(), want = clamp(len * 1.15, 14, 40);
+    v.multiplyScalar(want / Math.max(0.001, len));
+    const i = g.actors.indexOf(a);
+    if (i >= 0) { g.actors.splice(i, 1); g.offsets.splice(i, 1); }
+    a.grabbed = false;
+    a.pos.x -= Math.sign(v.x) * 0.25; // a step back, so the flight's own crash test meets the foe next frame
+    this.launch(a, v);
+    a.thrownT = this.t; a.weakToss = false; a.spent = false; a.heavyScored = false;
+    hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
+    SFX.hurl();
+    if (!g.actors.length) { for (const t of g.tendrils) t.dispose(); this.grab = null; this.startCd('grasp'); this.dropRocks(v); this.pointer.mode = 'none'; }
   }
 
   dropFromGrip(a) {

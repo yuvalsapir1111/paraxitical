@@ -85,7 +85,8 @@ export class Battle {
     const yearF = 1 + (this.run.year / RULES.runYears) * 1.3;
     const diffF = 0.9 + m.difficulty * 0.15;
     const k = TUNE.difficulty * TUNE.enemyStats * yearF * diffF * (m.wagerK || 1); // a bigger wager brings stronger foes
-    return { hp: d.hp * k * mulHp * (m.hpMul || 1), dmg: d.dmg * (0.8 + 0.35 * k), speed: d.speed, range: d.range, cd: d.cd };
+    const H = d.weight === 'heavy' && this.game.constructor.heavyScale ? this.game.constructor.heavyScale(this.game.heavyK())  : { hp: 1, armor: 1, dmg: 1 };
+    return { hp: d.hp * k * mulHp * (m.hpMul || 1) * H.hp, dmg: d.dmg * (0.8 + 0.35 * k) * H.dmg, speed: d.speed, range: d.range, cd: d.cd, armor: (d.armor || 0) * H.armor };
   }
 
   buildWaves() {
@@ -98,7 +99,7 @@ export class Battle {
     const body = makeEnemyBody(type, this.world, extra.body || {});
     const x = side * (ARENA - 0.5 - Math.random() * 1.5);
     if (extra.elite) { body.inner.scale.multiplyScalar(1.22); body.scale *= 1.22; st.dmg *= CONTRACT_KINDS.elite.dmgMul; }
-    const a = new Actor(body, { x, z: (Math.random() - 0.5) * 3, facing: -side, team: 'enemy', kind: type, def: d, ...st, weight: d.weight, armor: d.armor });
+    const a = new Actor(body, { x, z: (Math.random() - 0.5) * 3, facing: -side, team: 'enemy', kind: type, def: d, ...st, weight: d.weight, armor: st.armor ?? d.armor });
     a.entering = 0.6;
     if (extra.elite) {
       // the contract's elite: bigger, much tougher, red-eyed, with a blood-red halo so it can't be missed
@@ -315,21 +316,13 @@ export class Battle {
       return;
     }
     h.attackCd -= dt;
-    // coward retreat
-    // (backed against the wall there is nowhere left to run: it turns and fights instead of walking on the spot. December 22)
-    const runDir = target ? Math.sign(h.pos.x - target.pos.x) || -1 : 0;
-    if (this.hostData.traits.includes('coward') && h.hp < h.hpMax * 0.3 && target && Math.abs(target.pos.x - h.pos.x) < 3 && Math.abs(h.pos.x + runDir * 0.3) < ARENA - 1) {
-      h.facing = runDir;
-      h.pos.x = clamp(h.pos.x + h.facing * h.speed * 0.8 * dt, -ARENA + 1, ARENA - 1);
-      h.mode = 'walk';
-      return;
-    }
     if (!target) {
-      // idle: return toward the left-centre
-      const dx = -5 - h.pos.x;
-      if (Math.abs(dx) > 0.5) { h.facing = Math.sign(dx); h.pos.x += h.facing * h.speed * 0.6 * dt; h.mode = 'walk'; }
-      else { h.mode = this.grab || this.hostCast > 0 ? 'grip' : 'idle'; h.facing = 1; }
-      h.pos.z += (0 - h.pos.z) * dt;
+      // nothing to strike just now: hold the ground and face the nearest foe. It used to walk back to the left of the
+      // field, which looked like running away whenever every foe was out of reach for a moment (December 22 playtest)
+      let near = null, nd = 1e9;
+      for (const e of this.enemies) if (!e.dead && !(e.ally > 0)) { const d = Math.abs(e.pos.x - h.pos.x); if (d < nd) { nd = d; near = e; } }
+      h.facing = near ? (Math.sign(near.pos.x - h.pos.x) || h.facing) : h.facing;
+      h.mode = this.grab || this.hostCast > 0 ? 'grip' : 'idle';
       return;
     }
     const dx = target.pos.x - h.pos.x;

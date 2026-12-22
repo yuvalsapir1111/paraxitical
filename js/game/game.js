@@ -62,6 +62,8 @@ export class Game {
       if (!s || !s.run || !s.host || !s.run.spells) return false; // missing or from a much older version
       this.run = s.run; this.host = s.host; this.world = WORLDS.find(w => w.id === s.worldId) || WORLDS[0];
       if (this.host) this.host.knowsFate = true; // saved before December 18: the lifespan is shown now
+      // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
+      for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
       return true;
     } catch (e) { return false; }
@@ -321,6 +323,17 @@ export class Game {
     const ups = h ? Object.values(h.upgrades).reduce((a, n) => a + n, 0) + this.gearValue(h) / 100 : 0; // ~100 essence of gear ≈ one old Smith rank
     return Math.max(0, spells - 1) * 0.3 + passives * 0.1 + ups * 0.15;
   }
+  // the worm's level: every gift learned and every tier and passive rank bought (a new run is 1: Grasp alone)
+  wormLevel() {
+    const r = this.run;
+    return Object.values(r.spells || {}).reduce((a, t) => a + Math.max(0, t || 0), 0) + Object.values(r.passives || {}).reduce((a, n) => a + (n || 0), 0);
+  }
+  // heavy foes (Templars, Brutes, Carapace Brothers) grow with the worm: a young worm meets them softer, with thinner
+  // armour, and never more than one a wave. 0 = a new worm, 1 = level 5 and up (December 22 playtest: armoured foes
+  // were nearly unkillable before level 3 to 5, and two in a wave meant death)
+  heavyK() { return clamp((this.wormLevel() - 1) / 4, 0, 1); }
+  static heavyScale(k) { return { hp: 0.6 + 0.4 * k, armor: 0.35 + 0.65 * k, dmg: 0.8 + 0.2 * k }; }
+
   // ---------- readiness: how dangerous a mission is for THIS host ----------
   // A rough duel on paper: how long the host lasts against the worst wave versus how long it takes to clear it.
   // Counts the host's stats and age, gear, the worm's spells and tiers, passives and relics. ratio > 1 means the host
@@ -332,7 +345,8 @@ export class Game {
     const dps = e.dmg * e.atkSpeed * (1 + (e.cleave - 1) * 0.5) * (1 + e.crit) * spellK;
     const yearF = 1 + r.year / RULES.runYears * 1.3, diffF = 0.9 + m.difficulty * 0.15;
     const k = TUNE.difficulty * TUNE.enemyStats * yearF * diffF;
-    const foe = (t) => { const d = ENEMIES[t]; return { hp: d.hp * k * (m.hpMul || 1), dps: d.dmg * (0.8 + 0.35 * k) / d.cd }; };
+    const H = Game.heavyScale(this.heavyK());
+    const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * 0.5), dps: d.dmg * (0.8 + 0.35 * k) * (hv ? H.dmg : 1) / d.cd }; };
     const waves = m.waves.map(w => w.map(foe));
     if (m.boss && BOSSES[m.boss]) {
       const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08);
@@ -400,6 +414,7 @@ export class Game {
       mix[k] = (mix[k] || 0) + { locust: 2, mantis: 1.2, wasp: 0.8, beetle: 0.7 }[k] * Math.min(1.2, 0.4 + since / 50);
     }
     const waves = [];
+    const lvl = this.wormLevel(), heavyCap = lvl < 5 ? 1 : 99;
     for (let i = 0; i < waveCount; i++) {
       let budget = (3.6 + d * 1.5 + r.year / 45 + i * 1.4) * TUNE.enemyCount * Math.sqrt(TUNE.difficulty) * Math.sqrt(T.countMul || 1) * (TT.size || 1);
       if (o.small) budget = 3;
@@ -409,14 +424,21 @@ export class Game {
       while (budget > 0.5 && guard++ < 60) {
         // flyers come few at a time: at most 2 in a wave (1 before year 80)
         const flyCap = r.year >= 80 ? 2 : 1;
-        const tpe = weighted(mix, (k) => ENEMIES[k] && !(ENEMIES[k].flying && list.filter(t => ENEMIES[t].flying).length >= flyCap) && (r.tutorial && r.missionsDone < 2 ? ENEMIES[k].weight === 'light' && k !== 'archer' : r.tutorial && r.missionsDone < 5 ? ENEMIES[k].weight === 'light' : true));
+        // a young worm: one heavy foe a wave at most, and none in the first wave below level 3
+        const heavyOk = (k) => ENEMIES[k].weight !== 'heavy' || (list.filter(t => ENEMIES[t].weight === 'heavy').length < heavyCap && !(lvl < 3 && i === 0 && waveCount > 1));
+        const tpe = weighted(mix, (k) => ENEMIES[k] && heavyOk(k) && !(ENEMIES[k].flying && list.filter(t => ENEMIES[t].flying).length >= flyCap) && (r.tutorial && r.missionsDone < 2 ? ENEMIES[k].weight === 'light' && k !== 'archer' : r.tutorial && r.missionsDone < 5 ? ENEMIES[k].weight === 'light' : true));
         const cost = ENEMIES[tpe].cost ?? (ENEMIES[tpe].weight === 'heavy' ? 3 : 1);
         list.push(tpe); budget -= cost;
       }
       waves.push(list);
     }
     // a bug-man kind never met before: one of it joins the last wave (one new kind per mission)
-    if (newBug.length && !o.small && waves.length) { const k = newBug[0], last = waves[waves.length - 1]; if (last.length > 1) last.pop(); last.push(k); }
+    if (newBug.length && !o.small && waves.length) {
+      const k = newBug[0], last = waves[waves.length - 1];
+      const hi = ENEMIES[k].weight === 'heavy' && lvl < 5 ? last.findIndex(t => ENEMIES[t].weight === 'heavy') : -1; // still one heavy at most
+      if (hi >= 0) last.splice(hi, 1); else if (last.length > 1) last.pop();
+      last.push(k);
+    }
     // the longer and deadlier the job, the more it pays: reward, favour and XP all follow tier, danger and years
     const years = o.small ? 1 : randi(TT.years[0], TT.years[1]) + (o.boss ? 1 : 0);
     const yearsF = 0.8 + years * 0.1;

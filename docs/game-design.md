@@ -706,7 +706,7 @@ From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait
 - The class bodies are baked (assets/models/host_*.bin, about 3 MB together) and load in the background after the rest; until one arrives the host wears the base body.
 - **Tutorial body pick:** in a tutorial run the first card is always a strong Guard (might 16+, vigor 17+, age 18–21, lives well past the world's lifespan, Iron Hide, priced within reach). It glows and is marked "Take this one"; the other two are darkened (still pickable). The new player takes it without weighing stats they do not yet understand.
 
-### Polish pass: sound, feel, look, speed (Dec 22, on the `polish` branch, not yet published)
+### Polish pass: sound, feel, look, speed (Dec 22)
 
 **Sound.** Effects are now recorded sounds layered over the old synthesis, not synthesis alone. The bank is in
 `assets/sfx/` (262 short mono Ogg takes, about 1.8 MB, all CC0). Its sources are Kenney, OpenGameArt (artisticdude,
@@ -742,6 +742,19 @@ EZduzziteh, Independent.nu, rubberduck) and Freesound; credits are in `assets/sf
 - High caps rendering at about 4.2 million pixels.
 - On Auto, a slow fight first lowers the resolution in steps, down to 70%, and only then drops to Low.
 - Measured on the stress test: about 20% less CPU time per frame than `main`.
+
+### Playtest fixes with the polish pass (Dec 22)
+- **Heavy foes grow with the worm.** The worm's level is every gift learned, plus every spell tier and passive rank
+  bought; a new run is level 1. Templars, Brutes and Carapace Brothers scale with it:
+  - At level 1 they have 60% health, 35% of their armour and 80% of their damage.
+  - They reach full strength at level 5.
+  - Below level 5, a wave holds at most one heavy foe.
+  - Below level 3, the first wave of a several-wave job holds none.
+  - The readiness estimate counts the same numbers.
+- **Stones strike from the grip.** A held stone or keg swept into a foe tears free and flies on along the same line,
+  at least as fast as a hurl. A keg bursts. A stone crashes for hurled-stone damage, and the grab ends.
+- **Hosts never run.** The Coward trait is gone, and saved hosts lose it on load. With no foe in reach, a host now
+  holds its ground facing the nearest foe; before, it walked back to the left of the field, which looked like fleeing.
 
 ## Implementation gaps
 
