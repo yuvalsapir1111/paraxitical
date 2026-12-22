@@ -188,8 +188,9 @@ function weapon(kind) {
   } else if (kind === 'axe') { // a woodsman's axe: ash haft, a bearded iron head
     W.add({ t: 'cyl', at: [0.28, 0, 0], r: 0.02, h: 0.4, e: 0.008, c: C.wood, pat: 'wood', k: 0.01, rot: [0, 0, Math.PI / 2] })
       .add({ t: 'cyl', at: [-0.04, 0, 0], r: 0.024, h: 0.07, e: 0.008, c: C.leather, pat: 'rope', k: 0.01, rot: [0, 0, Math.PI / 2] })
-      .add({ t: 'fn', bounds: [[0.52, -0.02, -0.02], [0.72, 0.24, 0.02]], c: (x, y) => y > 0.19 ? C.steel : C.steelDark, pat: 'metal', k: 0.004,
-        f: (x, y, z) => { const t = Math.max(0, Math.min(1, (y - 0.0) / 0.22)); const hw = 0.035 + 0.06 * t * t; return Math.max(Math.abs(x - 0.6 - 0.015 * t) - hw, Math.abs(z) - 0.012 * (1 - t * 0.7), -y, y - 0.22) * 0.85; } });
+      // the bit faces -y: forward, toward the foe, when held (December 22: it was on the back of the haft)
+      .add({ t: 'fn', bounds: [[0.52, -0.24, -0.02], [0.72, 0.02, 0.02]], c: (x, y) => y < -0.19 ? C.steel : C.steelDark, pat: 'metal', k: 0.004,
+        f: (x, yy, z) => { const y = -yy; const t = Math.max(0, Math.min(1, (y - 0.0) / 0.22)); const hw = 0.035 + 0.06 * t * t; return Math.max(Math.abs(x - 0.6 - 0.015 * t) - hw, Math.abs(z) - 0.012 * (1 - t * 0.7), -y, y - 0.22) * 0.85; } });
   } else if (kind === 'spear') { // a long ash spear with a leaf blade
     W.add({ t: 'cyl', at: [0.45, 0, 0], r: 0.019, h: 0.85, e: 0.006, c: C.wood, pat: 'wood', k: 0.01, rot: [0, 0, Math.PI / 2] })
       .add({ t: 'fn', bounds: [[1.28, -0.05, -0.02], [1.6, 0.05, 0.02]], c: C.steel, pat: 'metal', k: 0.003,
