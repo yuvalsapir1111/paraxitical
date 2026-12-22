@@ -2,7 +2,15 @@
 // Files whose address carries a fingerprint (?v=...) never change: kept and served straight from the store, and an
 // older version of the same file is thrown away when a new one arrives. Other art and sounds are served from the store
 // and refreshed behind the scenes. The page itself and the small index files always come from the network when there is one.
-const STORE = 'paraxitical-1';
+const STORE = 'paraxitical-2';
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+// a dropped connection or a busy server gets two more tries before the page hears of it
+async function get(req) {
+  for (let n = 0; ; n++) {
+    try { const res = await fetch(req); if (n === 2 || (res.status < 500 && res.status !== 429)) return res; } catch (e) { if (n === 2) throw e; }
+    await wait(300 * (n + 1));
+  }
+}
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('paraxitical-') && k !== STORE) await caches.delete(k);
@@ -13,10 +21,10 @@ const keep = async (req, res) => { // a full, good answer only
   try { await (await caches.open(STORE)).put(req, res); } catch (e) { /* no room: play on from the network */ }
 };
 async function stamped(req, url) {
-  const c = await caches.open(STORE), hit = await c.match(req);
+  const c = await caches.open(STORE).catch(() => null), hit = c && await c.match(req).catch(() => null);
   if (hit) return hit;
-  const res = await fetch(req);
-  if (res.status === 200) {
+  const res = await get(req);
+  if (c && res.status === 200) {
     const copy = res.clone();
     (async () => { for (const old of await c.keys(req, { ignoreSearch: true })) if (old.url !== url.href) await c.delete(old); await keep(req, copy); })();
   }

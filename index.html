@@ -7,6 +7,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>
+// A stylesheet that fails to download is asked for again, and the loading screen waits for it (HB_STYLES, js/main.js).
+// Without this one dropped file left a screen unstyled: a portrait as big as the window and no close button in sight.
+(function () {
+  var missing = 0, waiting = [];
+  function ok() { if (--missing === 0) waiting.splice(0).forEach(function (f) { f(); }); }
+  function again(old, n) {
+    setTimeout(function () {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.hbRetry = true;
+      l.href = old.href.replace(/&retry=\d+/, '') + '&retry=' + n; // a new address, so a bad copy is not used again
+      l.onload = ok; l.onerror = function () { again(l, n + 1); };
+      old.parentNode.replaceChild(l, old); // in the same place: the order of the stylesheets matters
+    }, Math.min(8000, 300 * Math.pow(2, n - 1)));
+  }
+  window.addEventListener('error', function (e) {
+    var l = e.target;
+    if (l && l.tagName === 'LINK' && !l.hbRetry && /\/css\/[\w-]+\.css/.test(l.href)) { missing++; again(l, 1); }
+  }, true);
+  window.HB_STYLES = function (ms) { return new Promise(function (r) { if (!missing) return r(); waiting.push(r); setTimeout(r, ms); }); };
+})();
+</script>
 <!-- stylesheets by feature (css/); the order matters: base first, shared last -->
 <link rel="stylesheet" href="css/base.css?v=71a6236df2">
 <link rel="stylesheet" href="css/title.css?v=e361dd2b6b">
@@ -56,7 +77,7 @@
   "./js/game/game.js": "./js/game/game.js?v=f64ee6733c",
   "./js/lib/meshopt_decoder.js": "./js/lib/meshopt_decoder.js?v=179b3c9b39",
   "./js/lib/three.js": "./js/lib/three.js?v=7d5e4cfbdb",
-  "./js/main.js": "./js/main.js?v=1be0abf39e",
+  "./js/main.js": "./js/main.js?v=c5ab0c5eac",
   "./js/sculpt/cast2.js": "./js/sculpt/cast2.js?v=1f456bf624",
   "./js/sculpt/dress25.js": "./js/sculpt/dress25.js?v=1a2dcc88c5",
   "./js/sculpt/flag.js": "./js/sculpt/flag.js?v=c8421a85d6",
@@ -123,7 +144,7 @@
 <link rel="modulepreload" href="./js/game/data.js?v=a1fa24c1de">
 <link rel="modulepreload" href="./js/game/game.js?v=f64ee6733c">
 <link rel="modulepreload" href="./js/lib/meshopt_decoder.js?v=179b3c9b39">
-<link rel="modulepreload" href="./js/main.js?v=1be0abf39e">
+<link rel="modulepreload" href="./js/main.js?v=c5ab0c5eac">
 <link rel="modulepreload" href="./js/sculpt/cast2.js?v=1f456bf624">
 <link rel="modulepreload" href="./js/sculpt/dress25.js?v=1a2dcc88c5">
 <link rel="modulepreload" href="./js/sculpt/flag.js?v=c8421a85d6">
@@ -229,6 +250,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw\b
     }).catch(function () {});
   });
 </script>
-<script type="module" src="js/main.js?v=1be0abf39e"></script>
+<script type="module" src="js/main.js?v=c5ab0c5eac"></script>
 </body>
 </html>

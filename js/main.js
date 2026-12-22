@@ -455,6 +455,7 @@ async function boot() {
   };
   requestAnimationFrame(loop);
   setTimeout(() => warmShaders().catch(console.warn), 400); // the shaders for the hamlet and every arena, behind the title
+  await window.HB_STYLES?.(12000); // a stylesheet that had to be asked for again (index.html)
   const bootEl = document.getElementById('boot');
   bootEl.classList.add('gone');
   setTimeout(() => bootEl.remove(), 1200);

@@ -783,6 +783,10 @@ Shaders are prepared behind the title, one at a time and never during a fight (`
 **Bugs found on the way, fixed:** one invalid pixel on a cut limb could turn much of the screen black through the bloom; old blocky
 body parts showed through the sculpt on hosts with the spine leech or eye swarm.
 
+**Same day, after a play report:** the Host panel's portrait filled the whole window and the game looked stuck. One stylesheet
+(`css/town.css`) had not downloaded. A stylesheet that fails is now asked for again and the loading screen waits for it
+(`index.html`), and `sw.js` retries a dropped download twice.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
