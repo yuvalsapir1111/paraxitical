@@ -1,0 +1,15 @@
+{
+  "name": "paraxitical-dev-diary",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts DevDiary out/paraxitical-dev-diary.mp4 --crf=20 --audio-bitrate=256k"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.550"
+  }
+}

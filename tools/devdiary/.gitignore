@@ -1,0 +1,6 @@
+node_modules/
+remotion/public/clips/
+remotion/public/audio/
+remotion/public/img/*
+!remotion/public/img/logo.png
+remotion/out/
