@@ -126,7 +126,7 @@ export class BattleInput {
     }
   }
   castStroke(stroke) {
-    const g = classifyStroke(stroke);
+    const g = classifyStroke(stroke, (t) => this.gestureCastable(t));
     if (!g) return;
     if (g.type === 'swipeDown') {
       const ts = this.enemiesAlong(stroke, 70);
@@ -145,6 +145,17 @@ export class BattleInput {
       const e = this.pickActor(g.cx, g.cy, (o) => !o.dead && !o.boss) || this.nearestTo(screenToWorld(g.cx, g.cy));
       if (e) this.castPuppet(e);
     }
+  }
+
+  // which drawn shapes would do something with the gifts this fight allows
+  gestureCastable(t) {
+    if (t === 'circle') return this.has('vortex');
+    if (t === 'spiral') return this.has('puppet');
+    if (t === 'zigzag') return this.has('smite');
+    if (t === 'swipeDown') return this.has('ground');
+    if (t === 'swipeUp') return this.has('leech') || this.has('sever');
+    if (t === 'slash') return this.has('sever') || this.has('ground');
+    return false;
   }
 
   enemiesAlong(stroke, px) {

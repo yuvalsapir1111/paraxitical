@@ -39,12 +39,12 @@ export class UITown {
     const open = (id) => g.isOpen(id), fresh = (id) => !g.run.tutorial && !this.stationSeen(id), coach = (id) => g.needsCoach(id) || fresh(id);
     const spots = SPOTS.map(s => open(s.id)
       ? `<div class="hspot ${coach(s.id) ? 'coach' : ''}" data-act="tab" data-arg="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%;${crop(s)}"></div>
-      <div class="hlabel ${coach(s.id) ? 'coach' : ''}" id="hl-${s.id}" style="left:${s.lx}%;top:${s.ly}%"><div class="hn plaque">${g.run.tutorial ? TAG[s.id] : s.name}</div><div class="hv" ${g.run.tutorial ? "style=\"display:none\"" : ""}>${fresh(s.id) ? `<b class="hnew">NEW</b> ${s.verb}` : coach(s.id) ? TAG[s.id] : s.verb}</div></div>`
+      <div class="hlabel ${coach(s.id) ? 'coach' : ''}" id="hl-${s.id}" data-act="tab" data-arg="${s.id}" style="left:${s.lx}%;top:${s.ly}%"><div class="hn plaque">${g.run.tutorial ? TAG[s.id] : s.name}</div><div class="hv" ${g.run.tutorial ? "style=\"display:none\"" : ""}>${fresh(s.id) ? `<b class="hnew">NEW</b> ${s.verb}` : coach(s.id) ? TAG[s.id] : s.verb}</div></div>`
       : `<div class="hshut" data-id="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%"></div>`).join('');
     // the Tower: its own building, open from year 10, shut for a while after a death inside
     const tWait = g.towerWait(), tOpen = tWait === 0;
     const towerSpot = `<div class="tower-spot ${tOpen ? 'open' : 'shut'}" data-act="towerSpot" data-tip="${tOpen ? 'Climb for big prizes' : `Opens in ${tWait} years`}" style="left:${TW.rect[0]}%;top:${TW.rect[1]}%;width:${TW.rect[2]}%;height:${TW.rect[3]}%">${TW.drawn === false ? '' : towerArt(tOpen)}${tOpen ? '' : `<div class="tw-wait">${GLYPH.lock}<b>${tWait}</b>${GLYPH.hourglass}</div>`}</div>
-      <div class="hlabel tower-label" style="left:${TW.label[0]}%;top:${TW.label[1]}%"><div class="hn plaque">${g.run.tutorial ? 'Tower' : 'The Tower'}</div></div>`;
+      <div class="hlabel tower-label" data-act="towerSpot" style="left:${TW.label[0]}%;top:${TW.label[1]}%"><div class="hn plaque">${g.run.tutorial ? 'Tower' : 'The Tower'}</div></div>`;
     requestAnimationFrame(() => this.fitLabels()); document.fonts?.ready.then(() => this.fitLabels()); setTimeout(() => this.fitLabels(), 1300); // again once the title font has loaded and the painting has settled
     this.act('towerSpot', () => { if (g.towerWait() > 0) { SFX.fizzle?.(); const el = this.root.querySelector('.tower-spot'); el?.classList.remove('shake'); void el?.offsetWidth; el?.classList.add('shake'); return; } this.panelTower(); });
     const navBtn = (id, label) => open(id) ? `<button class="${coach(id) ? 'coach' : ''}" data-act="tab" data-arg="${id}">${label}</button>` : '';
@@ -73,9 +73,9 @@ export class UITown {
     </div>`;
     this.refreshTown();
     if (T3) { // hovering a place lights its building
-      this.root.querySelectorAll('.hspot').forEach(el => { el.addEventListener('mouseenter', () => townHover(el.dataset.arg, true)); el.addEventListener('mouseleave', () => townHover(el.dataset.arg, false)); });
-      const ts = this.root.querySelector('.tower-spot');
-      ts?.addEventListener('mouseenter', () => townHover('tower', tOpen)); ts?.addEventListener('mouseleave', () => townHover('tower', false));
+      // (a place's name over it lights the building too: December 22, a tester clicked the names, not the houses)
+      this.root.querySelectorAll('.hspot, .hlabel:not(.tower-label)').forEach(el => { el.addEventListener('mouseenter', () => townHover(el.dataset.arg, true)); el.addEventListener('mouseleave', () => townHover(el.dataset.arg, false)); });
+      this.root.querySelectorAll('.tower-spot, .tower-label').forEach(ts => { ts.addEventListener('mouseenter', () => townHover('tower', tOpen)); ts.addEventListener('mouseleave', () => townHover('tower', false)); });
       this.town3dSpots = SPOTS;
     }
     this.placeNudge = () => this.nudge(SPOTS);

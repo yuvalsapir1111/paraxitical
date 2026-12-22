@@ -681,6 +681,25 @@ missions of a step-by-step town with yards and picture cards). It sits next to Y
   Lord. / Kill his 3 enemies, or your green fire goes out."), skipped by a click, gone after 6 s. During the tutorial
   the gold-path hint comes after 5 s of being stuck (8 s later in the game).
 
+### Playtest fixes round (Dec 22)
+From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait (see the sheet).
+- **Forgiving gestures, quietly.** A drawn shape is read strictly first (`js/battle/strokes.js`). If that fails, or names a gift the
+  player doesn't own, a looser read picks the closest shape the player *can* cast: a two-thirds circle is a Vortex, a slow or
+  slanted swipe is still Ground, a loose spiral is a Puppet. Nothing on screen says it was corrected. A scribble still casts nothing.
+  The strict circle also eased a little (250°, ends within 55% of its size).
+- **Thrown stones.** Tested: a stone hurts on every throw, however often it is reused. What failed was a slow throw: with Hurl
+  learned, a stone moving under 7 units/s landed on a foe for 0. Now any stone that lands on a foe hurts it, as it already did
+  without Hurl. So no "spent" stones: they never stop working.
+- **Stuck fighters.** A long simulated fight found two: a Bowman backed against the wall walked into it forever and never shot,
+  and a *coward* host at low health walked into the wall instead of fighting. Both now turn and fight. Fighters walking into
+  another's back step onto another lane and go round it; the host walks round foes it isn't fighting and under flyers.
+- **Town names are buttons.** Clicking a place's name opens it, and hovering the name lights the building.
+- **Readable text.** Dark backing behind the town names and verbs, the place name, toasts, battle hints and floating words.
+- **Contract.** "Kill N foes on bone spikes" was offered with plain Ground (Bone spikes is its 2nd tier). Replaced by
+  "Kill N pinned foes": any kill of a foe still pinned by Ground counts.
+- **Cards wait for a click.** Explanation cards (old age, the Tower, years, the goal...) no longer move on after 7 seconds,
+  and a click in their first 0.35 s is ignored.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

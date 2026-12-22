@@ -308,8 +308,10 @@ export class Battle {
     }
     h.attackCd -= dt;
     // coward retreat
-    if (this.hostData.traits.includes('coward') && h.hp < h.hpMax * 0.3 && target && Math.abs(target.pos.x - h.pos.x) < 3) {
-      h.facing = Math.sign(h.pos.x - target.pos.x) || -1;
+    // (backed against the wall there is nowhere left to run: it turns and fights instead of walking on the spot. December 22)
+    const runDir = target ? Math.sign(h.pos.x - target.pos.x) || -1 : 0;
+    if (this.hostData.traits.includes('coward') && h.hp < h.hpMax * 0.3 && target && Math.abs(target.pos.x - h.pos.x) < 3 && Math.abs(h.pos.x + runDir * 0.3) < ARENA - 1) {
+      h.facing = runDir;
       h.pos.x = clamp(h.pos.x + h.facing * h.speed * 0.8 * dt, -ARENA + 1, ARENA - 1);
       h.mode = 'walk';
       return;
@@ -475,7 +477,9 @@ export class Battle {
     }
     if (def.ranged) {
       const ad = Math.abs(dx);
-      if (ad < 6) { e.pos.x -= e.facing * e.speed * 0.8 * dt; e.mode = 'walk'; e.facing = Math.sign(dx); }
+      // backed against the wall it stands and shoots, instead of walking into the wall forever (December 22)
+      const cornered = Math.abs(e.pos.x - e.facing * 0.3) > ARENA - 0.7;
+      if (ad < 6 && !cornered) { e.pos.x -= e.facing * e.speed * 0.8 * dt; e.mode = 'walk'; e.facing = Math.sign(dx); }
       else if (ad > 11.5) { e.pos.x += e.facing * e.speed * dt; e.mode = 'walk'; }
       else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; }
       else e.mode = 'idle';
@@ -763,10 +767,12 @@ export class Battle {
     const sp = e.vel.length();
     // collide with other actors (bonecrash)
     // (bodies spinning in a Vortex only jostle: they don't crash into each other, or it becomes a blender)
-    // a stone or keg let go without Hurl still hurts whoever it lands on (a falling rock is a rock), it just knocks no one down
-    if (e.prop && e.weakToss && !e.spent && sp > 2.5) {
+    // a stone or keg let go without Hurl still hurts whoever it lands on (a falling rock is a rock), it just knocks no one down.
+    // So does one hurled too slowly to crash (December 22: Omri's soft throws landed on foes for 0 and the stone looked spent)
+    if (e.prop && (e.weakToss || sp <= 7) && !e.spent && sp > 2.5) {
       for (const o of this.enemies) {
         if (o === e || o.grabbed || o.dead || o.champion || (o.ally > 0)) continue;
+        if (o.lastCrash === e.id && this.t - o.lastCrashT < 0.6) continue; // it just crashed into this one at speed
         const r = 0.75 * (e.scale + o.scale), dx = o.pos.x - e.pos.x, dy = (o.pos.y + 1 * o.scale) - (e.pos.y + 1 * e.scale);
         if (Math.abs(o.pos.z - e.pos.z) > 1.8 + o.scale || dx * dx + dy * dy >= r * r) continue;
         if (e.prop === 'keg') { this.kegBlast(e); return; }
@@ -946,7 +952,10 @@ export class Battle {
           const s = Math.sign(dx) || (Math.random() - 0.5);
           if (a.weight !== 'colossal') a.pos.x -= s * push * 0.5;
           if (b.weight !== 'colossal') b.pos.x += s * push * 0.5;
-          a.pos.z -= Math.sign(dz || 0.1) * 0.01; b.pos.z += Math.sign(dz || 0.1) * 0.01;
+          // one walking into another's back steps aside onto another lane and goes round it, instead of
+          // walking on the spot behind it (December 22 playtest: fighters "stuck on things")
+          const zs = Math.sign(dz) || (a.id < b.id ? 1 : -1);
+          a.pos.z -= zs * (a.mode === 'walk' ? 0.04 : 0.01); b.pos.z += zs * (b.mode === 'walk' ? 0.04 : 0.01);
         }
       }
       a.pos.x = clamp(a.pos.x, -ARENA, ARENA);
@@ -956,8 +965,13 @@ export class Battle {
     const h = this.host;
     for (const e of list) {
       if (e.dead || e.airborne || e.grabbed || e.ally > 0) continue;
-      const dx = e.pos.x - h.pos.x, r = 0.45 * (1 + e.scale);
-      if (Math.abs(dx) < r && Math.abs(e.pos.z - h.pos.z) < 1) h.pos.x -= (Math.sign(dx) || 1) * (r - Math.abs(dx)) * 0.5;
+      if (e.pos.y > 1.6) continue; // a flyer hovering overhead is no wall
+      const dx = e.pos.x - h.pos.x, r = 0.45 * (1 + e.scale), dz = e.pos.z - h.pos.z;
+      if (Math.abs(dx) < r && Math.abs(dz) < 1) {
+        h.pos.x -= (Math.sign(dx) || 1) * (r - Math.abs(dx)) * 0.5;
+        // the host walks round a foe it isn't fighting (one it gave up on, one still coming in) instead of into its back
+        if (h.target && e !== h.target && h.mode === 'walk') h.pos.z = clamp(h.pos.z - (Math.sign(dz) || 1) * 0.05, -2, 2);
+      }
     }
     h.pos.x = clamp(h.pos.x, -ARENA + 0.5, ARENA - 0.5);
   }
@@ -1019,7 +1033,8 @@ export class Battle {
     if (cause === 'vortex' && !caught) return; // the Vortex contract counts foes caught, not killed
     if (e.eliteHalo) e.eliteHalo.visible = false;
     if (c.elite && e.elite && !caught) { c.eliteDead = true; floatText(e.center.add(V(0, 1.6, 0)), 'CONTRACT MET', 'green'); SFX.coin?.(); }
-    else if (c.cause && c.cause === cause && c.got < c.n) {
+    // 'pinned': any kill of a foe still pinned by Ground, however it dies
+    else if (c.cause && (c.cause === cause || (c.cause === 'pinned' && e.pinT > 0 && !caught)) && c.got < c.n) {
       c.got++;
       floatText(e.center.add(V(0, 1.6, 0)), c.got >= c.n ? 'CONTRACT MET' : `${c.got} / ${c.n}`, 'green');
       if (c.got >= c.n) SFX.coin?.();

@@ -40,14 +40,17 @@ export class UILessons {
     for (const k in SC) if (C[k]) C[k][1] = `${lessonScene(k)}<div class="tc-cap">${SC[k]}</div>`;
     let i = 0;
     // a card is a name from C, or { t, body, stay } made by the caller (the town's station cards, js/ui/stations.js);
-    // stay: no auto-advance, the player reads it and clicks on
+    // (stay is kept for the callers; since December 22 no card auto-advances)
     const show = () => {
       const k = kinds[i], own = k && typeof k === 'object';
       const [t, body] = own ? [k.t, k.body] : C[k] || ['', ''];
       this.over.innerHTML = `<div class="lord tcard-wrap ${own ? 'station-card' : ''}" data-act="tcNext"><div class="lord-eye small">${eyeSVG(1)}</div><div class="tcard"><div class="tc-t">${t}</div>${body}</div><div class="lord-hint">${TAP}</div></div>`;
-      clearTimeout(this.autoT); const n0 = i; if (!own || !k.stay) this.autoT = setTimeout(() => { if (i === n0 && this.over.querySelector('[data-act=tcNext]')) this.actions.tcNext(); }, 7000);
+      // no auto-advance any more: a card waits for the player's click (December 22: the old-age and Tower cards moved on
+      // after 7 s, before Y. Meushar had read them). A click in the first moment is ignored: it was meant for what came before
+      clearTimeout(this.autoT); shownAt = performance.now();
     };
-    this.act('tcNext', () => { clearTimeout(this.autoT); i++; if (i >= kinds.length) { this.over.innerHTML = ''; done && done(); } else show(); });
+    let shownAt = 0;
+    this.act('tcNext', () => { if (performance.now() - shownAt < 350) return; clearTimeout(this.autoT); i++; if (i >= kinds.length) { this.over.innerHTML = ''; done && done(); } else show(); });
     SFX.lord();
     show();
   }

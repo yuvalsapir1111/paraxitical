@@ -518,7 +518,8 @@ export const STARTER_WEAPON = { sword: 'rustSword', axe: 'woodAxe', spear: 'oldS
 export const CONTRACT_STYLES = [
   { id: 'slam',   cause: 'impact', needs: ['grasp'],          text: (n) => `Slam ${n} foes to death`, verb: 'slammed', icon: 'grasp' },
   { id: 'fling',  cause: 'crash',  needs: ['grasp', 'hurl'],  text: (n) => `Kill ${n} foes by flinging other foes into them`, verb: 'crushed', icon: 'hurl', minWave: 2 },
-  { id: 'spike',  cause: 'spikes', needs: ['ground'],         text: (n) => `Kill ${n} foes on bone spikes`, verb: 'spiked', icon: 'ground' },
+  // (was "Kill N foes on bone spikes", offered with plain Ground before Bone spikes are learned: December 22, Y. Meushar)
+  { id: 'pin',    cause: 'pinned', needs: ['ground'],         text: (n) => `Kill ${n} pinned foes (Ground them, then finish them)`, verb: 'pinned', icon: 'ground' },
   { id: 'rend',   cause: 'rend',   needs: ['rend'],           text: (n) => `Tear ${n} foes apart`, verb: 'torn', icon: 'rend' },
   { id: 'sever',  cause: 'sever',  needs: ['sever'],          text: (n) => `Cut ${n} foes in half`, verb: 'cut', icon: 'sever' },
   { id: 'vortex', cause: 'vortex', needs: ['vortex'],         text: (n) => `Catch ${n} foes in the Vortex`, verb: 'caught', icon: 'vortex' },
