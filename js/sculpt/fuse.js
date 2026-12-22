@@ -40,7 +40,7 @@ uniform vec3 uC; void main(){ gl_FragColor = vec4(uC,1.0);
 }`;
 export function inkMat(uB) {
   const u = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); u.uC = { value: INK }; u.uB = uB;
-  return new THREE.ShaderMaterial({ uniforms: u, vertexShader: INK_VS, fragmentShader: INK_FS, side: THREE.BackSide, fog: true });
+  return new THREE.ShaderMaterial({ uniforms: u, vertexShader: INK_VS, fragmentShader: INK_FS, side: THREE.BackSide, shadowSide: THREE.BackSide, fog: true });
 }
 
 // ---- merged geometry, shared by every body built from the same parts ----
@@ -76,16 +76,24 @@ function mergeParts(key, parts) {
     for (let i = 0; i < I.length; i++) idx[o + i] = I[i] + v;
     v += n; o += I.length;
   }
-  const g = new THREE.BufferGeometry();
+  // the outline and the shadow share the vertices but use the lighter triangle lists baked with the models (tools/art3d/low.mjs)
+  let nl = 0; for (const p of parts) nl += (p.geo.userData.low || p.geo.index.array).length;
+  const low = new idx.constructor(nl);
+  v = o = 0;
+  for (const p of parts) { const I = p.geo.userData.low || p.geo.index.array; for (let i = 0; i < I.length; i++) low[o + i] = I[i] + v; v += p.geo.attributes.position.count; o += I.length; }
+  const g = new THREE.BufferGeometry(), lo = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
   g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
   g.setAttribute('aFx', new THREE.BufferAttribute(fx, 4));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
+  for (const k in g.attributes) if (k !== 'color') lo.setAttribute(k, g.attributes[k]);
+  lo.setIndex(new THREE.BufferAttribute(low, 1)); lo.boundingSphere = new THREE.Sphere();
+  g.userData.low = lo;
   g.userData.radius = radius;
   g.boundingSphere = new THREE.Sphere(); // the live one is on the mesh
   CACHE.set(key, g);
-  if (CACHE.size > CACHE_MAX) { const [k, old] = CACHE.entries().next().value; CACHE.delete(k); old.dispose(); } // a body still using it uploads it again
+  if (CACHE.size > CACHE_MAX) { const [k, old] = CACHE.entries().next().value; CACHE.delete(k); old.dispose(); old.userData.low.dispose(); } // a body still using it uploads it again
   return g;
 }
 
@@ -103,11 +111,11 @@ export class FusedBody extends THREE.Mesh {
     super(mergeParts(key, parts), mat);
     this.fusedKey = key; this.parts = parts; this.bones = bones; this.uB = uB; this.u = u;
     this.isFused = true;
-    this.castShadow = this.receiveShadow = true;
-    this.customDepthMaterial = depthMat(uB);
+    this.receiveShadow = true;
     this.boundingSphere = new THREE.Sphere();
     this.matrixAutoUpdate = false; this.raycast = () => {};
-    const o = this.ink = new THREE.Mesh(this.geometry, inkMat(uB));
+    const o = this.ink = new THREE.Mesh(this.geometry.userData.low, inkMat(uB)); // the outline also casts the body's shadow
+    o.castShadow = true; o.customDepthMaterial = depthMat(uB);
     o.boundingSphere = this.boundingSphere; o.matrixAutoUpdate = false; o.updateWorldMatrix = () => {}; o.raycast = () => {};
     this.add(o);
   }
@@ -147,7 +155,7 @@ export class FusedBody extends THREE.Mesh {
     for (const p of gone) { const b = p.bone; this.bones[b].cut = true; this.uB.value.fill(0, b * 12, b * 12 + 12); }
     if (this.bones.every(b => b.cut)) this.removeFromParent();
     const f = new FusedBody(this.fusedKey + '|' + gone.map(p => p.id).join(','), gone.map(p => ({ ...p })), this.u);
-    f.castShadow = this.castShadow;
+    f.ink.castShadow = this.ink.castShadow;
     piece.add(f);
     return f;
   }

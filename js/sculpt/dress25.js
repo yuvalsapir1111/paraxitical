@@ -129,7 +129,7 @@ function reskin(geo, from, to) {
     for (let i = 0; i < pat.length; i++) if (pat[i] === 5) for (let c = 0; c < 3; c++) col[i * w + c] = Math.min(top, col[i * w + c] * k[c] + (top > 1 ? 0.5 : 0));
     const h = new THREE.BufferGeometry(); // the other attributes are shared, not copied
     for (const n of ['position', 'normal', 'aPat']) h.setAttribute(n, g.attributes[n]);
-    h.setIndex(g.index); h.setAttribute('color', new THREE.BufferAttribute(col, w, at.normalized));
+    h.userData.low = g.userData.low; h.setIndex(g.index); h.setAttribute('color', new THREE.BufferAttribute(col, w, at.normalized));
     out[name] = h;
   }
   RESKIN.set(key, out);

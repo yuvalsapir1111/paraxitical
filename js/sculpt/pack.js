@@ -1,7 +1,7 @@
 // PARAXITICAL 2.5D — a compact file format for baked sculpt meshes (written by tools/art3d/bake.mjs, read by dress25.js).
 // One .bin per model, gzipped: [uint32 header length][header JSON][pad to 4][data]. Each part's vertices are 16 bytes
 // (position as int16 within the part's box, normal int8, pattern id, colour RGB uint8), coded with its triangles by
-// meshoptimizer: about a third of the size of the plain numbers, nothing lost, and unpacked in a millisecond or two.
+// meshoptimizer (with a lighter triangle list for the outline and shadow, tools/art3d/low.mjs): about a third of the size of the plain numbers, nothing lost, and unpacked in a millisecond or two.
 import * as THREE from 'three';
 import { MeshoptDecoder } from '../lib/meshopt_decoder.js';
 
@@ -26,7 +26,7 @@ export function quantise(g) {
   return { n, min, span, verts, index: Uint32Array.from(g.index.array) };
 }
 
-// parts: { name: quantise(geometry) }, meta: any JSON, E: MeshoptEncoder (tools only, the game never packs) -> ArrayBuffer
+// parts: { name: quantise(geometry) (.low: the lighter triangle list, if it has one) }, meta: any JSON, E: MeshoptEncoder (tools only, the game never packs) -> ArrayBuffer
 export function pack(parts, meta, E) {
   const head = { v: 2, meta, parts: {} }, chunks = []; let off = 0;
   const push = (arr) => { const o = off; chunks.push(arr); off += arr.byteLength; return [o, arr.byteLength]; };
@@ -34,8 +34,11 @@ export function pack(parts, meta, E) {
     const index = q.index.slice(), [remap, n] = E.reorderMesh(index, true, true); // the order the graphics card (and the coder) likes
     const verts = new Uint8Array(n * STRIDE);
     for (let i = 0; i < q.n; i++) if (remap[i] !== 0xffffffff) verts.set(q.verts.subarray(i * STRIDE, (i + 1) * STRIDE), remap[i] * STRIDE);
+    const low = q.low?.map(i => remap[i]); // the same vertices, fewer triangles, put in a good drawing order too
+    if (low) { const [to, m] = E.reorderMesh(low, true, true), back = new Uint32Array(m); to.forEach((j, i) => { if (j !== 0xffffffff) back[j] = i; }); for (let i = 0; i < low.length; i++) low[i] = back[low[i]]; }
     head.parts[name] = { n, ni: index.length, min: q.min, span: q.span,
-      vb: push(E.encodeVertexBufferLevel(verts, n, STRIDE, 2, 1)), ib: push(E.encodeIndexBuffer(new Uint8Array(index.buffer), index.length, 4)) };
+      vb: push(E.encodeVertexBufferLevel(verts, n, STRIDE, 2, 1)), ib: push(E.encodeIndexBuffer(new Uint8Array(index.buffer), index.length, 4)),
+      ...(low ? { nl: low.length, lb: push(E.encodeIndexBuffer(new Uint8Array(low.buffer), low.length, 4)) } : {}) };
   }
   const hj = new TextEncoder().encode(JSON.stringify(head)), start = pad4(4 + hj.byteLength);
   const out = new Uint8Array(start + off);
@@ -65,7 +68,10 @@ export async function unpack(buf) {
       nor[b] = B[w + 8]; nor[b + 1] = B[w + 9]; nor[b + 2] = B[w + 10]; pat[i] = V[w + 11];
       col[b] = V[w + 12]; col[b + 1] = V[w + 13]; col[b + 2] = V[w + 14]; col[b + 3] = 255;
     }
+    let low = null;
+    if (h.nl) { low = wide ? new Uint32Array(h.nl) : new Uint16Array(h.nl); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(low.buffer), h.nl, wide ? 4 : 2, src(h.lb)); }
     const g = new THREE.BufferGeometry();
+    g.userData.low = low;
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
     g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));

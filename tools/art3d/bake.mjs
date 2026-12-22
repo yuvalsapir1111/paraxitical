@@ -29,7 +29,12 @@ const { MeshoptSimplifier: MS } = await import('meshoptimizer');
 await MS.ready;
 const { MeshoptEncoder } = await import('meshoptimizer');
 await MeshoptEncoder.ready;
-const pack = (geo, meta = {}) => packWith(Object.fromEntries(Object.entries(geo).map(([k, g]) => [k, quantise(g)])), meta, MeshoptEncoder);
+const { lowIndex } = await import('./low.mjs');
+const pack = (geo, meta = {}, low = true) => packWith(Object.fromEntries(Object.entries(geo).map(([k, g]) => {
+  const q = quantise(g);
+  if (low) q.low = lowIndex(MS, g.attributes.position.array, g.attributes.normal.array, q.index);
+  return [k, q];
+})), meta, MeshoptEncoder);
 // Simplify a sculpted part with meshoptimizer: flat stretches lose most vertices, colour and pattern edges stay.
 // err is relative to the part's size; ratio is the most triangles to keep.
 function simplify(g, ratio = 0.3, err = 0.0035) {
@@ -95,7 +100,7 @@ if (!want.length || want.includes('props')) {
   for (const k of PROP_KINDS) geo[k] = sculptProp(k);
   Object.assign(geo, sculptCaps()); // and the stumps left by cut limbs
   slim(geo);
-  save('props.bin', pack(geo), { file: 'props.bin', kind: 'props' });
+  save('props.bin', pack(geo, {}, false), { file: 'props.bin', kind: 'props' });
 }
 idx.models.sort((a, b) => a.file.localeCompare(b.file));
 writeFileSync(idxPath, JSON.stringify(idx, null, 1));

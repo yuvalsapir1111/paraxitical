@@ -339,7 +339,7 @@ blocked by a cooldown keeps its own clock icon instead. Note: straight swipes (G
 ### Hit and spell effects (built, December 15)
 
 Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Particle Pack (CC0, 16 sprites in
-`assets/vfx/kenney-particles.png`) now sit on top of the blood and rings (`sprite`, `hitFx` and the others in `js/engine/fx.js`).
+`assets/vfx/kenney-particles.webp`) now sit on top of the blood and rings (`sprite`, `hitFx` and the others in `js/engine/fx.js`).
 - **Every blow shows how hard the body hits.** `hostEffective().dmgBoost` (Whetted Steel ranks, weapon damage, Berserker)
   picks one of four looks: a pale arc for a plain body (below ×1.2), gold for ×1.2 or more, orange with a burst for
   ×1.5 or more, and a big flare with a shockwave ring for ×1.9 or more. Critical hits add a white star and sparks.
@@ -349,9 +349,9 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
 - **Smite:** three flickering textured bolts, a lightning web and a green glow at the foot, plus dust.
 - **Powder kegs (`kegFx`, `fuseFx`):** a thrown keg trails black smoke and fuse sparks. When it bursts: a short flash,
   four fireballs that tumble outward, 14 embers, 8 flames that keep burning on the ground for 2-3 seconds, and a column
-  of 11 black smoke puffs that rises, leans and spreads for about 3 seconds. Second atlas `assets/vfx/kenney-fire-smoke.png`
+  of 11 black smoke puffs that rises, leans and spreads for about 3 seconds. Second atlas `assets/vfx/kenney-fire-smoke.webp`
   (Kenney Smoke Particles, CC0, colour; plus white flames from the Particle Pack), quantized to 74 KB.
-- **Blood (Kenney Splat Pack, CC0, `assets/vfx/kenney-splats.png`):** ground stains are now 16 splat shapes in five
+- **Blood (Kenney Splat Pack, CC0, `assets/vfx/kenney-splats.webp`):** ground stains are now 16 splat shapes in five
   reds instead of plain circles, stretched front-to-back because the camera sees the ground at a low angle. Every hit
   throws a spray of splats the way the blow went, sized by damage (`bloodSpray`). Bodies that burst (Vortex, Boil, big
   impacts, Smite, a torso split by a throw) leave a red mist cloud with big splats (`bloodMist`). A corpse that stays on
@@ -412,7 +412,7 @@ tutorial played only until the first run was won or reached 6 missions, and coul
 - **Loading screens**: the boot screen has a turning double ring around the Eye, the green-lettered name, a thin
   moving bar and lines that change while it loads ("Flesh is cheap.", "The Eye opens."). The same ring shows as a
   short veil while enemies or 3D models are still loading before a fight (`ui.loading`).
-- **The gifts, in the 3D look** (`js/engine/fx.js`, a new spell atlas `assets/vfx/kenney-spells.png` from Kenney's Particle
+- **The gifts, in the 3D look** (`js/engine/fx.js`, a new spell atlas `assets/vfx/kenney-spells.webp` from Kenney's Particle
   Pack, CC0; the other links checked earlier are paid or video libraries): every cast shows a turning sigil where it
   takes hold; Grasp snaps a ring shut and lays a seven-point circle under the body, with crackles while held; Hurl
   throws a crescent of force and lands with a shock band; Rend tears red crescents; Ground drops a column of light and
@@ -755,6 +755,33 @@ EZduzziteh, Independent.nu, rubberduck) and Freesound; credits are in `assets/sf
   at least as fast as a hurl. A keg bursts. A stone crashes for hurled-stone damage, and the grab ends.
 - **Hosts never run.** The Coward trait is gone, and saved hosts lose it on load. With no foe in reach, a host now
   holds its ground facing the nearest foe; before, it walked back to the left of the field, which looked like fleeing.
+
+### Performance pass (December 22): smoother fights, half the download, the same picture
+
+The rule was that nothing may look different. Ten fixed scenes (seven arenas, ten hosts, cut-up bodies, the hamlet) were
+rendered before and after and compared pixel by pixel: only single pixels on outlines and one flickering lantern differ.
+
+**In a fight** (measured on High with 12 foes; Low in brackets): draw calls 643 to 151 (482 to 102), triangles about half,
+the game's own work per frame 7.0 to 4.4 ms (6.0 to 3.3).
+- **One mesh per body** (`js/sculpt/fuse.js`): a fighter was about 30 draws, now 3. The vertex shader poses the parts.
+- **Lighter outline and shadow** (`tools/art3d/low.mjs`): both use 30% of the body's triangles, a sixth of a pixel off at
+  most. The painted surface keeps them all.
+- **Merged scenery** (`js/world/batch.js`): still pieces of an arena or the hamlet become a few big ones. Anything that moves
+  must be marked with `live()`. What stands behind a painted backdrop is not drawn.
+- **Glows and blob shadows in one draw each** (`js/engine/swarm.js`), only live blood is drawn, one full-screen pass fewer.
+- **The page:** the film grain layer is no longer four screens big, and the HUD and trail canvas are only written when they change.
+
+**No more freezes:** cutting the first limb sculpted its stump on the spot (up to 157 ms); stumps are now baked in `props.bin`.
+Shaders are prepared behind the title, one at a time and never during a fight (`js/engine/warm.js`).
+
+**Loading** (what a visitor downloads): 10.3 MB to 5.8 MB, and 2.5 MB of models instead of 6.3 before a first fight.
+- Models are coded with meshoptimizer (`js/sculpt/pack.js`), checked triangle by triangle to be identical. Bosses load last; a boss fight waits for them.
+- three.js is one minified file served with the game (`js/lib/three.js`, built from `tools/vendor/three-entry.js`). The effect pictures are lossless WebP.
+- **Repeat visits** (`sw.js`): the browser keeps the files, so the game asks the server for about 9 small ones instead of 111.
+  Updates still arrive at once, because every script and model carries a fingerprint. "Reset the game" clears the store.
+
+**Bugs found on the way, fixed:** one invalid pixel on a cut limb could turn much of the screen black through the bloom; old blocky
+body parts showed through the sculpt on hosts with the spine leech or eye swarm.
 
 ## Implementation gaps
 

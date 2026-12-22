@@ -39,3 +39,11 @@ self.addEventListener('fetch', (e) => {
   if (/[?&]v=/.test(url.search)) { e.respondWith(stamped(req, url)); return; }
   if (/\.(webp|png|jpg|ogg|mp3|wav|m4a|woff2)$/.test(url.pathname)) e.respondWith(stale(req, e));
 });
+// the first visit loads before this script is in charge: the page then names what it loaded (index.html), and those files
+// are stored too, normally straight from the browser's own cache
+self.addEventListener('message', (e) => {
+  if (!Array.isArray(e.data)) return;
+  e.waitUntil((async () => {
+    for (const u of e.data) { const url = new URL(u); if (url.origin === location.origin && /[?&]v=/.test(url.search)) try { await stamped(new Request(u), url); } catch (err) { /* next time */ } }
+  })());
+});
