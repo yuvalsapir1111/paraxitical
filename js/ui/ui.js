@@ -152,6 +152,7 @@ export class UI {
         <div class="k">Gore</div><select id="s-gore" class="btn" style="padding:6px"><option value="1">Full</option><option value="0.4">Reduced</option><option value="0">Off</option></select>
         <div class="k">Graphics</div><div><select id="s-gfx" class="btn" style="padding:6px"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (for slow computers)</option></select>
           <div class="gfx-note" id="s-gfx-note"></div></div>
+        ${this.app?.state === 'title' ? '<div class="k">Speed test</div><div><button class="btn" type="button" id="s-speed" style="padding:6px 14px">Run it</button><div class="gfx-note">Plays a fight in each of the seven worlds by itself (about two minutes), then shows the frame rate. F2 shows it at any time.</div></div>' : ''}
       </div>
       <p style="color:var(--dim);font-style:italic;margin-top:18px">PARAXITICAL contains explicit dismemberment. Recommended for ages 18 and over.</p>
     </div></div>`;
@@ -161,6 +162,7 @@ export class UI {
     const gs = $('#s-gore'); gs.value = TUNE.gore >= 1 ? '1' : TUNE.gore > 0 ? '0.4' : '0';
     gs.addEventListener('change', (e) => { TUNE.gore = +e.target.value; });
     const gx = $('#s-gfx'), note = () => { $('#s-gfx-note').textContent = GFX.pref === 'auto' ? `Now: ${GFX.low ? 'Low' : 'High'}. Auto picks Low on slow computers, or when fights run slowly.` : GFX.low ? 'Lower resolution, no shadows or glow, fewer particles.' : 'Shadows, glow and full detail.'; };
+    $('#s-speed')?.addEventListener('click', () => { this.over.innerHTML = ''; this.app.speed.start(); });
     gx.value = GFX.pref; note();
     gx.addEventListener('change', (e) => { GFX.set(e.target.value); note(); });
   }

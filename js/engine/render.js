@@ -193,7 +193,7 @@ export function resize() {
 
 // choose how the next scene is filmed; shot: { pos: [x,y,z], look: [x,y,z] } for a close-up
 export function setView(view, shot = null) {
-  R.view = view; R.shot = shot; R.camX = R.camTargetX = R.camZ = R.camTargetZ = 0; R.spread = 1;
+  R.view = view; R.shot = shot; R.camX = R.camTargetX = R.camZ = R.camTargetZ = R.lift = 0; R.spread = 1;
   resize();
 }
 
@@ -227,9 +227,10 @@ export function updateCamera(dt) {
   } else if (R.view === 'box') {
     R.camZ += (R.camTargetZ - R.camZ) * Math.min(1, dt * 2.2);
     R.spreadNow = (R.spreadNow ?? 1) + (R.spread - (R.spreadNow ?? 1)) * Math.min(1, dt * 1.4);
+    const lift = R.liftNow = (R.liftNow || 0) + ((R.lift || 0) - (R.liftNow || 0)) * Math.min(1, dt * 1.4); // looks up at a giant
     const d = BOX.dist * R.spreadNow / (R.camZoom * (1 + R.punch)), fz = BOX.lookZ + R.camZ * 0.35;
-    R.camera.position.set(R.camX + jx * 0.7, BOX.lookY + Math.sin(BOX.pitch) * d + jy * 0.7, fz + Math.cos(BOX.pitch) * d);
-    R.camera.lookAt(R.camX + jx * 0.35, BOX.lookY + jy * 0.35, fz);
+    R.camera.position.set(R.camX + jx * 0.7, BOX.lookY + lift + Math.sin(BOX.pitch) * d + jy * 0.7, fz + Math.cos(BOX.pitch) * d);
+    R.camera.lookAt(R.camX + jx * 0.35, BOX.lookY + lift + jy * 0.35, fz);
   } else {
     const z = 44 / (R.camZoom * (1 + R.punch));
     R.camera.position.set(R.camX + jx, 6.5 + R.camY + jy, z);

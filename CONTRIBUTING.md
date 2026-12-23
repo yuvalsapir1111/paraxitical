@@ -110,10 +110,11 @@ js/
   game/               the rules: data.js (every number, spell, enemy, item, world) and game.js (a run: money,
                       missions, hosts, ageing, favour, saving)
   battle/             a fight. combat.js is its core (setup, update loop, host, enemies, damage, thrown bodies);
-                      grab.js, spells.js, bosses.js and input.js add to the same Battle class; parts.js has
+                      grab.js, spells.js, bosses.js, input.js and moves.js (steering, the dodge, who strikes) add to the same Battle class; parts.js has
                       Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; bugs.js the
                       bug-men; menufight.js the silent fight behind the title
-  world/              scenes.js: the arenas and the 3D town
+  world/              scenes.js: the arenas and the 3D town; set25.js: the film sets made in Blender, their flames, mist
+                      and sky, and the Lord's Eye; hamlet25.js: the clickable places of the hamlet
   ui/                 every screen. ui.js is the core (title, Settings, How to Play); setup.js (run start, the
                       Lord, boons), lessons.js, chart.js (worlds and bodies), town.js, panels.js (mission board,
                       shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, results.js, stations.js (each town place's first-visit intro) add to the
@@ -123,12 +124,13 @@ js/
                       practice.js (the practice yard), firstfight.js (the three tutorial fights)
   art/                loaders for painted art (portraits, backgrounds; the 2D bodies of the classic look)
   sculpt/             the 3D models: sculpting, baking, the look (also used by tools/art3d)
-  dev/                the ?dev panel
+  dev/                the ?dev panel; speed.js: the frame counter (F2) and the ?bench test
 css/                  one stylesheet per feature, loaded in this order: base, title, chart, town, tower, battle,
                       tutorial, results, dev, shared (base first; shared last, because its rules must win)
 assets/               art, models, sounds
 docs/                 game-design.md (the GDD) and the art and tutorial specs
-tools/                stamp_version.py, the 3D bake tool (art3d), art helpers
+tools/                stamp_version.py, art helpers, blender/ (every model and film set of the 3D look: Python scripts for
+                      Blender 5.3.1, then `node tools/blender/pack.mjs`), art3d (the older bake tool)
 ```
 
 **A class in several files.** `Battle`, `UI` and `App` are each split by feature: a file like `js/battle/spells.js`

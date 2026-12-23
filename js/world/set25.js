@@ -55,7 +55,7 @@ function setMat(air) {
   vec3 nV = normalize(vViewPosition), nW = normalize((viewMatrix * vec4(n, 0.0)).xyz);
   if (k == 13 || k == 14 || k == 4) { // water, gilding, iron: they catch the candles and the moon
     vec3 r = reflect(-nV, nW); float a = pow(max(dot(r, uCandleV) * 0.5 + 0.5, 0.0), k == 13 ? 22.0 : 9.0), b = pow(max(dot(r, uMoonV) * 0.5 + 0.5, 0.0), k == 13 ? 9.0 : 8.0);
-    c += (uWarm * a * 0.7 + uCold * b * (k == 13 ? 0.42 : 0.25)) * (k == 13 ? vec3(0.8) : bake * 2.0 + 0.05) * mix(0.5, 1.0, sm) * (k == 13 ? wet * wet : 1.0);
+    c += (uWarm * a * 0.7 + uCold * b * (k == 13 ? 0.42 * (0.35 + 0.65 * pow(1.0 - abs(nV.y), 3.0)) : 0.25)) * (k == 13 ? vec3(0.8) : bake * 2.0 + 0.05) * mix(0.5, 1.0, sm) * (k == 13 ? wet * wet : 1.0);
   }
   #if NUM_POINT_LIGHTS > 0
   for (int i = 0; i < NUM_POINT_LIGHTS; i++) { vec3 L = pointLights[i].position + vViewPosition; float d = length(L); c += pointLights[i].color * (0.10 + bake * 0.35) * max(dot(nW, L / d) * 0.6 + 0.4, 0.0) / (1.0 + d * d); }

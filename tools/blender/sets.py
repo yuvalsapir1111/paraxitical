@@ -233,11 +233,14 @@ def pew(S, x, z, ry=0., L=2.6, fallen=False):
     S.put(M, (x, .55 if fallen else 0, z), (1.45 if fallen else 0, ry, 0))
 
 
-def skulls(S, x, z, n=9, y=0.):
+SKULLS = {}
+
+
+def skulls(S, x, z, n=9, y=0., res=.013):
     for i in range(n):
         a, q = S.u(0, 6.28), .12 * math.sqrt(i) * S.u(.8, 1.1); k = kit.Sculpt(); k.ell((0, .1, 0), (.1, .095, .085), c=COL['bone'], pat='bone').box((.055, .035, 0), (.045, .04, .05), c=COL['bone'], pat='bone', k=.04).ell((.095, .085, .035), .024, c=0x15100c, sub=True, k=.01).ell((.095, .085, -.035), .024, c=0x15100c, sub=True, k=.01).ell((.105, .055, 0), (.012, .02, .012), c=0x15100c, sub=True, k=.01)
-        if i == 0 or 'sk' not in globals(): globals()['sk'] = k.mesh(.013)
-        S.put(globals()['sk'], (x + math.cos(a) * q, y + (.13 if i < n // 3 and n > 6 else 0), z + math.sin(a) * q), (S.u(-.4, .4), S.u(-3.1, .6), S.u(-.4, .4)), S.u(.95, 1.2))
+        if res not in SKULLS: SKULLS[res] = k.mesh(res)
+        S.put(SKULLS[res], (x + math.cos(a) * q, y + (.13 if i < n // 3 and n > 6 else 0), z + math.sin(a) * q), (S.u(-.4, .4), S.u(-3.1, .6), S.u(-.4, .4)), S.u(.95, 1.2))
 
 
 def reeds(S, x, z, n=14, h=1.6, c=COL['straw'], spread=.6):
@@ -391,7 +394,7 @@ def tombs(S):
     wall(S, -16.5, 16.5, -8, 6.6, c, .8, 0, 0, .9)
     for x in np.arange(-14, 14.1, 4):  # vaulted niches full of the dead
         arch(S, x, -7.3, 2.9, 2.4, .26, c); S.put(slab((2.5, 4.4, .2), 0x120e0b, 'none', (x, 2.2, -7.5), wear=0))
-        for y in (.75, 1.75, 2.75): S.put(slab((2.7, .12, .7), c, at=(x, y, -7.3))); skulls(S, x - .7, -7.2, 5, y + .06); skulls(S, x + .1, -7.2, 5, y + .06); skulls(S, x + .85, -7.2, 4, y + .06)
+        for y in (.75, 1.75, 2.75): S.put(slab((2.7, .12, .7), c, at=(x, y, -7.3))); skulls(S, x - .7, -7.2, 5, y + .06, .026); skulls(S, x + .1, -7.2, 5, y + .06, .026); skulls(S, x + .85, -7.2, 4, y + .06, .026)
     for x in (-12, -4, 4, 12): column(S, x, -6.4, 5.6, .4, c)
     for x, r in ((-9.5, .1), (-1.6, -.12), (6.2, .1), (13.6, .3)): tomb(S, x, -5.5, r, c)
     for x in (-13.6, 8.6): brazier(S, x, -5.2, 1.3, 7)

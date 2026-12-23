@@ -48,7 +48,7 @@ export function portrait(host, world, parasite = null, full = false) {
   if (r > 0.6) { body.torso.rotation.x = 0.25 * (r - 0.6) / 0.4 + (body.o.hunch ? 0.45 : 0); body.skin.color.lerp(new THREE.Color(0xd8d4cc), (r - 0.6)); }
   scene.add(body.root);
   const s = body.scale;
-  if (full === 'face') { cam.position.set(0.12, 1.72 * s, LOOK25 ? 1.35 : 2.6); cam.lookAt(0.02, 1.7 * s, 0); }
+  if (full === 'face') { body.root.updateMatrixWorld(true); const h = body.head.getWorldPosition(new THREE.Vector3()), y = h.y + 0.1 * s; cam.position.set(h.x + 0.1, y + 0.02, h.z + (LOOK25 ? 1.45 : 2.6)); cam.lookAt(h.x, y, h.z); }
   else if (full) { cam.position.set(0.35, 1.3 * s, 6.4); cam.lookAt(0, 1.08 * s, 0); }
   else { cam.position.set(0.25, 1.75 * s, LOOK25 ? 2.35 : 3.5); cam.lookAt(LOOK25 ? 0.03 : 0, (LOOK25 ? 1.6 : 1.55) * s, 0); }
   const prevTarget = R.renderer.getRenderTarget();

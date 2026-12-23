@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-16 (renamed PARAXITICAL; living title screen; spell effects for the 3D look)
+**Last meaningful update:** 2026-12-23 (The Cursed Reliquary: a new look, a new camera, steering and a dodge)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -290,6 +290,44 @@ breaks up and hisses. Players can see that aimless dragging does nothing.
 blocked by a cooldown keeps its own clock icon instead. Note: straight swipes (Ground, Leech, Sever) only count if drawn in under
 0.52 s (`classifyStroke`). A slow swipe now fizzles visibly, which may show whether that limit is too strict for young players.
 
+### The Cursed Reliquary (December 23, on its own branch, waiting for Omer's review)
+
+**The look.** A lost 1980s dark-fantasy film, shot with handmade puppets and real candlelight. Everything is old, heavy
+and touched by hand; warm candles stand against cold blue fog; colours are muted browns, bone and dried-blood red.
+**Green belongs to magic only**: the worm, the Lord's Eye and the gifts. Film grain, a soft glow and slightly faded
+colour lie over everything, and fighters keep a bright side and a cold edge so a fight stays readable.
+
+- All bodies, armour, weapons, props, the seven arenas, the hamlet and the Lord's window are modelled by scripts in
+  Blender 5.3.1 (`tools/blender/`). The light of each place is baked into its model.
+- Hosts age in front of the player: hair greys, skin pales, old wounds show. The faces on the cards and in the fight are
+  photographs of the 3D bodies.
+- The Lord is one huge living Eye behind smoke and leaded glass. It follows the mouse.
+- The live game's look is on `main`. `?look=classic` still opens the older 2D look.
+
+**The camera: looking into the box.** A fight is a small film set seen from the front and a little above. Bodies move
+toward and away from the camera as well as left and right (28 m wide, about 8 m deep: `ARENA`, `BACK`, `FRONT` in
+`js/battle/parts.js`). The camera follows the host and steps back when the fight spreads.
+
+**Moving (new).** The host still strikes by itself, but the player can steer it.
+
+| Input | What it does |
+|---|---|
+| W A S D or arrows | Walk the host. It strikes anyone in reach by itself. 1.2 s after the last key it fights alone again. |
+| Space or Shift | Dodge the way you steer, or away from the nearest foe. Nothing hits the host for 0.34 s; 1.3 s rest. |
+
+**Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others circle. A
+foe about to strike flares warm for a blink. Great Ones ignore the limit. Some foes climb out of the ground. This
+answers three tester notes: no way to move, no dodge, and groups that killed the host too fast.
+
+**Essence is life.** The fight's essence counter now says YOUR LIFE, and How to Play says it is the worm's life and its
+only money (testers did not understand why a run ended at 0).
+
+**Tutorial.** Lesson 1 has two new beats, WASD and SPACE. Both move on by themselves if the player does nothing.
+
+**Speed.** The goal is 60 fps on a laptop. Auto graphics lowers the picture's resolution as soon as a fight runs under
+52 fps, and drops shadows and glow only below 30. **F2** shows a frame counter; adding **`?bench`** to the address plays a
+fight in all seven worlds and shows a table.
+
 ### The player character's look
 
 **Design (agreed)**
@@ -554,8 +592,8 @@ The painted sheets are requested in `docs/enemy-art-ask.md`.
 
 ### Battle props
 
-Kegs and stones in the lane stand a step nearer the camera than the fighters (`PropBody.zOff`), so hosts and foes
-walk behind them instead of through them.
+Kegs and stones stand along the back and front of the floor, and bodies walk round them. (In the classic look they stand
+a step nearer the camera, `PropBody.zOff`.)
 
 ### Playtest fixes (Omer and שבו, December 13 and 15)
 

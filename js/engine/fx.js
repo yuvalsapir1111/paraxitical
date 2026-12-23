@@ -571,7 +571,7 @@ export function groundShockFx(pos, scale = 1) {
 export function bossAuraFx(pos, scale = 1, color = 0x1a0a14) {
   const a = Math.random() * Math.PI * 2, r = 1.6 * scale;
   sprite(Math.random() < 0.5 ? 'smoke' : 'puff', new THREE.Vector3(pos.x + Math.cos(a) * r, pos.y + Math.sin(a) * r * 0.8, pos.z + 0.4), { size: 1.4 * scale, color, add: false, opacity: 0.55, life: 0.6, grow: -0.5, vel: new THREE.Vector3(-Math.cos(a) * r * 1.6, -Math.sin(a) * r * 1.3, 0), spin: 3, rot: Math.random() * 6, fadeIn: 0.15 });
-  if (Math.random() < 0.3) sprite('twirl', pos, { size: 3.4 * scale, color: 0xff3040, life: 0.4, grow: -0.4, spin: 8, opacity: 0.35, fadeIn: 0.1 });
+  if (Math.random() < 0.3) sprite('twirl', pos, { size: 3.4 * scale, color: LOOK25 ? 0xb03018 : 0xff3040, life: 0.4, grow: -0.4, spin: 8, opacity: LOOK25 ? 0.09 : 0.35, fadeIn: 0.1 });
 }
 // a boss dies: a great white flash, a ring of shockwaves and a wall of dust
 export function bossDeathFx(pos, scale = 1) {

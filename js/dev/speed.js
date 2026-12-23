@@ -1,4 +1,4 @@
-// PARAXITICAL — how fast the game runs. F2 shows a small meter; adding ?bench to the address plays a fight in every
+// PARAXITICAL — how fast the game runs. F2 shows a small meter; adding ?bench (or #bench) to the address, or Settings, Speed test, plays a fight in every
 // world by itself (the title's silent fight, js/battle/menufight.js) and ends with a table to read or screenshot.
 // Nothing leaves the computer: the numbers are only shown.
 import { R, setView } from '../engine/render.js';
@@ -8,7 +8,7 @@ import { SCENE } from '../world/scenes.js';
 import { setNow } from '../world/set25.js';
 
 const WARM = 4, MEASURE = 10; // seconds: let shaders and shadows settle, then count
-export const wantsBench = /[?&]bench\b/.test(location.search);
+export const wantsBench = /[?&]bench\b/.test(location.search) || location.hash === '#bench';
 
 // frame times in seconds → what a player feels: the average, and the slowest hundredth
 export function sum(list) {
@@ -48,7 +48,8 @@ export class Speed {
 
   // ---------- the test ----------
   start() {
-    this.toggle(true);
+    if (this.bench && !this.bench.done) return;
+    document.querySelector('.bench')?.remove(); this.toggle(true);
     document.body.classList.add('benching');
     this.bench = { i: -1, t: 0, rows: [], frames: [], work: [] };
     this.app.menuFight?.start(); this.nextWorld();
@@ -61,7 +62,7 @@ export class Speed {
   stepBench(raw, work) {
     const B = this.bench;
     if (B.done || !setNow(SCENE.set)) return; // the next set is still on its way
-    if (raw > 1) return; // the tab was hidden
+    if (document.hidden) return;
     B.t += raw;
     if (B.t < WARM) return;
     B.frames.push(raw); B.work.push(work);
@@ -77,8 +78,9 @@ export class Speed {
     d.innerHTML = `<h2>${ok ? 'Smooth: 60 frames a second' : `Slowest world: ${Math.round(worst)} frames a second`}</h2>
       <table><tr><th>World</th><th>FPS</th><th>Slowest 1%</th><th>Game logic</th><th>Draws</th><th>Picture</th><th>Graphics</th></tr>
       ${B.rows.map(r => `<tr><td>${r.world}</td><td>${Math.round(r.fps)}</td><td>${Math.round(r.low)}</td><td>${r.work.toFixed(1)} ms</td><td>${r.draws}</td><td>${r.size}</td><td>${r.gfx}</td></tr>`).join('')}</table>
-      <p></p><p>A screenshot of this table is all that is needed. <a href="./">Back to the game</a></p>`;
+      <p></p><p>A screenshot of this table is all that is needed. <button class="btn" type="button">Back to the game</button></p>`;
     d.querySelector('p').textContent = card();
+    d.querySelector('button').onclick = () => { d.remove(); this.toggle(false); document.body.classList.remove('benching'); this.app.title(); };
     document.body.appendChild(d); window.HB_BENCH = B.rows;
     this.app.menuFight.stop(); setView('box');
   }
