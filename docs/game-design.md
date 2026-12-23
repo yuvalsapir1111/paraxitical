@@ -245,6 +245,8 @@ a little per passive. The worst wave decides the result. Bosses count at 80% hea
 
 **Design (agreed)** - Rewards are **taught one at a time**, each one **alongside where the player uses it**.
 
+*(Since December 23 the opening shows one reward after each of its first two fights, and the usual payout shows all of them.)*
+
 **Built** - In the first run, the payout shows XP from mission 1 (when the Cathedral opens), essence from mission 2
 (the Market) and favour from mission 4 (the goal). A reward shown for the first time is outlined, with a line saying where it goes.
 The town already points at the newly opened building. Later runs show all three.
@@ -254,6 +256,8 @@ The town already points at the newly opened building. Later runs show all three.
 **Design (agreed)** - The opening is a mission that gets **completely overrun**. When all seems lost, a
 **high-level caster** arrives and saves the player. The **Lord's eye floats above him**, marking him as another of
 the Lord's casters and not an enemy.
+
+*(Shortened to about 15 seconds on December 23, see [the five-minute opening](#the-five-minute-opening-dec-23): four gifts instead of eight, one line, no walk home.)*
 
 **Remade December 16 (your brief)** - The saviour scene now happens at the **end of the first level**, not before it.
 Built in `js/tutorial/rescue.js` (`rescueDue`, `startRescue`, `updateRescue`), triggered from the first fight in `js/main.js`.
@@ -394,6 +398,8 @@ three.js 0.170 are older (0.16), and the pooled sprites above cover what the gam
 pack (CC0) now supplies the keg fire and smoke.
 
 ### The tutorial choice (built, December 15)
+
+*(Replaced on December 23 by [the five-minute opening](#the-five-minute-opening-dec-23).)*
 
 Every new run starts with a popup, "THE TUTORIAL", with **Play the tutorial** (the big button) and **Skip tutorial**
 (`tutorialChoice` in `js/ui/ui.js`, `startRun` in `js/main.js`). Playing clears everything the tutorial remembers
@@ -647,6 +653,8 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
 - The code is grouped by feature for three people working at once: `js/engine`, `js/game`, `js/battle`, `js/world`, `js/ui`, `js/tutorial`, `js/art`, `js/sculpt`, and one stylesheet per feature in `css/`. The Battle, UI and App classes are each split into feature files joined with `js/engine/mixin.js`. The map is in `CONTRIBUTING.md`. Nothing a player sees changed.
 
 ### The basics tutorial: three fights, and the town explains itself (Dec 19)
+*(Replaced on December 23 by [the five-minute opening](#the-five-minute-opening-dec-23).)*
+
 From Amit's playtest (19.12): the tutorial was too long, it wasn't clear that someone comes to save you, and the XP was
 easy to miss. Chosen by Omer. This replaces the old first run (one scripted fight with the rescue at its end, then 8
 missions of a step-by-step town with yards and picture cards). It sits next to Yuval's 3-minute plan
@@ -708,7 +716,7 @@ From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait
 - **Every class has its own 3D body**, matching its painted portrait (js/sculpt/hosts.js): the bald Butcher in a bloodied apron, the old Gravedigger in a floppy hat and red scarf, the Guard in a kettle helm, mail and red cape, the long-haired Hunter in a wolf-fur mantle, the tonsured Monk with a rope belt and rosary, the hooded gaunt Pilgrim with a wooden cross, the Bell-Ringer with a bandaged head, rope coil and bell, the young Squire in a red tabard with a gold cross, the Widow in a black veil and red scarf, and the pale red-haired Hedge-Witch in a grey hood. Faces differ too (jaw, nose, brow, beard, hair, skin).
 - All share the base host's proportions, so every bought armour piece still fits. A class's hat or hood is a separate part, left off when a helmet is bought.
 - The class bodies are baked (assets/models/host_*.bin, about 3 MB together) and load in the background after the rest; until one arrives the host wears the base body.
-- **Tutorial body pick:** in a tutorial run the first card is always a strong Guard (might 16+, vigor 17+, age 18–21, lives well past the world's lifespan, Iron Hide, priced within reach). It glows and is marked "Take this one"; the other two are darkened (still pickable). The new player takes it without weighing stats they do not yet understand.
+- **Tutorial body pick** (gone since December 23: the opening now gives the first body and lets the player choose the second): in a tutorial run the first card is always a strong Guard (might 16+, vigor 17+, age 18–21, lives well past the world's lifespan, Iron Hide, priced within reach). It glows and is marked "Take this one"; the other two are darkened (still pickable). The new player takes it without weighing stats they do not yet understand.
 
 ### Polish pass: sound, feel, look, speed (Dec 22)
 
@@ -812,6 +820,41 @@ second time, red 19 times in 20.
 **Mission difficulty follows the worm only** (`Game.power`): gear no longer makes jobs harder (1500 essence of gear used to add 2.5).
 Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
 - *Playtest:* Hard jobs are still almost always red, as before. Decide whether they should be.
+
+### The five-minute opening (Dec 23)
+Playtesters said the story isn't clear and the tutorial is long and unclear. The model is Swords and Sandals: you play from
+the first second, and each time you come home one more thing in town is open. Things are shown, not written. Code:
+`js/tutorial/opening.js` (the script, all its numbers in `FIGHT` and `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the
+floor), `js/ui/story.js` (the picture scenes).
+
+| Step | What the player does | What it teaches, without saying it |
+|---|---|---|
+| Crawl | You are a worm. Move the mouse to the body on the floor; it gets up | Who you are: the worm, not the body |
+| Fight 1 | The body kills one foe alone. Then grab one and throw it | The body fights, you throw |
+| Spoils | One picture: the body's age goes up by 3, essence comes in | Every fight costs years |
+| The bells | Three bells burn the Lord's eye. The three who ring them. 247 years left | The goal of the run |
+| Town 1 | The Weaponsmith is lit: buy any weapon | Essence buys gear |
+| Fight 2 | A knight comes with a weight over its head. Grabbing it only shakes the weight | Some foes are too heavy |
+| Town 2 | The Cathedral is lit: learn Ground, shown as weight → knock down → throw | XP buys gifts, and why this one |
+| Fight 3 | Knock the knight down, then throw it. Then a swarm, and the Lord's caster ends it | Gifts combine; what you may become |
+| Old age | The body ages to its end in front of you and falls | Bodies die, the worm goes on |
+| New body | Three fall from the sky: strong and old, young and weak, tough and slow. Crawl into one | Choosing a body is a trade |
+| Town 3 | Armourer and a real Mission Board | Choosing a danger |
+| Town 4 | Everything is open: "THE TOWN IS YOURS" | |
+
+- **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
+  second run on they come first, as before.
+- **Text:** four lines from the Lord, one from the caster, and two to four words over a slowed lesson. The lesson also shows a
+  mouse pointer making the stroke, with a foe flying off its end.
+- **Guidance:** one arrow over one building, no locks inside the shops. The player may ignore it and press Fight.
+- **Nothing to lose yet:** the body can't fall below 30% in these fights, and the first body always dies of age after fight 3.
+- **Skip** is in the corner the whole time (the fight waits while it asks). Before the new body it starts a normal run; after it,
+  the run goes on with everything open. A reload goes on from the last step. **Settings → The opening → Play it again.**
+- **The bells come back:** when a great one dies, the same scene plays with its bell broken. The years counter carries three
+  small bells, in fights and in town.
+- **Measured** with a script that plays fast and reads nothing: first throw after 11 seconds (it was about 45), the new body
+  after 2 min 20 s. A person is expected to need about five minutes; not yet tested with new players.
+- **Favour after the opening** is about 40 of the 90 the first great one asks for, so it comes about two or three fights later.
 
 ## Implementation gaps
 
