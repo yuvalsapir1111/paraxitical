@@ -61,7 +61,7 @@ export class UIGallery {
     const g = c.getContext('2d'), win = result.win, col = win ? '#9dffb0' : '#ff6a5a';
     const load = (src) => new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
     const shown = bodies.slice(-8), more = bodies.length - shown.length;
-    const [eye, ...pics] = await Promise.all([load('data:image/svg+xml,' + encodeURIComponent(eyeSVG(1, win ? '#7fbf8a' : '#c43a3a').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="180" '))), ...shown.map(b => load(face(b)))]);
+    const [logo, eye, ...pics] = await Promise.all([load('assets/ui/logo-small.webp'), load('data:image/svg+xml,' + encodeURIComponent(eyeSVG(1, win ? '#7fbf8a' : '#c43a3a').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="180" '))), ...shown.map(b => load(face(b)))]);
     const text = (s, x, y, font, fill, max) => { g.font = font; g.fillStyle = fill; g.fillText(s, x, y, max); };
     const HEAD = "Cinzel, Georgia, serif", DECO = "'Cinzel Decorative', Cinzel, Georgia, serif", BODY = "'IM Fell English', Georgia, serif";
     const bg = g.createRadialGradient(W / 2, 200, 40, W / 2, 300, 760);
@@ -86,7 +86,7 @@ export class UIGallery {
       text(`${ic} ${txt}, ${b.age}`, x + w / 2, y0 + h + 50, `italic 17px ${BODY}`, '#b4aa92', w + gap - 4);
     });
     if (more > 0) text(`and ${more} more before them`, W / 2, 556, `italic 18px ${BODY}`, '#b4aa92');
-    text('PARAXITICAL', W / 2 - 190, 594, `700 24px ${DECO}`, '#e8dcc4');
+    if (logo) { g.filter = 'brightness(1.55)'; g.drawImage(logo, W / 2 - 280, 556, 143, 54); g.filter = 'none'; } else text('PARAXITICAL', W / 2 - 190, 594, `700 24px ${DECO}`, '#e8dcc4');
     text(SITE, W / 2 + 150, 593, `600 18px ${HEAD}`, col);
     return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('no picture'))), 'image/png'));
   }

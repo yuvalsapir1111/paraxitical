@@ -260,6 +260,7 @@ class App {
     if (this.freezeT > 0) { this.freezeT -= dt; return; } // a lesson stops the world for a moment
     b.update(dt);
     if (this.firstFight) this.updateOpeningFight(dt);
+    this.heavyTeach(); // until a heavy foe has once been lifted, a weight hangs over every one (js/tutorial/opening.js)
     if (!b.entrance) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
@@ -353,6 +354,7 @@ class App {
   frame(dt) {
     this.t += dt;
     if (this.menuFight?.alive && this.state !== 'title') { this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
+    if (this.state !== 'battle') this.clearMarks();
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm
     if (this.held) { /* "Skip the opening?" is asked: the fight waits for the answer */ }
     else if (this.state === 'battle' && this.battle) this.updateBattle(dt);

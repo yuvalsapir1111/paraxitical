@@ -126,7 +126,7 @@ js/
   dev/                the tuning panel (backtick key; on this computer always, on the live site only with ?dev)
 css/                  one stylesheet per feature, loaded in this order: base, title, chart, town, tower, battle,
                       tutorial, results, dev, shared (base first; shared last, because its rules must win)
-assets/               art, models, sounds
+assets/               art, models, sounds; ui/ has the game's logo
 docs/                 game-design.md (the GDD) and the art and tutorial specs
 tools/                stamp_version.py, the 3D bake tool (art3d), art helpers
 ```

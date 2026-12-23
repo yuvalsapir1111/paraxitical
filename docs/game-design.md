@@ -830,31 +830,53 @@ floor), `js/ui/story.js` (the picture scenes).
 | Step | What the player does | What it teaches, without saying it |
 |---|---|---|
 | Crawl | You are a worm. Move the mouse to the body on the floor; it gets up | Who you are: the worm, not the body |
-| Fight 1 | The body kills one foe alone. Then grab one and throw it | The body fights, you throw |
-| Spoils | One picture: the body's age goes up by 3, essence comes in | Every fight costs years |
-| The bells | Three bells burn the Lord's eye. The three who ring them. 247 years left | The goal of the run |
-| Town 1 | The Weaponsmith is lit: buy any weapon | Essence buys gear |
-| Fight 2 | A knight comes with a weight over its head. Grabbing it only shakes the weight | Some foes are too heavy |
-| Town 2 | The Cathedral is lit: learn Ground, shown as weight → knock down → throw | XP buys gifts, and why this one |
-| Fight 3 | Knock the knight down, then throw it. Then a swarm, and the Lord's caster ends it | Gifts combine; what you may become |
+| Fight 1 | The body kills one foe alone. Then lift one and let go | The body fights; all a new worm can do is grab |
+| Spoils | One picture: the body's age goes up by a year, XP comes in | Every fight costs time |
+| The bells | Three bells burn the Lord's eye. The three who ring them. The years left | The goal of the run |
+| Town 1 | The Cathedral is lit: learn Hurl | XP buys gifts |
+| Fight 2 | Throw. A knight comes with a weight over its head; grabbing it only shakes the weight | Throwing; some foes are too heavy |
+| Town 2 | The Weaponsmith is lit: buy any weapon | Essence buys gear: what the worm can't lift, the body cuts down |
+| Fight 3 | On your own. Then a swarm, and the Lord's caster ends it | What this worm may become |
 | Old age | The body ages to its end in front of you and falls | Bodies die, the worm goes on |
-| New body | Three fall from the sky: strong and old, young and weak, tough and slow. Crawl into one | Choosing a body is a trade |
+| New body | Three fall from the sky: strong and old, young and weak, good and dear. Crawl into one | Choosing a body is a trade |
 | Town 3 | Armourer and a real Mission Board | Choosing a danger |
 | Town 4 | Everything is open: "THE TOWN IS YOURS" | |
 
+- **It shows the game and does not speed it up.** After its first version the playtest said: too many powers, too soon. The
+  worm now leaves the opening as strong as it left the three tutorial fights this replaced:
+
+  | After the third fight | Tutorial fights before | Now |
+  |---|---|---|
+  | Gifts | Grasp, Hurl | Grasp, Hurl (the first version also gave Ground) |
+  | XP to spend | 121, or 470 when the saviour scene played | about 120, always |
+  | Favour | 22 | about 22 |
+  | Essence before the new body | about 1,130 | about 1,130 |
+  | Years passed | 3 | 3 |
+
+  The extra 350 XP were the saviour's own kills, counted as the player's. The old tutorial played his scene only the first
+  time; the first version of this opening always did. His kills no longer pay (`S.score` in `js/tutorial/rescue.js`).
+  `TOP_UP` in `opening.js` closes the few points left between the old fights and the new ones.
+- **Later gifts are shown when they come.** A weight hangs over every heavy foe in every fight until the player has once lifted
+  one. Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
+  it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
   second run on they come first, as before.
 - **Text:** four lines from the Lord, one from the caster, and two to four words over a slowed lesson. The lesson also shows a
   mouse pointer making the stroke, with a foe flying off its end.
-- **Guidance:** one arrow over one building, no locks inside the shops. The player may ignore it and press Fight.
+- **Guidance:** one arrow over one building, no locks inside the shops. The player may ignore it and press Fight; a player who
+  walks past the Cathedral still gets Hurl for the same XP.
 - **Nothing to lose yet:** the body can't fall below 30% in these fights, and the first body always dies of age after fight 3.
 - **Skip** is in the corner the whole time (the fight waits while it asks). Before the new body it starts a normal run; after it,
   the run goes on with everything open. A reload goes on from the last step. **Settings → The opening → Play it again.**
 - **The bells come back:** when a great one dies, the same scene plays with its bell broken. The years counter carries three
   small bells, in fights and in town.
-- **Measured** with a script that plays fast and reads nothing: first throw after 11 seconds (it was about 45), the new body
-  after 2 min 20 s. A person is expected to need about five minutes; not yet tested with new players.
-- **Favour after the opening** is about 40 of the 90 the first great one asks for, so it comes about two or three fights later.
+- **Measured** with a script that plays fast and reads nothing. A person is expected to need about five minutes; not yet
+  tested with new players.
+
+### The logo (Dec 23)
+`assets/ui/logo.webp` (with its glow) is on the title and loading screens. `logo-small.webp` (no rays) is in the corner of the
+town, the world map and the fights (`BRAND` in `js/ui/common.js`) and on the run picture. `icon.png` (the X with the eye) is the
+browser tab. All three were cut from one 1600×900 picture and have see-through backgrounds.
 
 ## Implementation gaps
 

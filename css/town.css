@@ -13,7 +13,7 @@
 .st-label .sv { font-family: var(--f-head); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; background: rgba(0, 0, 0, 0.75); border: 1px solid var(--line); display: flex; align-items: center; opacity: 0.0; transition: opacity 0.2s; }
 .st-label.near .sv { opacity: 1; }
 .st-label.near .sn { border-color: var(--glow); box-shadow: 0 0 14px rgba(157, 255, 176, 0.35); }
-.place-name { position: absolute; top: 58px; left: 22px; font-family: var(--f-head); letter-spacing: 0.2em; font-size: 13px; color: var(--bone); text-shadow: 0 1px 3px #000, 0 0 10px #000; padding: 5px 40px 5px 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.45) 70%, transparent); pointer-events: none; display: flex; align-items: center; gap: 8px; }
+.place-name { position: absolute; top: 74px; left: 22px; font-family: var(--f-head); letter-spacing: 0.2em; font-size: 13px; color: var(--bone); text-shadow: 0 1px 3px #000, 0 0 10px #000; padding: 5px 40px 5px 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.45) 70%, transparent); pointer-events: none; display: flex; align-items: center; gap: 8px; }
 .place-name::before { content: ""; width: 26px; height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
 .place-name::after { content: none; }
 .place-name::after { transform: scaleX(-1); }
@@ -350,7 +350,7 @@
 /* Cathedral: passives sit in a slim third column, so the whole panel fits on one screen */
 .skillwrap { --sh: min(500px, calc(86cqh - 150px)); }
 .skillwrap .stree { height: var(--sh); }
-.skillwrap .sdetail { max-height: var(--sh); overflow: auto; }
+.skillwrap .sdetail { max-height: var(--sh); overflow: hidden auto; } .sdetail .btn.big { min-width: 0; padding: 12px 6px; font-size: 21px; letter-spacing: 0.1em; white-space: nowrap; }
 .skillwrap.with-pas { grid-template-columns: 1fr 290px 320px; gap: 14px; }
 .pas-col { height: var(--sh); padding: 10px 12px; border-color: rgba(201, 162, 74, 0.7); box-shadow: inset 0 0 22px rgba(201, 162, 74, 0.12); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .pas-h { font-family: var(--f-head); font-size: 19px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold2); }

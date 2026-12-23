@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARAXITICAL</title>
+<link rel="icon" type="image/png" href="assets/ui/icon.png">
+<link rel="preload" as="image" href="assets/ui/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -29,16 +31,16 @@
 })();
 </script>
 <!-- stylesheets by feature (css/); the order matters: base first, shared last -->
-<link rel="stylesheet" href="css/base.css?v=71a6236df2">
-<link rel="stylesheet" href="css/title.css?v=e361dd2b6b">
+<link rel="stylesheet" href="css/base.css?v=f1fd5ac4ea">
+<link rel="stylesheet" href="css/title.css?v=596048ca88">
 <link rel="stylesheet" href="css/chart.css?v=de43063e07">
-<link rel="stylesheet" href="css/town.css?v=5f2d66c1dd">
+<link rel="stylesheet" href="css/town.css?v=ae01ac8e22">
 <link rel="stylesheet" href="css/tower.css?v=215291b98f">
-<link rel="stylesheet" href="css/battle.css?v=1da3a8ac43">
-<link rel="stylesheet" href="css/tutorial.css?v=dc69cef0fa">
+<link rel="stylesheet" href="css/battle.css?v=85d5a67396">
+<link rel="stylesheet" href="css/tutorial.css?v=374bcaf187">
 <link rel="stylesheet" href="css/results.css?v=bb9925e706">
 <link rel="stylesheet" href="css/dev.css?v=d0d0fcb98a">
-<link rel="stylesheet" href="css/shared.css?v=4abafe79ef">
+<link rel="stylesheet" href="css/shared.css?v=41d6a206e4">
 <!-- HB-VERSIONS -->
 <script type="importmap">
 {
@@ -75,10 +77,10 @@
   "./js/engine/textures.js": "./js/engine/textures.js?v=409b6cfedc",
   "./js/engine/warm.js": "./js/engine/warm.js?v=a1de0f2441",
   "./js/game/data.js": "./js/game/data.js?v=a1fa24c1de",
-  "./js/game/game.js": "./js/game/game.js?v=5cdc94f2e5",
+  "./js/game/game.js": "./js/game/game.js?v=f5b8e08192",
   "./js/lib/meshopt_decoder.js": "./js/lib/meshopt_decoder.js?v=179b3c9b39",
   "./js/lib/three.js": "./js/lib/three.js?v=7d5e4cfbdb",
-  "./js/main.js": "./js/main.js?v=1c95846d34",
+  "./js/main.js": "./js/main.js?v=c2e64472b5",
   "./js/sculpt/cast2.js": "./js/sculpt/cast2.js?v=1f456bf624",
   "./js/sculpt/dress25.js": "./js/sculpt/dress25.js?v=1a2dcc88c5",
   "./js/sculpt/flag.js": "./js/sculpt/flag.js?v=c8421a85d6",
@@ -91,19 +93,19 @@
   "./js/sculpt/post.js": "./js/sculpt/post.js?v=f10d7843b5",
   "./js/sculpt/sdf.js": "./js/sculpt/sdf.js?v=c9b5e4a534",
   "./js/tutorial/crawl.js": "./js/tutorial/crawl.js?v=ba9139419b",
-  "./js/tutorial/opening.js": "./js/tutorial/opening.js?v=b6f189b0ae",
+  "./js/tutorial/opening.js": "./js/tutorial/opening.js?v=72d15081d1",
   "./js/tutorial/practice.js": "./js/tutorial/practice.js?v=024be1ca9f",
-  "./js/tutorial/rescue.js": "./js/tutorial/rescue.js?v=4da4156da9",
-  "./js/tutorial/teach.js": "./js/tutorial/teach.js?v=74ebca6671",
-  "./js/ui/chart.js": "./js/ui/chart.js?v=b591789fbb",
-  "./js/ui/common.js": "./js/ui/common.js?v=8babda5581",
+  "./js/tutorial/rescue.js": "./js/tutorial/rescue.js?v=521b1d8299",
+  "./js/tutorial/teach.js": "./js/tutorial/teach.js?v=48156d8472",
+  "./js/ui/chart.js": "./js/ui/chart.js?v=10cced70e4",
+  "./js/ui/common.js": "./js/ui/common.js?v=d864e54b0d",
   "./js/ui/doll.js": "./js/ui/doll.js?v=10faf90731",
-  "./js/ui/gallery.js": "./js/ui/gallery.js?v=5d637c4222",
+  "./js/ui/gallery.js": "./js/ui/gallery.js?v=ad02284d9e",
   "./js/ui/glyphs.js": "./js/ui/glyphs.js?v=f9a4061a52",
-  "./js/ui/hud.js": "./js/ui/hud.js?v=fb48e74928",
+  "./js/ui/hud.js": "./js/ui/hud.js?v=396d101445",
   "./js/ui/icons.js": "./js/ui/icons.js?v=dc63f4f2f2",
   "./js/ui/lessons.js": "./js/ui/lessons.js?v=811c2f0915",
-  "./js/ui/panels.js": "./js/ui/panels.js?v=102f430b88",
+  "./js/ui/panels.js": "./js/ui/panels.js?v=479b45a0e7",
   "./js/ui/portraits.js": "./js/ui/portraits.js?v=1561597042",
   "./js/ui/results.js": "./js/ui/results.js?v=a15dcdaf5b",
   "./js/ui/setup.js": "./js/ui/setup.js?v=5244c7476e",
@@ -112,9 +114,9 @@
   "./js/ui/stations.js": "./js/ui/stations.js?v=4146f27085",
   "./js/ui/story.js": "./js/ui/story.js?v=9c093ef500",
   "./js/ui/tower.js": "./js/ui/tower.js?v=75d5274191",
-  "./js/ui/town.js": "./js/ui/town.js?v=754600ecd2",
+  "./js/ui/town.js": "./js/ui/town.js?v=657bc5158a",
   "./js/ui/trail.js": "./js/ui/trail.js?v=50e8570365",
-  "./js/ui/ui.js": "./js/ui/ui.js?v=e9db407e45",
+  "./js/ui/ui.js": "./js/ui/ui.js?v=be24f4179b",
   "./js/world/batch.js": "./js/world/batch.js?v=b6ca7efbcb",
   "./js/world/scenes.js": "./js/world/scenes.js?v=086d841af7"
  }
@@ -147,9 +149,9 @@
 <link rel="modulepreload" href="./js/engine/textures.js?v=409b6cfedc">
 <link rel="modulepreload" href="./js/engine/warm.js?v=a1de0f2441">
 <link rel="modulepreload" href="./js/game/data.js?v=a1fa24c1de">
-<link rel="modulepreload" href="./js/game/game.js?v=5cdc94f2e5">
+<link rel="modulepreload" href="./js/game/game.js?v=f5b8e08192">
 <link rel="modulepreload" href="./js/lib/meshopt_decoder.js?v=179b3c9b39">
-<link rel="modulepreload" href="./js/main.js?v=1c95846d34">
+<link rel="modulepreload" href="./js/main.js?v=c2e64472b5">
 <link rel="modulepreload" href="./js/sculpt/cast2.js?v=1f456bf624">
 <link rel="modulepreload" href="./js/sculpt/dress25.js?v=1a2dcc88c5">
 <link rel="modulepreload" href="./js/sculpt/flag.js?v=c8421a85d6">
@@ -162,19 +164,19 @@
 <link rel="modulepreload" href="./js/sculpt/post.js?v=f10d7843b5">
 <link rel="modulepreload" href="./js/sculpt/sdf.js?v=c9b5e4a534">
 <link rel="modulepreload" href="./js/tutorial/crawl.js?v=ba9139419b">
-<link rel="modulepreload" href="./js/tutorial/opening.js?v=b6f189b0ae">
+<link rel="modulepreload" href="./js/tutorial/opening.js?v=72d15081d1">
 <link rel="modulepreload" href="./js/tutorial/practice.js?v=024be1ca9f">
-<link rel="modulepreload" href="./js/tutorial/rescue.js?v=4da4156da9">
-<link rel="modulepreload" href="./js/tutorial/teach.js?v=74ebca6671">
-<link rel="modulepreload" href="./js/ui/chart.js?v=b591789fbb">
-<link rel="modulepreload" href="./js/ui/common.js?v=8babda5581">
+<link rel="modulepreload" href="./js/tutorial/rescue.js?v=521b1d8299">
+<link rel="modulepreload" href="./js/tutorial/teach.js?v=48156d8472">
+<link rel="modulepreload" href="./js/ui/chart.js?v=10cced70e4">
+<link rel="modulepreload" href="./js/ui/common.js?v=d864e54b0d">
 <link rel="modulepreload" href="./js/ui/doll.js?v=10faf90731">
-<link rel="modulepreload" href="./js/ui/gallery.js?v=5d637c4222">
+<link rel="modulepreload" href="./js/ui/gallery.js?v=ad02284d9e">
 <link rel="modulepreload" href="./js/ui/glyphs.js?v=f9a4061a52">
-<link rel="modulepreload" href="./js/ui/hud.js?v=fb48e74928">
+<link rel="modulepreload" href="./js/ui/hud.js?v=396d101445">
 <link rel="modulepreload" href="./js/ui/icons.js?v=dc63f4f2f2">
 <link rel="modulepreload" href="./js/ui/lessons.js?v=811c2f0915">
-<link rel="modulepreload" href="./js/ui/panels.js?v=102f430b88">
+<link rel="modulepreload" href="./js/ui/panels.js?v=479b45a0e7">
 <link rel="modulepreload" href="./js/ui/portraits.js?v=1561597042">
 <link rel="modulepreload" href="./js/ui/results.js?v=a15dcdaf5b">
 <link rel="modulepreload" href="./js/ui/setup.js?v=5244c7476e">
@@ -183,9 +185,9 @@
 <link rel="modulepreload" href="./js/ui/stations.js?v=4146f27085">
 <link rel="modulepreload" href="./js/ui/story.js?v=9c093ef500">
 <link rel="modulepreload" href="./js/ui/tower.js?v=75d5274191">
-<link rel="modulepreload" href="./js/ui/town.js?v=754600ecd2">
+<link rel="modulepreload" href="./js/ui/town.js?v=657bc5158a">
 <link rel="modulepreload" href="./js/ui/trail.js?v=50e8570365">
-<link rel="modulepreload" href="./js/ui/ui.js?v=e9db407e45">
+<link rel="modulepreload" href="./js/ui/ui.js?v=be24f4179b">
 <link rel="modulepreload" href="./js/world/batch.js?v=b6ca7efbcb">
 <link rel="modulepreload" href="./js/world/scenes.js?v=086d841af7">
 <!-- /HB-VERSIONS -->
@@ -205,8 +207,7 @@
 <div id="veil"></div>
 <div id="dev" class="hidden"></div>
 <div id="boot">
-  <div class="boot-sig"><i></i><i></i><div class="boot-eye"></div></div>
-  <div class="boot-title">PARA<span>XI</span>TICAL</div>
+  <div class="boot-title"><img src="assets/ui/logo.webp" width="1200" height="566" alt="PARAXITICAL"></div>
   <div class="boot-bar"><i></i></div>
   <div class="boot-sub">The worm stirs…</div>
 </div>
@@ -258,6 +259,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw\b
     }).catch(function () {});
   });
 </script>
-<script type="module" src="js/main.js?v=1c95846d34"></script>
+<script type="module" src="js/main.js?v=c2e64472b5"></script>
 </body>
 </html>

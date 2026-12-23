@@ -7,7 +7,7 @@ import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { ENEMIES, TRAINING } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { $, esc, TAP, pick } from './common.js';
+import { $, esc, BRAND, TAP, pick } from './common.js';
 
 export class UIHud {
   // ---------- battle HUD ----------
@@ -29,7 +29,7 @@ export class UIHud {
       <div class="combo" id="combo"><div class="n" id="combo-n">3</div><div class="w">CARNAGE</div></div>
       <div class="hint frame" id="hint"></div>
       <div class="spellbar">${spells}</div>
-      <div class="hud-brand">PARAXITICAL</div>
+      <div class="hud-brand">${BRAND}</div>
       <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : 'No contract'}</span></div>
     </div>`;
     this.hudEl = { hp: $('#h-hp'), hpb: $('#h-hpb'), lag: $('#h-lag'), le: $('#h-le'), seg: $('#h-seg'), satn: $('#h-satn') };
@@ -164,7 +164,7 @@ export class UIHud {
   // Battle teaching: a few words, the gesture drawn as a ghost over a real enemy, and the spell icon pulsing.
   tutorialHint(id) {
     // one or two words; the hand over the enemy shows the rest
-    const H = { watch: 'WATCH', grasp: 'HOLD', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
+    const H = { watch: 'WATCH', grasp: 'HOLD · LIFT · LET GO', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
     if (!H) return;
     if (id === 'watch') { this.hint(`<b>${H}</b>`, 5, `<div class="hwatch">${GLYPH.might}</div>`); this.hintFor = id; return; }
     // the shape to trace, drawn in gold on the foe itself (js/tutorial/teach.js); nothing slows here

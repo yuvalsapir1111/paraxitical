@@ -26,9 +26,9 @@ export function startRescue(app, done) {
   const S = app.rescue = { done, phase: 'ambush', t: 0, pt: 0, n: 0, step: 0, prevAll, prevCd, dom: [] };
   b.nextWave = () => {}; // the show decides when the fight ends
   b.noFoeIntro = true; // bug-men in the ambush are not "met" yet: their NEW FOE moment waits for a real fight
-  // a Great One killed here gives no XP and does not count as a boss slain
-  const bd = b.bossDeath.bind(b);
-  b.bossDeath = (e) => { const k = b.stats.bossKilled, xp = b.stats.xp; bd(e); b.stats.bossKilled = k; b.stats.xp = xp; };
+  // Nothing that dies from here on is the player's kill. The fight's score is put back when the scene ends (finish): it
+  // used to pay the saviour's sixteen kills to the player, about 350 XP, which bought several gifts at once.
+  S.score = { ...b.stats };
   b.inputLock = false;
   g.ui.bossBar = () => {}; // (back in stopRescue)
   // the body is beaten down, but cannot die here
@@ -204,6 +204,7 @@ export function finish(app) {
   const S = app.rescue, b = app.battle; if (!S || !b) return;
   stopRescue(app);
   b.releaseGrab(true); b.host.fall = 0;
+  Object.assign(b.stats, S.score);
   S.done?.();
 }
 // take the scene down (also when the opening is skipped in the middle of it)

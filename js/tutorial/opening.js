@@ -1,15 +1,20 @@
 // PARAXITICAL — the App, the opening: about five minutes of play that show the whole game without explaining it
 // (December 23; modelled on Swords and Sandals: you fight, you come home, one more place is open).
-//   Fight 1   you are a worm on the floor. A body lies there: crawl in, it gets up. It fights alone; you grab and throw.
+//   Fight 1   you are a worm on the floor. A body lies there: crawl in, it gets up. It fights alone; all you can do is
+//             pick a foe up and let go.
 //   Story     three bells burn the Lord. Silence them (js/ui/story.js bellsScene).
-//   Town      only the Weaponsmith is lit. Buy a blade, and the way to the fight opens.
-//   Fight 2   a knight too heavy to lift.
-//   Town      the Cathedral is lit: learn Ground, the answer to the knight.
-//   Fight 3   knock heavies down and throw them; then a swarm no worm could beat, and one of the Lord's own
-//             comes down and ends it (rescue.js). The body, old from the start, dies of age in front of you.
-//   Choice    three bodies fall from the sky: strong and old, young and weak, tough and slow. Crawl into one.
+//   Town      only the Cathedral is lit: the fight paid just enough XP for the first gift, Hurl.
+//   Fight 2   throw them; and a knight too heavy to lift.
+//   Town      the Weaponsmith is lit: what the worm can't lift, the body has to cut down.
+//   Fight 3   on your own; then a swarm no worm could beat, and one of the Lord's own comes down and ends it
+//             (rescue.js). The body, old from the start, dies of age in front of you.
+//   Choice    three bodies fall from the sky: strong and old, good and dear, young and weak. Crawl into one.
 //   Town      the Armourer and a real Mission Board. After that fight the whole town is open and the opening is over.
-// It plays on a profile's first run, and again from Settings. Every number it hands out is in FIGHT and Game.OPENING.
+// It plays on a profile's first run, and again from Settings.
+// It shows the game and does not speed it up (December 23, second playtest: too many powers too soon). The worm leaves
+// it exactly as strong as it left the three tutorial fights this replaced: see Game.OPENING. The one thing handed out is
+// the XP for Hurl, which those fights gave for nothing. Everything else is earned later, at the game's own pace, and is
+// shown when it comes: the first heavy foe a worm with Ground meets is where Ground and the lift are taught (heavyTeach).
 // These methods are part of the App class (js/main.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, worldToScreen, addShake } from '../engine/render.js';
@@ -19,18 +24,20 @@ import { BATTLE_ZOOM } from '../sculpt/flag.js';
 import { buildArena } from '../world/scenes.js';
 import { makeHostBody } from '../battle/actors.js';
 import { Actor } from '../battle/parts.js';
-import { TRAINING } from '../game/data.js';
+import { TRAINING, SKILL_TREE } from '../game/data.js';
 import { log } from './teach.js';
 import { startRescue, stopRescue } from './rescue.js';
 import { startCrawl, endCrawl, newWorm, wormShown, skyBeam, crawlTo } from './crawl.js';
 
 export const OPENING_FIGHTS = 3;
-// what each fight sends once its script lets the waves go, the years it costs the body, and what it pays
+// what each fight sends once its script lets the waves go. The pay and the years are those of any small job (makeMission)
 const FIGHT = {
-  1: { waves: [['grunt', 'ghoul', 'grunt'], ['ghoul', 'grunt', 'ghoul', 'grunt']], years: 3, reward: 190, sat: 10, xp: 20 },
-  2: { waves: [['grunt', 'ghoul', 'grunt'], ['knight', 'ghoul', 'grunt']], years: 3, reward: 60, sat: 12, xp: 30 },
-  3: { waves: [['knight', 'grunt'], ['knight', 'ghoul', 'zealot', 'grunt']], years: 4, reward: 60, sat: 16, xp: 30 },
+  1: [['grunt', 'ghoul', 'grunt']],
+  2: [['grunt', 'ghoul', 'knight', 'grunt', 'ghoul']],
+  3: [['grunt', 'ghoul', 'grunt'], ['knight', 'zealot', 'grunt', 'ghoul']],
 };
+// a little on top, so each fight pays what the tutorial fight in its place used to: 29, 55, 37 XP and 37, 58, 38 essence
+const TOP_UP = { 2: { xp: 12, le: 14 }, 3: { xp: 6, le: 5 } };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 export class AppOpening {
@@ -45,10 +52,12 @@ export class AppOpening {
     this.town();
   }
   startOpening(n) {
-    const g = this.game, L = FIGHT[n];
+    const g = this.game, r = g.run, L = FIGHT[n];
     if (!L || !g.host) return this.town();
+    if (n > 1 && !(r.spells.hurl > 0)) { r.xp = Math.max(0, r.xp - SKILL_TREE.hurl.cost); r.spells.hurl = 1; g.saveRun(); } // walked past the Cathedral: the gift comes along
     const m = g.makeMission({ type: 'purge', tier: 'easy', difficulty: 1, small: true });
-    Object.assign(m, { waves: L.waves.map(w => w.slice()), title: '', lesson: n, years: L.years, reward: L.reward, satBase: L.sat, xpBonus: L.xp, boss: null, elite: null, tomeChance: 0 });
+    Object.assign(m, { waves: L.map(w => w.slice()), title: '', lesson: n, boss: null, elite: null, tomeChance: 0 });
+    m.xpBonus += TOP_UP[n]?.xp || 0; m.reward += TOP_UP[n]?.le || 0;
     this.basicsTrained();
     // the places the opening leads through are learned by using them: no cards on their doors (js/ui/stations.js)
     for (const id of ['missions', 'weaponsmith', 'worm', 'armourer', 'host']) g.meta.seenTips['station_' + id] = true;
@@ -56,11 +65,11 @@ export class AppOpening {
     this.ui.clear();
     this.embark(m, null);
   }
-  // everything the opening teaches is taught in its fights: no practice yard for it on the way into town
+  // Grasp, Hurl and Ground are taught in real fights: no practice yard for them on the way into town
   basicsTrained() {
     const g = this.game, m = g.meta, r = g.run; if (!r) return;
     m.trained = m.trained || {}; r.trainOffered = r.trainOffered || {};
-    for (const k of ['grasp', 'hurl', 'ground']) if (r.spells?.[k]) { m.trained[k] = true; r.trainOffered[k] = true; }
+    for (const k of ['grasp', 'hurl', 'ground']) { r.trainOffered[k] = true; if (r.spells?.[k]) m.trained[k] = true; }
     for (const k of Object.keys(TRAINING)) if (TRAINING[k].needs) r.trainOffered[k] = true;
     g.saveMeta();
   }
@@ -68,88 +77,83 @@ export class AppOpening {
   // ---------- inside a scripted fight ----------
   // The script waits for the player at each beat. The host can't fall below 30%.
   startOpeningFight(n) {
-    const b = this.battle, F = this.firstFight = { n, beat: '', t: 0, hostDmg: b.host.dmg, marks: new Map() };
+    const b = this.battle, F = this.firstFight = { n, beat: '', t: 0, hostDmg: b.host.dmg };
     const next = F.next = b.nextWave.bind(b);
     // (the last fight never runs out of waves: the swarm comes instead of a win)
     b.nextWave = () => { if (F.beat === 'use' && !(n === OPENING_FIGHTS && b.waveIdx >= b.waves.length - 1)) next(); };
     const hurt = b.hurtHost.bind(b);
     b.hurtHost = (dmg, src) => hurt(Math.min(dmg, Math.max(0, b.host.hp - b.host.hpMax * 0.3)), src);
-    // reaching for a foe that is too heavy: its weight shakes, so "not this one" needs no reading
-    const down = b.pointerDown.bind(b);
-    b.pointerDown = (x, y, btn) => { down(x, y, btn); const e = b.pointer.downOn; if (b.pointer.down && e && !e.dead && e.weight === 'heavy' && !e.grabbable()) this.tooHeavy(e); };
     if (n === 1) { for (const p of b.props) p.remove(); b.props = []; this.openingCrawl(); } // a bare floor: nothing between the worm and the body
-    else this.openingBeat(n === 2 ? 'use' : 'ground');
+    else this.openingBeat(n === 2 ? 'throw' : 'use');
   }
   openingBeat(beat) {
     const F = this.firstFight, b = this.battle; if (!F || !b) return;
     F.beat = beat; F.t = 0;
     log('opening', { fight: F.n, beat });
-    const hold = beat === 'throw' || beat === 'ground' || beat === 'lift';
-    b.host.dmg = F.hostDmg * (hold ? 0.04 : 1); // the body holds back while a foe is meant for the worm
+    const lesson = beat === 'lift' || beat === 'throw';
+    b.host.dmg = F.hostDmg * (lesson ? 0.04 : 1); // the body holds back while a foe is meant for the worm
     if (beat === 'alone') { const e = F.first = b.spawnEnemy('grunt', 1); e.hp = e.hpMax = 16; e.pos.x = Math.min(e.pos.x, b.host.pos.x + 11); }
-    if (beat === 'throw') { F.casts = this.throws(); for (let i = 0; i < 2; i++) b.spawnQueue.push({ t: 0.1 + i * 0.7, type: 'grunt', side: 1 }); }
-    if (beat === 'ground') F.next();
-    if (beat === 'use') { this.teach.words(null); if (F.n !== 3) F.next(); }
+    if (lesson) { F.casts = this.throws(); for (let i = 0; i < 2; i++) b.spawnQueue.push({ t: 0.1 + i * 0.7, type: 'grunt', side: 1 }); }
+    if (beat === 'use') { this.teach.words(null); F.next(); }
   }
   throws() { const s = this.teach.stats('hurl'); return s.prompted + s.unprompted; }
   updateOpeningFight(dt) {
     const F = this.firstFight, b = this.battle, T = this.teach; if (!F || !b) return;
-    this.heavyMarks(b, F);
-    if (b.result) { this.clearMarks(); this.firstFight = null; return; }
+    if (b.result) { this.firstFight = null; return; }
     F.t += dt;
     const foes = b.enemies.filter(e => !e.dead && !(e.ally > 0));
     const near = (e, d) => Math.abs(e.pos.x - b.host.pos.x) < d;
     if (F.beat === 'alone') { // it fights by itself: seen, not said
-      if (F.first.dead && (F.done = (F.done || 0) + dt) > 0.9) this.openingBeat('throw');
+      if (F.first.dead && (F.done = (F.done || 0) + dt) > 0.9) this.openingBeat('lift');
       return;
     }
-    if (F.beat === 'throw') {
-      if (this.throws() > F.casts && !T.lessonNow) return this.openingBeat('use'); // found out alone
+    if (F.beat === 'lift' || F.beat === 'throw') {
+      const up = F.beat === 'lift';
+      if (up && b.grab && !F.held) { F.held = true; T.words('<b>LIFT · LET GO</b>'); } // the path is gone once a foe is held
+      if (!T.lessonNow && (up ? F.held && !b.grab : this.throws() > F.casts)) return this.openingBeat('use'); // (also when found out alone)
       const free = foes.filter(e => e.grabbable() && !e.grabbed);
-      if (free.length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.3, type: 'grunt', side: 1 });
-      if (!T.lessonNow && !b.grab && b.ready('grasp', true) && free.some(e => near(e, 7)))
-        T.lesson('hurl', { words: 'GRAB · THROW', again: false, onDone: (ok) => { if (ok && this.firstFight === F) this.openingBeat('use'); } });
-      return;
-    }
-    if (F.beat === 'ground') { // the gift just learned, on the foe it was learned for
-      const k = foes.find(e => e.weight === 'heavy');
-      if (!k && F.t > 2) return this.openingBeat('use');
-      if (k && k.pinT > 0 && !T.lessonNow) return this.openingBeat('lift');
-      if (k && !T.lessonNow && near(k, 8) && b.ready('ground', true))
-        T.lesson('ground', { words: 'SWIPE DOWN', target: k, again: false, onDone: (ok) => { if (ok && this.firstFight === F) this.openingBeat('lift'); } });
-      return;
-    }
-    if (F.beat === 'lift') { // down, it is as light as the rest
-      const k = foes.find(e => e.weight === 'heavy');
-      if (!k || F.t > 9) { if (T.lessonNow) T.endLesson(false); return this.openingBeat('use'); }
-      if (!T.lessonNow && !F.lifted && k.grabbable() && b.ready('grasp', true))
-        F.lifted = T.lesson('hurl', { words: 'NOW GRAB · THROW', target: k, again: false, onDone: () => { if (this.firstFight === F && F.beat === 'lift') this.openingBeat('use'); } });
-      else if (F.lifted && !T.lessonNow) this.openingBeat('use');
+      if (free.length + b.spawnQueue.length < (b.grab ? 1 : 2)) b.spawnQueue.push({ t: 0.3, type: 'grunt', side: 1 });
+      if (!T.lessonNow && !b.grab && b.ready('grasp', true) && free.some(e => near(e, 7))) T.lesson(up ? 'grasp' : 'hurl', { again: false });
       return;
     }
     // the last fight: its last wave is nearly down, so the swarm comes, and then the saviour
-    if (F.n === OPENING_FIGHTS && b.waveIdx >= b.waves.length - 1 && !b.spawnQueue.length && foes.length <= 1) { this.clearMarks(); startRescue(this, () => this.bodyDies()); }
+    if (F.n === OPENING_FIGHTS && b.waveIdx >= b.waves.length - 1 && !b.spawnQueue.length && foes.length <= 1) { startRescue(this, () => this.bodyDies()); }
   }
 
   // ---------- too heavy: a weight hangs over every foe the worm can't lift ----------
-  heavyMarks(b, F) {
-    const seen = new Set(), ground = b.has('ground');
+  // In every fight, not only the opening's, until the player has once lifted one. A worm that has learned Ground sees an
+  // arrow under the weight; the first heavy it knocks down is held up as a lesson: now it can be thrown like the rest.
+  heavyTeach() {
+    const b = this.battle, g = this.game, tips = g.meta.seenTips, T = this.teach;
+    if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.rescue || this.intro) return this.clearMarks();
+    if (!b.heavyWatch) { // reaching for one: its weight shakes, so "not this one" needs no reading
+      b.heavyWatch = true; const down = b.pointerDown.bind(b);
+      b.pointerDown = (x, y, btn) => { down(x, y, btn); const e = b.pointer.downOn; if (b.pointer.down && e && !e.dead && e.weight === 'heavy' && !e.grabbable()) this.tooHeavy(e); };
+    }
+    if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); return; }
+    this.heavyMarks(b);
+    if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has('hurl') || !b.ready('grasp', true)) return;
+    const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
+    if (k) b.liftAsked = T.lesson('hurl', { words: 'NOW GRAB · THROW', target: k, again: false });
+  }
+  heavyMarks(b) {
+    const seen = new Set(), ground = b.has('ground'), M = this.marks = this.marks || new Map();
     for (const e of b.enemies) {
-      if (e.dead || e.weight !== 'heavy' || e.ally > 0 || e.entering > 0) continue;
+      if (e.dead || e.boss || e.weight !== 'heavy' || e.ally > 0 || e.entering > 0) continue;
       seen.add(e);
-      let el = F.marks.get(e);
-      if (!el) { el = document.createElement('div'); el.className = 'heavy-mark'; el.innerHTML = this.ui.weightSVG(); document.body.appendChild(el); F.marks.set(e, el); }
+      let el = M.get(e);
+      if (!el) { el = document.createElement('div'); el.className = 'heavy-mark'; el.innerHTML = this.ui.weightSVG(); document.body.appendChild(el); M.set(e, el); }
       const p = worldToScreen(e.center.clone().add(V(0, 1.45 * e.scale, 0)));
       el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
       el.classList.toggle('off', e.grabbable() || e.grabbed); el.classList.toggle('down', ground && b.ready('ground', true));
     }
-    for (const [e, el] of F.marks) if (!seen.has(e)) { el.remove(); F.marks.delete(e); }
+    for (const [e, el] of M) if (!seen.has(e)) { el.remove(); M.delete(e); }
   }
-  clearMarks() { document.querySelectorAll('.heavy-mark').forEach(el => el.remove()); this.firstFight?.marks.clear(); }
+  clearMarks() { if (!this.marks?.size) return; for (const el of this.marks.values()) el.remove(); this.marks.clear(); }
   tooHeavy(e) {
-    const el = this.firstFight?.marks.get(e); SFX.deny(); addShake(0.12);
+    const el = this.marks?.get(e); SFX.deny(); addShake(0.12);
     if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
-    log('too_heavy', { fight: this.firstFight?.n });
+    log('too_heavy', { missionsDone: this.game.run?.missionsDone });
   }
 
   // ---------- the first thing a player does: a worm, a floor, a body ----------
@@ -168,9 +172,11 @@ export class AppOpening {
   openingWon(b, rep, before) {
     const g = this.game, n = this.mission.lesson, r = g.run, h = g.host;
     this.state = 'results'; this.news = []; this.ui.missions = null;
-    if (n === 2 && r.xp < 90) { rep.xp += 90 - r.xp; r.xp = 90; g.saveRun(); } // always enough for Ground
+    r.opPaid = (r.opPaid || 0) + r.le - before.le;
+    if (n === 1) { r.xp += SKILL_TREE.hurl.cost; rep.xp += SKILL_TREE.hurl.cost; } // the first gift, already paid for
+    g.saveRun();
     const home = () => { b.dispose(); this.town(); };
-    this.ui.spoils({ host: h, from: before.age, to: h.age, icon: n === 1 ? 'essence' : 'xp', n: n === 1 ? Math.max(0, Math.round(r.le - before.le)) : rep.xp },
+    this.ui.spoils({ host: h, from: before.age, to: h.age, icon: n === 1 ? 'xp' : 'essence', n: n === 1 ? rep.xp : Math.max(0, Math.round(r.le - before.le)) }, // what it paid that the next place in town takes
       () => { if (n === 1) { b.dispose(); this.bells(); } else home(); });
   }
   // what the whole run is for, told once in pictures: three bells burn the Lord, three great ones ring them
@@ -180,14 +186,15 @@ export class AppOpening {
   bodyDies() {
     const g = this.game, b = this.battle, h = b.host, hd = g.host;
     b.result = { win: true };
-    const from = hd.age, name = hd.name;
+    const from = hd.age, name = hd.name, r = g.run, old = r.le, le0 = this.leBefore ?? r.le;
     const rep = g.finishMission(this.mission, null, b); // the years pass: this body was old when the worm found it
     this.oldBattle = b; this.battle = null; this.news = []; this.ui.missions = null;
     this.ui.root.innerHTML = ''; this.ui.hudEl = null;
     document.body.classList.remove('dying', 'victory');
     log('opening', { fight: 3, beat: 'old_age' });
     if (!rep.hostDied) g.endHost('age');
-    g.run.le = Math.max(g.run.le, g.constructor.OPENING.gift); g.saveRun(); // the saviour leaves enough for a new body and its armour
+    r.opPaid = (r.opPaid || 0) + r.le - le0; r.stats.oldAge = 0; // (a death the story wrote earns nothing)
+    g.openingPurse(); this.purseFrom = old; // the borrowed body is gone: from here the run is like any other
     for (const e of b.enemies) e.remove(); b.enemies = []; b.corpses = [];
     for (const p of b.props) p.remove(); b.props = []; // the new bodies need a clear floor
     const el = document.createElement('div'); el.className = 'age-count'; el.innerHTML = this.ui.ageCount(from); document.body.appendChild(el);
@@ -215,9 +222,10 @@ export class AppOpening {
     const g = this.game;
     if (!old) { // a reload brought the player back here: the same field, without the old body
       this.teardownTown(); clearFX(); buildArena(g.world); R.camX = R.camTargetX = 0;
-      this.ui.clear(); g.run.le = Math.max(g.run.le, g.constructor.OPENING.gift);
+      this.ui.clear(); g.openingPurse(); this.purseFrom = null;
     }
     const cx = old ? Math.max(-6, Math.min(6, old.pos.x)) : 0;
+    for (const m of R.world.children) if (m.position.z > 8) m.visible = false; // the stones in front of the camera would hide a body here
     for (const x of FX.gibs) x.life = Math.max(x.life, 24); // the pieces of the swarm sink away: only bodies to choose from lie here
     const cands = this.cands = g.openingBodies();
     const bodies = cands.map((c, i) => {
@@ -228,12 +236,18 @@ export class AppOpening {
     const box = document.createElement('div'); box.className = 'ob-tags'; box.innerHTML = this.ui.purseTag(g.run.le) + cands.map((c, i) => this.ui.bodyTag(c, i)).join('');
     document.getElementById('ui').appendChild(box);
     this.ui.act('obPick', (i) => crawlTo(this, +i));
+    const purse = box.querySelector('.ob-purse b'); let from = this.purseFrom, tick = 0; if (from != null) purse.textContent = Math.round(from);
     const tags = [...box.querySelectorAll('.ob-tag')], s = { x: 0, y: 0 }, z = this.ui.zoom || 1;
     const worm = newWorm(old ? old.pos.x - 1.3 : cx - 1, old ? old.pos.z + 0.3 : 0.6, -1); worm.eaten = old ? worm.length : 0;
     if (old) { SFX.squelch(0.9); worm.path = worm.path.map((_, i) => V(old.pos.x - 1.3 + i * 0.05, 0.35, old.pos.z)); }
     const C = startCrawl(this, { bodies, worm, pick: true, cx: cx + 0.6, zoom: BATTLE_ZOOM * 1.02, wide: BATTLE_ZOOM * 1.02, locked: true,
       old: old && ((dt) => { old.fall = 1; old.body.setFlash(0.5, 0x9a9a92); old.sync(); }),
       onFrame: (dt, C) => {
+        if (from != null) { // the purse fills up: what every worm starts a run with
+          const k = Math.min(1, Math.max(0, (C.t - 0.3) / 0.9)); purse.textContent = Math.round(from + (g.run.le - from) * k);
+          if (C.t - tick > 0.09) { tick = C.t; SFX.tick(); }
+          if (k >= 1) { from = null; SFX.coin(); purse.parentNode.classList.add('full'); }
+        }
         if (worm.eaten > 0 && C.phase === 'free') { worm.eaten = Math.max(0, worm.eaten - dt * 2.4); worm.pos.x -= dt * 1.3; worm.pos.y = 0.14; worm.pos.z += dt * 0.6; worm.track(); } // out of the old one
         bodies.forEach((b, i) => {
           if (b.falling && C.t > b.at) {
@@ -246,7 +260,7 @@ export class AppOpening {
         });
         if (C.locked && C.t > 1.2 && worm.eaten <= 0 && bodies.every(b => !b.falling)) C.locked = false;
       },
-      onLeap: (b) => { log('opening', { beat: 'chose', body: b.data.archetype }); g.possess(b.data, cands); g.touch('host'); box.querySelector('.ob-purse b').textContent = Math.round(g.run.le); box.classList.add('paid'); SFX.coin(); },
+      onLeap: (b) => { log('opening', { beat: 'chose', body: b.data.archetype }); g.possess(b.data, cands); g.touch('host'); from = null; purse.textContent = Math.round(g.run.le); box.classList.add('paid'); SFX.coin(); },
       onEnter: (b) => {
         box.remove(); this.state = 'results';
         const veil = document.createElement('div'); veil.className = 'op-fade'; document.body.appendChild(veil);

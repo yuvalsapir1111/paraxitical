@@ -257,6 +257,7 @@ body.crawl-hot #gl { cursor: pointer; }
 .ot-life { flex: 1; height: 10px; background: #252b27; border: 1px solid #3b423d; } .ot-life i { display: block; height: 100%; background: var(--gold2); } .ot-r.late { color: #ff8a6a; } .ot-r.late .ot-life i { background: #c43a3a; }
 .ot-c { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(107, 101, 80, 0.6); text-align: center; font-family: var(--f-head); font-size: 21px; color: var(--glow); }
 .ob-purse { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); font-size: 30px; padding: 8px 26px; display: flex; align-items: center; gap: 10px; } .ob-purse b { color: #fff; } .ob-tags.paid .ob-purse { animation: osPop2 0.5s; }
+.ob-purse.full { animation: osPop3 0.6s; } @keyframes osPop3 { 30% { transform: translateX(-50%) scale(1.3); color: var(--glow); } }
 @keyframes osPop2 { 30% { transform: translateX(-50%) scale(1.25); color: #ff8a6a; } }
 .op-fade { position: fixed; inset: 0; z-index: 19; background: #000; pointer-events: none; animation: osIn 0.7s both; } .op-fade.out { opacity: 0; transition: opacity 0.8s; }
 
@@ -266,7 +267,7 @@ body.crawl-hot #gl { cursor: pointer; }
 .hamlet.all-open .hlabel { animation: toLab 0.7s both cubic-bezier(0.2, 1.5, 0.4, 1); } .hamlet.all-open .hlabel:nth-of-type(3n) { animation-delay: 0.2s; } .hamlet.all-open .hlabel:nth-of-type(4n) { animation-delay: 0.4s; }
 @keyframes toLab { from { opacity: 0; scale: 0.3; } }
 
-/* the Cathedral's first gift: too heavy, press it down, throw it */
+/* the Cathedral's first gift, Hurl; and over Ground in the tree: too heavy, press it down, throw it */
 .first-gift { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 0 18px; }
 .fg-row { display: flex; align-items: center; gap: 26px; } .fg-i { width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; color: var(--glow); } .fg-i svg { width: 74px; height: 74px; }
 .fg-i.heavy { color: #c9beaa; } .fg-i .hm-down { opacity: 0; } .fg-i.gift { width: 112px; height: 112px; border: 2px solid var(--gold2); border-radius: 50%; color: var(--gold2); box-shadow: 0 0 26px rgba(217, 189, 114, 0.35); }
@@ -274,7 +275,7 @@ body.crawl-hot #gl { cursor: pointer; }
 .fg-n { font-family: var(--f-head); font-size: 34px; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; } .first-gift .btn.big { font-size: 26px; padding: 14px 40px; } .first-gift .btn svg { width: 26px; height: 26px; vertical-align: -5px; color: var(--gold2); }
 .fg-own { font-size: 44px; line-height: 1.2; color: var(--glow); } .first-gift.own .fg-i.gift { border-color: var(--glow); color: var(--glow); } .first-gift.got .fg-i.gift { animation: fgGot 1.2s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes fgGot { 0% { box-shadow: 0 0 0 0 rgba(157, 255, 176, 0.9); transform: scale(1); } 30% { transform: scale(1.5); } 100% { box-shadow: 0 0 0 130px rgba(157, 255, 176, 0); transform: none; } }
-.first-gift.got .fg-i.heavy { animation: fgDrop 0.8s 0.2s both; } @keyframes fgDrop { 60% { transform: translateY(16px) rotate(-14deg); } 100% { transform: translateY(8px) rotate(-90deg) scale(0.8); color: var(--dim); } }
+.sdetail .fg-row { justify-content: center; gap: 12px; } .sdetail .fg-i { width: 44px; height: 44px; } .sdetail .fg-i svg { width: 38px; height: 38px; } .sdetail .fg-i.gift { width: 58px; height: 58px; }
 /* contracts, as a bet */
 .cw-row { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 14px 0; } .cw-i { display: flex; align-items: center; gap: 9px; font-family: var(--f-head); font-size: 26px; color: #fff; padding: 10px 18px; border: 1px solid var(--line); } .cw-i svg { width: 26px; height: 26px; }
 .cw-i.ask { font-family: var(--f-body); font-style: italic; font-size: 22px; } .cw-i.good { border-color: var(--green); color: var(--glow); } .cw-i.bad { border-color: #7c2a24; color: #ff8a7a; }

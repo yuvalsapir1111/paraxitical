@@ -4,6 +4,8 @@
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// the game's logo, small, for a corner of the screen (the big one, assets/ui/logo.webp, is on the title and while loading)
+export const BRAND = '<img class="brand-img" src="assets/ui/logo-small.webp" alt="PARAXITICAL">';
 // "tap to go on", drawn rather than written: a hand pressing, with a ring
 export const TAP = `<svg class="tap" viewBox="0 0 60 60" aria-hidden="true"><circle cx="24" cy="16" r="8" fill="none" stroke="#9dffb0" stroke-width="3"><animate attributeName="r" values="4;14;4" dur="1.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/></circle><g><path d="M20 16 V40 L15 35 Q11 32 9 36 L20 52 H42 L46 34 Q46 29 41 29 H38 V27 Q38 23 34 23 H32 V22 Q32 18 28 18 H27 V16 Q27 12 23.5 12 Q20 12 20 16 Z" fill="#e8e2cc" stroke="#111" stroke-width="2" stroke-linejoin="round"/><animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 0" dur="1.1s" repeatCount="indefinite"/></g></svg>`;
 export const KEYS = { grasp: 'Q', hurl: 'W', ground: 'E', vortex: 'R', rend: 'A', sever: 'S', boil: 'D', puppet: 'F', leech: 'G', smite: 'H' };

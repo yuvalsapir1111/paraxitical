@@ -236,12 +236,14 @@ export class UIPanels {
     </div></div>`);
   }
 
-  // The opening's first visit to the Cathedral: one gift, the answer to the foe that was too heavy. It plays in a loop; one click
-  // learns it. The whole tree waits behind it (panelWorm).
+  // too heavy to lift: smash it down first, and then it can be thrown (in Ground's place in the Cathedral, instead of words, until it is learned)
+  groundRow() { const A = '<div class="tc-arrow">➜</div>'; return `<div class="fg-row"><div class="fg-i heavy">${this.weightSVG()}</div>${A}<div class="fg-i gift">${SPELL_ICON.ground}</div>${A}<div class="fg-i">${SPELL_ICON.hurl}</div></div>`; }
+  // The opening's first visit to the Cathedral: one gift, Hurl. It plays in a loop; one click learns it, for the XP the first
+  // fight paid. The whole tree waits behind it (panelWorm).
   panelFirstGift() {
-    const g = this.game, s = 'ground', own = g.run.spells[s] > 0, cost = SKILL_TREE[s].cost, A = '<div class="tc-arrow">➜</div>';
+    const g = this.game, s = 'hurl', own = g.run.spells[s] > 0, cost = SKILL_TREE[s].cost, A = '<div class="tc-arrow">➜</div>';
     this.panel(`<h2>The Cathedral</h2><div class="first-gift ${own ? 'own' : ''}">
-      <div class="fg-row"><div class="fg-i heavy">${this.weightSVG()}</div>${A}<div class="fg-i gift">${SPELL_ICON[s]}</div>${A}<div class="fg-i">${SPELL_ICON.hurl}</div></div>
+      <div class="fg-row"><div class="fg-i">${SPELL_ICON.grasp}</div>${A}<div class="fg-i gift">${SPELL_ICON[s]}</div></div>
       <div class="fg-scene">${spellScene(s)}</div><div class="fg-n">${SPELLS[s].name}</div>
       ${own ? '<div class="fg-own">✓</div>' : `<button class="btn green big" data-act="fgLearn">Learn · ${GLYPH.xp} ${cost}</button>`}</div>`, false);
     this.act('fgLearn', () => {
@@ -280,7 +282,7 @@ export class UIPanels {
       else if (st === 'locked') act = `<div class="sneed">First learn ${need.join(' and ')}</div>`;
       else if (cost != null) act = `<button class="btn" data-act="tier" data-arg="${s}" ${r.xp < cost ? 'disabled' : ''}>Deepen to tier ${t + 1} · ${cost} XP</button>`;
       else act = `<div class="sneed">Mastered</div>`;
-      return `<div class="sdh">${SPELL_ICON[s]} ${S.name}</div>${spellScene(s)}<div class="sdg">${S.gesture}</div><div class="sdd">${S.desc}</div>
+      return `<div class="sdh">${SPELL_ICON[s]} ${S.name}</div>${spellScene(s)}<div class="sdg">${S.gesture}</div>${s === 'ground' && st !== 'owned' ? this.groundRow() : `<div class="sdd">${S.desc}</div>`}
         <div class="sdt">${S.tiers.map((x, i) => `<div class="${i < t ? 'on' : ''}">${i < t ? '◆' : '◇'} ${x}</div>`).join('')}</div>
         ${S.cd ? `<div class="sdc">Recharge ${S.cd}s</div>` : ''}${act}
         ${st === 'owned' && TRAINING[s] && g.host ? `<button class="btn" data-act="practice" data-arg="${s}">${g.meta.trained?.[s] ? 'Practice' : 'Practice ✦ not yet trained'}</button>` : ''}

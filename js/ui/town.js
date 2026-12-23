@@ -1,6 +1,6 @@
 // PARAXITICAL — UI, the town screen: places to click, labels over the 3D buildings, coaching nudges, opening a panel.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, SKILL_TREE } from '../game/data.js';
+import { RULES } from '../game/data.js';
 import { OPENING_FIGHTS } from '../tutorial/opening.js';
 import { portrait } from './portraits.js';
 import { SCENE, townRects, townHover, townFlash } from '../world/scenes.js';
@@ -8,7 +8,7 @@ import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { CLASSES, SELLERS } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { $, esc, DEFAULT_TOWN, SHOP_SIGN, SPOTS_DEBUG, towerArt } from './common.js';
+import { $, esc, BRAND, DEFAULT_TOWN, SHOP_SIGN, SPOTS_DEBUG, towerArt } from './common.js';
 
 export class UITown {
   // ---------- town ----------
@@ -60,7 +60,7 @@ export class UITown {
         ${T3 || !open('tower') ? '' : towerSpot}
       </div></div>
       <div class="screen pass">
-      <div class="topbar"><div class="brand">PARAXITICAL</div><div class="stat-plaques" id="town-plaques"></div></div>
+      <div class="topbar"><div class="brand">${BRAND}</div><div class="stat-plaques" id="town-plaques"></div></div>
       <div class="place-name">${w.name.toUpperCase()} — ${w.epithet.toUpperCase()}</div>
       ${open("host") ? "" : "<!--"}<div class="host-card frame ${coach("host") ? "coach" : ""}" data-act="tab" data-arg="host" style="pointer-events:auto"><div class="hc-img"><img src="${img}" alt="" style="filter:${this.ageFilter(h)}"></div><div><div class="hc-n">${esc(h.name)} <span class="hc-cls" title="${CLASSES[h.archetype].name}: ${CLASSES[h.archetype].desc}">${GLYPH[CLASSES[h.archetype].icon]}</span></div><div id="hc-age">${this.ageBar(h)}</div></div></div>${open("host") ? "" : "-->"}
       <div class="town-nav" style="pointer-events:auto${g.run.tutorial ? ';display:none' : ''}">
@@ -99,7 +99,7 @@ export class UITown {
     H.querySelectorAll('.nudge-arrow').forEach(e => e.remove());
     const fight = this.root.querySelector('.fight-btn'); fight?.classList.remove('lit');
     if (!g.run.tutorial) return;
-    const id = ['weaponsmith', 'armourer'].find(k => g.needsCoach(k)) || (g.isOpen('worm') && Object.keys(SKILL_TREE).some(k => g.skillState(k) === 'ready') && g.run.missionsDone < OPENING_FIGHTS ? 'worm' : 'missions');
+    const id = ['weaponsmith', 'armourer'].find(k => g.needsCoach(k)) || (g.xpReady() === 'gift' ? 'worm' : 'missions');
     const s = SPOTS.find(x => x.id === id); if (!s) return;
     if (id === 'missions') fight?.classList.add('lit');
     H.insertAdjacentHTML('beforeend', `<div class="nudge-arrow" style="left:${s.lx}%;top:${s.ly}%"></div>`);

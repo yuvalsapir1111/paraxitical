@@ -8,7 +8,7 @@ import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { CLASSES } from '../game/data.js';
 import { GLYPH, tile, level, beard, lifeLevel, whisperTile } from './glyphs.js';
-import { esc } from './common.js';
+import { esc, BRAND } from './common.js';
 
 export class UIChart {
   // ---------- star chart ----------
@@ -30,7 +30,7 @@ export class UIChart {
       </div>`;
     }).join('');
     this.root.innerHTML = `<div class="screen">
-      <div class="topbar"><div class="brand">PARAXITICAL</div>${this.plaques()}</div>
+      <div class="topbar"><div class="brand">${BRAND}</div>${this.plaques()}</div>
       <div class="screen-title" style="top:80px"><span class="t parchment" style="font-size:44px">Pick a world</span></div>
       <div class="chart" style="top:160px">${cards}</div>
       <div class="keyhints"><span class="legend">${lies ? `<span class="lg">${GLYPH.lie} Some whispers lie</span>` : ''}<span class="lg"><span class="arw good"><svg viewBox="0 0 12 8"><path d="M1 7 L6 1 L11 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span> good</span><span class="lg"><span class="arw bad"><svg viewBox="0 0 12 8"><path d="M1 1 L6 7 L11 1" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span> bad</span></span><span><button class="btn" data-act="worm">Worm</button>&nbsp;<button class="btn" data-act="ledger">Goal</button></span></div>
@@ -118,7 +118,7 @@ export class UIChart {
       const advStrip = advStripHtml();
       this.root.innerHTML = `<div class="vessel">
         <div class="vines">${vinesSVG()}</div>
-        <div class="topbar"><div class="brand">PARAXITICAL</div><div id="v-plaques">${this.plaques()}</div></div>
+        <div class="topbar"><div class="brand">${BRAND}</div><div id="v-plaques">${this.plaques()}</div></div>
         <div class="screen-title"><span class="t parchment" style="font-size:44px">Pick a body</span></div>
         <div class="world-panel">
           <div class="wp-head frame"><div><div class="small">SELECTED WORLD</div><div class="name">${w.name}</div><div class="meta">${w.epithet}</div></div><div class="seal">${w.name[0]}</div></div>

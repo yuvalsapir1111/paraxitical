@@ -103,9 +103,8 @@ export class UI {
     this.root.innerHTML = `
       <div class="title-screen ts2">
         <div class="ts-col">
-          <div class="ts-mark"><i class="ts-sig"></i></div>
+          <h1 class="logo"><img src="assets/ui/logo.webp" width="1200" height="566" alt="PARAXITICAL"></h1>
           <div class="logo-sub">a parasite's gamble</div>
-          <div class="logo">PARA<span>XI</span>TICAL</div>
           <div class="orn" style="width:100%"><span class="diamond"></span></div>
           <div class="title-menu">
             ${cont ? `<button class="btn big green" data-act="continue">▶ Continue</button>` : ''}

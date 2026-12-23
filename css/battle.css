@@ -36,8 +36,8 @@
 .spell .sl { font-family: var(--f-head); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; text-shadow: 0 2px 4px #000; white-space: nowrap; }
 .spell.ready .sl { color: var(--glow); }
 .spell .cost { position: absolute; top: -12px; right: -14px; font-family: var(--f-head); font-size: 11px; color: var(--glow); }
-.hud-brand { position: absolute; left: 22px; bottom: 22px; font-family: var(--f-deco); font-size: 26px; letter-spacing: 0.1em; color: var(--bone2); text-shadow: 0 2px 8px #000; pointer-events: none; }
-.hud-brand::before { content: '✦ '; color: var(--gold); font-size: 16px; } .hud-brand::after { content: ' ✦'; color: var(--gold); font-size: 16px; }
+.hud-brand { position: absolute; left: 20px; bottom: 16px; pointer-events: none; }
+.hud-brand .brand-img { height: 50px; opacity: 0.8; }
 .hud-wager { position: absolute; right: 22px; bottom: 26px; font-family: var(--f-head); letter-spacing: 0.12em; font-size: 14px; color: var(--bone2); text-align: right; pointer-events: none; text-shadow: 0 2px 4px #000; }
 .hud-wager b { color: #f0c0b0; }
 .wave-text { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font-family: var(--f-head); font-size: 46px; letter-spacing: 0.3em; color: var(--bone); text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 6px #000; pointer-events: none; opacity: 0; white-space: nowrap; }
