@@ -142,7 +142,7 @@ export function initRenderer(canvas) {
     const sc = key.shadow.camera; sc.left = -17; sc.right = 17; sc.top = 9; sc.bottom = -9; sc.near = 4; sc.far = 50;
     key.shadow.mapSize.set(2048, 1024); key.shadow.radius = 3; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.03;
     // bloom and the grade cost a full-screen pass each: Low skips them (made on demand if the player turns High on)
-    R.makeComposer = (again) => import('../sculpt/post.js').then(m => { if (again) R.composer?.dispose(); R.composer = (!again && R.composer) || m.makeComposer(renderer, scene, camera); resize(); });
+    R.makeComposer = (again) => R.noFilm ? Promise.resolve() : import('../sculpt/post.js').then(m => { if (again) R.composer?.dispose(); R.composer = (!again && R.composer) || m.makeComposer(renderer, scene, camera); resize(); });
     if (!GFX.low) R.makeComposer();
   }
   GFX.onChange(applyGfx);
@@ -194,6 +194,7 @@ export function resize() {
 // choose how the next scene is filmed; shot: { pos: [x,y,z], look: [x,y,z] } for a close-up
 export function setView(view, shot = null) {
   R.view = view; R.shot = shot; R.camX = R.camTargetX = R.camZ = R.camTargetZ = R.lift = 0; R.spread = 1;
+  eye.left = 5; eye.next = performance.now() + 700; eye.dark = 0;
   resize();
 }
 
@@ -277,6 +278,22 @@ export function tick(t, dt) {
   for (const a of R.animated) a(t, dt);
 }
 let lastRender = 0;
+// A black picture must never reach a player: a few times after each change of scene the finished frame is looked at (32 x 18
+// pixels), and if it is black twice running the film effects are switched off and the scene is drawn plainly.
+const eye = { left: 0, next: 0, dark: 0, x: null };
+export function filmBlack() { // is the frame just drawn black?
+  eye.x ||= Object.assign(document.createElement('canvas'), { width: 32, height: 18 }).getContext('2d', { willReadFrequently: true });
+  eye.x.drawImage(R.renderer.domElement, 0, 0, 32, 18);
+  return !eye.x.getImageData(0, 0, 32, 18).data.some((v, i) => i % 4 < 3 && v > 9);
+}
+function watchBlack(t) {
+  if (eye.left <= 0 || t < eye.next) return;
+  eye.left--; eye.next = t + 900;
+  eye.dark = filmBlack() ? eye.dark + 1 : 0;
+  if (eye.dark < 2) return;
+  console.warn('the film effects drew a black picture on this graphics card: they are off now');
+  R.composer.dispose?.(); R.composer = null; R.noFilm = true; resize();
+}
 // a big blow: the colours split and the frame flares (the grade pass in js/sculpt/post.js; High graphics only)
 export function addImpact(v) { R.impact = Math.min(1, (R.impact || 0) + v * (R.shakeMul ?? 1)); }
 export function render() {
@@ -290,6 +307,7 @@ export function render() {
     u.uTime.value = t * 0.001 % 10;
     if (u.uImpact) { u.uImpact.value = R.impact; u.uHurt.value = R.hurtLook; }
     R.composer.render();
+    if (LOOK25) watchBlack(t);
   }
   else R.renderer.render(R.scene, R.camera);
 }

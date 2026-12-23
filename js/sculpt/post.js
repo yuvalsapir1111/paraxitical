@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { GFX } from '../engine/gfx.js';
+import { SAFE_GLSL } from './look.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 export function makeComposer(renderer, scene, camera) {
@@ -16,17 +17,17 @@ export function makeComposer(renderer, scene, camera) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.34, 0.55, 1.0);
   // one invalid pixel (NaN) anywhere in the scene would be blurred over half the screen as black: keep it out of the bloom
   bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader
-    .replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/, '$1 if (any(isnan(texel))) texel = vec4(0.0);');
+    .replace('void main()', SAFE_GLSL + '\nvoid main()').replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/, '$1 texel = vec4(safeCol(texel.rgb), 1.0);');
   comp.addPass(bloom);
   const grade = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uImpact: { value: 0 }, uHurt: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     // uImpact (a big blow: colour fringes split outward from the middle and the frame flares for a moment) and
     // uHurt (the body near death: colour drains and the edges darken red) were added in the December 22 polish
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uImpact; uniform float uHurt; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uImpact; uniform float uHurt; varying vec2 vUv; ${SAFE_GLSL}
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
       vec3 film(vec3 x){ x *= 1.34; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); } // bright things roll off like film
-      vec3 px(vec2 p){ return sRGBTransferOETF(vec4(film(max(texture2D(tDiffuse, p).rgb, 0.0)), 1.0)).rgb; } // light -> display
+      vec3 px(vec2 p){ return sRGBTransferOETF(vec4(film(safeCol(texture2D(tDiffuse, p).rgb)), 1.0)).rgb; } // light -> display
       void main(){
         vec3 c = px(vUv);
         if (uImpact > 0.001) {

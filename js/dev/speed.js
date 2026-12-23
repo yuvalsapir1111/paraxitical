@@ -68,7 +68,7 @@ export class Speed {
     B.frames.push(raw); B.work.push(work);
     if (B.t < WARM + MEASURE) return;
     const s = sum(B.frames);
-    B.rows.push({ world: WORLDS[B.i].name, fps: s.fps, low: s.low, work: B.work.reduce((a, b) => a + b, 0) / B.work.length, draws: this.calls, tris: this.tris, size: size(), gfx: GFX.low ? 'Low' : 'High' });
+    B.rows.push({ world: WORLDS[B.i].name, fps: s.fps, low: s.low, work: B.work.reduce((a, b) => a + b, 0) / B.work.length, draws: this.calls, tris: this.tris, size: size(), gfx: GFX.low ? 'Low' : R.noFilm ? 'High, no film' : 'High' });
     this.nextWorld();
   }
   finish() {

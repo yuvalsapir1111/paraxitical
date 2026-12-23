@@ -41,7 +41,11 @@ export function aimLook(camera) {
   U.uMoonV.value.copy(MOON).transformDirection(camera.matrixWorldInverse);
 }
 
-export const SURFACE_GLSL = `
+// A colour that can never spoil the picture. Bloom smears one invalid pixel over the whole screen as black, and Windows
+// drivers drop isnan() as an 'optimisation', so this looks at the number's bits instead.
+export const SAFE_GLSL = `
+vec3 safeCol(vec3 c){ return mix(clamp(c, 0.0, 60.0), vec3(0.02), equal(floatBitsToUint(c) & uvec3(0x7f800000u), uvec3(0x7f800000u))); }`;
+export const SURFACE_GLSL = SAFE_GLSL + `
 precision highp sampler2DArray;
 uniform sampler2DArray uSurf; uniform vec3 uCandleV; uniform vec3 uMoonV; uniform vec3 uWarm; uniform vec3 uCold; uniform float uRimStr;
 const float S_SCALE[15] = ${glf(SCALE)}; const float S_ROUGH[15] = ${glf(ROUGH)}; const float S_METAL[15] = ${glf(METAL)}; const float S_BUMP[15] = ${glf(BUMP)};
@@ -96,7 +100,7 @@ int kPat; vec4 sSurf;`)
   { // what polished things mirror, without a mirror: candlelight on one side, fog on the other
     vec3 nV = normalize(vViewPosition), rV = reflect(-nV, normal);
     float a = dot(rV, uCandleV) * 0.5 + 0.5, b = dot(rV, uMoonV) * 0.5 + 0.5, sharp = mix(14.0, 2.5, roughnessFactor);
-    vec3 env = uWarm * pow(a, sharp) * 1.3 + uCold * pow(b, sharp) * 0.9 + vec3(0.02, 0.022, 0.028);
+    vec3 env = uWarm * pow(max(a, 0.0), sharp) * 1.3 + uCold * pow(max(b, 0.0), sharp) * 0.9 + vec3(0.02, 0.022, 0.028);
     float f = pow(1.0 - clamp(dot(normal, nV), 0.0, 1.0), 4.0);
     reflectedLight.indirectSpecular += env * (material.specularColor + (1.0 - material.specularColor) * f * 0.35 * (1.0 - roughnessFactor)) * (1.15 - roughnessFactor);
     if (kPat == 5 || kPat == 13) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.5, 0.12, 0.05) * pow(clamp(dot(normal, uCandleV) * 0.5 + 0.5, 0.0, 1.0), 2.0) * 0.35; // light soaking through skin
@@ -107,7 +111,7 @@ int kPat; vec4 sSurf;`)
   gl_FragColor.rgb += uCold * (0.25 + diffuseColor.rgb) * pow(nv, 3.0) * smoothstep(-0.35, 0.7, dot(normal, uMoonV)) * uRimStr; // the fog's cold edge, so every fighter stands out
   gl_FragColor.rgb += uGlowColor * uGlow * (0.3 + pow(nv, 2.0) * 1.6);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uFlashColor * 0.42, uFlash * 0.62);
-  if (any(isnan(gl_FragColor.rgb))) gl_FragColor.rgb = vec3(0.02, 0.02, 0.025); // a sliver with no normal: bloom would smear one bad pixel into a black screen
+  gl_FragColor.rgb = safeCol(gl_FragColor.rgb); // a sliver with no normal gives an invalid colour
 }`);
   };
   m.customProgramCacheKey = () => 'reliquary' + (opts.emissive ? 'e' : '') + (opts.bones ? 'f' : '');

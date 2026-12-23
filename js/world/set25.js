@@ -19,7 +19,7 @@ export function loadSet(name) {
     await BAKED.promise;
     const v = BAKED.v || {}, file = 'set_' + name + '.bin', sky = 'sky_' + name + '.webp';
     const [bin, img] = await Promise.all([
-      fetch(BASE + file + '?v=' + v[file]).then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(unpack),
+      fetch(BASE + file + '?v=' + v[file]).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r; }).then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(unpack),
       fetch(BASE + sky + '?v=' + v[sky]).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' })),
     ]);
     const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.flipY = false; tex.needsUpdate = true;
@@ -48,7 +48,7 @@ function setMat(air) {
   int k = vPat > 127.5 ? 7 : vPat > 63.5 ? 12 : vPat > 14.5 ? 7 : int(vPat + 0.5); float wet = vPat > 127.5 ? (vPat - 128.0) / 127.0 : vPat > 63.5 ? (vPat - 64.0) / 63.0 : 0.0;
   if (wet > 0.0) { wet = smoothstep(0.42, 0.62, wet + 0.05 * sin(vObj.x * 3.1 + sin(vObj.z * 2.3) * 1.7)); if (wet > 0.5) k = 13; } else wet = 1.0;
   vec3 n0 = normalize(vObjN); float near = uTown > 0.5 ? smoothstep(-46.0, -30.0, vObj.z) : smoothstep(-13.5, -9.0, vObj.z); vec4 s = vec4(0.0, 0.0, 0.0, 0.5); if (near > 0.0) s = mix(s, surface(vObj * 0.62, n0, k), near); // no fine grain in the far fog
-  vec3 bake = pow(vColor.rgb, vec3(2.2)) * 2.0;
+  vec3 bake = pow(max(vColor.rgb, 0.0), vec3(2.2)) * 2.0; // (smooth edges can push a dark corner's colour just below zero, and a power of that is no number)
   vec3 n = normalize(n0 - s.xyz * S_BUMP[k] * 1.5);
   float relief = 1.0 + (dot(n, normalize(vec3(-0.5, 0.75, 0.6))) - dot(n0, normalize(vec3(-0.5, 0.75, 0.6)))) * 1.5;
   vec3 c = bake * clamp(relief, 0.3, 1.9) * pow(max(s.w * 2.0, 0.0), 1.35);
@@ -56,7 +56,7 @@ function setMat(air) {
   vec3 nV = normalize(vViewPosition), nW = normalize((viewMatrix * vec4(n, 0.0)).xyz);
   if (k == 13 || k == 14 || k == 4) { // water, gilding, iron: they catch the candles and the moon
     vec3 r = reflect(-nV, nW); float a = pow(max(dot(r, uCandleV) * 0.5 + 0.5, 0.0), k == 13 ? 22.0 : 9.0), b = pow(max(dot(r, uMoonV) * 0.5 + 0.5, 0.0), k == 13 ? 9.0 : 8.0);
-    c += (uWarm * a * 0.7 + uCold * b * (k == 13 ? 0.42 * (0.35 + 0.65 * pow(1.0 - abs(nV.y), 3.0)) : 0.25)) * (k == 13 ? vec3(0.8) : bake * 2.0 + 0.05) * mix(0.5, 1.0, sm) * (k == 13 ? wet * wet : 1.0);
+    c += (uWarm * a * 0.7 + uCold * b * (k == 13 ? 0.42 * (0.35 + 0.65 * pow(max(1.0 - abs(nV.y), 0.0), 3.0)) : 0.25)) * (k == 13 ? vec3(0.8) : bake * 2.0 + 0.05) * mix(0.5, 1.0, sm) * (k == 13 ? wet * wet : 1.0);
   }
   #if NUM_POINT_LIGHTS > 0
   for (int i = 0; i < NUM_POINT_LIGHTS; i++) { vec3 L = pointLights[i].position + vViewPosition; float d = length(L); c += pointLights[i].color * (0.10 + bake * 0.35) * max(dot(nW, L / d) * 0.6 + 0.4, 0.0) / (1.0 + d * d); }
@@ -64,7 +64,7 @@ function setMat(air) {
   float far = uTown > 0.5 ? smoothstep(-6.0, -34.0, vObj.z) : smoothstep(-5.0, -13.5, vObj.z);
   float low = uTown > 0.5 ? 1.0 : 1.35 - 0.6 * smoothstep(0.0, 3.0, vObj.y);
   c = mix(c, uAir * (0.32 + 0.1 * low), clamp(far * uAirK * low, 0.0, 0.85));
-  outgoingLight = c;
+  outgoingLight = safeCol(c);
 #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'reliquary-set';
@@ -79,7 +79,7 @@ const flameMat = () => new THREE.ShaderMaterial({
       vec4 p = modelViewMatrix * vec4(aAt, 1.0); p.xy += position.xy * vec2(0.62, 0.62) * aS.x; p.x += (position.y > 0.0 ? 1.0 : 0.0) * sin(t * 0.6) * 0.03 * aS.x; p.z += 0.12; gl_Position = projectionMatrix * p; }`,
   fragmentShader: `varying vec2 vP; varying float vF; uniform float uK;
     void main(){ vec2 q = vP * vec2(1.0, 0.8); float r = length(q); float halo = pow(max(1.0 - r, 0.0), 2.6) * 0.34;
-      float y = (vP.y + 0.16) / 0.52; float w = 0.085 * sqrt(max(y, 0.0)) * (1.0 - y * y * 0.96) * 2.0; float tongue = smoothstep(w, w * 0.35, abs(vP.x)) * step(0.0, y) * step(y, 1.0);
+      float y = (vP.y + 0.16) / 0.52; float w = 0.085 * sqrt(max(y, 0.0)) * (1.0 - y * y * 0.96) * 2.0; float tongue = (1.0 - smoothstep(w * 0.35, w + 1e-4, abs(vP.x))) * step(0.0, y) * step(y, 1.0);
       vec3 c = vec3(1.0, 0.42, 0.12) * halo * vF + mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.82, 0.5), smoothstep(0.75, 0.1, y)) * tongue * 2.4 * vF;
       gl_FragColor = vec4(c * uK, 1.0); }`,
 });

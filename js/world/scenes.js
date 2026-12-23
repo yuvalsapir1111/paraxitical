@@ -459,7 +459,7 @@ function stage(kind, name, extra) {
   R.scene.background.setHex(0x0b0c10); R.scene.fog.color.setHex(0x1a2028); R.scene.fog.near = 60; R.scene.fog.far = 400;
   const up = () => placeSet(setNow(name));
   if (setNow(name)) up();
-  else { const token = SCENE.token = {}; loadSet(name).then(() => { if (SCENE.token === token && SCENE.set === name) up(); }, (e) => console.warn('set did not load', name, e)); }
+  else { const token = SCENE.token = {}; loadSet(name).then(() => { if (SCENE.token === token && SCENE.set === name) up(); }, (e) => { console.warn('set did not load', name, e); window.HB?.ui?.toast('The world could not be downloaded. Reload the page.', 6000); }); }
   extra?.();
 }
 
