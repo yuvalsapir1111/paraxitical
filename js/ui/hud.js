@@ -90,7 +90,7 @@ export class UIHud {
   }
   waveText(t) { const el = $('#wave'); if (!el) return; el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   wavePips(i, n, boss) { const el = $('#wpips'); if (!el) return; el.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''} ${boss && k === n - 1 ? 'boss' : ''}">${boss && k === n - 1 ? GLYPH.skull : ''}</i>`).join(''); }
-  bossBar(name, title, frac) {
+  bossBar(name, title, frac, card = true) { // card: the painted card slides in too (not for a great one met before that made a staged entrance)
     const el = $('#bossbar'); if (!el) return;
     el.classList.remove('hidden');
     if (name) {
@@ -98,7 +98,8 @@ export class UIHud {
       const id = Object.keys(BOSSES).find(k => BOSSES[k].name === name);
       const img = $('#bb-img');
       if (id && ART.has('boss_' + id)) { img.src = ART.get('boss_' + id); img.style.display = ''; } else img.style.display = 'none';
-      if (id) this.bossIntro(id);
+      if (id && card) this.bossIntro(id);
+      el.classList.remove('fill'); void el.offsetWidth; el.classList.add('fill'); // its health fills up as the fight begins
     }
     $('#bb-b').style.width = `calc(${Math.max(0, frac) * 100}% - 2px)`;
     if (frac <= 0) setTimeout(() => el.classList.add('hidden'), 1500);
@@ -106,8 +107,7 @@ export class UIHud {
   // A painted card slides in from the side when a great one arrives.
   bossIntro(id) {
     const B = BOSSES[id], hud = $('#hud'); if (!hud) return;
-    const m = this.game.meta;
-    if (!m.bossesSeen.includes(id)) { m.bossesSeen.push(id); this.game.saveMeta(); }
+    this.bossMet(id);
     hud.querySelector('.boss-intro')?.remove();
     const card = document.createElement('div');
     card.className = 'boss-intro';
@@ -116,6 +116,24 @@ export class UIHud {
     hud.appendChild(card);
     requestAnimationFrame(() => card.classList.add('show'));
     setTimeout(() => { card.classList.remove('show'); setTimeout(() => card.remove(), 700); }, 4200);
+  }
+  bossMet(id) { const m = this.game.meta; if (!m.bossesSeen.includes(id)) { m.bossesSeen.push(id); this.game.saveMeta(); } }
+  // A staged entrance (js/battle/entrance.js): the HUD steps aside, black bars close in, then the name lands with the roar.
+  bossStage(id) {
+    const hud = $('#hud'); if (!hud) return;
+    this.bossMet(id);
+    const B = BOSSES[id];
+    hud.querySelector('.boss-stage')?.remove();
+    hud.insertAdjacentHTML('beforeend', `<div class="boss-stage"><i class="bs-bar top"></i><i class="bs-bar bot"></i>
+      <div class="bs-name"><div class="bs-k">A GREAT ONE STIRS</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div></div>`);
+    void hud.offsetWidth;
+    hud.classList.add('staged');
+  }
+  bossNamed() { document.querySelector('#hud .boss-stage')?.classList.add('named'); }
+  bossStageEnd() {
+    const hud = $('#hud'), s = hud?.querySelector('.boss-stage'); if (!s) return;
+    hud.classList.remove('staged'); s.classList.remove('named');
+    setTimeout(() => s.remove(), 600);
   }
   // Poster picture: the boss (shadowed if never met) or the mission's most common foe.
   posterArt(m) {

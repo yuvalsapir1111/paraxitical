@@ -264,7 +264,7 @@ class App {
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
     this.mission = mission; this.stake = stake; this.contract = contract;
     this.ui.battleHUD(this.battle);
-    this.setMusic(mission.boss ? 'boss' : 'battle');
+    this.setMusic('battle'); // the boss music waits for the boss (js/battle/entrance.js)
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
@@ -276,7 +276,7 @@ class App {
     if (this.freezeT > 0) { this.freezeT -= dt; return; } // a lesson stops the world for a moment
     b.update(dt);
     if (this.firstFight) this.updateFirstFight(dt);
-    this.teach.update(dt);
+    if (!b.entrance) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
     this.ui.updateGhost(b);
