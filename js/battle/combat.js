@@ -528,7 +528,7 @@ export class Battle {
 
   hurtHost(dmg, src) {
     const h = this.host;
-    if (h.dead || this.result) return;
+    if (h.dead || this.result || this.game.devGod) return;
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
     if (this.cls === "guard" && !this.shieldUsed) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
