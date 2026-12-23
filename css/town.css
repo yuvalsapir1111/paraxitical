@@ -13,7 +13,7 @@
 .st-label .sv { font-family: var(--f-head); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; background: rgba(0, 0, 0, 0.75); border: 1px solid var(--line); display: flex; align-items: center; opacity: 0.0; transition: opacity 0.2s; }
 .st-label.near .sv { opacity: 1; }
 .st-label.near .sn { border-color: var(--glow); box-shadow: 0 0 14px rgba(157, 255, 176, 0.35); }
-.place-name { position: absolute; top: 58px; left: 22px; font-family: var(--f-head); letter-spacing: 0.2em; font-size: 13px; color: var(--bone); text-shadow: 0 1px 3px #000, 0 0 10px #000; padding: 5px 40px 5px 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.45) 70%, transparent); pointer-events: none; display: flex; align-items: center; gap: 8px; }
+.place-name { position: absolute; top: 74px; left: 22px; font-family: var(--f-head); letter-spacing: 0.2em; font-size: 13px; color: var(--bone); text-shadow: 0 1px 3px #000, 0 0 10px #000; padding: 5px 40px 5px 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.45) 70%, transparent); pointer-events: none; display: flex; align-items: center; gap: 8px; }
 .place-name::before { content: ""; width: 26px; height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
 .place-name::after { content: none; }
 .place-name::after { transform: scaleX(-1); }
@@ -115,10 +115,10 @@
 .hspot { position: absolute; cursor: pointer; opacity: 0; transition: opacity 0.25s, filter 0.25s; filter: brightness(1.55) saturate(1.2) drop-shadow(0 0 12px rgba(157, 255, 176, 0.9));
   -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 55%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 50%, #000 55%, transparent 75%); }
 .hspot:hover { opacity: 1; }
-.hlabel { position: absolute; transform: translate(calc(-50% + var(--dx, 0px)), -100%); text-align: center; pointer-events: none; opacity: 0.75; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
+.hlabel { position: absolute; transform: translate(calc(-50% + var(--dx, 0px)), calc(-100% + var(--dy, 0px))); text-align: center; pointer-events: none; opacity: 0.75; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
 .hlabel .hn { font-size: 14px; padding: 4px 14px; }
 .hlabel .hv { font-style: italic; font-size: 14px; color: var(--glow); text-shadow: 0 1px 4px #000, 0 0 8px #000; opacity: 0; margin-top: 4px; transition: opacity 0.2s; }
-.hspot:hover + .hlabel, .hlabel:hover { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -110%); }
+.hspot:hover + .hlabel, .hlabel:hover { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), calc(-110% + var(--dy, 0px))); }
 .hspot:hover + .hlabel .hv, .hlabel:hover .hv { opacity: 1; }
 /* a place's name is a button too: clicking it opens the place, and hovering it lights the building like the building itself */
 .hamlet .hlabel { pointer-events: auto; cursor: pointer; }
@@ -346,19 +346,11 @@
 
 /* first-run shop guidance */
 .mk-card { position: relative; }
-.mk-card.rec { border-color: var(--glow); box-shadow: 0 0 0 2px rgba(157, 255, 176, 0.5), 0 0 18px rgba(157, 255, 176, 0.35); animation: recPulse 1.4s ease-in-out infinite alternate; }
-@keyframes recPulse { from { box-shadow: 0 0 0 2px rgba(157, 255, 176, 0.35), 0 0 10px rgba(157, 255, 176, 0.2); } to { box-shadow: 0 0 0 2px rgba(157, 255, 176, 0.8), 0 0 22px rgba(157, 255, 176, 0.5); } }
-.mk-rec { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--glow); color: #0c140e; font-size: 0.7em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
-.mk-tab.rec { border-color: var(--glow); color: var(--glow); }
-.mk-guide { margin: 4px 0 10px; padding: 8px 12px; border-left: 3px solid var(--glow); background: rgba(157, 255, 176, 0.07); color: var(--bone); font-size: 0.95em; }
-.mk-guide.done { border-left-color: var(--gold2); background: rgba(184, 154, 82, 0.1); }
-.mk-guide b { color: var(--glow); }
-.nudge-tip { position: absolute; z-index: 6; transform: translate(-50%, -190px); white-space: nowrap; pointer-events: none; padding: 6px 12px; font-size: 0.95em; color: var(--bone); border: 1px solid var(--glow); box-shadow: 0 0 12px rgba(157, 255, 176, 0.35); }
 
 /* Cathedral: passives sit in a slim third column, so the whole panel fits on one screen */
 .skillwrap { --sh: min(500px, calc(86cqh - 150px)); }
 .skillwrap .stree { height: var(--sh); }
-.skillwrap .sdetail { max-height: var(--sh); overflow: auto; }
+.skillwrap .sdetail { max-height: var(--sh); overflow: hidden auto; } .sdetail .btn.big { min-width: 0; padding: 12px 6px; font-size: 21px; letter-spacing: 0.1em; white-space: nowrap; }
 .skillwrap.with-pas { grid-template-columns: 1fr 290px 320px; gap: 14px; }
 .pas-col { height: var(--sh); padding: 10px 12px; border-color: rgba(201, 162, 74, 0.7); box-shadow: inset 0 0 22px rgba(201, 162, 74, 0.12); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .pas-h { font-family: var(--f-head); font-size: 19px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold2); }
@@ -377,7 +369,9 @@
 
 /* ---- the 3D hamlet (scenes.js buildTown3D): the places sit over the scene's buildings, which glow on hover ---- */
 #ui > .hamlet-wrap.h3d-wrap { background: transparent; }
-.hamlet.h3d { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; background: none; }
+.hamlet.h3d { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; background: none; animation: h3dIn 0.6s ease-out; }
+/* (not the painting's hamletIn: it moves by half the screen, and for its 1.2 s every label sat in the top left corner) */
+@keyframes h3dIn { from { opacity: 0; } }
 .hamlet.h3d .h-eye { display: none; }
 .hamlet.h3d .hspot { opacity: 1; background: none; filter: none; border-radius: 12px; }
 .hamlet.h3d .hspot:hover { background: radial-gradient(ellipse at 50% 60%, rgba(157, 255, 176, 0.08), transparent 70%); }
@@ -406,3 +400,8 @@
 
 /* the film set lights its own places: no glare sweeping over the houses */
 .hamlet.h3d .hspot.coach::after { display: none; }
+/* the way to the next fight, always in the same corner (leaving a body is done at the Black Well) */
+.fight-btn { padding: 18px 56px; font-size: 30px; } .fight-btn::before, .fight-btn::after { content: '⚔'; font-size: 26px; }
+.mk-card.dear { opacity: 0.45; } .mk-card.dear .mk-c { color: #ff8a7a; }
+.mk-counter.armed { animation: mkArmed 0.7s cubic-bezier(0.2, 1.4, 0.4, 1); box-shadow: 0 0 0 2px var(--glow), 0 0 40px rgba(157, 255, 176, 0.4); } @keyframes mkArmed { 35% { transform: scale(1.05); } }
+.fight-btn.lit { animation: nudgePulse 0.9s ease-in-out infinite alternate; }

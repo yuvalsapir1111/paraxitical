@@ -17,6 +17,7 @@ import { BattleMoves } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
 import { BattleBosses } from './bosses.js';
+import { BattleEntrance } from './entrance.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -140,22 +141,25 @@ export class Battle {
     return a;
   }
 
-  spawnBoss(id) {
+  // staged: its entrance (entrance.js) shows the name, the roar and the hint in its own time
+  spawnBoss(id, { staged = false, x = LOOK25 ? 10.5 : 14 } = {}) {
     const d = BOSSES[id];
     const body = makeBossBody(id, this.world);
     body.inner.scale.setScalar(d.scale);
     body.scale = d.scale;
     const k = TUNE.difficulty * TUNE.enemyStats * (1 + this.run.year / RULES.runYears * 0.9) * (0.85 + this.mission.difficulty * 0.08); 
     const kw = this.mission.wagerK || 1;
-    const a = new Actor(body, { x: LOOK25 ? 10.5 : 14, z: -0.5, facing: -1, team: 'enemy', kind: id, def: d, hp: d.hp * k * kw, dmg: d.dmg * (0.6 + 0.4 * k) * Math.sqrt(kw), speed: d.speed, range: d.range, cd: d.cd, weight: 'colossal' });
+    const a = new Actor(body, { x, z: -0.5, facing: x < 0 ? 1 : -1, team: 'enemy', kind: id, def: d, hp: d.hp * k * kw, dmg: d.dmg * (0.6 + 0.4 * k) * Math.sqrt(kw), speed: d.speed, range: d.range, cd: d.cd, weight: 'colossal' });
     a.scale = d.scale;
     a.boss = { id, t: 0, abilityT: 5, summonT: 10, phase2: false, cracks: 0 };
     this.enemies.push(a);
     this.bossActor = a;
-    this.game.ui.bossBar(d.name, d.title, 1);
-    this.game.ui.banner(d.name, d.title);
-    this.game.ui.hint(d.hint, 6);
-    SFX.bossRoar();
+    if (!staged) {
+      this.game.ui.bossBar(d.name, d.title, 1);
+      this.game.ui.banner(d.name, d.title);
+      this.game.ui.hint(d.hint, 6);
+      SFX.bossRoar();
+    }
     if (id === 'motherHooks') this.motherBrood(a);
     return a;
   }
@@ -189,6 +193,7 @@ export class Battle {
   // ---------- main update ----------
   update(rawDt) {
     if (this.result && this.endT > 2.4) return;
+    if (this.entrance) return this.updateEntrance(rawDt); // a great one is walking in: the fight waits
     let dt = rawDt * TUNE.gameSpeed;
     if (this.slowmo > 0) { this.slowmo -= rawDt; dt *= 0.25; }
     // gift recharges keep real time while a lesson slows the world: slowed, a 5 s Grasp took about 28 s to come back
@@ -233,7 +238,7 @@ export class Battle {
         s.t -= dt;
         if (s.t <= 0) {
           this.spawnQueue.splice(i, 1);
-          if (s.boss) this.spawnBoss(s.boss);
+          if (s.boss) { this.bossEntrance(s.boss); return; }
           else this.spawnEnemy(s.type, s.side, s.elite ? { elite: true, hpMul: CONTRACT_KINDS.elite.hpMul } : { rise: s.rise });
         }
       }
@@ -530,7 +535,7 @@ export class Battle {
 
   hurtHost(dmg, src) {
     const h = this.host;
-    if (h.dead || this.result) return;
+    if (h.dead || this.result || this.game.devGod) return;
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
     if (h.safeT > 0) { this.slipped(h); return; } // in the middle of a dodge
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
@@ -1051,7 +1056,7 @@ export class Battle {
   cdMul(id) {
     const m = this.mods;
     const own = id === 'grasp' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
-    const lesson = this.mission?.lesson && this.run?.tutorial ? 0.5 : 1; // the three tutorial fights: gifts recharge twice as fast
+    const lesson = this.mission?.lesson && this.run?.tutorial ? 0.5 : 1; // the opening's three fights: gifts recharge twice as fast
     return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1) * lesson;
   }
   startCd(id, sec = SPELLS[id].cd) {
@@ -1121,4 +1126,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleInput);

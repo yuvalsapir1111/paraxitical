@@ -92,8 +92,10 @@ function skyMaterial(top, bot, accent, eye) {
           c = mix(c, uAcc * 1.05, step(r, 0.06));
           c += uAcc * 0.22 * smoothstep(0.3, 0.06, r);
         }
-        float s = step(0.9975, hash(floor(uv * vec2(420.0, 180.0)))) * t;
-        c += s * 0.5;
+        // stars: a small soft point inside its cell (the whole cell used to light up, a grey square in the sky)
+        vec2 sg = uv * vec2(420.0, 180.0);
+        float s = step(0.9975, hash(floor(sg))) * smoothstep(0.24, 0.05, length(fract(sg) - 0.5)) * t;
+        c += s * 0.7;
         gl_FragColor = vec4(c, 1.0);
       }`,
     depthWrite: false, fog: false,

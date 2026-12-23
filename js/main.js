@@ -1,6 +1,6 @@
 // PARAXITICAL — boot, state machine, frame loop, input routing, town walking.
-// The App runs the game's flow from screen to screen. Its practice yard and the three tutorial fights live in
-// js/tutorial/practice.js and js/tutorial/firstfight.js.
+// The App runs the game's flow from screen to screen. Its practice yard and the opening (the first run's five minutes)
+// live in js/tutorial/practice.js and js/tutorial/opening.js.
 import * as THREE from 'three';
 import { R, initRenderer, updateCamera, setView, tick, render } from './engine/render.js';
 import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
@@ -26,7 +26,8 @@ import { GFX } from './engine/gfx.js';
 import { warmShaders, readyScene } from './engine/warm.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
-import { AppFirstFight, LESSONS } from './tutorial/firstfight.js';
+import { AppOpening, OPENING_FIGHTS } from './tutorial/opening.js';
+import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { mixin } from './engine/mixin.js';
 
 const EYE_SHOT = LOOK25 ? { pos: [0, 3, 11.5], look: [0, 1.5, -6] } : null; // the chart and the choice of a body: before the Lord's window
@@ -59,25 +60,22 @@ class App {
     document.body.classList.add('menu-fight');
   }
 
-  // every run starts with the tutorial; a popup offers to skip it
-  startRun(parasite, decree, tutorial) {
-    if (tutorial === undefined) return this.ui.tutorialChoice((play) => this.startRun(parasite, decree, play));
+  // A profile's first run is the opening (js/tutorial/opening.js): the player is put straight on the floor as a worm.
+  // Later runs start at the choice of a world. opening: true = play it again (Settings), false = never (its Skip).
+  startRun(parasite, decree, opening) {
     const g = this.game;
-    if (tutorial) g.resetTutorial(); else { g.meta.skipLessons = true; g.saveMeta(); }
-    this.game.clearRun();
-    this.game.newRun(parasite, decree, tutorial);
-    this.ui.missions = null;
+    if (opening === undefined) opening = !g.meta.tutorialDone && !g.meta.skipLessons;
+    if (opening) g.resetTutorial(); else { g.meta.skipLessons = true; g.saveMeta(); }
+    g.clearRun();
+    this.ui.missions = null; this.news = [];
     this.ui.clear();
-    if (this.game.run.tutorial) {
-      // first run: the worm picks a body, then three short tutorial fights teach the basics (js/tutorial/firstfight.js).
-      // The third ends with a swarm no worm could beat and the Lord's great caster saving the body (rescue.js).
-      this.ui.lordSpeech(this.game.meta.introSeen ? ['AGAIN, WORM. FROM THE BEGINNING.'] : ['A NEW WORM. FIND A BODY.'], () => this.chart());
-    } else this.ui.lordSpeech(['AGAIN, WORM.', 'TWO HUNDRED AND FIFTY YEARS. NOT ONE MORE.'], () => this.chart());
+    if (opening) { // the story is about the bells, so it is always that decree
+      g.newRun(parasite, 'bells', true);
+      return this.startOpening(1);
+    }
+    g.newRun(parasite, decree, false);
+    this.ui.lordSpeech(g.meta.runs ? ['AGAIN, WORM.', 'TWO HUNDRED AND FIFTY YEARS. NOT ONE MORE.'] : ['FIND A BODY, WORM.', 'YOU HAVE TWO HUNDRED AND FIFTY YEARS.'], () => this.chart());
   }
-
-  // ---------- the opening ----------
-  // The saviour scene plays at the end of the third tutorial fight (js/tutorial/rescue.js): the body is overrun, falls, and
-  // one of the Lord's great casters descends in a green beam, kills every foe, heals the body and walks it to the hamlet.
 
   // ---------- run flow: continuing a run, the chart, possession, the town, setting out ----------
   continueRun() {
@@ -92,11 +90,9 @@ class App {
   _continueRun() {
     this.ui.missions = null;
     const r = this.game.run;
-    if (this.game.host && this.inLessons()) this.startLesson(r.missionsDone + 1); // a reload in the middle of the tutorial fights
-    else if (this.game.host) this.town(); else this.chart();
+    if (r.tutorial) return this.resumeOpening(); // a reload in the middle of the opening
+    if (this.game.host) this.town(); else this.chart();
   }
-  // the first run's tutorial fights are still ahead (the town opens after the third)
-  inLessons() { const g = this.game, r = g.run; return !!r?.tutorial && !g.meta.skipLessons && (r.missionsDone || 0) < LESSONS; }
 
   chart() {
     const g = this.game;
@@ -116,7 +112,7 @@ class App {
     const offer = this.offers[i];
     this.state = 'vessel';
     this.offer = offer;
-    this.cands = this.game.guideCandidates(this.game.makeCandidates(offer));
+    this.cands = this.game.makeCandidates(offer);
     const w = WORLDS.find(x => x.id === offer.id);
     buildVoid(w.palette);
     this.ui.vessel(offer, this.cands);
@@ -160,8 +156,7 @@ class App {
       b.root.parent?.remove(b.root); b.shadow.parent?.remove(b.shadow);
       R.camZoom = 1; R.camY = 0; R.shot = null;
       this.cut = null;
-      if (this.inLessons()) this.startLesson(this.game.run.missionsDone + 1); // the first run: straight into the tutorial fights
-      else this.town(true);
+      this.town(true);
     }
   }
 
@@ -188,20 +183,18 @@ class App {
   }
   // things that used to crowd the results screen are told in town instead; the tutorial shows its rules as pictures
   showNews() {
-    const g = this.game, r = g.run, seen = g.meta.seenTips, news = this.news || [];
+    const g = this.game, r = g.run, news = this.news || [];
     this.news = [];
     const lines = [];
     for (const n of news) if (n.lord) lines.push(n.lord);
-    const cards = [];
     // the town's own places explain themselves the first time each is opened (js/ui/stations.js)
-    if (g.towerOpen() && !seen.town_tower) { seen.town_tower = true; cards.push('tower'); g.saveMeta(); } // the Tower opens: show how it works once
     const toasts = news.filter(n => n.toast).map(n => n.toast);
     if (toasts.length && !r.tutorial) setTimeout(() => this.ui.toast(toasts.join(' · '), 4200), 600); // the first run shows, it doesn't tell
-    // the tutorial fights are behind you: say so, then the goal in one picture; every place in town is open
-    const after = () => { if (this.tutJustDone) { this.tutJustDone = false; this.ui.tutorialComplete(() => this.ui.teachCards(['goal'], () => { this.ui.town(); this.maybeTrain(); })); } else this.maybeTrain(); };
-    const showCards = () => { if (cards.length) this.ui.teachCards(cards, after); else after(); };
-    const boons = () => this.ui.boonChoice(showCards); // the Lord's gifts come before any lesson
-    if (lines.length) this.ui.lordSpeech(lines, boons); else boons();
+    const boons = () => this.ui.boonChoice(() => this.maybeTrain()); // the Lord's gifts come before any lesson
+    const speak = () => { if (lines.length) this.ui.lordSpeech(lines, boons); else boons(); };
+    if (this.townOpened) { this.townOpened = false; this.ui.townOpen(); } // the opening is over: every place is open
+    // a great one is dead: its bell falls silent (the same three bells the opening began with)
+    if (this.bellFell != null) { const fell = this.bellFell; this.bellFell = null; this.ui.bellsScene({ fell }, speak); } else speak();
   }
   teardownTown() { document.getElementById('labels').innerHTML = ''; R.camLook = 4; } // the 3D hamlet looks higher (town)
   rebuildHost() { if (this.state === 'town') this.ui.refreshTown(); }
@@ -216,15 +209,6 @@ class App {
     if (this.refreshT > 0.5) { this.refreshT = 0; this.ui.refreshTown(); }
   }
 
-  // the badge's Skip: the run goes on as it is, every place opens, no more lessons or practice
-  skipTutorial() {
-    this.game.endTutorial(true);
-    this.markBasicsTrained();
-    if (this.skipLesson()) { /* a tutorial fight in progress ends as won; finishBattle goes on to town */ }
-    else if (this.training) this.endTraining(false);
-    else if (this.state === 'town') this.ui.town();
-    this.ui.toast('Tutorial skipped. Everything is open.', 3000);
-  }
   leaveHost() {
     const g = this.game;
     const refund = g.leaveHost();
@@ -253,7 +237,7 @@ class App {
     const place = this.game.world.id; // the film set of this world
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
-    const lesson = g.run.tutorial && !g.meta.skipLessons ? mission.lesson || 0 : 0; // one of the three tutorial fights (firstfight.js)
+    const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's three scripted fights (js/tutorial/opening.js)
     if (typeof contract === 'number' || (contract && contract.stake > g.run.le)) contract = null;
     const stake = contract?.stake || 0;
     if (contract?.elite) mission = { ...mission, elite: contract.elite };
@@ -270,19 +254,20 @@ class App {
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
     this.mission = mission; this.stake = stake; this.contract = contract;
     this.ui.battleHUD(this.battle);
-    this.setMusic(mission.boss ? 'boss' : 'battle');
+    this.setMusic('battle'); // the boss music waits for the boss (js/battle/entrance.js)
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
-    if (lesson) this.startFirstFight(lesson);
+    if (lesson) this.startOpeningFight(lesson);
   }
   // ---------- battle flow: each frame of a fight, and its end ----------
   updateBattle(dt) {
     const b = this.battle;
     if (this.freezeT > 0) { this.freezeT -= dt; return; } // a lesson stops the world for a moment
     b.update(dt);
-    if (this.firstFight) this.updateFirstFight(dt);
-    this.teach.update(dt);
+    if (this.firstFight) this.updateOpeningFight(dt);
+    this.heavyTeach(); // until a heavy foe has once been lifted, a weight hangs over every one (js/tutorial/opening.js)
+    if (!b.entrance) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
     this.ui.updateGhost(b);
@@ -290,20 +275,22 @@ class App {
     else if (this.training) this.updateTraining(dt);
     else if (b.finished) this.finishBattle();
   }
-  finishBattle(quiet = false) { // quiet: straight on, no results screen (the saviour scene walks the body home)
+  finishBattle() {
     const g = this.game, b = this.battle;
     this.battle = null;
     if (this.mission.tower) return this.finishTower(b);
     const hostName = g.host.name;
     const hostStats = g.host.stats;
+    const before = { age: g.host.age, le: this.leBefore ?? g.run.le, step: g.run.decreeStep };
     const rep = g.finishMission(this.mission, this.contract, b);
     rep.kills = b.stats.kills; rep.creative = b.stats.creative; rep.hostName = hostName; rep.hostStats = hostStats;
     rep.coin = Math.round(g.run.le - (this.leBefore ?? g.run.le));
     rep.leBefore = this.leBefore; rep.leAfter = g.run.le;
-    // the tutorial fights run back to back with no results screen; after the third, the whole town opens
-    const lesson = g.run.tutorial && !rep.hostDied && !rep.runEnd ? this.mission.lesson || 0 : 0;
-    if (lesson && lesson < LESSONS) { b.dispose(); this.ui.missions = null; this.news = []; return this.startLesson(lesson + 1); }
-    if (lesson >= LESSONS) { g.endTutorial(); this.markBasicsTrained(); this.tutJustDone = true; quiet = true; }
+    // the opening's scripted fights have an ending of their own; its first ordinary fight ends the opening
+    const lesson = g.run.tutorial ? this.mission.lesson || 0 : 0;
+    if (lesson && !rep.hostDied && !rep.runEnd) return this.openingWon(b, rep, before);
+    const opened = g.run.tutorial && g.run.missionsDone > OPENING_FIGHTS;
+    if (g.run.decreeStep > before.step && !rep.runEnd && g.run.decreeId === 'bells') this.bellFell = before.step;
     // everything beyond the three numbers is told in the hamlet instead
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
@@ -318,14 +305,15 @@ class App {
     this.state = 'results';
     if (rep.hostDied) this.setMusic('menu');
     const after = () => {
+      if (opened) this.openingOver();
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE', wither: 'WITHERED AROUND YOU', plague: 'DIED OF THE PLAGUE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED';
-        this.ui.clear(); this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`, g.run.tutorial ? 'FIND A NEW BODY.' : pick(LORD.hostDied)], () => this.chart());
+        this.ui.clear(); this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
       }
       else this.town();
     };
-    if (quiet) { this.ui.clear(); after(); } else this.ui.results(rep, after);
+    this.ui.results(rep, after);
   }
 
   // ---------- the Tower ----------
@@ -373,9 +361,13 @@ class App {
   frame(dt) {
     this.t += dt;
     if (this.menuFight?.alive && this.state !== 'title') { this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
+    if (this.state !== 'battle') this.clearMarks();
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm
     document.body.classList.toggle('eye-near', !!SCENE.eye && SCENE.kind === 'void'); // the great Eye is on stage: no drawn one over it (css/title.css)
-    if (this.state === 'battle' && this.battle) this.updateBattle(dt);
+    if (this.held) { /* "Skip the opening?" is asked: the fight waits for the answer */ }
+    else if (this.state === 'battle' && this.battle) this.updateBattle(dt);
+    else if (this.state === 'crawl') updateCrawl(this, dt);
+    else if (this.state === 'aging') this.updateAging(dt);
     else if (this.state === 'town') this.updateTown(dt);
     else if (this.state === 'possess') this.updatePossess(dt);
     else if (this.state === 'title' && this.menuFight?.battle) this.menuFight.update(dt);
@@ -385,7 +377,7 @@ class App {
     updateCamera(dt);
     render();
     this.ui.drawTrails(dt);
-    this.ui.tutBadge(this.state !== 'title' && !this.rescue);
+    this.ui.tutBadge(this.state !== 'title');
   }
 
   // ---------- input ----------
@@ -393,10 +385,12 @@ class App {
     const canvasTarget = (e) => !e.target.closest('[data-act], .panel, .btn, button, input, select, #dev, .lord, .hint');
     window.addEventListener('pointerdown', (e) => {
       this.wakeAudio();
+      this.mouse = { x: e.clientX, y: e.clientY };
       if (!canvasTarget(e)) return;
+      if (this.state === 'crawl') { crawlClick(this, e.clientX, e.clientY); return; }
       if (this.state === 'battle' && this.battle && !this.intro) { this.battle.pointerDown(e.clientX, e.clientY, e.button); e.preventDefault(); }
     });
-    window.addEventListener('pointermove', (e) => { LORD_EYE.look.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); if (this.state === 'battle' && this.battle) this.battle.pointerMove(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', (e) => { LORD_EYE.look.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); this.mouse = { x: e.clientX, y: e.clientY }; if (this.state === 'battle' && this.battle) this.battle.pointerMove(e.clientX, e.clientY); });
     window.addEventListener('pointerup', (e) => { if (this.state === 'battle' && this.battle) this.battle.pointerUp(e.clientX, e.clientY); });
     window.addEventListener('contextmenu', (e) => { if (this.state === 'battle') e.preventDefault(); });
     window.addEventListener('keydown', (e) => {
@@ -429,7 +423,7 @@ class App {
     playMusic(this.music);
   }
 }
-mixin(App, AppPractice, AppFirstFight);
+mixin(App, AppPractice, AppOpening);
 
 
 async function boot() {
@@ -451,7 +445,8 @@ async function boot() {
   const app = new App();
   window.HB = app; // handy for the console
   app.bindInput();
-  if (DEV_BUILD) initDev(app);
+  // the tuning panel is for the team: always there on this computer, and on the live site only with ?dev in the address
+  if (DEV_BUILD && (['localhost', '127.0.0.1'].includes(location.hostname) || /[?&]dev\b/.test(location.search))) initDev(app);
   app.title();
   if (LOOK25) {
     await Promise.race([loadSet(SCENE.set || 'void').catch(() => {}), new Promise(r => setTimeout(r, 8000))]); // the first set stands before the curtain rises

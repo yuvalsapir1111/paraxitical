@@ -1,6 +1,7 @@
 // PARAXITICAL — UI, the town's places explain themselves: the first time each one is opened, a card or two say what it
-// is for, then the place opens (December 19, Omer: the station tutorials are split from the basic tutorial fights).
-// Shown once per profile (meta.seenTips.station_<id>); a new tutorial run shows them again. Until then the place glows.
+// is for, then the place opens (December 19, Omer). Pictures and single words since December 23: nobody read the lines.
+// Shown once per profile (meta.seenTips.station_<id>). Until then the place glows. The places the opening itself leads
+// through count as seen (js/tutorial/opening.js).
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { SKILL_TREE } from '../game/data.js';
 import { SPELL_ICON } from './icons.js';
@@ -16,20 +17,15 @@ export class UIStations {
     const g = this.game, r = g.run, A = '<div class="tc-arrow">➜</div>';
     const row = (...items) => `<div class="tc-row">${items.join(A)}</div>`;
     const i = (icon, label, cls = '', b = '') => `<div class="tc-i ${cls}">${icon}${b ? `<b>${b}</b>` : ''}<span>${label}</span></div>`;
-    const say = (...lines) => lines.map(l => `<div class="tc-say">${l}</div>`).join('');
+    const dies = `<div class="tc-note">${GLYPH.skull} the body dies, its gear dies with it</div>`;
     const card = (t, body) => ({ t, body, stay: true });
     const cheapest = Object.keys(SKILL_TREE).filter(k => !(r.spells[k] > 0)).sort((a, b) => SKILL_TREE[a].cost - SKILL_TREE[b].cost)[0];
     switch (id) {
-      case 'missions': return [card('THE MISSION BOARD', row(i(GLYPH.might, 'pick a job'), i(GLYPH.hourglass, 'years pass'), i(GLYPH.essence, 'get paid', 'ess'))
-        + say('Pick one job and fight. <b>Easy</b> jobs cost few years and pay little; <b>hard</b> ones pay more and cost more years.', 'Each poster says how dangerous it is <b>for this body</b>.')), 'years'];
-      case 'worm': return [card('THE CATHEDRAL', row(i(GLYPH.might, 'win fights'), i(`<span class="tc-xp">XP</span>`, 'you earn XP', 'ess'), i(SPELL_ICON[cheapest] || SPELL_ICON.ground, 'learn a gift', 'ess'))
-        + say('Every fight gives the worm <b>XP</b>. Spend it here to learn <b>new gifts</b> (spells).', 'Each gift needs the one above it. Your XP is the big number at the top.'))];
-      case 'armourer': return [card('THE ARMOURER', row(i(GLYPH.essence, 'pay essence', 'ess'), i(GLYPH.shield, 'more guard'), i(GLYPH.vigor, 'more health'))
-        + say('Armour for <b>this body</b>: it takes less damage and lives longer in a fight.', 'Gear dies with the body. A new body starts bare.'))];
-      case 'weaponsmith': return [card('THE WEAPONSMITH', row(i(GLYPH.essence, 'pay essence', 'ess'), i(GLYPH.dmg, 'hits harder'))
-        + say('A better weapon makes <b>this body</b> hit harder. It fights on its own, so this is its strength, not yours.', 'Gear dies with the body.'))];
-      case 'apothecary': return [card('THE APOTHECARY', row(i(GLYPH.essence, 'pay essence', 'ess'), i(GLYPH.might, 'one fight', '', GLYPH.up))
-        + say('A potion helps for <b>the next fight only</b>. One at a time.'))];
+      case 'missions': return ['years'];
+      case 'worm': return [card('THE CATHEDRAL', row(i(GLYPH.might, 'fight'), i('<span class="tc-xp">XP</span>', 'earn', 'ess'), i(SPELL_ICON[cheapest] || SPELL_ICON.ground, 'learn', 'ess')))];
+      case 'armourer': return [card('THE ARMOURER', row(i(GLYPH.essence, 'pay', 'ess'), i(GLYPH.shield, 'guard', '', GLYPH.up), i(GLYPH.vigor, 'health', '', GLYPH.up)) + dies)];
+      case 'weaponsmith': return [card('THE WEAPONSMITH', row(i(GLYPH.essence, 'pay', 'ess'), i(GLYPH.dmg, 'hits harder', '', GLYPH.up)) + dies)];
+      case 'apothecary': return [card('THE APOTHECARY', row(i(GLYPH.essence, 'pay', 'ess'), i(GLYPH.might, 'one fight only', '', GLYPH.up)))];
       case 'host': return ['aging'];
       case 'ledger': return ['goal'];
       case 'leave': return ['leave'];

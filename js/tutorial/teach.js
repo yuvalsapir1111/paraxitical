@@ -15,8 +15,8 @@ import { flat } from '../battle/parts.js';
 const GOLD = '#f0c860';
 // path in a 90x70 box; anchor = the point that sits on the foe; words = what the prompt says
 export const GESTURE = {
-  grasp:  { d: 'M45 46 L45 46 L45 12', dur: 2.0, hold: true, anchor: [45, 46], words: 'HOLD ON IT', verb: 'hold' },
-  hurl:   { d: 'M30 46 Q40 14 84 18', dur: 1.4, hold: true, anchor: [30, 46], words: 'HOLD · FLICK · LET GO', verb: 'flick' },
+  grasp:  { d: 'M45 46 L45 46 L45 12', dur: 2.0, hold: true, anchor: [45, 46], words: 'HOLD · LIFT · LET GO', verb: 'hold' },
+  hurl:   { d: 'M30 46 Q40 14 84 18', dur: 1.8, hold: true, anchor: [30, 46], words: 'GRAB · THROW', verb: 'flick' },
   ground: { d: 'M45 4 L45 62', dur: 1.0, anchor: [45, 33], words: 'SWIPE DOWN', verb: 'swipe down', arrow: 'down' },
   leech:  { d: 'M45 62 L45 6', dur: 1.0, anchor: [45, 33], words: 'SWIPE UP', verb: 'swipe up', arrow: 'up' },
   sever:  { d: 'M6 62 L84 8', dur: 0.9, anchor: [45, 35], words: 'SLASH THROUGH', verb: 'slash' },
@@ -39,7 +39,27 @@ export function traceSVG(id, scale = 1) {
     ? `<circle cx="${ax}" cy="${ay}" r="6" fill="none" stroke="${GOLD}" stroke-width="2.5"><animate attributeName="r" values="3;12;3" dur="${G.dur / G.taps}s" ${rep}/><animate attributeName="opacity" values="1;0;1" dur="${G.dur / G.taps}s" ${rep}/></circle>`
     : `<circle cx="${pathStart(G.d)[0]}" cy="${pathStart(G.d)[1]}" r="4" fill="${GOLD}"><animate attributeName="r" values="3;6;3" dur="0.8s" ${rep}/></circle>`;
   const hold = G.hold ? `<circle cx="${ax}" cy="${ay}" r="9" fill="none" stroke="${GOLD}" stroke-width="2" stroke-dasharray="57" stroke-dashoffset="57" transform="rotate(-90 ${ax} ${ay})"><animate attributeName="stroke-dashoffset" values="57;0;0;57" keyTimes="0;0.3;0.9;1" dur="${G.dur}s" ${rep}/></circle>` : '';
-  return `<svg viewBox="0 0 90 70" width="${Math.round(90 * scale * 1.9)}" height="${Math.round(70 * scale * 1.9)}">${guide}${draw}${tip}${hold}${start}</svg>`;
+  return `<svg viewBox="0 0 90 70" width="${Math.round(90 * scale * 1.9)}" height="${Math.round(70 * scale * 1.9)}">${guide}${draw}${tip}${hold}${start}${id === 'hurl' ? thrown(G) : id === 'grasp' ? lifted(G) : ''}${G.taps ? '' : pointer(G)}</svg>`;
+}
+// a mouse pointer runs along the path, pressed while it draws: the hand's part, shown instead of explained
+function pointer(G) {
+  const rep = 'repeatCount="indefinite"', dur = `dur="${G.dur}s"`;
+  return `<g><circle r="7" fill="none" stroke="#fff" stroke-width="1.6"><animate attributeName="r" values="11;6;6;12" keyTimes="0;0.12;0.7;0.85" ${dur} ${rep} calcMode="linear"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.12;0.7;0.85;1" ${dur} ${rep}/></circle>
+    <path d="M0 0 L0 13 L3.4 9.6 L6 15.6 L8.7 14.4 L6.1 8.7 L10.4 8.7 Z" fill="#fff" stroke="#111" stroke-width="1.1"/>
+    <animateMotion path="${G.d}" ${dur} ${rep} calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.12;0.7;1"/></g>`;
+}
+const FOE = 'M0 -11 a3.6 3.6 0 1 1 0.1 0 M-4 -2 L4 -2 L3 7 L5 15 L1.5 15 L0 9 L-1.5 15 L-5 15 L-3 7 Z'; // a little man, by his middle
+// for the throw: a foe goes with the pointer, and flies on when it lets go
+function thrown(G) {
+  const rep = 'repeatCount="indefinite"', dur = `dur="${G.dur}s"`;
+  return `<g opacity="0"><g><path d="${FOE}" fill="${GOLD}"/><animateTransform attributeName="transform" type="rotate" values="0;0;40;200" keyTimes="0;0.3;0.7;1" ${dur} ${rep}/></g>
+    <animateMotion path="${G.d} L130 34" ${dur} ${rep} calcMode="linear" keyPoints="0;0;0.56;1" keyTimes="0;0.12;0.7;1"/><animate attributeName="opacity" values="0;0.85;0.85;0" keyTimes="0;0.15;0.8;1" ${dur} ${rep}/></g>`;
+}
+// for the bare grab: a foe goes up with the pointer, and drops when it lets go
+function lifted(G) {
+  const rep = 'repeatCount="indefinite"', dur = `dur="${G.dur}s"`;
+  return `<g opacity="0"><g><path d="${FOE}" fill="${GOLD}"/><animateTransform attributeName="transform" type="rotate" values="0;0;14;90;90" keyTimes="0;0.12;0.7;0.84;1" ${dur} ${rep}/></g>
+    <animateMotion path="M45 46 L45 12 L45 50" ${dur} ${rep} calcMode="linear" keyPoints="0;0;0.472;1;1" keyTimes="0;0.12;0.7;0.84;1"/><animate attributeName="opacity" values="0;0.85;0.85;0" keyTimes="0;0.15;0.9;1" ${dur} ${rep}/></g>`;
 }
 function pathStart(d) { const m = d.match(/M\s*([\d.]+)\s+([\d.]+)/); return m ? [+m[1], +m[2]] : [45, 35]; }
 
@@ -74,7 +94,7 @@ export class Teacher {
   show(id, target) {
     this.clearGhost();
     const el = document.createElement('div');
-    el.className = 'trace-ghost'; el.innerHTML = traceSVG(id);
+    el.className = 'trace-ghost'; el.innerHTML = traceSVG(id, Math.max(1, Math.min(innerWidth / 1100, 1.6)));
     document.body.appendChild(el);
     this.ghost = { el, id, target };
     document.getElementById('sp-' + id)?.classList.add('coach');
@@ -127,7 +147,7 @@ export class Teacher {
   }
   // a struggling player: the path again, without slowing anything
   hint(id) {
-    if (this.lessonNow || this.hintId || !this.usable(id)) return;
+    if (this.lessonNow || this.hintId || this.app.rescue || !this.usable(id)) return;
     const target = this.targetFor(id); if (!target) return;
     this.hintId = id; this.show(id, target);
     this.words(`<b>${GESTURE[id]?.words || ''}</b>`);
@@ -188,7 +208,8 @@ export class Teacher {
     const byReason = { 'CLOSE THE LOOP': 'vortex', 'ONE MORE TURN': 'puppet', 'STRAIGHT DOWN': 'ground', 'STRAIGHT UP': 'leech', 'FASTER': null, 'LONGER': null };
     const want = byReason[reason];
     if (want && owned(want)) return want;
-    return TEACH_ORDER.find(id => owned(id) && !this.known(id)) || null;
+    // (a worm that can throw is shown the throw, never the bare hold: it is the same stroke, finished)
+    return TEACH_ORDER.find(id => owned(id) && !this.known(id) && !(id === 'grasp' && this.usable('hurl'))) || null;
   }
 
   // ---------- every frame of a fight ----------
@@ -224,7 +245,7 @@ export class Teacher {
       const r = this.game.run;
       const id = TEACH_ORDER.find(k => (r.spells[k] || 0) > 0 && !this.everCast(k) && b.ready(k, true));
       const t = id && this.targetFor(id);
-      if (t && flat(t.pos, b.host.pos) < 9) { this.lesson(id, { words: `NEW GIFT · ${SPELLS[id].name.toUpperCase()}` }); return; }
+      if (t && flat(t.pos, b.host.pos) < 9) { this.lesson(id, { words: `${SPELLS[id].name.toUpperCase()} · ${GESTURE[id].words}` }); return; }
     }
     // struggling quietly: 5 seconds (8 after the tutorial) with foes near and nothing cast → the path for a gesture not yet known
     const near = b.enemies.some(e => !e.dead && !(e.ally > 0) && flat(e.pos, b.host.pos) < 9);

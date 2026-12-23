@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-23 (The Cursed Reliquary: a new look, a new camera, steering and a dodge)
+**Last meaningful update:** 2026-12-23 (The Cursed Reliquary: a new look, a tilted camera, steering and a dodge, joined with the five-minute opening, the great ones' entrance and the gallery of bodies)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -245,6 +245,8 @@ a little per passive. The worst wave decides the result. Bosses count at 80% hea
 
 **Design (agreed)** - Rewards are **taught one at a time**, each one **alongside where the player uses it**.
 
+*(Since December 23 the opening shows one reward after each of its first two fights, and the usual payout shows all of them.)*
+
 **Built** - In the first run, the payout shows XP from mission 1 (when the Cathedral opens), essence from mission 2
 (the Market) and favour from mission 4 (the goal). A reward shown for the first time is outlined, with a line saying where it goes.
 The town already points at the newly opened building. Later runs show all three.
@@ -254,6 +256,8 @@ The town already points at the newly opened building. Later runs show all three.
 **Design (agreed)** - The opening is a mission that gets **completely overrun**. When all seems lost, a
 **high-level caster** arrives and saves the player. The **Lord's eye floats above him**, marking him as another of
 the Lord's casters and not an enemy.
+
+*(Shortened to about 15 seconds on December 23, see [the five-minute opening](#the-five-minute-opening-dec-23): four gifts instead of eight, one line, no walk home.)*
 
 **Remade December 16 (your brief)** - The saviour scene now happens at the **end of the first level**, not before it.
 Built in `js/tutorial/rescue.js` (`rescueDue`, `startRescue`, `updateRescue`), triggered from the first fight in `js/main.js`.
@@ -322,7 +326,15 @@ answers three tester notes: no way to move, no dodge, and groups that killed the
 **Essence is life.** The fight's essence counter now says YOUR LIFE, and How to Play says it is the worm's life and its
 only money (testers did not understand why a run ended at 0).
 
-**Tutorial.** Lesson 1 has two new beats, WASD and SPACE. Both move on by themselves if the player does nothing.
+**Joined with the five-minute opening (December 23, asked for by Omer: the look and 3D from here, the gameplay from Ofek's branch).**
+Where the two changed the same thing, the opening's gameplay stays and is filmed by the tilted camera. What was decided:
+- The old tutorial fights are gone. Fight 1 of the opening gets two short beats after the first foe falls, **WASD · WALK** and
+  **SPACE · DODGE**; both move on by themselves (10 s and 8 s) if the player does nothing. Then LIFT, as before.
+- The worm on the floor is wet flesh lit from inside instead of pure light, and the lens sinks to the floor for the crawl, the
+  old body's death and the choice of three (`NEAR` in `js/tutorial/opening.js`). Light from the sky is a soft shaft.
+- A great one's entrance starts and stops nearer the middle (this field is smaller) and the lens steps back and looks up, so a
+  giant is seen whole when it roars.
+- The end-of-run gallery is shown before the Lord's real Eye, darkened behind the words; the drawn eye is hidden there.
 
 **Speed.** The goal is 60 fps on a laptop. Auto graphics lowers the picture's resolution as soon as a fight runs under
 52 fps, and drops shadows and glow only below 30. **F2** shows a frame counter; adding **`?bench`** to the address plays a
@@ -411,6 +423,10 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
   small camera shake on boss steps, and a flattened shock ring with dust where their blows land.
 - **Bosses:** dark smoke spirals into them while they wind up a special (red for the Rival Parasite), and their death
   is a flash, three shock rings, a burst, dust and a cloud of blood.
+- **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music stops. Black bars close in,
+  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and the boss music starts (it no longer plays
+  from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
+  Space, Enter or Esc skips it. Nothing can be hurt meanwhile, and a held body is let go. The tutorial's great ones don't do this.
 - **Levels:** missions titled Burning, Siege, Fall of or Storming (and sieges) have embers rising and ash falling;
   every other level has low drifting mist.
 - **Lanterns** flicker unevenly, sputter now and then, sway, and the first four in a scene throw a real point light
@@ -428,6 +444,8 @@ three.js 0.170 are older (0.16), and the pooled sprites above cover what the gam
 pack (CC0) now supplies the keg fire and smoke.
 
 ### The tutorial choice (built, December 15)
+
+*(Replaced on December 23 by [the five-minute opening](#the-five-minute-opening-dec-23).)*
 
 Every new run starts with a popup, "THE TUTORIAL", with **Play the tutorial** (the big button) and **Skip tutorial**
 (`tutorialChoice` in `js/ui/ui.js`, `startRun` in `js/main.js`). Playing clears everything the tutorial remembers
@@ -681,6 +699,8 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
 - The code is grouped by feature for three people working at once: `js/engine`, `js/game`, `js/battle`, `js/world`, `js/ui`, `js/tutorial`, `js/art`, `js/sculpt`, and one stylesheet per feature in `css/`. The Battle, UI and App classes are each split into feature files joined with `js/engine/mixin.js`. The map is in `CONTRIBUTING.md`. Nothing a player sees changed.
 
 ### The basics tutorial: three fights, and the town explains itself (Dec 19)
+*(Replaced on December 23 by [the five-minute opening](#the-five-minute-opening-dec-23).)*
+
 From Amit's playtest (19.12): the tutorial was too long, it wasn't clear that someone comes to save you, and the XP was
 easy to miss. Chosen by Omer. This replaces the old first run (one scripted fight with the rescue at its end, then 8
 missions of a step-by-step town with yards and picture cards). It sits next to Yuval's 3-minute plan
@@ -742,7 +762,7 @@ From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait
 - **Every class has its own 3D body**, matching its painted portrait (js/sculpt/hosts.js): the bald Butcher in a bloodied apron, the old Gravedigger in a floppy hat and red scarf, the Guard in a kettle helm, mail and red cape, the long-haired Hunter in a wolf-fur mantle, the tonsured Monk with a rope belt and rosary, the hooded gaunt Pilgrim with a wooden cross, the Bell-Ringer with a bandaged head, rope coil and bell, the young Squire in a red tabard with a gold cross, the Widow in a black veil and red scarf, and the pale red-haired Hedge-Witch in a grey hood. Faces differ too (jaw, nose, brow, beard, hair, skin).
 - All share the base host's proportions, so every bought armour piece still fits. A class's hat or hood is a separate part, left off when a helmet is bought.
 - The class bodies are baked (assets/models/host_*.bin, about 3 MB together) and load in the background after the rest; until one arrives the host wears the base body.
-- **Tutorial body pick:** in a tutorial run the first card is always a strong Guard (might 16+, vigor 17+, age 18–21, lives well past the world's lifespan, Iron Hide, priced within reach). It glows and is marked "Take this one"; the other two are darkened (still pickable). The new player takes it without weighing stats they do not yet understand.
+- **Tutorial body pick** (gone since December 23: the opening now gives the first body and lets the player choose the second): in a tutorial run the first card is always a strong Guard (might 16+, vigor 17+, age 18–21, lives well past the world's lifespan, Iron Hide, priced within reach). It glows and is marked "Take this one"; the other two are darkened (still pickable). The new player takes it without weighing stats they do not yet understand.
 
 ### Polish pass: sound, feel, look, speed (Dec 22)
 
@@ -847,6 +867,66 @@ second time, red 19 times in 20.
 Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
 - *Playtest:* Hard jobs are still almost always red, as before. Decide whether they should be.
 
+### The five-minute opening (Dec 23)
+Playtesters said the story isn't clear and the tutorial is long and unclear. The model is Swords and Sandals: you play from
+the first second, and each time you come home one more thing in town is open. Things are shown, not written. Code:
+`js/tutorial/opening.js` (the script, all its numbers in `FIGHT` and `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the
+floor), `js/ui/story.js` (the picture scenes).
+
+| Step | What the player does | What it teaches, without saying it |
+|---|---|---|
+| Crawl | You are a worm. Move the mouse to the body on the floor; it gets up | Who you are: the worm, not the body |
+| Fight 1 | The body kills one foe alone. Then lift one and let go | The body fights; all a new worm can do is grab |
+| Spoils | One picture: the body's age goes up by a year, XP comes in | Every fight costs time |
+| The bells | Three bells burn the Lord's eye. The three who ring them. The years left | The goal of the run |
+| Town 1 | The Cathedral is lit: learn Hurl | XP buys gifts |
+| Fight 2 | Throw. A knight comes with a weight over its head; grabbing it only shakes the weight | Throwing; some foes are too heavy |
+| Town 2 | The Weaponsmith is lit: buy any weapon | Essence buys gear: what the worm can't lift, the body cuts down |
+| Fight 3 | On your own. Then a swarm, and the Lord's caster ends it | What this worm may become |
+| Old age | The body ages to its end in front of you and falls | Bodies die, the worm goes on |
+| New body | Three fall from the sky: strong and old, young and weak, good and dear. Crawl into one | Choosing a body is a trade |
+| Town 3 | Armourer and a real Mission Board | Choosing a danger |
+| Town 4 | Everything is open: "THE TOWN IS YOURS" | |
+
+- **It shows the game and does not speed it up.** After its first version the playtest said: too many powers, too soon. The
+  worm now leaves the opening as strong as it left the three tutorial fights this replaced:
+
+  | After the third fight | Tutorial fights before | Now |
+  |---|---|---|
+  | Gifts | Grasp, Hurl | Grasp, Hurl (the first version also gave Ground) |
+  | XP to spend | 121, or 470 when the saviour scene played | about 120, always |
+  | Favour | 22 | about 22 |
+  | Essence before the new body | about 1,130 | about 1,130 |
+  | Years passed | 3 | 3 |
+
+  The extra 350 XP were the saviour's own kills, counted as the player's. The old tutorial played his scene only the first
+  time; the first version of this opening always did. His kills no longer pay (`S.score` in `js/tutorial/rescue.js`).
+  `TOP_UP` in `opening.js` closes the few points left between the old fights and the new ones.
+- **Later gifts are shown when they come.** A weight hangs over every heavy foe in every fight until the player has once lifted
+  one. Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
+  it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
+- **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
+  second run on they come first, as before.
+- **Text:** four lines from the Lord, one from the caster, and two to four words over a slowed lesson. The lesson also shows a
+  mouse pointer making the stroke, with a foe flying off its end.
+- **Guidance:** one arrow over one building, no locks inside the shops. The player may ignore it and press Fight; a player who
+  walks past the Cathedral still gets Hurl for the same XP.
+- **Nothing to lose yet:** the body can't fall below 30% in these fights, and the first body always dies of age after fight 3.
+- **Skip** is in the corner the whole time (the fight waits while it asks). Before the new body it starts a normal run; after it,
+  the run goes on with everything open. A reload goes on from the last step.
+- **Seeing it again:** New Game plays the opening only for a player who has never finished or skipped it. **Reset Memory** on
+  the title (press twice) forgets the player: the run, unlocks and lessons, so the next New Game starts with the opening.
+  Settings → Play it again shows it without erasing unlocks.
+- **The bells come back:** when a great one dies, the same scene plays with its bell broken. The years counter carries three
+  small bells, in fights and in town.
+- **Measured** with a script that plays fast and reads nothing. A person is expected to need about five minutes; not yet
+  tested with new players.
+
+### The logo (Dec 23)
+`assets/ui/logo.webp` (with its glow) is on the title and loading screens. `logo-small.webp` (no rays) is in the corner of the
+town, the world map and the fights (`BRAND` in `js/ui/common.js`) and on the run picture. `icon.png` (the X with the eye) is the
+browser tab. All three were cut from one 1600×900 picture and have see-through backgrounds.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
@@ -880,6 +960,13 @@ Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
 - **Status:** partly built. In every practice yard, casting too early shows "WAIT: every gift must rest after it is
   used", followed by "NOW!" when it's ready. The Grasp yard asks for a second grab right away so the player hits it. Real fights
   still show only the clock icon.
+
+## The end of a run
+
+**Built (December 23, `js/ui/gallery.js`)** - The end screen shows every body the worm wore, one by one: portrait (greyed by age),
+name, how it ended and at what age, foes slain and years ridden. The body still worn at the end is the last one. **Bloodiest** and
+**Longest ridden** are marked. **Save picture** and **Copy picture** make one image of the run (the last 8 bodies, the Decree, the
+year and the game's address) to send to a friend. It is made in the browser and nothing is uploaded.
 
 ## Open questions and playtests
 - **The 3-minute tutorial (planned, not built)** - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).

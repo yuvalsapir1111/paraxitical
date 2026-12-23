@@ -3,7 +3,7 @@
 
 export const DEV_BUILD = true; // set false for release: hides the dev tuning panel
 
-// Live tuning values. The dev panel (backtick key) edits these in place.
+// Live tuning values. The Dev Tool (js/dev/dev.js) edits these in place.
 export const TUNE = {
   difficulty: 1,      // global multiplier on enemy HP, damage and count
   enemyStats: 1,      // enemy HP and damage

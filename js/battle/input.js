@@ -12,6 +12,7 @@ export class BattleInput {
   // ---------- input ----------
   pointerDown(sx, sy, button) {
     if (this.result) return;
+    if (this.entrance) return this.skipEntrance();
     const P = this.pointer;
     P.x = sx; P.y = sy;
     if (this.inputLock) return; // the first fight's opening beat: only watch
@@ -207,6 +208,7 @@ export class BattleInput {
 
   key(k, down) {
     if (this.result) return;
+    if (this.entrance) { if (down && [' ', 'enter', 'escape'].includes(k)) this.skipEntrance(); return; }
     const P = this.pointer;
     const hover = () => this.pickActor(P.x, P.y, (o) => !o.boss) ;
     if (down && (k === ' ' || k === 'shift')) { this.dodge(); return; }
