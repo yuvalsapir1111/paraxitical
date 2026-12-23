@@ -403,3 +403,6 @@
 .town-nav button.xpready { color: #ffe2a0; position: relative; z-index: 1; }
 .hamlet:not(.h3d) .hspot.xpready:not(.coach):not(:hover) { animation: xpSpot 1.5s ease-out infinite; }
 .hlabel .hxp { width: max-content; margin: 0 auto 5px; padding: 3px 12px; background: var(--gold2); color: #14110a; border-radius: 3px; font-family: var(--f-head); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* the film set lights its own places: no glare sweeping over the houses */
+.hamlet.h3d .hspot.coach::after { display: none; }

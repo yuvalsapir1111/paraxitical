@@ -278,6 +278,11 @@ def reliquary(S):
         for m in T.m: S.put(m, (s * 16.6, 0, 1.2), (0, -s * 1.12, 0))
 
 
+def wetter(w, base='stone'):
+    """pattern bytes for a floor with puddles: how wet it is, 0..1, on top of stone (128+) or grass (64+), so the water's edge is smooth in the game"""
+    return np.rint((128 + np.clip(w, 0, 1) * 127) if base == 'stone' else (64 + np.clip(w, 0, 1) * 63)).astype(np.uint8)
+
+
 def ground(S, fn, x=22., z0=-15., z1=5.95, res=.17, h=None, pat='stone'):
     """the floor: fn(x, z) -> colour and pattern per point; h(x, z) its bumps (kept flat where the fight is)"""
     def side(lim, r0, grow): p = [0.]; 
@@ -322,7 +327,7 @@ def spires(S):
 
 def marsh(S):
     pool = lambda x, z: smooth(-.05, .2, fbm(x * .33 + 4, 0, z * .5))
-    ground(S, lambda x, z, y: (earth(x, z, 0x3f3a28, 0x2a2a20, .3) * (1 - pool(x, z))[:, None] + rgb(COL['water']) * pool(x, z)[:, None], np.where(pool(x, z) > .5, PAT['wet'], PAT['fur'])), h=lambda x, z, q: .09 * (1 - pool(x, z)) * (1 + .5 * fbm(x * 2, 0, z * 2)) + q * .1)
+    ground(S, lambda x, z, y: (earth(x, z, 0x3f3a28, 0x2a2a20, .3) * (1 - pool(x, z))[:, None] + rgb(COL['water']) * pool(x, z)[:, None], wetter(pool(x, z), 'fur')), h=lambda x, z, q: .09 * (1 - pool(x, z)) * (1 + .5 * fbm(x * 2, 0, z * 2)) + q * .1)
     for x, z, h, w, l in ((-13.5, -6.5, 8, .5, .2), (-6, -8.4, 8, .4, -.2), (4.6, -7.2, 8.5, .5, .24), (12.6, -7, 8, .5, -.2), (0, -11, 8, .35, 0)): tree(S, x, z, h, w, 3, l, 0x4b4738, 7, .6)
     for i in range(16): S_x = S.u(-15.5, 15.5); reeds(S, S_x, S.u(-7, -5.1), 14, S.u(1.1, 2.1))
     reeds(S, -15, 1, 16, 1.7); reeds(S, 15, -1, 16, 1.7)
@@ -368,7 +373,7 @@ def steppe(S):
 
 def abbey(S):
     a, b = 0x55605f, 0x3d4645; w = lambda x, z: smooth(-.3, .12, fbm(x * .28 + 2, 0, z * .4))
-    ground(S, lambda x, z, y: (flags(x, z, a, b, 1.6, 1.2, .5) * (1 - .72 * w(x, z))[:, None] + rgb(COL['water']) * .5 * w(x, z)[:, None], np.where(w(x, z) > .45, PAT['wet'], PAT['stone'])), h=lambda x, z, q: .03 * fbm(x, 0, z) * (1 - w(x, z))); c = 0x6a706a
+    ground(S, lambda x, z, y: (flags(x, z, a, b, 1.6, 1.2, .5) * (1 - .72 * w(x, z))[:, None] + rgb(COL['water']) * .5 * w(x, z)[:, None], wetter(w(x, z) + .05)), h=lambda x, z, q: .03 * fbm(x, 0, z) * (1 - w(x, z))); c = 0x6a706a
     for x, h, br in ((-13.4, 6.4, 0), (-7.8, 6.4, 0), (-2.2, 2.6, 1), (3.4, 6.4, 0), (9., 4., 1), (14.4, 6.4, 0)): column(S, x, -6.6, h, .45, c, bool(br))
     for x, r in ((-10.6, 1), (-5., .55), (6.2, .58), (11.7, .8)): arch(S, x, -6.6, 4.9, 4.6, .3, c, ruin=r)
     for x in (-10.6, 6.2): wall(S, x - 2.6, x + 2.6, -9, 6, c, ruin=.35); window(S, x, 1.6, -8.7, 1.9, 2.3, (0x3a5a70, 0x6a7a6a, 0x8a6a3a, 0x4a3a4a), 8)

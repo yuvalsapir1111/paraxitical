@@ -26,12 +26,13 @@ for (const f of readdirSync(raw).filter(f => f.endsWith('.json'))) {
   for (const [k, p] of Object.entries(head.parts)) {
     let o = p.o; const take = (n, T) => { const a = new T(buf, o, n); o += n * 4; return a; };
     const P = take(p.n * 3, Float32Array), N = take(p.n * 3, Float32Array), C = take(p.n * 3, Float32Array), A = take(p.n, Float32Array), I = take(p.t * 3, Uint32Array);
-    const attr = new Float32Array(p.n * 7); for (let i = 0; i < p.n; i++) attr.set([C[i * 3], C[i * 3 + 1], C[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], A[i] / 3], i * 7);
+    const attr = new Float32Array(p.n * 7); for (let i = 0; i < p.n; i++) attr.set([C[i * 3], C[i * 3 + 1], C[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], A[i] > 63 ? (A[i] > 127 ? A[i] - 128 : (A[i] - 64) * 2) / 60 : A[i] / 3], i * 7);
     const isSet = name.startsWith('set_'), face = k === 'head' ? 1.7 : 1, goal = each ? each * (k.startsWith('cap:') ? 0.25 : 1) : p.n / total * (isSet ? BUDGET.set : BOSS.includes(name) ? BUDGET.boss : BUDGET.body) * face;
     const [ix] = MS.simplifyWithAttributes(I, P, 3, attr, 7, [0.8, 0.8, 0.8, 0.35, 0.35, 0.35, 1], null, Math.min(I.length, Math.floor(goal * 2) * 3), isSet ? 0.0012 : 0.02, isSet ? [] : ['Prune']);
     const [re, m] = MS.compactMesh(ix), pull = (s, w) => { const d = new Float32Array(m * w); for (let i = 0; i < p.n; i++) if (re[i] !== 0xffffffff) for (let c = 0; c < w; c++) d[re[i] * w + c] = s[i * w + c]; return { array: d }; };
     const g = { attributes: { position: pull(P, 3), normal: pull(N, 3), color: pull(C, 3), aPat: pull(A, 1) }, index: { array: ix } };
-    parts[k] = quantise(g); if (name !== 'props' && !isSet) parts[k].low = lowIndex(MS, g.attributes.position.array, g.attributes.normal.array, parts[k].index, 0.005);
+    parts[k] = quantise(g); if (isSet) { parts[k].front = true; const P3 = g.attributes.position.array; parts[k].zOf = Float32Array.from({ length: P3.length / 3 }, (_, i) => P3[i * 3 + 2]); }
+    if (name !== 'props' && !isSet) parts[k].low = lowIndex(MS, g.attributes.position.array, g.attributes.normal.array, parts[k].index, 0.005);
     kept += m;
   }
   const z = gzipSync(Buffer.from(pack(parts, head.meta, ME)), { level: 9 }), file = name + '.bin'; writeFileSync(path.join(out, file), z);

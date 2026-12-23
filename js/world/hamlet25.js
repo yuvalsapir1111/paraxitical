@@ -14,8 +14,8 @@ const PLACES = {
   missions: [-11.6, 1.6, [[-2.2, 0, -0.8], [2.2, 4.8, 0.8]], [0.5, 6.2, 0.5]],
   apothecary: [-6.6, -3.2, [[-3, 0, -2.4], [3.4, 9, 2.6]], [0, 9.6, 1]],
   worm: [0.5, -15, [[-7, 0, -6], [7, 22, 8]], [0, 15.5, 6]],
-  weaponsmith: [5.6, -1.8, [[-3.2, 0, -2.4], [3.2, 9, 2.8]], [0.5, 6.2, 2]],
-  armourer: [11.2, -3.2, [[-3.2, 0, -2.4], [3.2, 7.4, 3]], [0.3, 7.6, 1.5]],
+  weaponsmith: [5.6, -1.8, [[-3.2, 0, -2.4], [3.2, 9, 2.8]], [-0.9, 5.2, 2]],
+  armourer: [11.2, -3.2, [[-3.2, 0, -2.4], [3.2, 7.4, 3]], [0.9, 8.2, 1.5]],
 };
 const spr = (o, add = true) => new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), transparent: true, depthWrite: false, fog: false, ...(add ? { blending: THREE.AdditiveBlending } : {}), ...o }));
 

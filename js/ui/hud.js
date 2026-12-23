@@ -16,7 +16,7 @@ export class UIHud {
   battleHUD(battle) {
     this.clear();
     const g = this.game;
-    const img = portrait(g.host, g.world, g.run.parasite);
+    const img = portrait(g.host, g.world, g.run.parasite, 'face');
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
     const stake = battle.stake;
     this.root.innerHTML = `<div class="screen pass" id="hud">
@@ -31,7 +31,7 @@ export class UIHud {
       <div class="combo" id="combo"><div class="n" id="combo-n">3</div><div class="w">CARNAGE</div></div>
       <div class="hint frame" id="hint"></div>
       <div class="spellbar">${spells}</div>
-      ${LOOK25 && !battle.hostPassive ? '<div class="hud-keys"><span class="kc"><i>W</i><i>A</i><i>S</i><i>D</i></span>Move<span class="kc" id="h-dodge"><i class="sp">Space</i></span>Dodge</div>' : ''}
+      ${LOOK25 && !battle.hostPassive ? '<div class="hud-keys"><div><span class="kc"><i>W</i><i>A</i><i>S</i><i>D</i></span>Move</div><div><span class="kc" id="h-dodge"><i class="wide">Space</i></span>Dodge</div></div>' : ''}
       <div class="hud-brand">PARAXITICAL</div>
       <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : 'No contract'}</span></div>
     </div>`;

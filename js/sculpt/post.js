@@ -10,7 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 export function makeComposer(renderer, scene, camera) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: GFX.res < 1 ? 0 : 4 }); // smooth edges; given up first when a laptop struggles
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: GFX.res < 1 ? 0 : 2 }); // smooth edges; given up first when a laptop struggles
   const comp = new EffectComposer(renderer, rt); comp.setPixelRatio(renderer.getPixelRatio());
   comp.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.34, 0.55, 1.0);
@@ -25,7 +25,7 @@ export function makeComposer(renderer, scene, camera) {
     // uHurt (the body near death: colour drains and the edges darken red) were added in the December 22 polish
     fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uImpact; uniform float uHurt; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
-      vec3 film(vec3 x){ x *= 1.12; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); } // bright things roll off like film
+      vec3 film(vec3 x){ x *= 1.34; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); } // bright things roll off like film
       vec3 px(vec2 p){ return sRGBTransferOETF(vec4(film(max(texture2D(tDiffuse, p).rgb, 0.0)), 1.0)).rgb; } // light -> display
       void main(){
         vec3 c = px(vUv);

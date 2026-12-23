@@ -59,7 +59,7 @@ export class AppFirstFight {
       say('YOUR BODY STRIKES BY ITSELF · WATCH');
     } else if (beat === 'steer') {
       b.inputLock = false; F.from = b.host.pos.clone(); F.walked = 0;
-      say('W A S D · WALK YOUR BODY');
+      say('WASD · WALK YOUR BODY');
     } else if (beat === 'dodge') {
       F.dodge0 = b.dodges || 0;
       say('SPACE · DODGE');

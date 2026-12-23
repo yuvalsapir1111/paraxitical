@@ -135,7 +135,7 @@ def keg():
 
 
 def rock(seed=0, s=.6):
-    S = Sculpt(); rs = np.random.RandomState(seed + 3); c = lambda X, Y, Z: rgb(0x6f6b63) * (.85 + .25 * fbm(X * 5 + seed, Y * 9, Z * 5))[..., None] + (rgb(0x55573f) - rgb(0x6f6b63)) * (smooth(.1, .5, fbm(X * 4, 0, Z * 4 + seed)) * smooth(.3, .55, Y / s))[..., None] * .7
+    S = Sculpt(); rs = np.random.RandomState(seed + 3); c = lambda X, Y, Z: rgb(0x4a4742) * (.85 + .25 * fbm(X * 5 + seed, Y * 9, Z * 5))[..., None] + (rgb(0x3a3d2a) - rgb(0x4a4742)) * (smooth(.1, .5, fbm(X * 4, 0, Z * 4 + seed)) * smooth(.3, .55, Y / s))[..., None] * .7
     for i in range(4): a = i * 1.7 + seed; r = s * (.55 + .4 * rs.rand()) * (1 if i else 1.4); S.ell((np.cos(a) * s * .45 * (i > 0), r * .5, np.sin(a) * s * .4 * (i > 0)), (r, r * .8, r * .85), c=c, pat='stone', k=.06, rot=(0, a, .3 * rs.randn()), disp=lambda X, Y, Z: s * (.09 * fbm(X * 3 / s + seed, Y * 3 / s, Z * 3 / s, 4) - .07 * np.abs(noise(X * 2.2 / s, Y * 4.5 / s, Z * 2.2 / s + seed))))
     return S
 

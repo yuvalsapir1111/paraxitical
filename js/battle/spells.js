@@ -376,7 +376,8 @@ export class BattleSpells {
     if (Math.abs(dx) < 14 || !dir) return;
     P.sawLastX = sx;
     if (dir === P.sawDir) return;
-    const first = P.sawDir === 0 || Math.abs(sy - P.sawRevY) > 45; // circles and spirals are not sawing
+    const wide = LOOK25 && Math.abs(sx - dx - worldToScreen(e.center).x) > 46 * Math.max(1, e.scale); // turns well outside the body: a zigzag for Smite
+    const first = P.sawDir === 0 || wide || Math.abs(sy - P.sawRevY) > 45; // circles and spirals are not sawing
     P.sawRevY = sy;
     P.sawDir = dir;
     if (first) return;

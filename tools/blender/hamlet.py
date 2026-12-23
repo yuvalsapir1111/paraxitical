@@ -4,7 +4,7 @@ import math
 import numpy as np
 import kit
 from kit import PAT, rgb, mix, noise, fbm, smooth, rotm, join
-from sets import Set, COL, slab, tube, lathe, rock, cloth, wall, window, arch_pts, tree, fence, candles, brazier, skulls, grave, reeds, earth, flags, _tone, hanged
+from sets import Set, COL, slab, tube, lathe, rock, cloth, wall, window, arch_pts, tree, fence, candles, brazier, skulls, grave, reeds, earth, flags, _tone, hanged, wetter
 
 W, O, D = COL['wood'], COL['oldwood'], 0x33261b
 ST, SD, SL = COL['stone'], 0x524e47, 0x857f72
@@ -41,7 +41,7 @@ def lit(S, x, y, z, w, h, l=2.5, cols=(0xe0a04a, 0xc8863a, 0xf0b860, 0xa86a30), 
 
 def town(S):
     road = lambda x, z: np.abs(x - (np.sin(np.clip((12 - z) / 19, 0, 1) * 3.2) * 2.2 - np.clip((12 - z) / 19, 0, 1) * .6)) < 2 + .5 * noise(x, 0, z)
-    def col(x, z): e = earth(x, z, 0x54442f, 0x352a1e, .4, False); f = flags(x, z, SL, SD, .8, .6, .25); k = (smooth(2.6, 1.5, np.abs(x - (np.sin(np.clip((12 - z) / 19, 0, 1) * 3.2) * 2.2 - np.clip((12 - z) / 19, 0, 1) * .6)) + .7 * noise(x * .9, 0, z * .9)))[:, None]; p = smooth(.33, .5, fbm(x * .3 + 9, 1, z * .5))[:, None]; e = e * (1 - p) + rgb(COL['water']) * p; return e * (1 - k) + f * k, np.where(k[:, 0] > .5, PAT['stone'], np.where(p[:, 0] > .5, PAT['wet'], PAT['fur']))
+    def col(x, z): e = earth(x, z, 0x54442f, 0x352a1e, .4, False); f = flags(x, z, SL, SD, .8, .6, .25); k = (smooth(2.6, 1.5, np.abs(x - (np.sin(np.clip((12 - z) / 19, 0, 1) * 3.2) * 2.2 - np.clip((12 - z) / 19, 0, 1) * .6)) + .7 * noise(x * .9, 0, z * .9)))[:, None]; p = smooth(.33, .5, fbm(x * .3 + 9, 1, z * .5))[:, None]; e = e * (1 - p) + rgb(COL['water']) * p; return e * (1 - k) + f * k, np.where(k[:, 0] > .5, PAT['stone'], wetter(p[:, 0], 'fur'))
     xs = np.r_[-46:-22:1., -22:22.1:.24, 23:46:1.]; zs = np.r_[-40:-10:.9, -10:14.1:.24]; X, Z = np.meshgrid(xs, zs); H = .07 * fbm(X * .7, 0, Z * .7) + smooth(-14, -40, Z) * 2.5 * (fbm(X * .06, 3, Z * .08) + .3) + smooth(20, 40, np.abs(X)) * 1.6
     M = kit.loft(np.stack([X, H, Z], -1).astype(np.float32), 0x808080, 'stone', closed=False)
     if kit.normals(M)[:, 1].mean() < 0: M['f'] = M['f'][:, ::-1]

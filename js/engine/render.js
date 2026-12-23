@@ -18,7 +18,7 @@ export const R = {
   view: 'stage', shot: null, camZ: 0, camTargetZ: 0, spread: 1,
 };
 // the fight camera: a long lens above the front of the box, like a miniature being filmed
-export const BOX = { pitch: 24 * Math.PI / 180, dist: 19, fov: 27, lookY: 1.75, lookZ: -0.5 };
+export const BOX = { pitch: 24 * Math.PI / 180, dist: 17, fov: 27, lookY: 1.75, lookZ: -0.5 };
 
 function makeRamp() {
   const data = new Uint8Array([40, 40, 40, 255, 118, 118, 118, 255, 210, 210, 210, 255, 255, 255, 255, 255]);
@@ -142,7 +142,7 @@ export function initRenderer(canvas) {
     const sc = key.shadow.camera; sc.left = -17; sc.right = 17; sc.top = 9; sc.bottom = -9; sc.near = 4; sc.far = 50;
     key.shadow.mapSize.set(2048, 1024); key.shadow.radius = 3; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.03;
     // bloom and the grade cost a full-screen pass each: Low skips them (made on demand if the player turns High on)
-    R.makeComposer = () => import('../sculpt/post.js').then(m => { R.composer = R.composer || m.makeComposer(renderer, scene, camera); resize(); });
+    R.makeComposer = (again) => import('../sculpt/post.js').then(m => { if (again) R.composer?.dispose(); R.composer = (!again && R.composer) || m.makeComposer(renderer, scene, camera); resize(); });
     if (!GFX.low) R.makeComposer();
   }
   GFX.onChange(applyGfx);
@@ -165,7 +165,7 @@ const pixelRatio = () => {
   const px = window.innerWidth * window.innerHeight, cap = Math.sqrt((LOOK25 ? 2.3e6 : 4.2e6) / Math.max(1, px));
   return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, cap) * (GFX.res || 1));
 };
-GFX.onRes = () => { if (R.renderer) { R.renderer.setPixelRatio(pixelRatio()); if (R.composer) R.makeComposer(); resize(); } }; // (the film is rebuilt without its smooth edges)
+GFX.onRes = () => { if (R.renderer) { R.renderer.setPixelRatio(pixelRatio()); if (R.composer) R.makeComposer(true); resize(); } }; // (the film is rebuilt without its smooth edges)
 // switch quality without a reload: resolution, shadows and post-processing (antialiasing changes on the next load)
 function applyGfx(low) {
   R.renderer.setPixelRatio(pixelRatio());

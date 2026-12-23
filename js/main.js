@@ -29,6 +29,8 @@ import { AppPractice } from './tutorial/practice.js';
 import { AppFirstFight, LESSONS } from './tutorial/firstfight.js';
 import { mixin } from './engine/mixin.js';
 
+const EYE_SHOT = LOOK25 ? { pos: [0, 3, 11.5], look: [0, 1.5, -6] } : null; // the chart and the choice of a body: before the Lord's window
+
 class App {
   constructor() {
     this.state = 'boot';
@@ -101,14 +103,14 @@ class App {
     this.state = 'chart';
     this.teardownTown();
     buildVoid(MENU_PALETTE);
-    setView('box'); R.camZoom = 1;
+    setView('box', EYE_SHOT); R.camZoom = 1;
     this.setMusic('menu');
     this.offers = g.offerWorlds();
     if (!g.canAffordAny(this.offers)) return this.endRun({ win: false, cause: 'host' }); // not even half a body's price anywhere
     this.ui.chart(this.offers);
     // (the HINTS LIE card that popped up here was removed on December 18 at the player's request)
   }
-  backToChart() { this.state = 'chart'; this.ui.chart(this.offers); buildVoid(MENU_PALETTE); }
+  backToChart() { this.state = 'chart'; this.ui.chart(this.offers); buildVoid(MENU_PALETTE); setView('box', EYE_SHOT); }
 
   chooseWorld(i) {
     const offer = this.offers[i];
@@ -151,7 +153,7 @@ class App {
     const b = c.b;
     const fl = c.t < 1.1 ? 'stun' : c.t < 1.6 ? 'flail' : 'idle';
     b.animate(dt, { mode: fl, facing: 1 }); b.yaw.rotation.y = -0.35;
-    if (c.t > 1.1 && !c.eyes) { c.eyes = true; b.setEyes('green'); possessFx(new THREE.Vector3(0, 1.8, 0.5)); ring(new THREE.Vector3(0, 1.8, 0.5), 0x9dffb0, 3, 0.6, false); blood(new THREE.Vector3(0, 1.8, 0.4), 20); R.shake = 0.5; }
+    if (c.t > 1.1 && !c.eyes) { c.eyes = true; b.setEyes('green'); possessFx(new THREE.Vector3(0, 1.8, 0.5), LOOK25 ? 0.14 : 1); if (LOOK25) R.shake = 0.15; else { ring(new THREE.Vector3(0, 1.8, 0.5), 0x9dffb0, 3, 0.6, false); blood(new THREE.Vector3(0, 1.8, 0.4), 20); R.shake = 0.5; } }
     b.setFlash(c.t > 1.1 && c.t < 1.5 ? 1 - (c.t - 1.1) / 0.4 : 0, 0x9dffb0);
     if (c.t > 3.0 && !c.done) {
       c.done = true;
@@ -357,6 +359,7 @@ class App {
     this.state = 'runend';
     this.teardownTown();
     clearFX();
+    setView('box', EYE_SHOT);
     buildVoid(result.win ? MENU_PALETTE : { ...MENU_PALETTE, skyTop: 0x120404, skyBot: 0x3a0c0c, fog: 0x2a0a0a, accent: 0xc43a3a });
     this.setMusic(result.win ? 'menu' : 'torment');
     if (!result.win) SFX.torment();
@@ -371,6 +374,7 @@ class App {
     this.t += dt;
     if (this.menuFight?.alive && this.state !== 'title') { this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm
+    document.body.classList.toggle('eye-near', !!SCENE.eye && SCENE.kind === 'void'); // the great Eye is on stage: no drawn one over it (css/title.css)
     if (this.state === 'battle' && this.battle) this.updateBattle(dt);
     else if (this.state === 'town') this.updateTown(dt);
     else if (this.state === 'possess') this.updatePossess(dt);

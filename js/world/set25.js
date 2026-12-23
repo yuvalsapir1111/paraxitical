@@ -1,6 +1,7 @@
 // PARAXITICAL, The Cursed Reliquary: the film sets (modelled and lit in Blender, tools/blender/sets.py and hamlet.py).
 // A set is one mesh whose vertex colours already hold its light; the game adds what moves: shadows of the fighters, the
 // light of a spell, flickering flames, a painted sky and drifting mist. A whole place is four draws.
+// It is drawn after the fighters, near parts first, so the graphics card never paints what stands behind something.
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { U, SURFACE_GLSL } from '../sculpt/look.js';
@@ -42,16 +43,19 @@ function setMat(air) {
       .replace('#include <common>', `#include <common>\nvarying float vPat; varying vec3 vObj; varying vec3 vObjN; uniform vec3 uAir; uniform float uAirK; uniform float uTown;\n${SURFACE_GLSL}`)
       .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
       .replace('#include <opaque_fragment>', `
-  int k = clamp(int(vPat + 0.5), 0, 14); vec3 n0 = normalize(vObjN); vec4 s = surface(vObj * 0.62, n0, k);
+  // 64-127: grass with 0..1 water on it, 128-255: stone with water (tools/blender/sets.py wetter), so puddles have a smooth edge
+  int k = vPat > 127.5 ? 7 : vPat > 63.5 ? 12 : vPat > 14.5 ? 7 : int(vPat + 0.5); float wet = vPat > 127.5 ? (vPat - 128.0) / 127.0 : vPat > 63.5 ? (vPat - 64.0) / 63.0 : 0.0;
+  if (wet > 0.0) { wet = smoothstep(0.42, 0.62, wet + 0.05 * sin(vObj.x * 3.1 + sin(vObj.z * 2.3) * 1.7)); if (wet > 0.5) k = 13; } else wet = 1.0;
+  vec3 n0 = normalize(vObjN); float near = uTown > 0.5 ? smoothstep(-46.0, -30.0, vObj.z) : smoothstep(-13.5, -9.0, vObj.z); vec4 s = vec4(0.0, 0.0, 0.0, 0.5); if (near > 0.0) s = mix(s, surface(vObj * 0.62, n0, k), near); // no fine grain in the far fog
   vec3 bake = pow(vColor.rgb, vec3(2.2)) * 2.0;
   vec3 n = normalize(n0 - s.xyz * S_BUMP[k] * 1.5);
   float relief = 1.0 + (dot(n, normalize(vec3(-0.5, 0.75, 0.6))) - dot(n0, normalize(vec3(-0.5, 0.75, 0.6)))) * 1.5;
   vec3 c = bake * clamp(relief, 0.3, 1.9) * pow(max(s.w * 2.0, 0.0), 1.35);
-  float sm = getShadowMask(); c *= mix(vec3(0.36, 0.42, 0.52), vec3(1.0), sm);
+  float sm = vObj.z < (uTown > 0.5 ? -20.0 : -9.0) ? 1.0 : getShadowMask(); c *= mix(vec3(0.36, 0.42, 0.52), vec3(1.0), sm);
   vec3 nV = normalize(vViewPosition), nW = normalize((viewMatrix * vec4(n, 0.0)).xyz);
   if (k == 13 || k == 14 || k == 4) { // water, gilding, iron: they catch the candles and the moon
     vec3 r = reflect(-nV, nW); float a = pow(max(dot(r, uCandleV) * 0.5 + 0.5, 0.0), k == 13 ? 22.0 : 9.0), b = pow(max(dot(r, uMoonV) * 0.5 + 0.5, 0.0), k == 13 ? 9.0 : 8.0);
-    c += (uWarm * a * 0.7 + uCold * b * (k == 13 ? 0.42 : 0.25)) * (k == 13 ? vec3(0.8) : bake * 2.0 + 0.05) * mix(0.5, 1.0, sm);
+    c += (uWarm * a * 0.7 + uCold * b * (k == 13 ? 0.42 : 0.25)) * (k == 13 ? vec3(0.8) : bake * 2.0 + 0.05) * mix(0.5, 1.0, sm) * (k == 13 ? wet * wet : 1.0);
   }
   #if NUM_POINT_LIGHTS > 0
   for (int i = 0; i < NUM_POINT_LIGHTS; i++) { vec3 L = pointLights[i].position + vViewPosition; float d = length(L); c += pointLights[i].color * (0.10 + bake * 0.35) * max(dot(nW, L / d) * 0.6 + 0.4, 0.0) / (1.0 + d * d); }
@@ -101,7 +105,7 @@ function mist(air, town) {
 // put a loaded set into the world
 export function placeSet(S) {
   const air = AIR[S.name] || AIR.void, town = S.name === 'town', W = R.world;
-  S.mesh ||= Object.assign(new THREE.Mesh(S.set, setMat(air)), { receiveShadow: true, name: 'set' }); W.add(S.mesh);
+  S.mesh ||= Object.assign(new THREE.Mesh(S.set, setMat(air)), { receiveShadow: true, name: 'set', renderOrder: 1 }); W.add(S.mesh);
   if (S.glass) W.add(S.glassMesh ||= new THREE.Mesh(S.glass, glassMat()));
   if (S.flames.length) W.add(S.flameMesh ||= flames(S.flames));
   S.skyMesh ||= skyWall(S.tex, town); W.add(S.skyMesh); W.add(S.mistMesh ||= mist(air, town));
@@ -149,8 +153,12 @@ export function lordEyeMesh(w, h, glass = 1) {
         col = mix(col, vec3(0.10, 0.17, 0.12) * (0.6 + smoke2), smoothstep(0.42, 0.85, smoke) * 0.62);
         col += vec3(0.10, 0.34, 0.12) * exp(-r * 3.2) * (0.5 + smoke) * uLid;
         float lead = max(smoothstep(0.95, 0.99, max(abs(cf.x * 2.0 - 1.0), 0.0)), smoothstep(0.94, 0.985, abs(cf.y * 2.0 - 1.0))) * uGlass; col = mix(col * mix(vec3(1.0), 0.75 + 0.5 * vec3(h(cell), h(cell + 3.0), h(cell + 5.0)), 0.35 * uGlass), vec3(0.012), lead * 0.9);
-        float e = smoothstep(1.0, 0.72, length(p * vec2(1.02, 1.62) + (smoke - 0.5) * 0.3 * (1.0 - uGlass)));
-        gl_FragColor = vec4(col, uGlass > 0.5 ? 1.0 : e * 0.95);
+        float rim = length(p * vec2(1.0, 1.6)), e = smoothstep(1.0, 0.72, length(p * vec2(1.02, 1.62) + (smoke - 0.5) * 0.3 * (1.0 - uGlass)));
+        col *= 1.0 - 0.7 * smoothstep(0.5, 0.95, rim) * uGlass;
+        col = mix(col, vec3(0.13, 0.11, 0.09) * (0.7 + 0.6 * fb(p * 9.0)), smoothstep(0.925, 0.935, rim) * uGlass); // an oval window in an iron frame
+        gl_FragColor = vec4(pow(max(col, 0.0), vec3(2.2)) * 1.1, uGlass > 0.5 ? smoothstep(1.0, 0.99, rim) : e * 0.95);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }` }));
   let wait = 4, lid = 1; const look = u.uLook.value, drift = new THREE.Vector2(); let dT = 0;
   R.animated.push((t, dt) => {

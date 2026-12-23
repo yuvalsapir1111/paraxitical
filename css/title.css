@@ -10,6 +10,7 @@
 .lord { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.92)); cursor: pointer; }
 .lord-eye { width: 260px; height: 120px; position: relative; margin-bottom: 30px; }
 .lord-eye svg { width: 100%; height: 100%; filter: drop-shadow(0 0 30px rgba(127, 191, 138, 0.5)); }
+body.eye-near .lord > .lord-eye { visibility: hidden; } body.eye-near .lord { background: linear-gradient(rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .72) 62%, rgba(0, 0, 0, .5)); }
 .lord-line { font-family: var(--f-head); font-size: clamp(20px, 2.6cqw, 34px); letter-spacing: 0.22em; color: #e8e0cc; text-align: center; max-width: 900px; min-height: 1.4em; text-shadow: 0 0 20px rgba(157, 255, 176, 0.25), 0 2px 4px #000; }
 .lord-line .ch { opacity: 0; animation: chIn 0.05s forwards; }
 @keyframes chIn { to { opacity: 1; } }

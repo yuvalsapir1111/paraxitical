@@ -1,12 +1,14 @@
-// PARAXITICAL — portraits of hosts, rendered from their actual 3D cel-shaded bodies (or painted art if present).
+// PARAXITICAL — portraits of hosts, photographed from their actual 3D bodies: a tintype by candlelight.
+// The painted portraits stand in until the sculpted body has arrived (and are the classic look's own).
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { makeHostBody } from '../battle/actors.js';
 import { ART } from '../art/art.js';
+import { LOOK25 } from '../sculpt/flag.js';
 
 const cache = new Map();
 let scene = null, cam = null, rt = null, canvas = null;
-const W = 320, H = 400;
+const W = LOOK25 ? 480 : 320, H = LOOK25 ? 600 : 400;
 
 function setup() {
   if (scene) return;
@@ -15,19 +17,29 @@ function setup() {
   const key = new THREE.DirectionalLight(0xffc68c, 3.4); key.position.set(-2, 3, 3); scene.add(key);
   const rim = new THREE.DirectionalLight(0x86a8e0, 2.6); rim.position.set(3, 2, -2); scene.add(rim);
   cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 50);
-  rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
-  rt.texture.colorSpace = THREE.SRGBColorSpace;
+  rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType });
   canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
 }
 
-// host: candidate or possessed host; full: show more of the body
+const half = THREE.DataUtils.fromHalfFloat;
+// light → what the film shows (the same curve as js/sculpt/post.js)
+const CURVE = new Map();
+function film(h) {
+  let v = CURVE.get(h);
+  if (v === undefined) { const x = Math.max(0, half(h)) * 1.34, f = Math.min(1, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)); v = 255 * (f < 0.0031308 ? f * 12.92 : 1.055 * f ** (1 / 2.4) - 0.055); CURVE.set(h, v); }
+  return v;
+}
+
+// host: candidate or possessed host; full: show more of the body, or 'face': only the head (the fight's small diamond)
 export function portrait(host, world, parasite = null, full = false) {
   const artKey = 'portrait_' + host.archetype;
-  if (ART.has(artKey)) return ART.get(artKey);
-  const key = host.name + host.look + (parasite || '') + (full ? 'f' : '') + Math.floor(host.age / 10);
+  const painted = ART.has(artKey) && ART.get(artKey);
+  if (painted && !LOOK25) return painted;
+  const key = host.name + host.look + (parasite || '') + (full || '') + Math.floor(host.age / 10);
   if (cache.has(key)) return cache.get(key);
   setup();
   const body = makeHostBody(host, world, parasite);
+  if (painted && !body.sculpted) return painted;
   body.yaw.rotation.y = -0.4;
   body.animate(0.016, { mode: 'idle', facing: 1 });
   body.yaw.rotation.y = -0.45;
@@ -36,15 +48,16 @@ export function portrait(host, world, parasite = null, full = false) {
   if (r > 0.6) { body.torso.rotation.x = 0.25 * (r - 0.6) / 0.4 + (body.o.hunch ? 0.45 : 0); body.skin.color.lerp(new THREE.Color(0xd8d4cc), (r - 0.6)); }
   scene.add(body.root);
   const s = body.scale;
-  if (full) { cam.position.set(0.35, 1.3 * s, 6.4); cam.lookAt(0, 1.08 * s, 0); }
-  else { cam.position.set(0.25, 1.75 * s, 3.5); cam.lookAt(0, 1.55 * s, 0); }
+  if (full === 'face') { cam.position.set(0.12, 1.72 * s, LOOK25 ? 1.35 : 2.6); cam.lookAt(0.02, 1.7 * s, 0); }
+  else if (full) { cam.position.set(0.35, 1.3 * s, 6.4); cam.lookAt(0, 1.08 * s, 0); }
+  else { cam.position.set(0.25, 1.75 * s, LOOK25 ? 2.35 : 3.5); cam.lookAt(LOOK25 ? 0.03 : 0, (LOOK25 ? 1.6 : 1.55) * s, 0); }
   const prevTarget = R.renderer.getRenderTarget();
   const prevClear = R.renderer.getClearAlpha();
   R.renderer.setRenderTarget(rt);
   R.renderer.setClearColor(0x000000, 0);
   R.renderer.clear();
   R.renderer.render(scene, cam);
-  const px = new Uint8Array(W * H * 4);
+  const px = new Uint16Array(W * H * 4);
   R.renderer.readRenderTargetPixels(rt, 0, 0, W, H, px);
   R.renderer.setRenderTarget(prevTarget);
   R.renderer.setClearColor(0x000000, prevClear);
@@ -53,7 +66,11 @@ export function portrait(host, world, parasite = null, full = false) {
   const img = g.createImageData(W, H);
   for (let y = 0; y < H; y++) {
     const src = (H - 1 - y) * W * 4, dst = y * W * 4;
-    for (let i = 0; i < W * 4; i++) img.data[dst + i] = px[src + i];
+    for (let i = 0; i < W * 4; i += 4) {
+      const r = film(px[src + i]), g2 = film(px[src + i + 1]), b = film(px[src + i + 2]), l = r * 0.3 + g2 * 0.59 + b * 0.11;
+      img.data[dst + i] = (l + (r - l) * 0.85) * 1.03; img.data[dst + i + 1] = l + (g2 - l) * 0.85; img.data[dst + i + 2] = (l + (b - l) * 0.85) * 0.94;
+      img.data[dst + i + 3] = Math.min(1, half(px[src + i + 3])) * 255;
+    }
   }
   g.clearRect(0, 0, W, H);
   g.putImageData(img, 0, 0);

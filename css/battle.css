@@ -38,10 +38,10 @@
 .spell .cost { position: absolute; top: -12px; right: -14px; font-family: var(--f-head); font-size: 11px; color: var(--glow); }
 .hud-brand { position: absolute; left: 22px; bottom: 22px; font-family: var(--f-deco); font-size: 26px; letter-spacing: 0.1em; color: var(--bone2); text-shadow: 0 2px 8px #000; pointer-events: none; }
 .hud-brand::before { content: '✦ '; color: var(--gold); font-size: 16px; } .hud-brand::after { content: ' ✦'; color: var(--gold); font-size: 16px; }
-.hud-keys { position: absolute; left: 24px; bottom: 66px; display: flex; align-items: center; gap: 9px; font-family: var(--f-head); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bone2); text-shadow: 0 2px 4px #000; pointer-events: none; }
-.hud-keys .kc { display: flex; gap: 3px; } .hud-keys .kc + .kc, .hud-keys #h-dodge { margin-left: 8px; }
+.hud-keys { position: absolute; left: 24px; bottom: 66px; display: grid; gap: 6px; font-family: var(--f-head); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bone2); text-shadow: 0 2px 4px #000; pointer-events: none; }
+.hud-keys > div { display: flex; align-items: center; gap: 9px; } .hud-keys .kc { display: flex; gap: 3px; min-width: 97px; }
 .hud-keys i { font-style: normal; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: 12px; letter-spacing: 0; color: var(--bone); border: 1px solid var(--line); background: rgba(10, 9, 8, 0.75); }
-.hud-keys i.sp { padding: 0 9px; } .hud-keys .off i { opacity: 0.35; }
+.hud-keys i.wide { flex: 1; } .hud-keys .off i { opacity: 0.35; }
 .hud-wager { position: absolute; right: 22px; bottom: 26px; font-family: var(--f-head); letter-spacing: 0.12em; font-size: 14px; color: var(--bone2); text-align: right; pointer-events: none; text-shadow: 0 2px 4px #000; }
 .hud-wager b { color: #f0c0b0; }
 .wave-text { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font-family: var(--f-head); font-size: 46px; letter-spacing: 0.3em; color: var(--bone); text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 6px #000; pointer-events: none; opacity: 0; white-space: nowrap; }

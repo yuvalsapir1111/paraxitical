@@ -126,10 +126,10 @@ export class PropBody {
       if (kind === 'keg') {
         m.scale.setScalar(2.0); m.position.y = -0.68; mesh.position.y = 0.68;
         // the red band glows: it will go off
-        const band = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.035, 6, 28), new THREE.MeshBasicMaterial({ color: 0xff4a1a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.022, 6, 28), new THREE.MeshBasicMaterial({ color: 0x8a2a0e, transparent: true, opacity: 0.7, depthWrite: false }));
         band.rotation.x = Math.PI / 2; band.position.y = 0.0; mesh.add(band);
       } else {
-        m.scale.setScalar(1.25); m.position.y = -0.45; mesh.position.y = 0.6; mesh.rotation.y = Math.random() * 6;
+        m.scale.setScalar(0.85); m.position.y = -0.32; mesh.position.y = 0.4; mesh.rotation.y = Math.random() * 6;
       }
     } else if (kind === 'keg') {
       mesh = inked(new THREE.CylinderGeometry(0.62, 0.55, 1.35, 14), toon(0x6a3a1a));
