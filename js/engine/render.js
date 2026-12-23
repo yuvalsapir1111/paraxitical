@@ -270,7 +270,7 @@ export function worldToScreen(v, out = { x: 0, y: 0 }) {
 }
 // screen pixels per metre at a point of the scene (or where the camera looks)
 export function pxPerUnit(at) {
-  const d = at ? _p.copy(at).applyMatrix4(R.camera.matrixWorldInverse).z * -1 : R.view === 'box' ? BOX.dist : R.camera.position.z;
+  const d = at ? _p.copy(at).applyMatrix4(R.camera.matrixWorldInverse).z * -1 : R.view === 'box' ? BOX.dist / R.camZoom : R.camera.position.z;
   return window.innerHeight / (2 * Math.tan(R.camera.fov * Math.PI / 360) * Math.max(1, d));
 }
 

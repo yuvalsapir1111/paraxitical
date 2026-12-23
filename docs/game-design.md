@@ -334,6 +334,10 @@ Where the two changed the same thing, the opening's gameplay stays and is filmed
   old body's death and the choice of three (`NEAR` in `js/tutorial/opening.js`). Light from the sky is a soft shaft.
 - A great one's entrance starts and stops nearer the middle (this field is smaller) and the lens steps back and looks up, so a
   giant is seen whole when it roars.
+- **A wider view and real throws (December 24, Omer's playtest: too close to throw anyone into the air).** The fight camera stands
+  about a third further back (`BATTLE_ZOOM` 0.76) and looks higher while a body is held or flying. A flick up now sends the body
+  up to about 7 m, straight above, and down again inside the field; before, it hit the back wall. The flick is read as the fastest
+  tenth of a second before letting go, so a cursor stopped by the edge of the screen still throws.
 - The end-of-run gallery is shown before the Lord's real Eye, darkened behind the words; the drawn eye is hidden there.
 
 **Speed.** The goal is 60 fps on a laptop. Auto graphics lowers the picture's resolution as soon as a fight runs under

@@ -235,25 +235,37 @@ export class BattleGrab {
   aimThrow(a, v) {
     const s0 = worldToScreen(a.center), s1 = worldToScreen(a.center.add(v.clone().multiplyScalar(0.1))), dx = s1.x - s0.x, dy = s1.y - s0.y, l = Math.hypot(dx, dy) || 1;
     let best = null, bs = 1e9; const s = { x: 0, y: 0 };
+    const up = v.y > Math.abs(v.x) * 1.2, cone = up ? 0.22 : 0.6; // a flick straight up means the air, unless a foe is right on its line
     for (const o of this.enemies) {
       if (o.dead || o.grabbed || o.ally > 0 || o === a) continue;
       worldToScreen(o.center, s); const ex = s.x - s0.x, ey = s.y - s0.y, d = Math.hypot(ex, ey), off = Math.acos(clamp((ex * dx + ey * dy) / (d * l || 1), -1, 1));
-      if (off < 0.6 && d * (0.4 + off) < bs) { bs = d * (0.4 + off); best = o; }
+      if (off < cone && d * (0.4 + off) < bs) { bs = d * (0.4 + off); best = o; }
     }
-    if (!best) { if (v.y > Math.abs(v.x) * 0.5) { v.z = -v.y * 0.55; v.y *= 0.6; } return; }
+    if (!best) {
+      // up: high, but not out of sight, and down again inside the box, toward its back
+      if (v.y > Math.abs(v.x) * 0.5) { v.y = Math.min(clamp(v.y * 0.6, 12, 17), Math.sqrt(52 * Math.max(1.6, 6.6 - a.pos.y))); const T = v.y / 13; v.x = clamp(v.x, -16, 16); v.z = clamp(-v.y * 0.12, (BACK + 0.4 - a.pos.z) / T, 0); }
+      return;
+    }
     const c = best.center, from = a.center, D = c.distanceTo(from), t = clamp(D / Math.max(v.length(), 14), 0.1, 0.8);
     v.set((c.x - from.x) / t, (c.y - from.y) / t + 13 * t, (c.z - from.z) / t);
   }
 
+  // How fast the pointer was flicked, in metres a second: the quickest tenth of a second in the last quarter, so a hand that
+  // slows before it lets go, or a cursor stopped by the edge of the screen, still throws. Both ends are read on the pane
+  // the body hangs in now, with the camera as it stands now: the pane slides and the camera drifts while a body is held.
   pointerVelocity() {
-    const h = this.pointer.hist;
-    if (h.length < 2) return V();
-    const now = performance.now();
-    let i = h.length - 1;
-    while (i > 0 && now - h[i - 1].t < 90) i--;
-    const a = h[i === h.length - 1 ? Math.max(0, i - 1) : i], b = h[h.length - 1];
-    const dt = Math.max(0.016, (b.t - a.t) / 1000);
-    return V((b.w.x - a.w.x) / dt, (b.w.y - a.w.y) / dt, 0).multiplyScalar(0.9);
+    const h = this.pointer.hist, n = h.length;
+    if (n < 2) return V();
+    const now = performance.now(), z = this.grab?.z ?? 0, A = V(), B = V(), best = V(); let top = -1;
+    const spot = (q, out) => (q.sx == null ? out.copy(q.w) : screenToWorld(q.sx, q.sy, out, z));
+    for (let e = n - 1, tried = 0; e > 0 && (!tried || now - h[e].t < 160); e--, tried++) {
+      let i = e - 1; while (i > 0 && h[e].t - h[i - 1].t < 90) i--;
+      const dt = Math.max(0.03, (h[e].t - h[i].t) / 1000);
+      spot(h[i], A); spot(h[e], B); B.sub(A).divideScalar(dt); B.z = 0;
+      if (now - h[e].t > 260) B.multiplyScalar(0); // held still: let go, not thrown
+      if (B.length() > top) { top = B.length(); best.copy(B); }
+    }
+    return best.multiplyScalar(0.9);
   }
 
   rendTear(e) {

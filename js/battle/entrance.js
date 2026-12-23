@@ -5,7 +5,7 @@ import { R, addShake, addImpact } from '../engine/render.js';
 import { ring, ambientFx, stepDustFx, groundShockFx, bossAuraFx, dustFx } from '../engine/fx.js';
 import { BOSSES } from '../game/data.js';
 import { SFX, stopMusic } from '../engine/audio.js';
-import { LOOK25 } from '../sculpt/flag.js';
+import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { V, clamp } from './parts.js';
 
 // seconds from the start: it stops walking, it roars, the fight goes on
@@ -48,7 +48,7 @@ export class BattleEntrance {
     // the host stands and faces it
     if (!h.dead) { h.mode = 'idle'; h.attackT = -1; h.facing = S.side; }
     this.updateCorpses(dt); this.updateArrows(dt); this.updateProps(dt); this.updateChains(dt);
-    R.camTargetX = clamp(e.pos.x, -10, 10); R.camTargetZ = e.pos.z; R.spread = clamp((e.scale || 1) * 0.6, 1, 1.5); R.lift = clamp((e.scale || 1) - 0.9, 0, 1.6); // a giant is looked up at, whole
+    R.camTargetX = clamp(e.pos.x, -10, 10); R.camTargetZ = e.pos.z; R.spread = clamp((e.scale || 1) * 0.6, 1, 1.5) * (LOOK25 ? BATTLE_ZOOM : 1); R.lift = clamp((e.scale || 1) - 0.9, 0, 1.6); // a giant is looked up at, whole
     R.punchTarget = S.roared ? (LOOK25 ? 0.24 : 0.42) : walking ? 0.12 : LOOK25 ? 0.18 : 0.3;
     this.animateActor(h, dt);
     for (const a of this.enemies) this.animateActor(a, dt);

@@ -144,9 +144,10 @@ export class BattleMoves {
     const mx = w ? sx / w : h.x, mz = w ? sz / w : h.z, held = this.grab?.actors[0]?.pos;
     let x = h.x * 0.68 + mx * 0.32, z = h.z * 0.6 + mz * 0.4;
     if (held) { x = x * 0.8 + held.x * 0.2; z = z * 0.8 + held.z * 0.2; }
-    x = clamp(x, -7.5, 7.5);
-    for (const e of this.enemies) if (!e.dead && !(e.ally > 0) && !(e.entering > 0)) { const d = Math.abs(e.pos.x - x); if (d < 11.5) far = Math.max(far, d + 0.6 + (e.boss ? 2 : 0)); }
+    x = clamp(x, -6.5, 6.5);
+    for (const e of this.enemies) if (!e.dead && !(e.ally > 0) && !(e.entering > 0)) { const d = Math.abs(e.pos.x - x); if (d < 12) far = Math.max(far, d + 0.6 + (e.boss ? 2 : 0)); }
     R.camTargetX = x; R.camTargetZ = z; const giant = this.enemies.some(e => e.boss && !e.dead && e.scale > 1.6);
-    R.spread = clamp(Math.max(far, Math.abs(h.x - x) + 2) / 8, giant ? 1.28 : 1, 1.4); R.lift = giant ? 0.9 : 0;
+    R.spread = clamp(Math.max(far, Math.abs(h.x - x) + 2) / 10.5, giant || held ? 1.08 : 1, 1.15);
+    R.lift = held || this.enemies.some(e => e.airborne && e.pos.y > 2.5) ? 1.5 : giant ? 1.1 : 0.45; // room above for whoever is held up or flying
   }
 }

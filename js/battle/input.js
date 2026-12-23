@@ -19,7 +19,7 @@ export class BattleInput {
     this.game.ui.app?.teach?.strokeStart();
     P.down = true; P.x = sx; P.y = sy;
     screenToWorld(sx, sy, P.world);
-    P.hist = [{ t: performance.now(), w: P.world.clone() }];
+    P.hist = [{ t: performance.now(), w: P.world.clone(), sx, sy }];
     P.stroke = [{ x: sx, y: sy, t: performance.now() }];
     P.downT = performance.now();
     P.rev = []; P.lastDirX = 0; P.extremeX = sx; P.graspDenied = false; P.sawE = null; P.sawed = false;
@@ -58,8 +58,8 @@ export class BattleInput {
     P.x = sx; P.y = sy;
     screenToWorld(sx, sy, P.world, this.grab?.z ?? 0);
     const now = performance.now();
-    P.hist.push({ t: now, w: P.world.clone() });
-    if (P.hist.length > 20) P.hist.shift();
+    P.hist.push({ t: now, w: P.world.clone(), sx, sy });
+    while (P.hist.length > 20 && now - P.hist[0].t > 300) P.hist.shift(); // (a fast mouse reports a thousand times a second)
     if (!P.down) return;
     if (P.mode === 'stroke') {
       P.stroke.push({ x: sx, y: sy, t: now });

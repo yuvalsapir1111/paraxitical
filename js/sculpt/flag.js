@@ -2,4 +2,4 @@
 // old block-and-paint bodies, the painted town and the flat renderer.
 export const LOOK25 = !(typeof location !== 'undefined' && /[?&]look=classic\b/.test(location.search));
 // the fight camera's zoom (its angle and lens are BOX in js/engine/render.js)
-export const BATTLE_ZOOM = LOOK25 ? 1 : 1.12;
+export const BATTLE_ZOOM = LOOK25 ? 0.76 : 1.12;
