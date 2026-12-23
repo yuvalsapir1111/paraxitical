@@ -442,7 +442,8 @@ async function boot() {
   const app = new App();
   window.HB = app; // handy for the console
   app.bindInput();
-  if (DEV_BUILD) initDev(app);
+  // the tuning panel is for the team: always there on this computer, and on the live site only with ?dev in the address
+  if (DEV_BUILD && (['localhost', '127.0.0.1'].includes(location.hostname) || /[?&]dev\b/.test(location.search))) initDev(app);
   app.title();
   if (LOOK25) await readyScene().catch(console.warn);
   let last = performance.now();

@@ -210,9 +210,12 @@ export function lordEye() {
   if (cache.lordEye) return cache.lordEye;
   const W = 256, H = 160, c = canvas(W, H), g = c.getContext('2d');
   const cx = W / 2, cy = H / 2;
-  const halo = g.createRadialGradient(cx, cy, 10, cx, cy, 120);
+  // the halo is squashed to the picture's shape: a round one was cut off at the top and bottom and showed as a box in the sky
+  g.save(); g.translate(cx, cy); g.scale(1, H / W);
+  const halo = g.createRadialGradient(0, 0, 10, 0, 0, W / 2);
   halo.addColorStop(0, 'rgba(120,255,150,0.55)'); halo.addColorStop(1, 'rgba(120,255,150,0)');
-  g.fillStyle = halo; g.fillRect(0, 0, W, H);
+  g.fillStyle = halo; g.fillRect(-W / 2, -W / 2, W, W);
+  g.restore();
   g.strokeStyle = 'rgba(157,255,176,0.8)'; g.lineWidth = 3;
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, r0 = 58, r1 = i % 2 ? 72 : 80; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * 0.75); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.75); g.stroke(); }
   const lid = () => { g.beginPath(); g.moveTo(cx - 92, cy); g.quadraticCurveTo(cx, cy - 66, cx + 92, cy); g.quadraticCurveTo(cx, cy + 66, cx - 92, cy); g.closePath(); };

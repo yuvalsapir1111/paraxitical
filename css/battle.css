@@ -43,7 +43,10 @@
 .wave-text { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font-family: var(--f-head); font-size: 46px; letter-spacing: 0.3em; color: var(--bone); text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 6px #000; pointer-events: none; opacity: 0; white-space: nowrap; }
 .wave-text.show { animation: waveIn 2.2s forwards; }
 @keyframes waveIn { 0% { opacity: 0; letter-spacing: 0.6em; } 15% { opacity: 1; letter-spacing: 0.3em; } 75% { opacity: 1; } 100% { opacity: 0; } }
-.boss-bar { position: absolute; top: 104px; left: 50%; transform: translateX(-50%); width: 560px; text-align: center; pointer-events: none; }
+/* the boss's name sits under the years and the essence, and the lines below it make room while a boss is up */
+.boss-bar:not(.hidden) ~ .hint { top: 226px; }
+.boss-bar:not(.hidden) ~ .lord-say { top: 220px; }
+.boss-bar { position: absolute; top: 144px; left: 50%; transform: translateX(-50%); width: 560px; text-align: center; pointer-events: none; }
 .boss-bar .bn { font-family: var(--f-head); font-size: 20px; letter-spacing: 0.2em; color: #f0d8c8; text-shadow: 0 2px 6px #000; }
 .boss-bar .bt { font-style: italic; font-size: 13px; color: var(--bone2); margin-bottom: 4px; }
 .boss-bar .bar { height: 16px; }

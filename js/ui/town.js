@@ -168,6 +168,14 @@ export class UITown {
       const left = el.offsetLeft - w / 2; let dx = 0; // the label is centred on its anchor
       if (left < m) dx = m - left; else if (left + w > W - m) dx = W - m - (left + w);
       el.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      el._box = { el, x: left + dx, w, y: el.offsetTop - el.offsetHeight, h: el.offsetHeight }; // it hangs above its anchor
+    });
+    // two names over each other (the Weaponsmith and the Armourer stand side by side): the higher one moves up, clear of the lower
+    const boxes = [...document.querySelectorAll('.hlabel')].map(el => el._box).filter(b => b.w).sort((a, b) => b.y - a.y), gap = 4;
+    boxes.forEach((b, i) => {
+      const y0 = b.y;
+      for (const o of boxes.slice(0, i)) if (b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && b.y + b.h + gap > o.y) b.y = o.y - gap - b.h;
+      b.el.style.setProperty('--dy', (b.y - y0).toFixed(1) + 'px');
     });
   }
   openTab(t) {

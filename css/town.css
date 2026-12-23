@@ -115,10 +115,10 @@
 .hspot { position: absolute; cursor: pointer; opacity: 0; transition: opacity 0.25s, filter 0.25s; filter: brightness(1.55) saturate(1.2) drop-shadow(0 0 12px rgba(157, 255, 176, 0.9));
   -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 55%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 50%, #000 55%, transparent 75%); }
 .hspot:hover { opacity: 1; }
-.hlabel { position: absolute; transform: translate(calc(-50% + var(--dx, 0px)), -100%); text-align: center; pointer-events: none; opacity: 0.75; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
+.hlabel { position: absolute; transform: translate(calc(-50% + var(--dx, 0px)), calc(-100% + var(--dy, 0px))); text-align: center; pointer-events: none; opacity: 0.75; transition: opacity 0.2s, transform 0.2s; white-space: nowrap; }
 .hlabel .hn { font-size: 14px; padding: 4px 14px; }
 .hlabel .hv { font-style: italic; font-size: 14px; color: var(--glow); text-shadow: 0 1px 4px #000, 0 0 8px #000; opacity: 0; margin-top: 4px; transition: opacity 0.2s; }
-.hspot:hover + .hlabel, .hlabel:hover { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -110%); }
+.hspot:hover + .hlabel, .hlabel:hover { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), calc(-110% + var(--dy, 0px))); }
 .hspot:hover + .hlabel .hv, .hlabel:hover .hv { opacity: 1; }
 /* a place's name is a button too: clicking it opens the place, and hovering it lights the building like the building itself */
 .hamlet .hlabel { pointer-events: auto; cursor: pointer; }
