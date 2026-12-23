@@ -700,10 +700,12 @@ export class Game {
     }
   }
 
+  // what is remembered of a body once the worm is out of it (the goal page, the gallery at the end of the run)
+  bodyRecord(h, cause) { return { name: h.name, title: h.title, archetype: h.archetype, world: h.worldId, from: h.possessedYear, to: Math.floor(this.run.year), age: h.age, lifespan: h.lifespan, cause, kills: h.kills }; }
   endHost(cause) {
     const h = this.host;
     if (!h) return;
-    this.run.stats.hosts.push({ name: h.name, title: h.title, world: h.worldId, from: h.possessedYear, to: Math.floor(this.run.year), age: h.age, cause, kills: h.kills });
+    this.run.stats.hosts.push(this.bodyRecord(h, cause));
     const causeText = { battle: 'died in battle', age: 'died of old age', wither: 'withered away', plague: 'died of plague', heart: 'died when their heart burst', left: 'was abandoned' }[cause] || 'died';
     this.log(`${h.name} ${causeText} at ${h.age}.`);
     this.host = null;
@@ -877,7 +879,9 @@ export class Game {
     m.bestYear = Math.max(m.bestYear, Math.floor(r.year));
     m.lastUnlocks = unlocks;
     this.saveMeta();
-    const summary = { result, unlocks, decrees: dec, run: r };
+    // every body of the run, the one still worn included (kept apart from stats.hosts, which the Eye Swarm unlock counts)
+    const bodies = [...(s.hosts || []), ...(this.host ? [this.bodyRecord(this.host, result.win ? 'stands' : 'lord')] : [])];
+    const summary = { result, unlocks, decrees: dec, run: r, bodies };
     this.clearRun();
     return summary;
   }

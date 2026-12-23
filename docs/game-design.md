@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-16 (renamed PARAXITICAL; living title screen; spell effects for the 3D look)
+**Last meaningful update:** 2026-12-23 (the great ones' entrance; the gallery of bodies at the end of a run)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -373,6 +373,10 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
   small camera shake on boss steps, and a flattened shock ring with dust where their blows land.
 - **Bosses:** dark smoke spirals into them while they wind up a special (red for the Rival Parasite), and their death
   is a flash, three shock rings, a burst, dust and a cloud of blood.
+- **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music stops. Black bars close in,
+  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and the boss music starts (it no longer plays
+  from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
+  Space, Enter or Esc skips it. Nothing can be hurt meanwhile, and a held body is let go. The tutorial's great ones don't do this.
 - **Levels:** missions titled Burning, Siege, Fall of or Storming (and sieges) have embers rising and ash falling;
   every other level has low drifting mist.
 - **Lanterns** flicker unevenly, sputter now and then, sway, and the first four in a scene throw a real point light
@@ -842,6 +846,13 @@ Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
 - **Status:** partly built. In every practice yard, casting too early shows "WAIT: every gift must rest after it is
   used", followed by "NOW!" when it's ready. The Grasp yard asks for a second grab right away so the player hits it. Real fights
   still show only the clock icon.
+
+## The end of a run
+
+**Built (December 23, `js/ui/gallery.js`)** - The end screen shows every body the worm wore, one by one: portrait (greyed by age),
+name, how it ended and at what age, foes slain and years ridden. The body still worn at the end is the last one. **Bloodiest** and
+**Longest ridden** are marked. **Save picture** and **Copy picture** make one image of the run (the last 8 bodies, the Decree, the
+year and the game's address) to send to a friend. It is made in the browser and nothing is uploaded.
 
 ## Open questions and playtests
 - **The 3-minute tutorial (planned, not built)** - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).

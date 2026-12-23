@@ -171,14 +171,18 @@ export class UIResults {
     const win = result.win;
     const why = { decree: 'The Decree is fulfilled. The Lord is sated, for now. You are permitted to sleep in its gut.', starved: 'Your life essence ran dry. The Lord reels you back, and you will feel every year of eternity.', time: 'Two hundred and fifty years have passed. The Decree is unfulfilled. The Lord opens its mouth.', host: 'No body would have you. The Lord reels you home to burn.' }[result.cause];
     this.act('again', () => again());
+    const bodies = summary.bodies || [];
+    this.bindPicture(summary);
     this.root.innerHTML = `<div class="runend ${win ? 'win' : ''}">
-      <div class="lord-eye" style="width:300px;height:140px">${eyeSVG(1, win ? '#7fbf8a' : '#c43a3a')}</div>
+      <div class="lord-eye" style="width:200px;height:94px">${eyeSVG(1, win ? '#7fbf8a' : '#c43a3a')}</div>
       <h1>${win ? 'THE LORD IS PLEASED' : 'ETERNAL TORMENT'}</h1>
       <div class="rsub">${why}</div>
-      <div class="rsub" style="font-size:16px">Year ${Math.min(RULES.runYears, Math.floor(run.year))} · ${run.hostsUsed} ${run.hostsUsed === 1 ? "host" : "hosts"} · ${run.stats.kills} slain · satisfaction ${Math.round(run.satPeak)} at its peak</div>
-      ${unlocks.length ? `<div class="section-h" style="width:600px">New parasites</div><div class="unlock-list">${unlocks.map(u => `<div class="unlock frame">${parasiteSVG(u)}<div class="un">${PARASITES[u].name}</div><div class="ud">${PARASITES[u].style}</div></div>`).join('')}</div>` : '<div class="rsub" style="font-size:15px">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
-      ${decrees.length ? `<div class="rsub" style="color:var(--gold)">A new Decree is unsealed: ${decrees.map(d => DECREES.find(x => x.id === d).name).join(', ')}</div>` : ''}
-      <button class="btn big green" data-act="again">Return to the dark</button>
+      ${this.galleryHTML(bodies)}
+      <div class="rsub rstat">Year ${Math.min(RULES.runYears, Math.floor(run.year))} · ${run.stats.kills} slain · favour ${Math.round(run.satPeak)} at its peak</div>
+      ${unlocks.length ? `<div class="rsub rnews">New parasite: ${unlocks.map(u => esc(PARASITES[u].name)).join(', ')}</div>` : '<div class="rsub rtry">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
+      ${decrees.length ? `<div class="rsub rnews">A new Decree is unsealed: ${decrees.map(d => DECREES.find(x => x.id === d).name).join(', ')}</div>` : ''}
+      <div class="rbtns"><button class="btn big green" data-act="again">Return to the dark</button>${bodies.length ? this.pictureButtons() : ''}</div>
     </div>`;
+    this.playGallery();
   }
 }
