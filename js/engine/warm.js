@@ -55,7 +55,7 @@ export async function warmShaders() {
     // one at a time, each finished before the next: a click never waits behind a queue of them
     for (const o of [...lit, ...bodies, ...drawn, ...flat].map(thing).concat(swarms, R.fx)) {
       await idle();
-      while (window.HB?.state === 'battle') await new Promise(r => setTimeout(r, 1000)); // never during a fight
+      while (['battle', 'crawl', 'aging'].includes(window.HB?.state)) await new Promise(r => setTimeout(r, 1000)); // never during a fight
       await build(o, s);
     }
   }
