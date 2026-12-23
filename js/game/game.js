@@ -56,6 +56,12 @@ export class Game {
     if (!this.run) { localStorage.removeItem(RUN_KEY); return; }
     localStorage.setItem(RUN_KEY, JSON.stringify({ run: this.run, host: this.host, worldId: this.world?.id }));
   }
+  // forget this player (Reset Memory on the title): the run, everything unlocked and learned. The page is loaded again
+  // right after, so nothing may be written back on the way out. Graphics settings belong to the computer and stay
+  forget() {
+    this.saveRun = this.saveMeta = () => {};
+    for (const k of [RUN_KEY, META_KEY, 'hostbound_log']) localStorage.removeItem(k);
+  }
   hasSavedRun() { return !!localStorage.getItem(RUN_KEY); }
   loadRun() {
     try {
@@ -79,14 +85,6 @@ export class Game {
     const m = this.meta;
     m.seenTips = {}; m.trained = {}; m.tipCasts = {}; m.gestures = {}; m.skipLessons = false;
     this.saveMeta();
-  }
-  // Does a new game begin with the opening? On a profile's first run; and once more for a player who only knows an older
-  // tutorial, or an older cut of the opening (raise OPENING_V after a big change to it). Not for a player who has already
-  // unlocked a second worm: they know the game, and the title has a button for it
-  static OPENING_V = 2;
-  openingDue() {
-    const m = this.meta;
-    return !m.tutorialDone && !m.skipLessons || m.openingSeen !== Game.OPENING_V && m.parasites.length <= 1;
   }
   // tutorial: the run begins with the opening (js/tutorial/opening.js), already inside a body, with a little essence for its
   // first weapon. The worm itself is as weak as in any other run: it can grab, and nothing else
@@ -754,7 +752,7 @@ export class Game {
   endTutorial(skipped = false) {
     const r = this.run; if (!r) return;
     r.tutorial = false; r.tutSkipped = skipped;
-    this.meta.tutorialDone = true; this.meta.openingSeen = Game.OPENING_V; if (skipped) this.meta.skipLessons = true;
+    this.meta.tutorialDone = true; if (skipped) this.meta.skipLessons = true;
     this.saveMeta(); this.saveRun();
   }
   // newly opened things are pointed at until the player has used them once

@@ -1,17 +1,10 @@
-// PARAXITICAL — the team's QA panel: give yourself anything, jump anywhere, reset everything; and the tuning sliders.
-// Opens with the DEV tab on the right edge, the key left of 1 (`), or F2. On this computer always, on the live site only
-// with ?dev in the address (js/main.js). Shift + a number runs the common ones without opening it (HOTKEYS below).
+// PARAXITICAL — the team's Dev Tool: give yourself anything, jump anywhere, reset the game; and the tuning sliders.
+// It opens only with the DEV TOOL button in the top right corner: no keys, so nothing is set off by accident in a fight.
+// On this computer the button is always there, on the live site only with ?dev in the address (js/main.js).
 import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, STAT_KEYS, SKILL_TREE, RULES } from '../game/data.js';
 import { startRescue } from '../tutorial/rescue.js';
 
 const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
-// by the key's place on the board, so they work in a Hebrew layout too. [key, action, argument, what it says]
-const HOTKEYS = [
-  ['Digit1', 'add', 'le:1000', '+1000 essence'], ['Digit2', 'add', 'xp:500', '+500 XP'], ['Digit3', 'favour', '', 'favour → boss'],
-  ['Digit4', 'spells', '1', 'all gifts'], ['Digit5', 'nocd', '', 'no recharge'], ['Digit6', 'god', '', 'body can\'t be hurt'],
-  ['Digit7', 'win', '', 'win the fight'], ['Digit8', 'heal', '', 'heal'], ['Digit9', 'bossFight', '', 'next boss fight'],
-  ['Delete', 'resetAll', '', 'reset everything (twice)'],
-];
 // what a run looks like after each of the opening's fights, for jumping into the middle of it
 const OPENING_AT = { 1: { xp: 69, le: 187, sat: 6, opPaid: 37 }, 2: { xp: 84, le: 245, sat: 13, opPaid: 95 }, 3: { xp: 121, le: 283, sat: 20, opPaid: 133 } };
 const OPENING_STEPS = [['crawl', 'Crawl'], ['story', 'Story'], ['town1', 'Town 1'], ['fight2', 'Fight 2'], ['town2', 'Town 2'], ['fight3', 'Fight 3'], ['saviour', 'Saviour'], ['choice', 'New body'], ['town3', 'Town 3']];
@@ -96,28 +89,27 @@ export function initDev(app) {
 
   // ---------- the panel ----------
   const btn = (act, label, arg = '', cls = '') => `<button data-dev="${act}" data-arg="${arg}" class="${cls}">${label}</button>`;
-  const key = (act, arg = '') => { const h = HOTKEYS.find(h => h[1] === act && (h[2] === String(arg) || !h[2])); return h ? ` <kbd>⇧${h[0].replace('Digit', '').replace('Delete', 'Del')}</kbd>` : ''; };
   function draw() {
     const rows = Object.entries(VALUES).map(([k, V]) => `<div class="d-val"><label>${V.label}</label><input type="number" data-val="${k}"><small data-of="${k}"></small>
-      <span>${V.add.map(n => btn('add', '+' + n + key('add', `${k}:${n}`), `${k}:${n}`)).join('')}${k === 'sat' ? btn('favour', '→ boss' + key('favour'), '', 'hot') : btn('zero', '0', k)}</span></div>`).join('');
+      <span>${V.add.map(n => btn('add', '+' + n, `${k}:${n}`)).join('')}${k === 'sat' ? btn('favour', '→ boss', '', 'hot') : btn('zero', '0', k)}</span></div>`).join('');
     const gifts = SPELL_ORDER.map(s => { const t = G.run?.spells[s] || 0; return btn('gift', `${SPELLS[s].name}<i>${'●'.repeat(t)}${'○'.repeat(3 - t)}</i>`, s, t ? 'on' : ''); }).join('');
     const steps = G.run ? G.decree.steps : [];
     const sliders = TUNE_SPEC.map(([k, label, min, max, st, unit]) => `<div class="dr"><label>${label}</label>
       <input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${TUNE[k]}"><span class="dv" id="dv-${k}">${fmt(TUNE[k], unit)}</span></div>`).join('');
     const presets = Object.keys(saved).filter(k => k !== '__live').map(k => btn('load', `Load “${k}”`, k)).join('');
-    el.innerHTML = `<h3>QA TOOLS ${btn('close', '✕')}</h3><div class="d-state"></div><div class="dnote">⇧ = Shift + number, works with this closed. Open and close: F2 or the key left of 1.</div>
+    el.innerHTML = `<h3>DEV TOOL ${btn('close', '✕')}</h3><div class="d-state"></div>
+      <div class="d-top">${btn('add', '+1000 Essence', 'le:1000')}${btn('add', '+500 XP', 'xp:500')}${btn('favour', 'Favour → boss')}${btn('resetAll', 'RESET GAME', '', 'red')}</div>
       <h4>Values <small>type a number, Enter</small></h4>${rows}
       <h4>Gifts <small>click: level 1 → 2 → 3 → none</small></h4><div class="d-gifts">${gifts}</div>
-      <div class="db">${btn('spells', 'All' + key('spells', 1), 1)}${btn('spells', 'All, level 3', 3)}${btn('spells', 'Only Grasp', 0)}${btn('nocd', 'No recharge' + key('nocd'), '', G.devNoCd ? 'on' : '')}${btn('keys', 'Cast by keys', '', G.devAllSpells ? 'on' : '')}</div>
-      <h4>Body</h4><div class="db">${btn('god', 'Can\'t be hurt' + key('god'), '', G.devGod ? 'on' : '')}${btn('heal', 'Heal' + key('heal'))}${btn('reveal', 'Reveal all')}${btn('newBody', 'Leave it, pick another')}</div>
+      <div class="db">${btn('spells', 'All', 1)}${btn('spells', 'All, level 3', 3)}${btn('spells', 'Only Grasp', 0)}${btn('nocd', 'No recharge', '', G.devNoCd ? 'on' : '')}${btn('keys', 'Cast by keys', '', G.devAllSpells ? 'on' : '')}</div>
+      <h4>Body</h4><div class="db">${btn('god', 'Can\'t be hurt', '', G.devGod ? 'on' : '')}${btn('heal', 'Heal')}${btn('reveal', 'Reveal all')}${btn('newBody', 'Leave it, pick another')}</div>
       <h4>Fight</h4><div class="db">${[0, 0.5, 1, 2, 4].map(s => btn('speed', s ? '×' + s : '❚❚', s, speed === s ? 'on' : '')).join('')}</div>
-      <div class="db">${btn('kill', 'Kill all')}${btn('win', 'Win' + key('win'))}${btn('lose', 'Lose')}</div>
+      <div class="db">${btn('kill', 'Kill all')}${btn('win', 'Win')}${btn('lose', 'Lose')}</div>
       <div class="db"><select id="d-foe">${Object.keys(ENEMIES).map(k => `<option value="${k}">${ENEMIES[k].name}</option>`).join('')}</select>${btn('spawn', 'Add foe')}</div>
       <div class="db"><select id="d-boss">${Object.keys(BOSSES).map(k => `<option value="${k}">${BOSSES[k].name}</option>`).join('')}</select>${btn('boss', 'Add boss')}</div>
-      <h4>Go to</h4><div class="db">${btn('quick', 'New run, in town', '', 'hot')}${steps.map((s, i) => btn('bossFight', `Boss ${i + 1}: ${s.name}${i === Math.min(G.run.decreeStep, steps.length - 1) ? key('bossFight') : ''}`, i)).join('')}${btn('years', '10 years pass')}</div>
+      <h4>Go to</h4><div class="db">${btn('quick', 'New run, in town', '', 'hot')}${steps.map((s, i) => btn('bossFight', `Boss ${i + 1}: ${s.name}`, i)).join('')}${btn('years', '10 years pass')}</div>
       <h4>The opening</h4><div class="db">${OPENING_STEPS.map(([k, l]) => btn('opening', l, k)).join('')}</div>
-      <h4>Saves</h4><div class="db">${btn('slotSave', 'Keep this moment')}${btn('slotLoad', 'Go back to it', '', localStorage.getItem(SLOT_KEY) ? '' : 'off')}${btn('meta', 'Unlock all worms')}</div>
-      <div class="db">${btn('resetRun', 'End this run')}${btn('resetAll', 'RESET EVERYTHING' + key('resetAll'), '', 'red')}</div>
+      <h4>Saves</h4><div class="db">${btn('slotSave', 'Keep this moment')}${btn('slotLoad', 'Go back to it', '', localStorage.getItem(SLOT_KEY) ? '' : 'off')}${btn('resetRun', 'End this run')}${btn('meta', 'Unlock all worms')}</div>
       <details ${tuningOpen ? 'open' : ''}><summary>Tuning sliders</summary>${sliders}
         <div class="db">${btn('reset', 'Reset sliders')}${btn('save', 'Save preset…')}${presets}${btn('export', 'Export')}${btn('import', 'Import')}</div>
         <textarea id="dev-json" placeholder="preset JSON"></textarea>
@@ -135,10 +127,10 @@ export function initDev(app) {
     });
     values(); marks();
   }
-  // what is switched on is written on the tab, so nobody tests with it on and forgets
+  // what is switched on is written on the button, so nobody tests with it on and forgets
   const tab = document.createElement('button'); tab.id = 'dev-tab'; tab.type = 'button'; document.body.appendChild(tab);
-  const marks = () => { const on = [G.devGod && 'GOD', G.devNoCd && 'NO CD', speed !== 1 && (speed ? '×' + speed : 'PAUSED')].filter(Boolean); tab.textContent = on.length ? 'DEV · ' + on.join(' · ') : 'DEV'; tab.classList.toggle('on', on.length > 0); };
-  const open = (on = el.classList.contains('hidden')) => { if (on) draw(); el.classList.toggle('hidden', !on); };
+  const marks = () => { const on = [G.devGod && 'GOD', G.devNoCd && 'NO CD', speed !== 1 && (speed ? '×' + speed : 'PAUSED')].filter(Boolean); tab.textContent = ['DEV TOOL', ...on].join(' · '); tab.classList.toggle('on', on.length > 0); };
+  const open = (on = el.classList.contains('hidden')) => { if (on) draw(); el.classList.toggle('hidden', !on); tab.classList.toggle('hidden', on); };
   tab.addEventListener('click', () => { open(); tab.blur(); });
   setInterval(() => { if (!el.classList.contains('hidden')) values(); }, 400);
 
@@ -178,8 +170,8 @@ export function initDev(app) {
     resetRun: () => { leave(); G.clearRun(); app.title(); },
     // as if the game was never played here: progress, tips, settings and sliders. Kept: slider presets and "this moment"
     resetAll: () => {
-      if (performance.now() > sureUntil) { sureUntil = performance.now() + 3000; toast('Press again to reset EVERYTHING'); const b = el.querySelector('[data-dev=resetAll]'); if (b) b.textContent = 'SURE? PRESS AGAIN'; setTimeout(() => { if (!el.classList.contains('hidden')) draw(); }, 3050); return true; }
-      G.saveRun = G.saveMeta = () => {}; // nothing is written back on the way out
+      if (performance.now() > sureUntil) { sureUntil = performance.now() + 3000; toast('Press again to reset the whole game'); const b = el.querySelector('[data-dev=resetAll]'); if (b) b.textContent = 'SURE? AGAIN'; setTimeout(() => { if (!el.classList.contains('hidden')) draw(); }, 3050); return true; }
+      G.forget();
       for (const k of Object.keys(localStorage)) if (k.startsWith('hostbound_') && k !== SLOT_KEY && k !== PRESET_KEY) localStorage.removeItem(k);
       delete saved.__live; localStorage.setItem(PRESET_KEY, JSON.stringify(saved));
       location.reload(); return true;
@@ -193,11 +185,5 @@ export function initDev(app) {
   // an action that returns true has already drawn the panel the way it wants it
   const run = (act, arg) => { let keep; try { keep = actions[act]?.(arg); } catch (e) { console.error('dev', act, e); toast('That did not work here: see the console'); } if (keep !== true && !el.classList.contains('hidden')) { const y = el.scrollTop, foe = el.querySelector('#d-foe')?.value, boss = el.querySelector('#d-boss')?.value; draw(); el.scrollTop = y; if (foe) el.querySelector('#d-foe').value = foe; if (boss) el.querySelector('#d-boss').value = boss; } marks(); };
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-dev]'); if (b) { run(b.dataset.dev, b.dataset.arg); b.blur?.(); } });
-  window.addEventListener('keydown', (e) => {
-    if (e.target.closest?.('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Backquote' || e.code === 'F2') { e.preventDefault(); open(); return; }
-    const h = e.shiftKey && !e.repeat && HOTKEYS.find(h => h[0] === e.code);
-    if (h) { e.preventDefault(); e.stopImmediatePropagation(); run(h[1], h[2]); }
-  }, true);
   marks();
 }

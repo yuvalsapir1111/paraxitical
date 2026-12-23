@@ -1,14 +1,17 @@
-/* PARAXITICAL — the QA panel (js/dev/dev.js). */
-#dev-tab { position: fixed; right: 0; top: 50%; z-index: 9001; transform: rotate(-90deg) translateY(-100%); transform-origin: top right; padding: 3px 10px; font: 11px ui-monospace, Consolas, monospace; letter-spacing: 0.12em; color: #9fc; background: rgba(8, 14, 10, 0.75); border: 1px solid #3a6a4a; border-bottom: 0; opacity: 0.45; cursor: pointer; }
-#dev-tab:hover, #dev-tab.on { opacity: 1; }
-#dev-tab.on { color: #ffd27a; border-color: #a5772a; }
-#dev { position: fixed; top: 10px; right: 30px; width: 400px; scrollbar-width: thin; scrollbar-color: #3a6a4a #0a0d0b; max-height: calc(100vh - 20px); overflow: hidden auto; z-index: 9000; background: rgba(8, 10, 9, 0.96); border: 1px solid var(--green); padding: 10px 14px 14px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #cfe; box-shadow: 0 0 30px rgba(0, 0, 0, 0.8); }
+/* PARAXITICAL — the Dev Tool (js/dev/dev.js). */
+#dev-tab { position: fixed; right: 14px; top: 58px; z-index: 9001; padding: 6px 12px; font: 700 12px ui-monospace, Consolas, monospace; letter-spacing: 0.1em; color: #ffd27a; background: rgba(8, 14, 10, 0.92); border: 1px solid #a5772a; cursor: pointer; }
+#dev-tab:hover { background: #3a2a10; color: #fff; }
+#dev-tab.on { background: #6a4510; color: #fff; }
+#dev-tab.hidden { display: none; }
+#dev { position: fixed; top: 10px; right: 10px; width: 400px; scrollbar-width: thin; scrollbar-color: #3a6a4a #0a0d0b; max-height: calc(100vh - 20px); overflow: hidden auto; z-index: 9000; background: rgba(8, 10, 9, 0.96); border: 1px solid var(--green); padding: 10px 14px 14px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #cfe; box-shadow: 0 0 30px rgba(0, 0, 0, 0.8); }
 #dev, #dev * , #dev-tab { cursor: default; }
 #dev button, #dev summary, #dev select, #dev-tab { cursor: pointer; }
 #dev h3 { margin: 0; display: flex; justify-content: space-between; align-items: center; font-family: var(--f-head); letter-spacing: 0.2em; color: var(--glow); font-size: 14px; }
 #dev h4 { margin: 12px 0 5px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #ffd27a; border-bottom: 1px solid #24382c; padding-bottom: 3px; }
 #dev h4 small { text-transform: none; letter-spacing: 0; color: #799; }
 #dev .d-state { color: #799; margin-top: 2px; }
+#dev .d-top { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+#dev .d-top button { padding: 9px 6px; font-size: 13px; font-weight: 700; }
 #dev .d-val { display: grid; grid-template-columns: 74px 62px 38px 1fr; gap: 6px; align-items: center; margin: 3px 0; }
 #dev .d-val span { display: flex; gap: 4px; }
 #dev .d-val small { color: #799; }
@@ -27,7 +30,6 @@
 #dev button.hot { border-color: #a5772a; color: #ffd27a; }
 #dev button.red { border-color: #a33; color: #ff9d8d; background: #2a1010; }
 #dev button.off { opacity: 0.4; }
-#dev kbd { font: inherit; font-size: 10px; color: #799; }
 #dev details { margin-top: 12px; }
 #dev summary { color: #ffd27a; }
 #dev textarea { width: 100%; height: 70px; background: #000; color: #9f9; border: 1px solid #355; font-size: 11px; margin-top: 6px; }

@@ -100,7 +100,15 @@ export class UI {
     this.act('new', () => this.runSetup());
     this.act('how', () => this.howToPlay());
     this.act('settings', () => this.settings());
-    this.replayAct();
+    // asks once more before it erases
+    this.act('forget', (_, el) => {
+      if (!el.dataset.sure) {
+        el.dataset.sure = 1; el.textContent = 'Sure? Press again'; el.classList.add('sure');
+        setTimeout(() => { if (el.isConnected) { delete el.dataset.sure; el.textContent = 'Reset Memory'; el.classList.remove('sure'); } }, 3500);
+        return;
+      }
+      g.forget(); location.reload();
+    });
     this.root.innerHTML = `
       <div class="title-screen ts2">
         <div class="ts-col">
@@ -109,10 +117,10 @@ export class UI {
           <div class="orn" style="width:100%"><span class="diamond"></span></div>
           <div class="title-menu">
             ${cont ? `<button class="btn big green" data-act="continue">▶ Continue</button>` : ''}
-            <button class="btn big ${cont ? '' : 'green nudge'}" data-act="new">${cont ? 'New game' : '▶ Play'}</button>
-            ${g.openingDue() ? '' : '<button class="btn" data-act="replayOpening">◉ The Story</button>'}
+            <button class="btn big ${cont ? '' : 'green nudge'}" data-act="new">${cont ? '' : '▶ '}New Game</button>
             <button class="btn" data-act="how">How to Play</button>
             <button class="btn" data-act="settings">Settings</button>
+            <button class="btn forget" data-act="forget">Reset Memory</button>
           </div>
           <div class="title-foot">Runs ${g.meta.runs} · Decrees ${g.meta.wins} · Parasites ${g.meta.parasites.length} / ${PARASITE_ORDER.length}</div>
         </div>
@@ -142,16 +150,13 @@ export class UI {
     document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync); window.addEventListener('resize', sync);
     document.body.appendChild(b); sync();
   }
-  // the opening, for anyone who wants to see it (again): it is a new run, so a saved one is asked about first
-  replayAct() {
+  settings() {
+    this.act('closeOver', () => this.over.innerHTML = '');
+    // the first run's opening, for anyone who wants to see it (again): it is a new run, so a saved one is asked about first
     this.act('replayOpening', (_, el) => {
       if (this.game.hasSavedRun() && !el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Your saved run ends. Sure?'; return; }
       this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true);
     });
-  }
-  settings() {
-    this.act('closeOver', () => this.over.innerHTML = '');
-    this.replayAct();
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame" style="width:520px">
       <button class="btn close" data-act="closeOver">✕</button>
       <h2>Settings</h2><div class="sub">Sound, screen and gore</div>

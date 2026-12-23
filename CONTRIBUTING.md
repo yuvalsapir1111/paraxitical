@@ -123,9 +123,9 @@ js/
                       saviour in the opening's third fight), teach.js (lessons in a fight), practice.js (the practice yard)
   art/                loaders for painted art (portraits, backgrounds; the 2D bodies of the classic look)
   sculpt/             the 3D models: sculpting, baking, the look (also used by tools/art3d)
-  dev/                the QA panel: the DEV tab, F2 or the key left of 1 (on this computer always, on the live site only
-                      with ?dev). Give essence, XP, favour and gifts, jump to a boss or a step of the opening, reset
-                      everything. Tuning sliders at its end
+  dev/                the Dev Tool: the DEV TOOL button in the top right corner (on this computer always, on the live
+                      site only with ?dev). Give essence, XP, favour and gifts, jump to a boss or a step of the
+                      opening, reset the game. Tuning sliders at its end
 css/                  one stylesheet per feature, loaded in this order: base, title, chart, town, tower, battle,
                       tutorial, results, dev, shared (base first; shared last, because its rules must win)
 assets/               art, models, sounds; ui/ has the game's logo
