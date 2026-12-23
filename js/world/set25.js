@@ -42,6 +42,7 @@ function setMat(air) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying float vPat; varying vec3 vObj; varying vec3 vObjN; uniform vec3 uAir; uniform float uAirK; uniform float uTown;\n${SURFACE_GLSL}`)
       .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+      .replace(/#include <lights_fragment_(begin|maps|end)>/g, '') // the light is in the paint already
       .replace('#include <opaque_fragment>', `
   // 64-127: grass with 0..1 water on it, 128-255: stone with water (tools/blender/sets.py wetter), so puddles have a smooth edge
   int k = vPat > 127.5 ? 7 : vPat > 63.5 ? 12 : vPat > 14.5 ? 7 : int(vPat + 0.5); float wet = vPat > 127.5 ? (vPat - 128.0) / 127.0 : vPat > 63.5 ? (vPat - 64.0) / 63.0 : 0.0;
