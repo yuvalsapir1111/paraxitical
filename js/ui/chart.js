@@ -22,7 +22,7 @@ export class UIChart {
     // a world is its picture, its name and what its people are like: icons, not sentences
     const cards = offers.map((o, i) => {
       const w = WORLDS.find(x => x.id === o.id);
-      return `<div class="world-card frame ${i === 0 && this.game.run?.tutorial ? 'nudge' : ''}" data-act="world" data-arg="${i}" title="${esc(w.lore)}">
+      return `<div class="world-card frame" data-act="world" data-arg="${i}" title="${esc(w.lore)}">
         <div class="planet">${planetSVG(w)}</div>
         <div class="world-name">${w.name}</div><div class="world-epithet">${w.epithet}</div>
         <div class="gtiles wt">${o.whispers.map(wh => whisperTile(wh.attr, wh.text + (lies ? ' (whispers can lie)' : ''))).join('')}${tile(beard((w.life[0] + w.life[1]) / 2), lifeLevel((w.life[0] + w.life[1]) / 2), { key: "life", tip: `They live ${w.life[0]} to ${w.life[1]} years`, num: `${w.life[0]}–${w.life[1]}`, cls: 'k-life' })}</div>
@@ -94,10 +94,7 @@ export class UIChart {
           ...h.revealedTraits.map(t => `<span class="chip ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>`),
           ...(h.knowsAffinity ? [`<span class="chip good" title="Best mission">▲ ${MISSION_TYPES[h.affinity.best].label}</span>`, `<span class="chip bad" title="Worst mission">▼ ${MISSION_TYPES[h.affinity.worst].label}</span>`] : []),
         ].join('');
-        // the tutorial's pick: the strong body glows and is marked, the other two are dimmed (still clickable)
-        const guide = cands.some(c => c.guided) ? (h.guided ? 'guided' : 'dimmed') : '';
-        return `<div class="vcard ${sel === i ? 'sel' : ''} ${guide}" data-act="selc" data-arg="${i}">
-          ${h.guided ? '<div class="v-pick plaque">Take this one</div>' : ''}
+        return `<div class="vcard ${sel === i ? 'sel' : ''}" data-act="selc" data-arg="${i}">
           <div class="vportrait"><div class="halo"></div><div class="spires">${spiresSVG()}</div><img src="${img}" alt=""><div class="vclass" title="${C.name}: ${C.desc}">${GLYPH[C.icon]}<span>${C.name}</span></div></div>
           <div class="vinfo parchment">
             <div class="vhead"><div class="vt" title="${esc(h.title)}">${esc(h.name)}</div><div class="vcost" title="Essence to possess this body">${GLYPH.essence}${h.cost}</div></div>
@@ -130,7 +127,7 @@ export class UIChart {
         </div>
         <div class="cards">${cardsHtml}</div>
         <div class="advisors-strip frame" ${g.isOpen("advisors") ? "" : "style=\"display:none\""}><div class="adv-label plaque">Advisors</div>${advStrip}</div>
-        <div class="keyhints"><span><button class="btn" data-act="backChart">← World</button></span><span><button class="btn green big ${g.run.tutorial ? "nudge" : ""}" data-act="possess"><span class="gl">${goLabel()}</span> <span class="pn" style="display:none">${esc(cands[sel].title)}</span></button></span></div>
+        <div class="keyhints"><span><button class="btn" data-act="backChart">← World</button></span><span><button class="btn green big" data-act="possess"><span class="gl">${goLabel()}</span> <span class="pn" style="display:none">${esc(cands[sel].title)}</span></button></span></div>
       </div>`;
     };
     this.refreshPlaques = () => { const p = this.root.querySelector('#v-plaques'); if (p) p.innerHTML = this.plaques(); };

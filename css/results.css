@@ -94,8 +94,6 @@
 
 /* payout: a reward shown for the first time says where it is used */
 .rcell.new { box-shadow: 0 0 0 2px var(--glow), 0 0 18px rgba(157, 255, 176, 0.35); border-radius: 8px; }
-.rnew { margin-top: 6px; font-size: 0.72em; color: var(--glow); letter-spacing: 0.04em; max-width: 170px; line-height: 1.25; }
-.payout .rnew { color: #2c5a33; font-weight: 600; }
 .payout .rcell.new { box-shadow: 0 0 0 2px #3e7a48, 0 0 14px rgba(62, 122, 72, 0.45); }
 .payout .rgrid { display: flex; justify-content: center; gap: 12px; }
 .payout .rgrid .rcell { flex: 0 0 146px; }
@@ -145,3 +143,6 @@
 .gb-f { margin-top: 3px; font-style: italic; font-size: 16px; line-height: 1.15; color: #e0a898; } .gbody.f-stands .gb-f { color: var(--glow); }
 .gb-k { margin-top: 2px; font-size: 14px; color: var(--bone2); }
 .gallery.small .gb-k { display: none; } .gallery.small .gb-n, .gallery.small .gb-f { font-size: 13px; } .gallery.small .gb-best { font-size: 9px; }
+/* who the favour is filling toward, waiting at the end of the bar */
+.po-fav .pf-row { display: flex; align-items: center; gap: 12px; } .po-fav .pf-row .pf-bar { flex: 1; } .po-fav .pf-boss { width: 62px; height: 62px; object-fit: contain; object-position: 50% 0; margin: -14px 0 -8px; filter: drop-shadow(0 0 6px rgba(140, 30, 20, 0.7)); }
+.po-fav:has(.pf-boss) .pf-h { padding-right: 76px; } /* the number stays clear of the portrait */

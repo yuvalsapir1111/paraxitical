@@ -1,6 +1,7 @@
 // PARAXITICAL — UI, the town screen: places to click, labels over the 3D buildings, coaching nudges, opening a panel.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, SKILL_TREE } from '../game/data.js';
+import { OPENING_FIGHTS } from '../tutorial/opening.js';
 import { portrait } from './portraits.js';
 import { SCENE, townRects, townHover, townFlash } from '../world/scenes.js';
 import { SFX } from '../engine/audio.js';
@@ -46,30 +47,32 @@ export class UITown {
     const towerSpot = `<div class="tower-spot ${tOpen ? 'open' : 'shut'}" data-act="towerSpot" data-tip="${tOpen ? 'Climb for big prizes' : `Opens in ${tWait} years`}" style="left:${TW.rect[0]}%;top:${TW.rect[1]}%;width:${TW.rect[2]}%;height:${TW.rect[3]}%">${TW.drawn === false ? '' : towerArt(tOpen)}${tOpen ? '' : `<div class="tw-wait">${GLYPH.lock}<b>${tWait}</b>${GLYPH.hourglass}</div>`}</div>
       <div class="hlabel tower-label" data-act="towerSpot" style="left:${TW.label[0]}%;top:${TW.label[1]}%"><div class="hn plaque">${g.run.tutorial ? 'Tower' : 'The Tower'}</div></div>`;
     requestAnimationFrame(() => this.fitLabels()); document.fonts?.ready.then(() => this.fitLabels()); setTimeout(() => this.fitLabels(), 1300); // again once the title font has loaded and the painting has settled
-    this.act('towerSpot', () => { if (g.towerWait() > 0) { SFX.fizzle?.(); const el = this.root.querySelector('.tower-spot'); el?.classList.remove('shake'); void el?.offsetWidth; el?.classList.add('shake'); return; } this.panelTower(); });
+    this.act('towerSpot', () => { if (!open('tower')) return; if (g.towerWait() > 0) { SFX.fizzle?.(); const el = this.root.querySelector('.tower-spot'); el?.classList.remove('shake'); void el?.offsetWidth; el?.classList.add('shake'); return; }
+      const seen = g.meta.seenTips; if (!seen.town_tower) { seen.town_tower = true; g.saveMeta(); return this.teachCards(['tower'], () => this.panelTower()); } // how it works, the first time it is opened
+      this.panelTower(); });
     const navBtn = (id, label) => open(id) ? `<button class="${coach(id) ? 'coach' : ''}" data-act="tab" data-arg="${id}">${label}</button>` : '';
     const img = portrait(h, w, g.run.parasite);
     this.root.innerHTML = `<div class="hamlet-wrap ${T3 ? 'h3d-wrap' : ''}"><div class="hamlet ${T3 ? 'h3d' : ''} ${SPOTS_DEBUG ? 'spots-debug' : ''}" style="${T3 ? '' : `background-image:url('${art}');aspect-ratio:${LAY.width || 1672} / ${LAY.height || 941}`}">
         <div class="h-eye"></div><div class="h-fog"></div><div class="h-fog b"></div>
-        ${T3 ? towerSpot : ''}
+        ${T3 && open('tower') ? towerSpot : ''}
         ${spots}
         ${T3 ? '' : Object.entries(LAY.signs || {}).filter(([id]) => open(id)).map(([id, [x, y]]) => `<div class="shop-sign" style="left:${x}%;top:${y}%"><svg viewBox="0 0 54 54">${SHOP_SIGN[id] || ''}</svg></div>`).join('')}
-        ${T3 ? '' : towerSpot}
+        ${T3 || !open('tower') ? '' : towerSpot}
       </div></div>
       <div class="screen pass">
       <div class="topbar"><div class="brand">PARAXITICAL</div><div class="stat-plaques" id="town-plaques"></div></div>
       <div class="place-name">${w.name.toUpperCase()} — ${w.epithet.toUpperCase()}</div>
       ${open("host") ? "" : "<!--"}<div class="host-card frame ${coach("host") ? "coach" : ""}" data-act="tab" data-arg="host" style="pointer-events:auto"><div class="hc-img"><img src="${img}" alt="" style="filter:${this.ageFilter(h)}"></div><div><div class="hc-n">${esc(h.name)} <span class="hc-cls" title="${CLASSES[h.archetype].name}: ${CLASSES[h.archetype].desc}">${GLYPH[CLASSES[h.archetype].icon]}</span></div><div id="hc-age">${this.ageBar(h)}</div></div></div>${open("host") ? "" : "-->"}
-      <div class="town-nav" style="pointer-events:auto">
+      <div class="town-nav" style="pointer-events:auto${g.run.tutorial ? ';display:none' : ''}">
         ${navBtn("host", "☩ Host")}
         ${navBtn("missions", "✠ Missions")}
         ${Object.keys(SELLERS).map(k => navBtn(k, `${SELLERS[k].icon} ${SELLERS[k].short}`)).join('')}
         ${navBtn("advisors", "☉ Advisors")}
         ${navBtn("worm", "〰 Cathedral")}
-        ${tOpen ? `<button data-act="towerSpot">▲ Tower</button>` : ""}
+        ${tOpen && open('tower') ? `<button data-act="towerSpot">▲ Tower</button>` : ""}
         ${navBtn("ledger", "✠ Goal")}
       </div>
-      ${open("leave") ? `<button class="leave-btn ${coach("leave") ? "coach" : ""}" style="pointer-events:auto" data-act="leave">Leave this body</button>` : ""}
+      <button class="leave-btn fight-btn" style="pointer-events:auto" data-act="tab" data-arg="missions">Fight</button>
     </div>`;
     this.refreshTown();
     if (T3) { // hovering a place lights its building
@@ -88,21 +91,18 @@ export class UITown {
       H.addEventListener('mousemove', (e) => { const r = H.getBoundingClientRect(); out.textContent = `x ${((e.clientX - r.left) / r.width * 100).toFixed(1)}%  y ${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`; });
     }
   }
-  // First run: one big arrow over the place to go next, with a line saying why. Moved (not rebuilt) when a panel closes.
-  // (since December 19 the tutorial is over before the first town, so this only shows on that first visit)
+  // The opening: one bouncing arrow over the place that has just opened, then over the way to the next fight. No words: the
+  // place is lit, named and pointed at. Moved (not rebuilt) when a panel closes.
   nudge(SPOTS) {
     const g = this.game, H = this.root.querySelector('.hamlet');
     if (!H) return;
-    H.querySelectorAll('.nudge-arrow, .nudge-tip').forEach(e => e.remove());
-    if (!g.run.tutorial && !(g.run.missionsDone <= g.constructor.TUT_END && !g.run.tutSkipped && !g.meta.skipLessons)) return;
-    const coach = (id) => g.needsCoach(id), open = (id) => g.isOpen(id);
-    const shop = ['weaponsmith', 'armourer', 'apothecary'].find(coach);
-    const learn = open('worm') && Object.keys(SKILL_TREE).some(k => g.skillState(k) === 'ready');
-    const id = shop || (learn ? 'worm' : 'missions');
+    H.querySelectorAll('.nudge-arrow').forEach(e => e.remove());
+    const fight = this.root.querySelector('.fight-btn'); fight?.classList.remove('lit');
+    if (!g.run.tutorial) return;
+    const id = ['weaponsmith', 'armourer'].find(k => g.needsCoach(k)) || (g.isOpen('worm') && Object.keys(SKILL_TREE).some(k => g.skillState(k) === 'ready') && g.run.missionsDone < OPENING_FIGHTS ? 'worm' : 'missions');
     const s = SPOTS.find(x => x.id === id); if (!s) return;
-    const tip = shop ? `New: ${SELLERS[shop].name}. Buy the piece marked BEST BUY.`
-      : learn ? 'You have enough XP: learn a new gift.' : 'Ready. Pick your next fight.';
-    H.insertAdjacentHTML('beforeend', `<div class="nudge-arrow" style="left:${s.lx}%;top:${s.ly}%"></div><div class="nudge-tip plaque" style="left:${s.lx}%;top:${s.ly}%">${tip}</div>`);
+    if (id === 'missions') fight?.classList.add('lit');
+    H.insertAdjacentHTML('beforeend', `<div class="nudge-arrow" style="left:${s.lx}%;top:${s.ly}%"></div>`);
   }
   // XP to spend: the Cathedral flashes gold, with its name and its button, until nothing there can be bought
   // (refreshTown calls this twice a second, so it stops by itself after the last purchase)
@@ -120,8 +120,8 @@ export class UITown {
     if (!el) return;
     const g = this.game, h = g.host, r = g.run, d = g.decree, st = d.steps[Math.min(r.decreeStep, d.steps.length - 1)];
     el.innerHTML = `<div class="sp plaque" title="Life essence"><span class="flame"></span><b>${Math.round(r.le)}</b></div>
-      <div class="sp plaque" title="Years left in the run. Every job spends years (easy few, hard many) and your body ages with them. At 0 the Lord ends the run: kill the 3 great ones first.">${GLYPH.hourglass}<b>${Math.max(0, RULES.runYears - Math.floor(r.year))}</b><span style="color:var(--bone2)">years left</span></div>
-      <div class="sp plaque gp" title="Favour toward the next great one (your goal)" data-act="tab" data-arg="ledger">${GLYPH.favour}<b>${Math.round(r.sat)}</b><span style="color:var(--bone2)">/ ${st.sat}</span>${GLYPH.boss}</div>`;
+      <div class="sp plaque" title="Years left in the run. Every job spends years (easy few, hard many) and your body ages with them. At 0 the Lord ends the run: kill the 3 great ones first.">${GLYPH.hourglass}<b>${Math.max(0, RULES.runYears - Math.floor(r.year))}</b><span style="color:var(--bone2)">years</span>${this.bellPips()}</div>
+      ${g.isOpen('favour') ? `<div class="sp plaque gp" title="Favour toward the next great one (your goal)" ${g.isOpen('ledger') ? 'data-act="tab" data-arg="ledger"' : ''}>${GLYPH.favour}<b>${Math.round(r.sat)}</b><span style="color:var(--bone2)">/ ${st.sat}</span>${GLYPH.boss}</div>` : ''}`;
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
     this.flashCathedral();
   }
@@ -179,9 +179,13 @@ export class UITown {
     });
   }
   openTab(t) {
-    if (!SELLERS[t]) this.game.touch(t); // the tutorial stops pointing at a place once it has been visited (a shop: once something is bought there)
+    const g = this.game, script = g.run.tutorial && g.run.missionsDone < OPENING_FIGHTS;
+    if (!g.isOpen(t)) return;
+    if (!SELLERS[t]) g.touch(t); // the tutorial stops pointing at a place once it has been visited (a shop: once something is bought there)
     document.querySelectorAll(`[data-arg="${t}"].coach, #hl-${t}.coach`).forEach(e => e.classList.remove('coach'));
     document.querySelector(`#hl-${t} .hnew`)?.remove();
+    if (script && t === 'missions') return this.app.startOpening(g.run.missionsDone + 1); // the opening's fights are already chosen
+    if (script && t === 'worm') return this.panelFirstGift();
     if (this.stationIntro(t, () => this.openTab(t))) return; // the first visit: what this place is for, then the place
     if (t === 'missions') this.panelMissions();
     else if (SELLERS[t]) this.panelMarket(t);

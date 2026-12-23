@@ -39,7 +39,7 @@ export class BattleBosses {
       for (let i = 0; i < 2; i++) this.spawnEnemy(t, Math.random() < 0.5 ? 1 : -1);
     }
     // Colossus seeks corpses when hurt
-    if (B.id === 'choirColossus' && e.hp < e.hpMax * 0.92) {
+    if (B.id === 'choirColossus' && !B.quiet && e.hp < e.hpMax * 0.92) { // (quiet: in the opening's ambush, a show)
       let best = null, bd = 9;
       for (const c of this.corpses) { if (!c.corpse || c.airborne || c.grabbed) continue; const d = Math.abs(c.pos.x - e.pos.x); if (d < bd) { bd = d; best = c; } }
       if (best) {

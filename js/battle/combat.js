@@ -1046,7 +1046,7 @@ export class Battle {
   cdMul(id) {
     const m = this.mods;
     const own = id === 'grasp' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
-    const lesson = this.mission?.lesson && this.run?.tutorial ? 0.5 : 1; // the three tutorial fights: gifts recharge twice as fast
+    const lesson = this.mission?.lesson && this.run?.tutorial ? 0.5 : 1; // the opening's three fights: gifts recharge twice as fast
     return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1) * lesson;
   }
   startCd(id, sec = SPELLS[id].cd) {

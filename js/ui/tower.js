@@ -70,7 +70,7 @@ export class UITower {
 
   // right after a gift is learned: the gesture played big over a foe, one word, then back to town
   spellDemo(s, done) {
-    const WORD = { grasp: 'HOLD', hurl: 'HOLD, FLICK', ground: 'SWIPE DOWN', vortex: 'CIRCLE', rend: 'HOLD + SHAKE', leech: 'SWIPE UP', sever: 'SLASH', boil: 'CLICK ×5', smite: 'ZIGZAG', puppet: 'SPIRAL' };
+    const WORD = { grasp: 'HOLD', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'CIRCLE', rend: 'HOLD + SHAKE', leech: 'SWIPE UP', sever: 'SLASH', boil: 'CLICK ×5', smite: 'ZIGZAG', puppet: 'SPIRAL' };
     const foe = `<svg class="sd-foe" viewBox="0 0 40 80"><circle cx="20" cy="12" r="9" fill="#3a2a22"/><path d="M8 26 Q20 20 32 26 L30 56 L26 78 H22 L20 60 L18 78 H14 L10 56 Z" fill="#3a2a22"/></svg>`;
     this.over.innerHTML = `<div class="lord tcard-wrap" data-act="sdNext"><div class="tcard sdemo">
       <div class="tc-t"><span class="sd-ic">${SPELL_ICON[s] || ''}</span>${esc(SPELLS[s].name)}</div>

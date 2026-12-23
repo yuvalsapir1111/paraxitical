@@ -1,6 +1,5 @@
 // PARAXITICAL — UI, the battle HUD: health, waves, boss bar, banners, combo, fight-time tutorial hints and practice prompts.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { Game } from "../game/game.js";
 import { RULES, SPELLS, SPELL_ORDER, LORD, BOSSES } from '../game/data.js';
 import { SPELL_ICON, eyeSVG, posterPic } from './icons.js';
 import { portrait } from './portraits.js';
@@ -18,11 +17,11 @@ export class UIHud {
     const img = portrait(g.host, g.world, g.run.parasite);
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
     const stake = battle.stake;
-    this.root.innerHTML = `<div class="screen pass" id="hud">
+    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op-${g.run.missionsDone + 1}` : ''}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
-      <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord ends the run.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))} YEARS LEFT<small>to kill the 3 great ones</small></div><div class="hud-le"><span class="flame"></span><b id="h-le">0</b></div></div>
+      <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord ends the run.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))}${this.bellPips()}</div><div class="hud-le"><span class="flame"></span><b id="h-le">0</b></div></div>
       <div class="hud-sat"><div class="eye-icon">${eyeSVG(1)}</div><div class="sat-wrap"><div class="sat-label"><span>FAVOUR</span><small id="h-satn"></small></div><div class="segbar" id="h-seg">${'<i></i>'.repeat(12)}</div></div></div>
       <div class="boss-bar hidden" id="bossbar"><img class="bb-img" id="bb-img" alt=""><div class="bn" id="bb-n"></div><div class="bt" id="bb-t"></div><div class="bar"><i id="bb-b" style="width:100%"></i></div></div>
       <div class="wave-text" id="wave"></div>
@@ -165,7 +164,7 @@ export class UIHud {
   // Battle teaching: a few words, the gesture drawn as a ghost over a real enemy, and the spell icon pulsing.
   tutorialHint(id) {
     // one or two words; the hand over the enemy shows the rest
-    const H = { watch: 'WATCH', grasp: 'HOLD', hurl: 'HOLD, FLICK, LET GO', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
+    const H = { watch: 'WATCH', grasp: 'HOLD', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
     if (!H) return;
     if (id === 'watch') { this.hint(`<b>${H}</b>`, 5, `<div class="hwatch">${GLYPH.might}</div>`); this.hintFor = id; return; }
     // the shape to trace, drawn in gold on the foe itself (js/tutorial/teach.js); nothing slows here
@@ -241,19 +240,15 @@ export class UIHud {
     document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('cd-red'); void sp.offsetWidth; sp.classList.add('cd-red'); setTimeout(() => sp.classList.remove('cd-red'), 3200); }
   }
-  // the tutorial badge: in a corner for the whole tutorial run, one pip per mission, and a way out
+  // a way out of the opening, small and in a corner until it is over
   tutBadge(on) {
     const r = this.game.run, want = on && !!r?.tutorial;
     let el = document.getElementById('tut-badge');
     if (!want) { el?.remove(); return; }
-    const N = Game.TUT_END, key = String(r.missionsDone);
-    if (el && el.dataset.k === key) return;
-    if (!el) {
-      el = document.createElement('div'); el.id = 'tut-badge'; document.body.appendChild(el);
-      el.addEventListener('click', (e) => { if (e.target.closest('.tb-skip')) this.confirmSkipTutorial(); });
-    }
-    el.dataset.k = key;
-    el.innerHTML = `<b>TUTORIAL</b><span class="tbp">${Array.from({ length: N }, (_, i) => `<i class="${i < r.missionsDone ? 'on' : ''}"></i>`).join('')}</span><button class="tb-skip">Skip ▸</button>`;
+    if (el) return;
+    el = document.createElement('div'); el.id = 'tut-badge'; document.body.appendChild(el);
+    el.innerHTML = '<button class="tb-skip">Skip ▸▸</button>';
+    el.addEventListener('click', () => this.confirmSkipTutorial());
   }
   // after a new gift: practise it now in the safe yard, or not. "Not now" is fine: the Cathedral has a Practice button
   // spell: one gift, or a list of gifts practised together, one yard after another
@@ -280,15 +275,9 @@ export class UIHud {
   confirmSkipTutorial() {
     if (document.querySelector('.tut-skip-ask')) return;
     const el = document.createElement('div'); el.className = 'tut-skip-ask';
-    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Skip the tutorial?</div><div class="tc-btns"><button class="btn green" data-k="y">Skip</button><button class="btn" data-k="n">Keep learning</button></div></div>`;
-    document.body.appendChild(el);
-    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); if (k === 'y') this.app.skipTutorial(); });
-  }
-  // the tutorial is over: a full-screen beat, then the run simply goes on
-  tutorialComplete(done) {
-    SFX.lord();
-    this.over.innerHTML = `<div class="lord your-turn tut-done" data-act="tdNext"><div class="yt-k">Tutorial</div><div class="yt-t">COMPLETE</div><div class="yt-s">Everything is open. Your run goes on.</div><div class="lord-hint">${TAP}</div></div>`;
-    this.act('tdNext', () => { this.over.innerHTML = ''; done && done(); });
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Skip the opening?</div><div class="tc-btns"><button class="btn green" data-k="y">Skip</button><button class="btn" data-k="n">Keep playing</button></div></div>`;
+    document.body.appendChild(el); this.app.held = true;
+    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); this.app.held = false; if (k === 'y') this.app.skipTutorial(); });
   }
   // the practice yard's progress: the gift, one pip per clean cast, and (after a while) a quiet way out
   trainingBar(spell, n, goal, later = false, pos = '') {

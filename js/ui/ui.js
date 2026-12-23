@@ -19,6 +19,7 @@ import { UITrail } from './trail.js';
 import { UIResults } from './results.js';
 import { UIStations } from './stations.js';
 import { UIGallery } from './gallery.js';
+import { UIStory } from './story.js';
 import { mixin } from '../engine/mixin.js';
 
 export class UI {
@@ -142,6 +143,11 @@ export class UI {
   }
   settings() {
     this.act('closeOver', () => this.over.innerHTML = '');
+    // the first run's opening, for anyone who wants to see it (again): it is a new run, so a saved one is asked about first
+    this.act('replayOpening', (_, el) => {
+      if (this.game.hasSavedRun() && !el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Your saved run ends. Sure?'; return; }
+      this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true);
+    });
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame" style="width:520px">
       <button class="btn close" data-act="closeOver">✕</button>
       <h2>Settings</h2><div class="sub">Sound, screen and gore</div>
@@ -153,6 +159,7 @@ export class UI {
         <div class="k">Gore</div><select id="s-gore" class="btn" style="padding:6px"><option value="1">Full</option><option value="0.4">Reduced</option><option value="0">Off</option></select>
         <div class="k">Graphics</div><div><select id="s-gfx" class="btn" style="padding:6px"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (for slow computers)</option></select>
           <div class="gfx-note" id="s-gfx-note"></div></div>
+        ${this.app.state === 'title' ? `<div class="k">The opening</div><div><button class="btn" style="padding:6px 14px" data-act="replayOpening">▶ Play it again</button></div>` : ''}
       </div>
       <p style="color:var(--dim);font-style:italic;margin-top:18px">PARAXITICAL contains explicit dismemberment. Recommended for ages 18 and over.</p>
     </div></div>`;
@@ -195,4 +202,4 @@ export class UI {
       ${extra}</div>`;
   }
 }
-mixin(UI, UISetup, UILessons, UITower, UIChart, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIGallery);
+mixin(UI, UISetup, UILessons, UITower, UIChart, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIGallery, UIStory);

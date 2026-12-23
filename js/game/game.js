@@ -60,11 +60,13 @@ export class Game {
   loadRun() {
     try {
       const s = JSON.parse(localStorage.getItem(RUN_KEY));
-      if (!s || !s.run || !s.host || !s.run.spells) return false; // missing or from a much older version
+      if (!s || !s.run || !s.run.spells) return false; // missing or from a much older version
+      if (!s.host && !(s.run.missionsDone > 0)) return false; // between two bodies is fine: the run goes on at the choice of the next
       this.run = s.run; this.host = s.host; this.world = WORLDS.find(w => w.id === s.worldId) || WORLDS[0];
       if (this.host) this.host.knowsFate = true; // saved before December 18: the lifespan is shown now
       // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
       for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
+      if (this.run.tutorial && !this.run.op) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // a tutorial from before the opening of December 23: everything is simply open
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
       return true;
     } catch (e) { return false; }
@@ -72,27 +74,29 @@ export class Game {
   clearRun() { this.run = null; this.host = null; localStorage.removeItem(RUN_KEY); }
 
   // ---------- run ----------
-  // forget what the tutorial has already shown, so a new tutorial run plays all of it again (story, lessons, yards, cards)
+  // forget what the opening has already shown, so playing it again shows all of it (lessons, yards, cards)
   resetTutorial() {
     const m = this.meta;
-    m.introSeen = false; m.seenTips = {}; m.trained = {}; m.tipCasts = {}; m.gestures = {}; m.skipLessons = false;
+    m.seenTips = {}; m.trained = {}; m.tipCasts = {}; m.gestures = {}; m.skipLessons = false;
     this.saveMeta();
   }
-  // tutorial: every new run plays the tutorial unless the player chose to skip it
+  // tutorial: the run begins with the opening (js/tutorial/opening.js), already inside a body: a little essence, the
+  // body's own arm, and a worm that can grab and throw
   newRun(parasite = 'vermis', decreeId = 'bells', tutorial = true) {
     const first = !!tutorial;
     this.run = {
       parasite, decreeId, decreeStep: 0,
-      year: 0, le: TUNE.startLE, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0,
+      year: 0, le: first ? Game.OPENING.le : TUNE.startLE, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0,
       xp: first ? 0 : 15, xpTotal: 0, // a returning worm remembers enough for its first gift
-      spells: { grasp: 1 }, // the worm wakes able to grab; every other gift is learned in the Cathedral with XP
+      spells: first ? { grasp: 1, hurl: 1 } : { grasp: 1 }, // the worm wakes able to grab; every other gift is learned in the Cathedral with XP
       passives: {},
-      missionsDone: 0, hostsUsed: 0, tutorial: first, mediumWins: 0, upgradesBought: 0, hardOpen: false,
+      missionsDone: 0, hostsUsed: 0, tutorial: first, op: first, mediumWins: 0, upgradesBought: 0, hardOpen: false,
       stats: { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, advisorUses: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [] },
       log: [],
       tomesFound: 0,
     };
     this.host = null;
+    if (first) this.possess(this.openingBody());
     this.saveRun();
     return this.run;
   }
@@ -105,16 +109,7 @@ export class Game {
     const r = this.run;
     if (what === 'lies') return false; // December 18: the advisors who told the truth are gone, so whispers never lie now
     if (!r.tutorial) return true;
-    const m = r.missionsDone;
-    switch (what) {
-      case 'wager': return m >= 1;
-      case 'sacrifice': return m >= 4;
-      case 'covenant': return m >= 7;
-      case 'lies': return m >= 6;
-      case 'boss': return m >= 8;
-      case 'decree': return m >= 5;
-      default: return true;
-    }
+    return r.missionsDone >= Game.TUT_END; // the opening's fights are scripted or plain: no wagers, no great ones
   }
   advisorUnlocked(id) {
     if (!this.run.tutorial) return true;
@@ -185,28 +180,26 @@ export class Game {
     return out;
   }
 
-  // The tutorial's body pick is no puzzle (December 22, Yuval): the first card is a strong, young, long-lived Guard the
-  // worm can afford, with nothing bad hidden in it; the screen dims the other two (js/ui/chart.js), so a new player
-  // just takes it. The others stay ordinary and can still be picked.
-  guideCandidates(cands) {
-    if (!this.run?.tutorial || !cands?.length) return cands;
-    const w = WORLDS.find(x => x.id === cands[0].worldId);
-    let c = cands.find(h => h.archetype === 'guard');
-    if (!c) { c = cands[0]; c.archetype = 'guard'; c.title = 'The Guard'; c.past = makePast('guard', w); }
-    cands.splice(cands.indexOf(c), 1); cands.unshift(c);
-    const tend = ARCH_STATS.guard || {};
-    c.stats = { ...c.stats, might: Math.max(c.stats.might, 16), vigor: Math.max(c.stats.vigor, 17) };
-    for (const k of STAT_KEYS) c.stats[k] = clamp(c.stats[k] + (k === 'will' ? -2 : 0), 3, 20);
-    c.age = c.startAge = randi(18, 21);
-    c.lifespan = Math.max(c.lifespan, w.life[1] + 12);
-    c.fate = { cause: 'age', age: c.lifespan };
-    c.traits = ['ironHide'];
-    c.revealed = { ...c.revealed, might: true, vigor: true, [tend.show || 'might']: true };
-    c.revealedTraits = ['ironHide'];
-    c.knowsFate = true;
-    c.cost = Math.min(c.cost, Math.max(0, Math.floor(this.run.le * 0.8)));
-    c.guided = true;
-    return cands;
+  // ---------- the opening's bodies (js/tutorial/opening.js) ----------
+  // le: a new worm's purse (its first fight fills it for a first weapon); gift: what the saviour's slain foes leave, enough
+  // for any of the three bodies and some armour. Both are only for the first run's opening.
+  static OPENING = { le: 90, gift: 700, world: 'gallow' };
+  scriptedBody(archetype, o) {
+    const c = this.makeCandidates({ id: Game.OPENING.world, cost: 100 })[0], w = WORLDS.find(x => x.id === c.worldId);
+    const title = { guard: 'The Guard', butcher: 'The Butcher', squire: 'The Squire', gravedigger: 'The Gravedigger' }[archetype];
+    Object.assign(c, { archetype, title, past: makePast(archetype, w), startAge: o.age, traits: [], revealedTraits: [], fate: { cause: 'age', age: o.lifespan }, knowsFate: true }, o);
+    c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats }; c.revealed = Object.fromEntries(STAT_KEYS.map(k => [k, true]));
+    return c;
+  }
+  // the first body: a strong old soldier with ten years left, which are what the three scripted fights cost
+  openingBody() { return this.scriptedBody('guard', { age: 51, lifespan: 61, cost: 0, stats: { might: 20, vigor: 20 } }); }
+  // the first choice: strong but old, young but weak, tough and in between
+  openingBodies() {
+    return [
+      this.scriptedBody('butcher', { age: 41, lifespan: 54, cost: 260, stats: { might: 19, vigor: 13 } }),
+      this.scriptedBody('squire', { age: 17, lifespan: 66, cost: 220, stats: { might: 9, vigor: 9, grace: 14 } }),
+      this.scriptedBody('gravedigger', { age: 30, lifespan: 58, cost: 340, stats: { might: 12, vigor: 18, grace: 7 } }),
+    ];
   }
 
   advisorCost(id) { return Math.round(ADVISORS[id].cost * (this.parasiteMods().advisorCost || 1)); }
@@ -388,8 +381,8 @@ export class Game {
       out.push(this.makeMission({ decree: true, boss: step.boss, name: step.name, text: step.text, difficulty: 3 + r.decreeStep * 1.5 + yearD * 0.4 }));
     }
     // always one easy, one medium and one hard job; the tutorial shows them one at a time
-    const base = yearD + this.power() + (r.tutorial && r.missionsDone < 3 ? -0.5 : 0);
-    const tiers = r.tutorial && r.missionsDone === 0 ? [] : (r.tutorial && r.missionsDone < 5) || !this.hardOpen() ? ['easy', 'medium'] : ['easy', 'medium', 'hard'];
+    const base = yearD + this.power() + (r.tutorial ? -0.5 : 0);
+    const tiers = !this.hardOpen() ? ['easy', 'medium'] : ['easy', 'medium', 'hard'];
     const types = shuffle(Object.keys(MISSION_TYPES));
     tiers.forEach((tier, i) => {
       const T = MISSION_TIERS[tier];
@@ -398,7 +391,6 @@ export class Game {
       if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: w.boss, text: BOSS_MISSION_TEXTS[w.boss] }));
       else out.push(this.makeMission({ type: types[i], tier, difficulty: d }));
     });
-    if (r.tutorial && r.missionsDone === 0) out.push(this.makeMission({ type: 'purge', tier: 'easy', difficulty: 1, text: 'A few heretics hide in the chapel. Start small, worm.', small: true }));
     return out;
   }
 
@@ -538,7 +530,6 @@ export class Game {
       out.push(card(kind, { style: c.id, cause: c.cause, n, text: c.text(n), verb: c.verb, icon: c.icon }));
     };
     styleCard('style');
-    if (r.tutorial && r.missionsDone < 7) return out; // the first run's first contracts: one simple request, nothing else
     if (this.gate('sacrifice')) styleCard('hard');
     if (this.gate('covenant') || this.gate('sacrifice') && !m.boss) {
       // the elite is the strongest foe the mission already sends, made far stronger, in the last wave
@@ -730,9 +721,10 @@ export class Game {
   // When choosing a new host: can we afford any?
   canAffordAny(offers) { return offers.some(o => this.run.le >= Math.ceil(o.cost * 0.5)); } // half a body's price buys a last chance
 
-  // ---------- tutorial: the hamlet opens one place at a time ----------
-  // missions finished before each part of the hamlet opens
-  static TUT_OPEN = { missions: 0, host: 1, worm: 1, wager: 5, tier: 1, armourer: 2, weaponsmith: 3, apothecary: 6, advisors: 4, ledger: 4, leave: 6 };
+  // ---------- the opening: the hamlet opens one place at a time ----------
+  // fights finished before each part of the hamlet opens; after TUT_END fights the opening is over and all of it is open.
+  // One new place on each return: a weapon, then the first gift, then armour and a real Mission Board
+  static TUT_OPEN = { missions: 1, weaponsmith: 1, worm: 2, armourer: 3, host: 3, tier: 3, favour: 3, apothecary: 4, wager: 4, ledger: 4, leave: 4, tower: 4, advisors: 4 };
   // places taken out of the game for now (the advisors may return at the body choice)
   static HIDDEN = new Set(['advisors']);
   isOpen(id) {
@@ -742,8 +734,7 @@ export class Game {
     const at = Game.TUT_OPEN[id];
     return at == null || r.missionsDone >= at;
   }
-  // the tutorial is this many fights (one pip each on the badge; js/tutorial/firstfight.js LESSONS); then the town opens
-  static TUT_END = 3;
+  static TUT_END = 4;
   // missions done before each bug-man kind starts to trickle in (it also comes once its year, ENEMIES[k].from, is reached)
   static BUG_AT = { locust: 5, wasp: 7, mantis: 9, beetle: 12 };
   endTutorial(skipped = false) {

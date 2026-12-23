@@ -346,14 +346,6 @@
 
 /* first-run shop guidance */
 .mk-card { position: relative; }
-.mk-card.rec { border-color: var(--glow); box-shadow: 0 0 0 2px rgba(157, 255, 176, 0.5), 0 0 18px rgba(157, 255, 176, 0.35); animation: recPulse 1.4s ease-in-out infinite alternate; }
-@keyframes recPulse { from { box-shadow: 0 0 0 2px rgba(157, 255, 176, 0.35), 0 0 10px rgba(157, 255, 176, 0.2); } to { box-shadow: 0 0 0 2px rgba(157, 255, 176, 0.8), 0 0 22px rgba(157, 255, 176, 0.5); } }
-.mk-rec { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--glow); color: #0c140e; font-size: 0.7em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
-.mk-tab.rec { border-color: var(--glow); color: var(--glow); }
-.mk-guide { margin: 4px 0 10px; padding: 8px 12px; border-left: 3px solid var(--glow); background: rgba(157, 255, 176, 0.07); color: var(--bone); font-size: 0.95em; }
-.mk-guide.done { border-left-color: var(--gold2); background: rgba(184, 154, 82, 0.1); }
-.mk-guide b { color: var(--glow); }
-.nudge-tip { position: absolute; z-index: 6; transform: translate(-50%, -190px); white-space: nowrap; pointer-events: none; padding: 6px 12px; font-size: 0.95em; color: var(--bone); border: 1px solid var(--glow); box-shadow: 0 0 12px rgba(157, 255, 176, 0.35); }
 
 /* Cathedral: passives sit in a slim third column, so the whole panel fits on one screen */
 .skillwrap { --sh: min(500px, calc(86cqh - 150px)); }
@@ -377,7 +369,9 @@
 
 /* ---- the 3D hamlet (scenes.js buildTown3D): the places sit over the scene's buildings, which glow on hover ---- */
 #ui > .hamlet-wrap.h3d-wrap { background: transparent; }
-.hamlet.h3d { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; background: none; }
+.hamlet.h3d { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; background: none; animation: h3dIn 0.6s ease-out; }
+/* (not the painting's hamletIn: it moves by half the screen, and for its 1.2 s every label sat in the top left corner) */
+@keyframes h3dIn { from { opacity: 0; } }
 .hamlet.h3d .h-eye { display: none; }
 .hamlet.h3d .hspot { opacity: 1; background: none; filter: none; border-radius: 12px; }
 .hamlet.h3d .hspot:hover { background: radial-gradient(ellipse at 50% 60%, rgba(157, 255, 176, 0.08), transparent 70%); }
@@ -403,3 +397,8 @@
 .town-nav button.xpready { color: #ffe2a0; position: relative; z-index: 1; }
 .hamlet:not(.h3d) .hspot.xpready:not(.coach):not(:hover) { animation: xpSpot 1.5s ease-out infinite; }
 .hlabel .hxp { width: max-content; margin: 0 auto 5px; padding: 3px 12px; background: var(--gold2); color: #14110a; border-radius: 3px; font-family: var(--f-head); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* the way to the next fight, always in the same corner (leaving a body is done at the Black Well) */
+.fight-btn { padding: 18px 56px; font-size: 30px; } .fight-btn::before, .fight-btn::after { content: '⚔'; font-size: 26px; }
+.mk-card.dear { opacity: 0.45; } .mk-card.dear .mk-c { color: #ff8a7a; }
+.mk-counter.armed { animation: mkArmed 0.7s cubic-bezier(0.2, 1.4, 0.4, 1); box-shadow: 0 0 0 2px var(--glow), 0 0 40px rgba(157, 255, 176, 0.4); } @keyframes mkArmed { 35% { transform: scale(1.05); } }
+.fight-btn.lit { animation: nudgePulse 0.9s ease-in-out infinite alternate; }
