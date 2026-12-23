@@ -80,6 +80,14 @@ export class Game {
     m.seenTips = {}; m.trained = {}; m.tipCasts = {}; m.gestures = {}; m.skipLessons = false;
     this.saveMeta();
   }
+  // Does a new game begin with the opening? On a profile's first run; and once more for a player who only knows an older
+  // tutorial, or an older cut of the opening (raise OPENING_V after a big change to it). Not for a player who has already
+  // unlocked a second worm: they know the game, and the title has a button for it
+  static OPENING_V = 2;
+  openingDue() {
+    const m = this.meta;
+    return !m.tutorialDone && !m.skipLessons || m.openingSeen !== Game.OPENING_V && m.parasites.length <= 1;
+  }
   // tutorial: the run begins with the opening (js/tutorial/opening.js), already inside a body, with a little essence for its
   // first weapon. The worm itself is as weak as in any other run: it can grab, and nothing else
   newRun(parasite = 'vermis', decreeId = 'bells', tutorial = true) {
@@ -746,7 +754,7 @@ export class Game {
   endTutorial(skipped = false) {
     const r = this.run; if (!r) return;
     r.tutorial = false; r.tutSkipped = skipped;
-    this.meta.tutorialDone = true; if (skipped) this.meta.skipLessons = true;
+    this.meta.tutorialDone = true; this.meta.openingSeen = Game.OPENING_V; if (skipped) this.meta.skipLessons = true;
     this.saveMeta(); this.saveRun();
   }
   // newly opened things are pointed at until the player has used them once

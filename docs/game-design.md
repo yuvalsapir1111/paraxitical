@@ -867,7 +867,10 @@ floor), `js/ui/story.js` (the picture scenes).
   walks past the Cathedral still gets Hurl for the same XP.
 - **Nothing to lose yet:** the body can't fall below 30% in these fights, and the first body always dies of age after fight 3.
 - **Skip** is in the corner the whole time (the fight waits while it asks). Before the new body it starts a normal run; after it,
-  the run goes on with everything open. A reload goes on from the last step. **Settings → The opening → Play it again.**
+  the run goes on with everything open. A reload goes on from the last step.
+- **Seeing it again:** the title has **The Story** once the opening is behind you (also Settings → Play it again). A player who
+  only knows an older tutorial, or an older cut of the opening, gets the new one once on their next new game
+  (`openingDue` and `OPENING_V` in `js/game/game.js`), unless they have already unlocked a second worm.
 - **The bells come back:** when a great one dies, the same scene plays with its bell broken. The years counter carries three
   small bells, in fights and in town.
 - **Measured** with a script that plays fast and reads nothing. A person is expected to need about five minutes; not yet

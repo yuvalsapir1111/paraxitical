@@ -57,11 +57,11 @@ class App {
   }
 
   // A profile's first run is the opening (js/tutorial/opening.js): the player is put straight on the floor as a worm.
-  // Later runs start at the choice of a world. opening: true = play it again (Settings), false = never (its Skip).
+  // Later runs start at the choice of a world. opening: true = play it again (title, Settings), false = never (its Skip).
   startRun(parasite, decree, opening) {
     const g = this.game;
-    if (opening === undefined) opening = !g.meta.tutorialDone && !g.meta.skipLessons;
-    if (opening) g.resetTutorial(); else { g.meta.skipLessons = true; g.saveMeta(); }
+    if (opening === undefined) opening = g.openingDue();
+    if (opening) g.resetTutorial(); else { g.meta.skipLessons = true; g.meta.openingSeen = Game.OPENING_V; g.saveMeta(); }
     g.clearRun();
     this.ui.missions = null; this.news = [];
     this.ui.clear();
