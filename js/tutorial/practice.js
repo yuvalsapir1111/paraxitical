@@ -1,6 +1,6 @@
 // PARAXITICAL — the App, the practice yard: right after a gift is learned, cast it until it sticks (several gifts in one set, skip any time).
 // These methods are part of the App class (js/main.js joins them in with mixin).
-import { R } from '../engine/render.js';
+import { R, setView } from '../engine/render.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { buildArena } from '../world/scenes.js';
 import { clearFX } from '../engine/fx.js';
@@ -32,7 +32,7 @@ export class AppPractice {
     this.teardownTown();
     this.ui.clear();
     clearFX(); buildArena(g.world);
-    R.camX = R.camTargetX = 0; R.camZoom = BATTLE_ZOOM; R.camY = -0.5;
+    setView('box'); R.camZoom = BATTLE_ZOOM; R.camY = 0;
     const b = this.battle = new Battle(g, mission);
     b.stake = 0;
     b.nextWave = () => {}; // the yard never runs out

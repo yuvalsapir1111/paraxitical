@@ -1,8 +1,9 @@
-// PARAXITICAL — rendering core: cel shader, ink outlines, side camera, picking helpers.
+// PARAXITICAL — rendering core: cel shader, ink outlines, the cameras, picking helpers.
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { GFX } from './gfx.js';
+import { aimLook } from '../sculpt/look.js';
 
 export const R = {
   renderer: null, scene: null, camera: null, clock: null,
@@ -12,7 +13,12 @@ export const R = {
   shake: 0, camX: 0, camTargetX: 0, camZoom: 1, camY: 0, camLook: 4, punch: 0, punchTarget: 0,
   ramp: null, keyLight: null, hemi: null, rimColor: new THREE.Color(0x7fbf8a),
   spellLight: null, animated: [],
+  // how the scene is filmed: 'box' looks down into the relic box where the fights are, 'stage' is the hamlet's level view;
+  // shot { pos, look } overrides both (a close-up)
+  view: 'stage', shot: null, camZ: 0, camTargetZ: 0, spread: 1,
 };
+// the fight camera: a long lens above the front of the box, like a miniature being filmed
+export const BOX = { pitch: 24 * Math.PI / 180, dist: 23, fov: 27, lookY: 1.75, lookZ: -0.5 };
 
 function makeRamp() {
   const data = new Uint8Array([40, 40, 40, 255, 118, 118, 118, 255, 210, 210, 210, 255, 255, 255, 255, 255]);
@@ -120,17 +126,21 @@ export function initRenderer(canvas) {
   const camera = new THREE.PerspectiveCamera(28, 16 / 9, 0.5, 500);
   camera.position.set(0, 7, 44);
   R.camera = camera;
-  R.hemi = new THREE.HemisphereLight(0x9fb8aa, 0x1a1014, 1.3);
+  // the three lights of the relic box: a warm candle in front (the only one that casts shadows), the cold fog all round,
+  // and a cold moon behind that draws an edge round everybody
+  R.hemi = new THREE.HemisphereLight(0x6f86ad, 0x4a3a2c, 1.5);
   scene.add(R.hemi);
-  const key = new THREE.DirectionalLight(0xd9e6dc, 2.2);
-  key.position.set(-14, 22, 18);
-  scene.add(key);
+  const key = new THREE.DirectionalLight(0xffc68c, 3.1);
+  scene.add(key); scene.add(key.target);
   R.keyLight = key;
-  if (LOOK25) { // the sculpted look: real shadows, a key light nearer the camera, bloom and a grade (js/sculpt/post.js)
+  R.moonLight = new THREE.DirectionalLight(0x86a8e0, 1.5); R.moonLight.position.set(7, 9, -12);
+  scene.add(R.moonLight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; // Low graphics; High is graded in js/sculpt/post.js
+  if (LOOK25) { // the sculpted look: real shadows, bloom and a grade (js/sculpt/post.js)
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    key.position.set(-6, 22, 26); key.castShadow = !GFX.low;
-    const sc = key.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 16; sc.bottom = -16; sc.near = 5; sc.far = 90;
-    key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02;
+    key.castShadow = !GFX.low;
+    const sc = key.shadow.camera; sc.left = -17; sc.right = 17; sc.top = 9; sc.bottom = -9; sc.near = 4; sc.far = 50;
+    key.shadow.mapSize.set(2048, 1024); key.shadow.radius = 3; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.03;
     // bloom and the grade cost a full-screen pass each: Low skips them (made on demand if the player turns High on)
     R.makeComposer = () => import('../sculpt/post.js').then(m => { R.composer = R.composer || m.makeComposer(renderer, scene, camera); resize(); });
     if (!GFX.low) R.makeComposer();
@@ -170,10 +180,21 @@ export function resize() {
   R.renderer.setSize(w, h, false);
   R.composer?.setSize(w, h);
   R.camera.aspect = w / h;
-  const targetWidth = 38, dist = 44;
-  const vFov = 2 * Math.atan((targetWidth / R.camera.aspect) / 2 / dist) * 180 / Math.PI;
-  R.camera.fov = Math.max(22, Math.min(w < h ? 80 : 46, vFov)); // tall screens widen the view so the whole arena stays in frame
+  if (R.view === 'box' || R.shot) { // narrow windows get a wider lens, so the fight still fits
+    const half = Math.tan(BOX.fov * Math.PI / 360) * Math.min(1.9, Math.max(1, 1.6 / R.camera.aspect));
+    R.camera.fov = Math.atan(half) * 360 / Math.PI;
+  } else {
+    const targetWidth = 38, dist = 44;
+    const vFov = 2 * Math.atan((targetWidth / R.camera.aspect) / 2 / dist) * 180 / Math.PI;
+    R.camera.fov = Math.max(22, Math.min(w < h ? 80 : 46, vFov)); // tall screens widen the view so the whole hamlet stays in frame
+  }
   R.camera.updateProjectionMatrix();
+}
+
+// choose how the next scene is filmed; shot: { pos: [x,y,z], look: [x,y,z] } for a close-up
+export function setView(view, shot = null) {
+  R.view = view; R.shot = shot; R.camX = R.camTargetX = R.camZ = R.camTargetZ = 0; R.spread = 1;
+  resize();
 }
 
 // camera shake (December 22 polish): smooth layered noise instead of a fresh random jolt each frame, so it reads as a
@@ -198,20 +219,44 @@ export function updateCamera(dt) {
   kick.vx += (-kick.x * 320 - kick.vx * 24) * kd; kick.vy += (-kick.y * 320 - kick.vy * 24) * kd;
   kick.x += kick.vx * kd; kick.y += kick.vy * kd;
   R.punch += (R.punchTarget - R.punch) * Math.min(1, dt * 2.5);
-  const z = 44 / (R.camZoom * (1 + R.punch));
-  R.camera.position.set(R.camX + sx + kick.x, 6.5 + R.camY + sy + kick.y, z);
-  R.camera.lookAt(R.camX + sx * 0.5 + kick.x * 0.6, R.camLook + R.camY * 0.6 + kick.y * 0.6, 0);
+  const jx = sx + kick.x, jy = sy + kick.y;
+  if (R.shot) {
+    const { pos, look } = R.shot, k = 1 - R.punch * 0.5;
+    R.camera.position.set(look[0] + (pos[0] - look[0]) * k + jx * 0.2, look[1] + (pos[1] - look[1]) * k + jy * 0.2, look[2] + (pos[2] - look[2]) * k);
+    R.camera.lookAt(look[0], look[1], look[2]);
+  } else if (R.view === 'box') {
+    R.camZ += (R.camTargetZ - R.camZ) * Math.min(1, dt * 2.2);
+    R.spreadNow = (R.spreadNow ?? 1) + (R.spread - (R.spreadNow ?? 1)) * Math.min(1, dt * 1.4);
+    const d = BOX.dist * R.spreadNow / (R.camZoom * (1 + R.punch)), fz = BOX.lookZ + R.camZ * 0.35;
+    R.camera.position.set(R.camX + jx * 0.7, BOX.lookY + Math.sin(BOX.pitch) * d + jy * 0.7, fz + Math.cos(BOX.pitch) * d);
+    R.camera.lookAt(R.camX + jx * 0.35, BOX.lookY + jy * 0.35, fz);
+  } else {
+    const z = 44 / (R.camZoom * (1 + R.punch));
+    R.camera.position.set(R.camX + jx, 6.5 + R.camY + jy, z);
+    R.camera.lookAt(R.camX + sx * 0.5 + kick.x * 0.6, R.camLook + R.camY * 0.6 + kick.y * 0.6, 0);
+  }
+  // the candle goes where the view goes, a whole shadow pixel at a time, so shadows never crawl
+  const lx = Math.round(R.camX * 30) / 30;
+  R.keyLight.target.position.set(lx, 0, 0); R.keyLight.position.set(lx - 8, 17, 12);
   R.camera.rotation.z += wob(shT * 0.7, 7.7) * amp * 0.02;
 }
 export function addShake(v) { R.shake = Math.min(1.6, R.shake + v * (R.shakeMul ?? 1)); }
 
 const _ray = new THREE.Raycaster();
 const _plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const _floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const _v2 = new THREE.Vector2();
-export function screenToWorld(sx, sy, out = new THREE.Vector3()) {
-  _v2.set((sx / window.innerWidth) * 2 - 1, -(sy / window.innerHeight) * 2 + 1);
-  _ray.setFromCamera(_v2, R.camera);
-  _ray.ray.intersectPlane(_plane, out);
+const aimRay = (sx, sy) => { _v2.set((sx / window.innerWidth) * 2 - 1, -(sy / window.innerHeight) * 2 + 1); _ray.setFromCamera(_v2, R.camera); return _ray.ray; };
+// where the pointer is, on an upright pane standing at depth z
+export function screenToWorld(sx, sy, out = new THREE.Vector3(), z = 0) {
+  _plane.constant = -z;
+  aimRay(sx, sy).intersectPlane(_plane, out);
+  return out;
+}
+// where the pointer touches the floor (kept on the field when it points at the sky)
+export function screenToGround(sx, sy, out = new THREE.Vector3(), back = -5) {
+  const r = aimRay(sx, sy);
+  if (!r.intersectPlane(_floor, out) || out.z < back) { screenToWorld(sx, sy, out, back); out.y = 0; }
   return out;
 }
 const _p = new THREE.Vector3();
@@ -221,9 +266,10 @@ export function worldToScreen(v, out = { x: 0, y: 0 }) {
   out.y = (1 - _p.y) / 2 * window.innerHeight;
   return out;
 }
-export function pxPerUnit() {
-  const h = 2 * Math.tan(R.camera.fov * Math.PI / 360) * R.camera.position.z;
-  return window.innerHeight / h;
+// screen pixels per metre at a point of the scene (or where the camera looks)
+export function pxPerUnit(at) {
+  const d = at ? _p.copy(at).applyMatrix4(R.camera.matrixWorldInverse).z * -1 : R.view === 'box' ? BOX.dist : R.camera.position.z;
+  return window.innerHeight / (2 * Math.tan(R.camera.fov * Math.PI / 360) * Math.max(1, d));
 }
 
 export function tick(t, dt) {
@@ -237,6 +283,7 @@ export function render() {
   R.impact = Math.max(0, (R.impact || 0) - dt * 4.5);
   R.hurtLook = (R.hurtLook || 0) + ((R.hurtTarget || 0) - (R.hurtLook || 0)) * Math.min(1, dt * 3);
   R.beforeRender?.();
+  R.camera.updateMatrixWorld(); aimLook(R.camera);
   if (R.composer) {
     const u = R.composer.grade.uniforms;
     u.uTime.value = t * 0.001 % 10;

@@ -6,6 +6,9 @@ import { ART } from '../art/art.js';
 import { GFX } from '../engine/gfx.js';
 import { mergeStatic, dropBatches, live } from './batch.js';
 import { claimGlows } from '../engine/swarm.js';
+import { LOOK25 } from '../sculpt/flag.js';
+import { loadSet, setNow, placeSet, lordEyeMesh } from './set25.js';
+import { hamletPlaces } from './hamlet25.js';
 
 const G = {};
 function geo() {
@@ -35,7 +38,7 @@ export function clearWorld() {
   while (W.children.length) W.remove(W.children[0]);
   for (const l of SCENE.lights) l.parent?.remove(l);
   SCENE.lights = []; LANTERN_LIGHTS.n = 0; SCENE.stations = []; SCENE.eye = null; SCENE.sky = null;
-  R.animated.length = 0;
+  R.animated.length = 0; SCENE.token = null; SCENE.set = null; SCENE.places = null;
 }
 
 // ---------- Sky with banded clouds, moon or a watching eye ----------
@@ -449,8 +452,20 @@ function outdoorProp(style, x, z, mat, rng, layer, p) {
   }
 }
 
+// ---------- The Blender sets (js/world/set25.js) ----------
+// Puts a set up; if it is still downloading, it appears when it lands (unless the player has moved on).
+function stage(kind, name, extra) {
+  clearWorld(); SCENE.kind = kind; SCENE.set = name;
+  R.scene.background.setHex(0x0b0c10); R.scene.fog.color.setHex(0x1a2028); R.scene.fog.near = 60; R.scene.fog.far = 400;
+  const up = () => placeSet(setNow(name));
+  if (setNow(name)) up();
+  else { const token = SCENE.token = {}; loadSet(name).then(() => { if (SCENE.token === token && SCENE.set === name) up(); }, (e) => console.warn('set did not load', name, e)); }
+  extra?.();
+}
+
 // ---------- Public: build the fight arena ----------
 export function buildArena(world) {
+  if (LOOK25) return stage('arena', world.id);
   geo(); clearWorld();
   SCENE.kind = 'arena';
   const p = world.palette;
@@ -655,6 +670,7 @@ export function buildTown(world) {
 
 // ---------- Public: a quiet void scene for menus ----------
 export function buildVoid(palette) {
+  if (LOOK25) return stage('void', 'void', () => { const e = lordEyeMesh(8.6, 5.2); e.position.set(0, 3.3, -10.5); R.world.add(e); SCENE.eye = e; dust(0xffb765, 40); });
   geo(); clearWorld();
   SCENE.kind = 'void';
   atmosphere(palette, 30, 140);
@@ -683,6 +699,7 @@ function triPrism(w, h, d) { // a gable roof: a triangle w wide, h high, run d d
   const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g;
 }
 export function buildTown3D(world) {
+  if (LOOK25) { stage('town3d', 'town'); return (SCENE.places = hamletPlaces()); }
   geo(); clearWorld();
   SCENE.kind = 'town3d';
   const p = TOWN_PAL;

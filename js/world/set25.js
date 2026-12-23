@@ -1,0 +1,163 @@
+// PARAXITICAL, The Cursed Reliquary: the film sets (modelled and lit in Blender, tools/blender/sets.py and hamlet.py).
+// A set is one mesh whose vertex colours already hold its light; the game adds what moves: shadows of the fighters, the
+// light of a spell, flickering flames, a painted sky and drifting mist. A whole place is four draws.
+import * as THREE from 'three';
+import { R } from '../engine/render.js';
+import { U, SURFACE_GLSL } from '../sculpt/look.js';
+import { unpack } from '../sculpt/pack.js';
+import { BAKED } from '../sculpt/dress25.js';
+
+const BASE = 'assets/models/', SETS = new Map();
+const T = { value: 0 }, STR = { value: 1 };
+// the colour of the fog behind the scenery, and how thick it is
+const AIR = { oruth: [0x5c6f8a, 0.55], vhal: [0x5a625e, 0.6], celest: [0x4c3f48, 0.3], kharn: [0x8a5236, 0.5], ysmere: [0x546672, 0.55], gallow: [0x4c5e74, 0.55], sepulch: [0x3a302a, 0.25], void: [0x3c3640, 0.35], town: [0x56667a, 0.75] };
+
+// download a set in the background; resolves to { set, glass, flames, sky }
+export function loadSet(name) {
+  if (!SETS.has(name)) SETS.set(name, (async () => {
+    await BAKED.promise;
+    const v = BAKED.v || {}, file = 'set_' + name + '.bin', sky = 'sky_' + name + '.webp';
+    const [bin, img] = await Promise.all([
+      fetch(BASE + file + '?v=' + v[file]).then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(unpack),
+      fetch(BASE + sky + '?v=' + v[sky]).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' })),
+    ]);
+    const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.flipY = false; tex.needsUpdate = true;
+    const S = { name, set: bin.parts.set, glass: bin.parts.glass, flames: bin.meta.flames || [], tex };
+    S.done = true; SETS.set(name + ':now', S);
+    return S;
+  })().catch(e => { SETS.delete(name); throw e; }));
+  return SETS.get(name);
+}
+export const setNow = (name) => SETS.get(name + ':now'); // the set if it is already here
+
+// baked light x close-up surface x the fighters' shadows, plus the glow of whatever is being cast
+function setMat(air) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const u = { uAir: { value: new THREE.Color(air[0]) }, uAirK: { value: air[1] }, uTown: { value: air === AIR.town ? 1 : 0 } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPat; varying float vPat; varying vec3 vObj; varying vec3 vObjN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPat = aPat; vObj = position; vObjN = normal;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying float vPat; varying vec3 vObj; varying vec3 vObjN; uniform vec3 uAir; uniform float uAirK; uniform float uTown;\n${SURFACE_GLSL}`)
+      .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+      .replace('#include <opaque_fragment>', `
+  int k = clamp(int(vPat + 0.5), 0, 14); vec3 n0 = normalize(vObjN); vec4 s = surface(vObj * 0.62, n0, k);
+  vec3 bake = pow(vColor.rgb, vec3(2.2)) * 2.0;
+  vec3 n = normalize(n0 - s.xyz * S_BUMP[k] * 1.5);
+  float relief = 1.0 + (dot(n, normalize(vec3(-0.5, 0.75, 0.6))) - dot(n0, normalize(vec3(-0.5, 0.75, 0.6)))) * 1.5;
+  vec3 c = bake * clamp(relief, 0.3, 1.9) * pow(max(s.w * 2.0, 0.0), 1.35);
+  float sm = getShadowMask(); c *= mix(vec3(0.36, 0.42, 0.52), vec3(1.0), sm);
+  vec3 nV = normalize(vViewPosition), nW = normalize((viewMatrix * vec4(n, 0.0)).xyz);
+  if (k == 13 || k == 14 || k == 4) { // water, gilding, iron: they catch the candles and the moon
+    vec3 r = reflect(-nV, nW); float a = pow(max(dot(r, uCandleV) * 0.5 + 0.5, 0.0), k == 13 ? 22.0 : 9.0), b = pow(max(dot(r, uMoonV) * 0.5 + 0.5, 0.0), k == 13 ? 9.0 : 8.0);
+    c += (uWarm * a * 0.7 + uCold * b * (k == 13 ? 0.42 : 0.25)) * (k == 13 ? vec3(0.8) : bake * 2.0 + 0.05) * mix(0.5, 1.0, sm);
+  }
+  #if NUM_POINT_LIGHTS > 0
+  for (int i = 0; i < NUM_POINT_LIGHTS; i++) { vec3 L = pointLights[i].position + vViewPosition; float d = length(L); c += pointLights[i].color * (0.10 + bake * 0.35) * max(dot(nW, L / d) * 0.6 + 0.4, 0.0) / (1.0 + d * d); }
+  #endif
+  float far = uTown > 0.5 ? smoothstep(-6.0, -34.0, vObj.z) : smoothstep(-5.0, -13.5, vObj.z);
+  float low = uTown > 0.5 ? 1.0 : 1.35 - 0.6 * smoothstep(0.0, 3.0, vObj.y);
+  c = mix(c, uAir * (0.32 + 0.1 * low), clamp(far * uAirK * low, 0.0, 0.85));
+  outgoingLight = c;
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'reliquary-set';
+  return m;
+}
+
+// every flame of a place in one draw: a flickering tongue in a soft halo, always facing the camera
+const flameMat = () => new THREE.ShaderMaterial({
+  uniforms: { uT: T, uK: STR }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `attribute vec3 aAt; attribute vec2 aS; varying vec2 vP; varying float vF; uniform float uT;
+    void main(){ vP = position.xy; float t = uT * (6.0 + aS.y * 3.0) + aS.y * 40.0; vF = 0.86 + 0.09 * sin(t) + 0.05 * sin(t * 2.7 + 1.0);
+      vec4 p = modelViewMatrix * vec4(aAt, 1.0); p.xy += position.xy * vec2(0.62, 0.62) * aS.x; p.x += (position.y > 0.0 ? 1.0 : 0.0) * sin(t * 0.6) * 0.03 * aS.x; p.z += 0.12; gl_Position = projectionMatrix * p; }`,
+  fragmentShader: `varying vec2 vP; varying float vF; uniform float uK;
+    void main(){ vec2 q = vP * vec2(1.0, 0.8); float r = length(q); float halo = pow(max(1.0 - r, 0.0), 2.6) * 0.34;
+      float y = (vP.y + 0.16) / 0.52; float w = 0.085 * sqrt(max(y, 0.0)) * (1.0 - y * y * 0.96) * 2.0; float tongue = smoothstep(w, w * 0.35, abs(vP.x)) * step(0.0, y) * step(y, 1.0);
+      vec3 c = vec3(1.0, 0.42, 0.12) * halo * vF + mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.82, 0.5), smoothstep(0.75, 0.1, y)) * tongue * 2.4 * vF;
+      gl_FragColor = vec4(c * uK, 1.0); }`,
+});
+function flames(list) {
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(f => [f[0], f[1], f[2]])), 3));
+  g.setAttribute('aS', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((f, i) => [f[3], (i * 0.618) % 1])), 2));
+  g.instanceCount = list.length; const m = new THREE.Mesh(g, flameMat()); m.frustumCulled = false; m.renderOrder = 3; return m;
+}
+// low mist creeping over the floor, one sheet with moving noise
+function mist(air, town) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(town ? 90 : 44, town ? 46 : 20).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+    uniforms: { uT: T, uC: { value: new THREE.Color(air[0]) }, uK: { value: air[1] } }, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `varying vec3 vW; varying vec2 vUv; uniform float uT; uniform vec3 uC; uniform float uK;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      void main(){ vec2 p = vW.xz * 0.24; float a = n(p + vec2(uT * 0.06, 0.0)) * 0.6 + n(p * 2.3 - vec2(uT * 0.1, uT * 0.03)) * 0.4;
+        vec2 e = smoothstep(vec2(0.0), vec2(0.12, 0.3), vUv) * smoothstep(vec2(0.0), vec2(0.12, 0.3), 1.0 - vUv);
+        gl_FragColor = vec4(uC * 0.6, smoothstep(0.42, 0.85, a) * 0.5 * uK * e.x * e.y); }` }));
+  m.position.set(0, town ? 0.7 : 0.45, town ? -8 : -5.5); m.renderOrder = 2; return m;
+}
+
+// put a loaded set into the world
+export function placeSet(S) {
+  const air = AIR[S.name] || AIR.void, town = S.name === 'town', W = R.world;
+  S.mesh ||= Object.assign(new THREE.Mesh(S.set, setMat(air)), { receiveShadow: true, name: 'set' }); W.add(S.mesh);
+  if (S.glass) W.add(S.glassMesh ||= new THREE.Mesh(S.glass, glassMat()));
+  if (S.flames.length) W.add(S.flameMesh ||= flames(S.flames));
+  S.skyMesh ||= skyWall(S.tex, town); W.add(S.skyMesh); W.add(S.mistMesh ||= mist(air, town));
+  R.animated.push((t) => { T.value = t % 1000; });
+}
+function skyWall(tex, town) { // a painted cloth, curved toward the camera at both ends
+  const w = town ? 150 : 46, h = town ? 56 : 10.2, g = new THREE.PlaneGeometry(w, h, 24, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, (p.getX(i) / (w / 2)) ** 2 * (town ? 18 : 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, fog: false, color: town ? 0x9a9a9a : 0x8c8c8c })); m.position.set(0, town ? 13 : 3.05, town ? -52 : -14.6); m.name = 'sky'; return m;
+}
+function glassMat() {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = pow(vColor.rgb, vec3(2.2)) * 2.6;'); };
+  return m;
+}
+
+// The Lord: one huge living eye behind smoke and leaded glass. It follows `look` (-1..1) and blinks when it likes.
+export const LORD_EYE = { look: new THREE.Vector2(), open: 1 };
+export function lordEyeMesh(w, h, glass = 1) {
+  const u = { uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: glass } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vUv; uniform float uT; uniform vec2 uLook; uniform float uLid; uniform float uGlass;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+      float fb(vec2 p){ return n(p) * 0.5 + n(p * 2.1 + 3.0) * 0.3 + n(p * 4.3 + 7.0) * 0.2; }
+      void main(){
+        vec2 p = (vUv - 0.5) * vec2(2.0, 1.25), q = p;
+        vec2 cell = floor(vec2(vUv.x * 9.0, vUv.y * 7.0 + (mod(floor(vUv.x * 9.0), 2.0)) * 0.5)); vec2 cf = fract(vec2(vUv.x * 9.0, vUv.y * 7.0 + (mod(floor(vUv.x * 9.0), 2.0)) * 0.5));
+        q += (vec2(h(cell), h(cell + 9.0)) - 0.5) * 0.035 * uGlass; // every pane bends it a little
+        float top = 0.40 * (1.0 - pow(abs(q.x) / 0.92, 2.0)) * uLid, bot = -0.31 * (1.0 - pow(abs(q.x) / 0.92, 1.7)) * (0.55 + 0.45 * uLid);
+        float in_ = smoothstep(0.0, 0.035, top - q.y) * smoothstep(0.0, 0.035, q.y - bot);
+        vec2 c = q - uLook * vec2(0.22, 0.07); float r = length(c), a = atan(c.y, c.x);
+        vec3 white = mix(vec3(0.42, 0.40, 0.27), vec3(0.16, 0.10, 0.07), smoothstep(0.25, 0.95, length(q))) * (0.8 + 0.4 * fb(q * 5.0));
+        float vein = smoothstep(0.05, 0.0, abs(fb(vec2(a * 3.0, r * 3.0)) - 0.5)) * smoothstep(0.3, 0.7, r); white = mix(white, vec3(0.30, 0.04, 0.03), vein * 0.6);
+        float fib = n(vec2(a * 26.0, r * 7.0)) * 0.6 + n(vec2(a * 60.0, r * 3.0)) * 0.4;
+        vec3 iris = mix(vec3(0.75, 1.5, 0.45), vec3(0.03, 0.30, 0.09), smoothstep(0.05, 0.29, r)) * (0.45 + 0.95 * fib);
+        vec3 col = mix(iris, white, smoothstep(0.285, 0.30, r)); col *= 1.0 - 0.75 * smoothstep(0.235, 0.295, r) * step(r, 0.30);
+        float pup = 0.045 + 0.02 * sin(uT * 0.7); col *= smoothstep(pup, pup + 0.02, abs(c.x) + max(0.0, abs(c.y) - 0.17) * 1.1);
+        col += vec3(0.9, 0.95, 0.8) * smoothstep(0.045, 0.0, length(c - vec2(-0.09, 0.10))) * 1.2; // wet
+        col *= 0.45 + 0.55 * smoothstep(0.0, 0.18, top - q.y); // the shadow of the lid
+        float smoke = fb(p * 2.4 + vec2(uT * 0.05, -uT * 0.09)), smoke2 = fb(p * 4.0 - vec2(uT * 0.07, uT * 0.12));
+        vec3 lid = vec3(0.10, 0.075, 0.06) * (0.6 + 0.8 * fb(q * vec2(4.0, 14.0)));
+        col = mix(lid, col * 1.35, in_);
+        col = mix(col, vec3(0.10, 0.17, 0.12) * (0.6 + smoke2), smoothstep(0.42, 0.85, smoke) * 0.62);
+        col += vec3(0.10, 0.34, 0.12) * exp(-r * 3.2) * (0.5 + smoke) * uLid;
+        float lead = max(smoothstep(0.95, 0.99, max(abs(cf.x * 2.0 - 1.0), 0.0)), smoothstep(0.94, 0.985, abs(cf.y * 2.0 - 1.0))) * uGlass; col = mix(col * mix(vec3(1.0), 0.75 + 0.5 * vec3(h(cell), h(cell + 3.0), h(cell + 5.0)), 0.35 * uGlass), vec3(0.012), lead * 0.9);
+        float e = smoothstep(1.0, 0.72, length(p * vec2(1.02, 1.62) + (smoke - 0.5) * 0.3 * (1.0 - uGlass)));
+        gl_FragColor = vec4(col, uGlass > 0.5 ? 1.0 : e * 0.95);
+      }` }));
+  let wait = 4, lid = 1; const look = u.uLook.value, drift = new THREE.Vector2(); let dT = 0;
+  R.animated.push((t, dt) => {
+    if ((dT -= dt) < 0) { dT = 1.2 + Math.random() * 3; drift.set((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.6); }
+    look.x += (Math.max(-1, Math.min(1, LORD_EYE.look.x + drift.x)) - look.x) * Math.min(1, dt * 5); look.y += (Math.max(-1, Math.min(1, LORD_EYE.look.y + drift.y)) - look.y) * Math.min(1, dt * 5);
+    if ((wait -= dt) < 0) { lid = Math.abs(1 - (-wait / 0.16)); if (wait < -0.32) { wait = 3 + Math.random() * 7; lid = 1; } }
+    u.uLid.value = Math.max(0.02, lid);
+  });
+  return m;
+}

@@ -1,11 +1,11 @@
 // PARAXITICAL — one mesh per body (performance).
 // A sculpted body is a dozen or more rigid parts hung on joints. Drawn one by one they cost a draw for the paint, one
-// for the ink outline and one for the shadow each: some 35 per fighter, several hundred in a busy fight. Here the parts
+// for the outline and one for the shadow each: some 35 per fighter, several hundred in a busy fight. Here the parts
 // are merged into one geometry whose vertices remember their joint, and the vertex shader places each part with its
-// joint's matrix, so a whole fighter is three draws. The paint, the pattern and the outline are the same to the pixel.
+// joint's matrix, so a whole fighter is one draw, and one more for its shadow.
 // Cutting a limb off (release) collapses that limb's joints here and hands the piece its own small fused mesh.
 import * as THREE from 'three';
-import { sculptMat, INK } from './look.js';
+import { sculptMat } from './look.js';
 
 export const MAX_BONES = 24;
 
@@ -28,20 +28,9 @@ export function depthMat(uB) {
   m.customProgramCacheKey = () => 'hb25-fused-depth';
   return m;
 }
-const INK_VS = `#include <fog_pars_vertex>
-${BONES_GLSL}
-void main(){ vec4 mvPosition = viewMatrix * vec4(boneP(position), 1.0); vec3 n = normalize(mat3(viewMatrix) * boneN(normal));
-  mvPosition.xyz += n * (aFx.z * 0.0005) * (1.0 + -mvPosition.z*0.035); gl_Position = projectionMatrix*mvPosition;
-  #include <fog_vertex>
-}`;
-const INK_FS = `#include <fog_pars_fragment>
-uniform vec3 uC; void main(){ gl_FragColor = vec4(uC,1.0);
-#include <fog_fragment>
-}`;
-export function inkMat(uB) {
-  const u = THREE.UniformsUtils.clone(THREE.UniformsLib.fog); u.uC = { value: INK }; u.uB = uB;
-  return new THREE.ShaderMaterial({ uniforms: u, vertexShader: INK_VS, fragmentShader: INK_FS, side: THREE.BackSide, shadowSide: THREE.BackSide, fog: true });
-}
+// the lighter copy of a body that only casts its shadow: in the picture itself it draws nothing
+let CASTER = null;
+export const casterMat = () => (CASTER ||= new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthFunc: THREE.NeverDepth, side: THREE.FrontSide, shadowSide: THREE.FrontSide }));
 
 // ---- merged geometry, shared by every body built from the same parts ----
 const CACHE = new Map(), CACHE_MAX = 60;
@@ -114,7 +103,7 @@ export class FusedBody extends THREE.Mesh {
     this.receiveShadow = true;
     this.boundingSphere = new THREE.Sphere();
     this.matrixAutoUpdate = false; this.raycast = () => {};
-    const o = this.ink = new THREE.Mesh(this.geometry.userData.low, inkMat(uB)); // the outline also casts the body's shadow
+    const o = this.ink = new THREE.Mesh(this.geometry.userData.low, casterMat()); // casts the body's shadow
     o.castShadow = true; o.customDepthMaterial = depthMat(uB);
     o.boundingSphere = this.boundingSphere; o.matrixAutoUpdate = false; o.updateWorldMatrix = () => {}; o.raycast = () => {};
     this.add(o);

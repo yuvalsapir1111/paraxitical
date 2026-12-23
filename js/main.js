@@ -2,9 +2,10 @@
 // The App runs the game's flow from screen to screen. Its practice yard and the three tutorial fights live in
 // js/tutorial/practice.js and js/tutorial/firstfight.js.
 import * as THREE from 'three';
-import { R, initRenderer, updateCamera, tick, render } from './engine/render.js';
+import { R, initRenderer, updateCamera, setView, tick, render } from './engine/render.js';
 import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
+import { loadSet, setNow } from './world/set25.js';
 import { SCENE, buildArena, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
 import { initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
 import { makeHostBody, makeEnemyBody } from './battle/actors.js';
@@ -46,7 +47,7 @@ class App {
     this.state = 'title';
     this.teardownTown();
     buildVoid(MENU_PALETTE);
-    R.camTargetX = R.camX = 0; R.camZoom = 1; R.camY = 0;
+    setView('box'); R.camZoom = 1;
     this.setMusic('menu');
     this.ui.title();
     // behind the menu, a silent fight that never ends (js/battle/menufight.js)
@@ -99,7 +100,7 @@ class App {
     this.state = 'chart';
     this.teardownTown();
     buildVoid(MENU_PALETTE);
-    R.camTargetX = R.camX = 0;
+    setView('box'); R.camZoom = 1;
     this.setMusic('menu');
     this.offers = g.offerWorlds();
     if (!g.canAffordAny(this.offers)) return this.endRun({ win: false, cause: 'host' }); // not even half a body's price anywhere
@@ -134,10 +135,10 @@ class App {
     const b = makeHostBody(g.host, g.world, null);
     b.root.position.set(0, 0, 0); b.shadow.position.set(0, 0.03, 0);
     R.actors.add(b.root); R.actors.add(b.shadow);
-    R.camTargetX = R.camX = 0; R.camZoom = 2.4; R.camY = -4; R.camLook = 4;
+    // a close-up: the lens comes down to the host's face (the classic look keeps its old framing)
+    if (LOOK25) setView('box', { pos: [0.75, 1.95, 4.1], look: [-0.12, 1.62, 0] }); else { R.camTargetX = R.camX = 0; R.camZoom = 2.4; R.camY = -4; R.camLook = 4; }
     // a close-up needs a solid painting: without frame art, show the host's portrait instead of the cut-out pieces
     const painted = !!b.frames || !!b.sculpted; // the 3D host holds up in a close-up
-    if (b.sculpted) { R.camZoom = 3.4; R.camY = -4.4; }
     if (!painted) { b.root.visible = false; b.shadow.visible = false; }
     this.cut = { b, t: 0, done: false };
     SFX.possess();
@@ -154,7 +155,7 @@ class App {
     if (c.t > 3.0 && !c.done) {
       c.done = true;
       b.root.parent?.remove(b.root); b.shadow.parent?.remove(b.shadow);
-      R.camZoom = 1; R.camY = 0;
+      R.camZoom = 1; R.camY = 0; R.shot = null;
       this.cut = null;
       if (this.inLessons()) this.startLesson(this.game.run.missionsDone + 1); // the first run: straight into the tutorial fights
       else this.town(true);
@@ -169,7 +170,7 @@ class App {
     clearFX();
     if (LOOK25) { // the hamlet as a 3D scene; the places to click follow its buildings (ui.town)
       buildTown3D(g.world);
-      R.camX = R.camTargetX = 0; R.camZoom = TOWN_ZOOM; R.camY = TOWN_CAMY; R.camLook = TOWN_LOOK; R.shake = 0; R.punch = R.punchTarget = 0;
+      setView('stage'); R.camZoom = TOWN_ZOOM; R.camY = TOWN_CAMY; R.camLook = TOWN_LOOK; R.shake = 0; R.punch = R.punchTarget = 0;
       updateCamera(1);
       const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeEnemyBody('knight', g.world, { shield: true })); };
       if (BAKED.ready) knight(); else BAKED.promise?.then(knight);
@@ -246,6 +247,8 @@ class App {
       this._bossWait = true; this.ui.loading(true, 'Shaping the flesh');
       BAKED.lazy.then(() => { this.ui.loading(false); this.embark(mission, contract); this._bossWait = false; }); return;
     }
+    const place = this.game.world.id; // the film set of this world
+    if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
     const lesson = g.run.tutorial && !g.meta.skipLessons ? mission.lesson || 0 : 0; // one of the three tutorial fights (firstfight.js)
     if (typeof contract === 'number' || (contract && contract.stake > g.run.le)) contract = null;
@@ -258,7 +261,7 @@ class App {
     this.teardownTown();
     clearFX();
     buildArena(g.world);
-    R.camX = R.camTargetX = 0; R.camZoom = BATTLE_ZOOM; R.camY = -0.5;
+    setView('box'); R.camZoom = BATTLE_ZOOM; R.camY = 0;
     this.battle = new Battle(g, mission);
     this.battle.stake = stake;
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
@@ -371,7 +374,7 @@ class App {
     else if (this.state === 'town') this.updateTown(dt);
     else if (this.state === 'possess') this.updatePossess(dt);
     else if (this.state === 'title' && this.menuFight?.battle) this.menuFight.update(dt);
-    else if (SCENE.kind === 'void') { R.camTargetX = Math.sin(this.t * 0.05) * 6; }
+    else if (SCENE.kind === 'void') { R.camTargetX = Math.sin(this.t * 0.05) * 3; }
     updateFX(dt);
     tick(this.t, dt);
     updateCamera(dt);
@@ -444,7 +447,11 @@ async function boot() {
   app.bindInput();
   if (DEV_BUILD) initDev(app);
   app.title();
-  if (LOOK25) await readyScene().catch(console.warn);
+  if (LOOK25) {
+    await Promise.race([loadSet(SCENE.set || 'void').catch(() => {}), new Promise(r => setTimeout(r, 8000))]); // the first set stands before the curtain rises
+    await readyScene().catch(console.warn);
+    BAKED.promise.then(() => ['void', 'town'].forEach(n => loadSet(n).catch(() => {})));
+  }
   let last = performance.now();
   const loop = (now) => {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw);
