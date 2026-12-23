@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { R, initRenderer, updateCamera, setView, tick, render } from './engine/render.js';
 import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
-import { loadSet, setNow } from './world/set25.js';
+import { loadSet, setNow, LORD_EYE } from './world/set25.js';
 import { SCENE, buildArena, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
 import { initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
 import { makeHostBody, makeEnemyBody } from './battle/actors.js';
@@ -18,6 +18,7 @@ import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, SFX } from './engine/audio.js';
 import { WORLDS, LORD, DEV_BUILD, SPELLS, TRAITS, STAT_NAMES, TOWER } from './game/data.js';
 import { initDev } from './dev/dev.js';
+import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
 import { updateRescue } from './tutorial/rescue.js';
 import { MenuFight } from './battle/menufight.js';
@@ -391,7 +392,7 @@ class App {
       if (!canvasTarget(e)) return;
       if (this.state === 'battle' && this.battle && !this.intro) { this.battle.pointerDown(e.clientX, e.clientY, e.button); e.preventDefault(); }
     });
-    window.addEventListener('pointermove', (e) => { if (this.state === 'battle' && this.battle) this.battle.pointerMove(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', (e) => { LORD_EYE.look.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); if (this.state === 'battle' && this.battle) this.battle.pointerMove(e.clientX, e.clientY); });
     window.addEventListener('pointerup', (e) => { if (this.state === 'battle' && this.battle) this.battle.pointerUp(e.clientX, e.clientY); });
     window.addEventListener('contextmenu', (e) => { if (this.state === 'battle') e.preventDefault(); });
     window.addEventListener('keydown', (e) => {
@@ -399,6 +400,7 @@ class App {
       const k = e.key.toLowerCase();
       if (e.repeat && this.keys[k]) return;
       this.keys[k] = true;
+      if (this.state === 'battle' && (k === ' ' || k.startsWith('arrow'))) e.preventDefault(); // the page must not scroll under the fight
       this.wakeAudio();
       if (k === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !this.game.devAllSpells) { this.ui.toggleFullscreen(); return; }
       if (this.state === 'battle' && this.battle && !this.intro) this.battle.key(k, true);
@@ -452,12 +454,15 @@ async function boot() {
     await readyScene().catch(console.warn);
     BAKED.promise.then(() => ['void', 'town'].forEach(n => loadSet(n).catch(() => {})));
   }
+  const speed = app.speed = new Speed(app); // F2: the frame rate; ?bench: a test of every world
+  if (wantsBench) setTimeout(() => speed.start(), 3000);
   let last = performance.now();
   const loop = (now) => {
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw);
-    last = now;
+    last = now; const now0 = performance.now();
     try { app.frame(dt); } catch (err) { console.error(err); }
-    if (GFX.watch(raw, app.state === 'battle' && !document.hidden)) app.ui.toast('Fights were running slowly: graphics set to Low (Settings to change)', 4500);
+    speed.frame(raw, performance.now() - now0);
+    if (GFX.watch(raw, (app.state === 'battle' || speed.bench) && !document.hidden)) app.ui.toast('Fights were running slowly: graphics set to Low (Settings to change)', 4500);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

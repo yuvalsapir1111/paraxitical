@@ -18,7 +18,7 @@ export const R = {
   view: 'stage', shot: null, camZ: 0, camTargetZ: 0, spread: 1,
 };
 // the fight camera: a long lens above the front of the box, like a miniature being filmed
-export const BOX = { pitch: 24 * Math.PI / 180, dist: 23, fov: 27, lookY: 1.75, lookZ: -0.5 };
+export const BOX = { pitch: 24 * Math.PI / 180, dist: 19, fov: 27, lookY: 1.75, lookZ: -0.5 };
 
 function makeRamp() {
   const data = new Uint8Array([40, 40, 40, 255, 118, 118, 118, 255, 210, 210, 210, 255, 255, 255, 255, 255]);
@@ -30,15 +30,15 @@ function makeRamp() {
 
 // Toon material with a cold rim light and a hit-flash uniform.
 export function toon(color, opts = {}) {
-  const m = new THREE.MeshToonMaterial({ color, gradientMap: R.ramp });
+  const m = LOOK25 ? new THREE.MeshStandardMaterial({ color, roughness: opts.rough ?? 0.62 }) : new THREE.MeshToonMaterial({ color, gradientMap: R.ramp });
   if (opts.map) m.map = opts.map;
   if (opts.emissive) { m.emissive = new THREE.Color(opts.emissive); m.emissiveIntensity = opts.emissiveIntensity ?? 1; }
   if (opts.transparent) { m.transparent = true; m.opacity = opts.opacity ?? 1; }
   if (opts.alphaTest) { m.alphaTest = opts.alphaTest; }
   if (opts.side) m.side = opts.side;
   m.userData.u = {
-    uRim: { value: new THREE.Color(opts.rim ?? R.rimColor) },
-    uRimStr: { value: opts.rimStr ?? 0.55 },
+    uRim: { value: LOOK25 ? new THREE.Color(0x4a6088) : new THREE.Color(opts.rim ?? R.rimColor) }, // the reliquary: the fog's cold edge, never a drawn one
+    uRimStr: { value: LOOK25 ? 0.25 : opts.rimStr ?? 0.55 },
     uFlash: { value: 0 },
     uFlashColor: { value: new THREE.Color(0xffffff) },
   };
@@ -99,7 +99,7 @@ function smoothGeo(geo) {
 }
 export function inked(geo, mat, outline = true, thick = 0.03) {
   const mesh = new THREE.Mesh(geo, mat);
-  if (outline) {
+  if (outline && !LOOK25) {
     const o = new THREE.Mesh(smoothGeo(geo), getOutlineMat(thick));
     o.userData.isOutline = true;
     o.raycast = () => {};
@@ -128,12 +128,12 @@ export function initRenderer(canvas) {
   R.camera = camera;
   // the three lights of the relic box: a warm candle in front (the only one that casts shadows), the cold fog all round,
   // and a cold moon behind that draws an edge round everybody
-  R.hemi = new THREE.HemisphereLight(0x6f86ad, 0x4a3a2c, 1.5);
+  R.hemi = new THREE.HemisphereLight(0x7f95ba, 0x57432f, 2.1);
   scene.add(R.hemi);
-  const key = new THREE.DirectionalLight(0xffc68c, 3.1);
+  const key = new THREE.DirectionalLight(0xffc68c, 4.2);
   scene.add(key); scene.add(key.target);
   R.keyLight = key;
-  R.moonLight = new THREE.DirectionalLight(0x86a8e0, 1.5); R.moonLight.position.set(7, 9, -12);
+  R.moonLight = new THREE.DirectionalLight(0x86a8e0, 2.4); R.moonLight.position.set(7, 9, -12);
   scene.add(R.moonLight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; // Low graphics; High is graded in js/sculpt/post.js
   if (LOOK25) { // the sculpted look: real shadows, bloom and a grade (js/sculpt/post.js)
@@ -158,14 +158,14 @@ export function initRenderer(canvas) {
   return R;
 }
 
-// High keeps the screen's own sharpness, but never more than ~4.2 million pixels (a 4K screen at 2x was 33 million
+// High keeps the screen's own sharpness, but never more than ~2.3 million pixels (a full HD screen; the film look is soft anyway; the classic look 4.2) (a 4K screen at 2x was 33 million
 // pixels through bloom and the grade), and Auto trims it further (GFX.res) before giving up and dropping to Low
 const pixelRatio = () => {
   if (GFX.low) return Math.min(window.devicePixelRatio || 1, 1) * 0.8;
-  const px = window.innerWidth * window.innerHeight, cap = Math.sqrt(4.2e6 / Math.max(1, px));
+  const px = window.innerWidth * window.innerHeight, cap = Math.sqrt((LOOK25 ? 2.3e6 : 4.2e6) / Math.max(1, px));
   return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, cap) * (GFX.res || 1));
 };
-GFX.onRes = () => { if (R.renderer) { R.renderer.setPixelRatio(pixelRatio()); resize(); } };
+GFX.onRes = () => { if (R.renderer) { R.renderer.setPixelRatio(pixelRatio()); if (R.composer) R.makeComposer(); resize(); } }; // (the film is rebuilt without its smooth edges)
 // switch quality without a reload: resolution, shadows and post-processing (antialiasing changes on the next load)
 function applyGfx(low) {
   R.renderer.setPixelRatio(pixelRatio());

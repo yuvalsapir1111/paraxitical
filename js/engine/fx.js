@@ -88,8 +88,8 @@ export function decal(x, z, size = 1) {
   im.count = Math.max(im.count, i + 1); im.visible = true;
   _e.set(0, Math.random() * 6.28, 0); _q.setFromEuler(_e);
   const sx = size * (0.6 + Math.random() * 0.8);
-  _s.set(sx * (1 + Math.random() * 0.6), 1, sx * 1.5); // deeper front-to-back: the camera sees the ground at a low angle
-  _p.set(x, 0.045 + Math.random() * 0.01, Math.max(-2.5, Math.min(2.5, z)));
+  _s.set(sx * (1 + Math.random() * 0.6), 1, sx * 1.2);
+  _p.set(x, 0.045 + Math.random() * 0.01, Math.max(-5, Math.min(4.8, z)));
   _m.compose(_p, _q, _s);
   im.setMatrixAt(i, _m); im.setColorAt(i, DECAL_REDS[Math.floor(Math.random() * DECAL_REDS.length)]);
   im.instanceMatrix.addUpdateRange(i * 16, 16); im.instanceMatrix.needsUpdate = true; // this stain only
@@ -216,7 +216,7 @@ export function line(a, b, color = 0xd8ffe0, width = 0.18, dur = 0.35) {
   const m = LINE_POOL.pop() || new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false, fog: false, side: THREE.DoubleSide }));
   m.material.color.set(color); m.material.opacity = 1; m.rotation.set(0, 0, 0); m.scale.set(len, width, 1);
   m.position.copy(a).add(b).multiplyScalar(0.5);
-  m.position.z = 1.2;
+  m.position.z += 0.3;
   m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
   R.fx.add(m);
   FX.lines.push({ obj: m, t: 0, dur, width });
@@ -678,7 +678,7 @@ export function bloodMist(pos, k = 1) {
 export function bloodPool(x, z, size = 1.6) {
   if (TUNE.gore <= 0) return;
   const obj = new THREE.Mesh(FX.decalGeos[Math.floor(Math.random() * 16)], FX.poolMat);
-  obj.position.set(x, 0.05, Math.max(-2.5, Math.min(2.5, z)));
+  obj.position.set(x, 0.05, Math.max(-5, Math.min(4.8, z)));
   obj.rotation.y = Math.random() * 6.28; obj.scale.set(0.01, 1, 0.01);
   R.fx.add(obj);
   FX.pools.push({ obj, t: 0, dur: 3 + Math.random() * 2, sx: size * (1 + Math.random() * 0.5), sz: size * (1.4 + Math.random() * 0.4) });
@@ -740,13 +740,13 @@ export function stompFx(pos, n = 1) {
 // Vortex: a dark aura turning against the swirl, a seven-point sigil spinning at its heart, arcs crackling at the rim.
 // Returns an updater for the caller to run each frame with the vortex's state.
 export function vortexOpenFx(pos, radius) {
-  sprite('ringHard', vv(pos.x, pos.y, 1.3), { size: radius * 0.6, color: G2, life: 0.35, grow: 3, opacity: 0.8, fadeIn: 0.01 });
-  sprite('flareStar', vv(pos.x, pos.y, 1.3), { size: radius * 0.8, color: G2, life: 0.25, grow: 0.4, fadeIn: 0.01 });
+  sprite('ringHard', vv(pos.x, pos.y, pos.z + 0.4), { size: radius * 0.6, color: G2, life: 0.35, grow: 3, opacity: 0.8, fadeIn: 0.01 });
+  sprite('flareStar', vv(pos.x, pos.y, pos.z + 0.4), { size: radius * 0.8, color: G2, life: 0.25, grow: 0.4, fadeIn: 0.01 });
 }
 export function vortexTickFx(pos, radius, fury = 1) {
-  if (Math.random() < 0.35) sprite('auraB', vv(pos.x, pos.y, 1.15), { size: radius * 2.1, color: GD, life: 0.5, grow: -0.15, spin: -3 * fury, rot: Math.random() * 6, opacity: 0.35, fadeIn: 0.15 });
-  if (Math.random() < 0.12) sprite('sigil7', vv(pos.x, pos.y, 1.25), { size: radius * 0.9, color: G, life: 0.6, grow: 0, spin: 5 * fury, rot: Math.random() * 6, opacity: 0.5, fadeIn: 0.2 });
-  if (Math.random() < 0.18 * fury) { const a = Math.random() * 6.28, r = radius * (0.7 + Math.random() * 0.3); sprite(Math.random() < 0.5 ? 'arc' : 'arcB', vv(pos.x + Math.cos(a) * r, pos.y + Math.sin(a) * r, 1.3), { size: 1.2 + Math.random(), color: G2, life: 0.12, grow: 0, flicker: 1, rot: a, fadeIn: 0.01 }); }
+  if (Math.random() < 0.35) sprite('auraB', vv(pos.x, pos.y, pos.z + 0.3), { size: radius * 2.1, color: GD, life: 0.5, grow: -0.15, spin: -3 * fury, rot: Math.random() * 6, opacity: 0.35, fadeIn: 0.15 });
+  if (Math.random() < 0.12) sprite('sigil7', vv(pos.x, pos.y, pos.z + 0.35), { size: radius * 0.9, color: G, life: 0.6, grow: 0, spin: 5 * fury, rot: Math.random() * 6, opacity: 0.5, fadeIn: 0.2 });
+  if (Math.random() < 0.18 * fury) { const a = Math.random() * 6.28, r = radius * (0.7 + Math.random() * 0.3); sprite(Math.random() < 0.5 ? 'arc' : 'arcB', vv(pos.x + Math.cos(a) * r, pos.y + Math.random() * 0.8, pos.z + Math.sin(a) * r), { size: 1.2 + Math.random(), color: G2, life: 0.12, grow: 0, flicker: 1, rot: a, fadeIn: 0.01 }); }
 }
 // Leech: a red sigil marks each drained body; the host glows red as it drinks
 export function leechMarkFx(c) {
@@ -755,18 +755,18 @@ export function leechMarkFx(c) {
 }
 export function leechDrinkFx(c) { sprite('aura', c, { size: 2.2, color: 0xff2a2a, life: 0.35, grow: 0.3, opacity: 0.3, spin: 1, fadeIn: 0.05 }); }
 // Smite: the Eye marks the spot (a circle on the floor), then textured bolts, side-arcs and a scorched ring
-export function smiteMarkFx(x, R0) { floorFx('sigil7', vv(x, 0, 0), { size: R0 * 2, color: G, life: 0.55, grow: -0.25, spin: 4, opacity: 1, fadeIn: 0.3 }); floorFx('halo', vv(x, 0, 0), { size: R0 * 1.8, color: G, life: 0.55, grow: -0.4, opacity: 0.7, fadeIn: 0.3 }); }
-export function smiteStrikeFx(x, R0) {
-  for (let j = 0; j < 2; j++) sprite('boltLong', vv(x + (Math.random() - 0.5) * 0.5, 9, 0.7), { w: 2.4, h: 19, color: j ? G : 0xffffff, life: 0.26, grow: 0, flicker: 1, opacity: 0.95, fadeIn: 0.01 });
-  for (let j = 0; j < 3; j++) sprite('boltSide', vv(x + (j - 1) * R0 * 0.6, 0.5 + Math.random() * 0.4, 0.8), { w: R0 * 1.4, h: 0.9, color: G2, life: 0.18, grow: 0.2, flicker: 1, rot: (Math.random() - 0.5) * 0.4, fadeIn: 0.01 });
-  sprite('flareStar', vv(x, 0.8, 0.8), { size: R0 * 2, color: 0xffffff, life: 0.2, grow: 0.4, fadeIn: 0.01 });
-  floorFx('ringBand', vv(x, 0, 0), { size: R0, color: G2, life: 0.5, grow: 2.4, opacity: 0.8 });
-  floorFx('scorch', vv(x, 0, 0), { size: R0 * 1.4, color: 0x050806, add: false, life: 5, grow: 0.05, opacity: 0.7 });
+export function smiteMarkFx(x, R0, z = 0) { floorFx('sigil7', vv(x, 0, z), { size: R0 * 2, color: G, life: 0.55, grow: -0.25, spin: 4, opacity: 1, fadeIn: 0.3 }); floorFx('halo', vv(x, 0, z), { size: R0 * 1.8, color: G, life: 0.55, grow: -0.4, opacity: 0.7, fadeIn: 0.3 }); }
+export function smiteStrikeFx(x, R0, z = 0) {
+  for (let j = 0; j < 2; j++) sprite('boltLong', vv(x + (Math.random() - 0.5) * 0.5, 9, z + 0.7), { w: 2.4, h: 19, color: j ? G : 0xffffff, life: 0.26, grow: 0, flicker: 1, opacity: 0.95, fadeIn: 0.01 });
+  for (let j = 0; j < 3; j++) sprite('boltSide', vv(x + (j - 1) * R0 * 0.6, 0.5 + Math.random() * 0.4, z + 0.8), { w: R0 * 1.4, h: 0.9, color: G2, life: 0.18, grow: 0.2, flicker: 1, rot: (Math.random() - 0.5) * 0.4, fadeIn: 0.01 });
+  sprite('flareStar', vv(x, 0.8, z + 0.8), { size: R0 * 2, color: 0xffffff, life: 0.2, grow: 0.4, fadeIn: 0.01 });
+  floorFx('ringBand', vv(x, 0, z), { size: R0, color: G2, life: 0.5, grow: 2.4, opacity: 0.8 });
+  floorFx('scorch', vv(x, 0, z), { size: R0 * 1.4, color: 0x050806, add: false, life: 5, grow: 0.05, opacity: 0.7 });
 }
 // Sever: a bright seam with flares along its length
 export function severFx(A, B) {
   for (let j = 0; j < 6; j++) {
-    const u = 0.2 + j * 0.12, p = A.clone().lerp(B, u); p.z = 1.25;
+    const u = 0.2 + j * 0.12, p = A.clone().lerp(B, u); p.z += 0.4;
     if (Math.abs(p.x) > 19 || p.y < 0 || p.y > 9) continue;
     sprite('flareStar', p, { size: 0.9 + Math.random() * 0.6, color: j % 2 ? 0xffffff : G2, life: 0.18 + Math.random() * 0.1, grow: 0.2, fadeIn: 0.01, rot: Math.atan2(B.y - A.y, B.x - A.x) });
   }

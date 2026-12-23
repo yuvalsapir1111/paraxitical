@@ -173,8 +173,8 @@ export class UI {
       <h2>The Worm's Catechism</h2><div class="sub">You are a parasite in service of a god. You have 250 years.</div>
       <div class="kv">
         <div class="k">The gamble</div><div>Pick a world by its whispers, then a body by its omen. You only see faint truths.</div>
-        <div class="k">Life essence</div><div>Your only currency. Possessing costs essence, riding a host costs essence every year, and you can wager essence on missions. At zero, you are dragged to eternal torment.</div>
-        <div class="k">Missions</div><div>Your host fights on its own. You fight with your mind: the mouse is telekinesis. Win, and the Lord's favour grows.</div>
+        <div class="k">Life essence</div><div>Your life and your only money. Possessing costs essence, riding a host costs essence every year, and you can wager essence on missions. At zero, you are dragged to eternal torment.</div>
+        <div class="k">Missions</div><div>You steer the body, and it strikes by itself at whoever is close: <b>W A S D</b> or the arrows to move, <b>Space</b> to dodge. Leave the keys alone and it fights on its own. You fight with your mind: the mouse is telekinesis. Win, and the Lord's favour grows.</div>
         <div class="k">Contracts</div><div>Optional bets on the Mission Board. Pay a card's stake, then win the way it asks (for example "Slam 3 foes to death"): you get the stake back with profit, and more favour. Fail, and the stake is lost.</div>
         <div class="k">Aging</div><div>Every mission costs years. Hosts grow, peak and decline, then die of age. No host lasts more than about 15 minutes of play. Leave a host in town, at the Black Well, for a partial refund.</div>
         <div class="k">The Decree</div><div>Reach the Lord's satisfaction thresholds to unlock Decree missions. Fulfil all three before year 250.</div>

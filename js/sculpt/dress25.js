@@ -212,7 +212,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   // both in one mesh, with materials shared by every body (they are only ever swapped, never changed)
   const e = new THREE.Mesh(eyePair(), eyeMat(sp.eyeGlow, sp.eyes));
   body.head.add(e); body.eyes = [e];
-  if (sp.eyeGlow) for (const z of [0.042, -0.042]) { const s = glowSprite(sp.eyes, 0.09); s.position.copy(B(0.106, 0.124, z)); e.add(s); }
+  if (sp.eyeGlow) for (const z of [0.042, -0.042]) { const s = glowSprite(sp.eyes, 0.045); s.position.copy(B(0.106, 0.124, z)); e.add(s); }
   if (sp.eyes === 0x000000) e.visible = false;
   body.eyeGlow25 = !!sp.eyeGlow;
 

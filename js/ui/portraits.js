@@ -11,9 +11,9 @@ const W = 320, H = 400;
 function setup() {
   if (scene) return;
   scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xb8c8bc, 0x1a1014, 1.5));
-  const key = new THREE.DirectionalLight(0xe8efe8, 2.6); key.position.set(-2, 3, 3); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x9dffb0, 2.2); rim.position.set(3, 2, -2); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0x7f95ba, 0x57432f, 1.7));
+  const key = new THREE.DirectionalLight(0xffc68c, 3.4); key.position.set(-2, 3, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x86a8e0, 2.6); rim.position.set(3, 2, -2); scene.add(rim);
   cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 50);
   rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
   rt.texture.colorSpace = THREE.SRGBColorSpace;

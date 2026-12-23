@@ -85,7 +85,10 @@ int kPat; vec4 sSurf;`)
   diffuseColor.rgb *= pow(max(sSurf.w * 2.0, 0.0), 1.5);
   { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); // the years: hair goes grey, skin pale and blotched
     if (kPat == 9) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.41, 0.39) * (0.35 + 1.2 * sSurf.w), uAge * 0.9);
-    else if (kPat == 5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.12, 1.04, 0.94), uAge * 0.55) * (1.0 - uAge * 0.5 * smoothstep(0.53, 0.42, sSurf.w)); }`)
+    else if (kPat == 5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.12, 1.04, 0.94), uAge * 0.55) * (1.0 - uAge * 0.5 * smoothstep(0.53, 0.42, sSurf.w));
+    if (kPat == 5 && uAge > 0.02) { // and old wounds
+      vec3 q = vObj * vec3(38.0, 31.0, 34.0); float sc = smoothstep(0.985, 1.0, sin(q.x + q.y * 0.7 + sin(q.z) * 1.4)) * smoothstep(0.55, 0.8, sin(q.x * 0.31 + 2.0) * sin(q.y * 0.27) * 0.5 + 0.5);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.09, 0.07), sc * uAge * 0.8); } }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(S_ROUGH[kPat] + (0.5 - sSurf.w) * 0.5, 0.12, 1.0);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = S_METAL[kPat] * smoothstep(0.2, 0.5, sSurf.w);')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal - vPart * sSurf.xyz * (S_BUMP[kPat] * 1.5));')

@@ -1,18 +1,17 @@
 // PARAXITICAL — Battle, grab, hurl, rend: holding bodies with the mind, flinging them, tearing limbs, dropped rocks.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
-import { R, worldToScreen, pxPerUnit, addShake, toon, inked } from '../engine/render.js';
+import { R, worldToScreen, screenToWorld, screenToGround, pxPerUnit, addShake, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { propMesh } from '../sculpt/dress25.js';
 import { blood, decal, ring, floatText, hitFx, dustFx, graspFx, graspStartFx, graspHoldFx, hurlReleaseFx, rendFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
-import { V, clamp, ARENA, Ribbon } from './parts.js';
+import { V, clamp, ARENA, BACK, FRONT, flat, toward, Ribbon } from './parts.js';
 
 export class BattleGrab {
   // ---------- grab, hurl, rend ----------
   pickActor(sx, sy, pred) {
-    const ppu = pxPerUnit();
     let best = null, bd = 1e9;
     const out = { x: 0, y: 0 };
     for (const e of [...this.enemies, ...(this.props || [])]) {
@@ -20,7 +19,7 @@ export class BattleGrab {
       // a prop is drawn a step toward the camera (zOff) and low to the ground: aim at where it is seen
       const at = e.prop ? V(e.pos.x, e.pos.y + 0.6 * e.scale, e.pos.z + (e.body.zOff || 0)) : e.dead ? V(e.pos.x, e.pos.y + 0.35, e.pos.z) : e.center;
       worldToScreen(at, out);
-      const r = (e.prop ? 1.1 : e.dead ? 0.8 : 0.85 * e.scale) * ppu + 18;
+      const ppu = pxPerUnit(at), r = (e.prop ? 1.1 : e.dead ? 0.8 : 0.85 * e.scale) * ppu + 18;
       const dx = out.x - sx, dy = (out.y - sy) * (e.dead ? 1.6 : 0.75);
       const d = Math.hypot(dx, dy) * (e.prop ? 0.5 : 1); // a prop is drawn in front of the fighters: a click on it means it
       if (d < r && d < bd) { bd = d; best = e; }
@@ -34,13 +33,14 @@ export class BattleGrab {
     const actors = [e];
     if (tier >= 2) {
       const extra = tier >= 3 ? 5 : 2;
-      const near = this.enemies.filter(o => o !== e && !o.grabbed && o.grabbable() && !o.boss && Math.abs(o.pos.x - e.pos.x) < 3).slice(0, extra);
+      const near = this.enemies.filter(o => o !== e && !o.grabbed && o.grabbable() && !o.boss && flat(o.pos, e.pos) < 3).slice(0, extra);
       actors.push(...near);
     }
     const offsets = actors.map(a => V(a.pos.x - e.pos.x, 0, a.pos.z - e.pos.z).multiplyScalar(0.6));
     for (const a of actors) { a.grabbed = true; a.weakToss = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
     const tendrils = actors.map(() => [new Ribbon(22, 0.07), new Ribbon(22, 0.04), new Ribbon(22, 0.03)]).flat();
-    this.grab = { actors, offsets, tendrils, t: 0 };
+    this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z };
+    this.replane();
     this.spawnRocks(e.center);
     for (const a of actors) graspStartFx(a.center.clone().setZ(a.pos.z + 0.8), a.pos);
     SFX.grab();
@@ -53,6 +53,7 @@ export class BattleGrab {
     const g = this.grab;
     if (!g) return;
     g.t += dt;
+    this.driftLane(g, dt);
     const target = this.pointer.world.clone();
     target.y = Math.max(target.y, 0.6);
     for (let i = 0; i < g.actors.length; i++) {
@@ -60,7 +61,7 @@ export class BattleGrab {
       if (!a.grabbed) continue;
       const tp = target.clone().add(g.offsets[i]); tp.y -= 1.0 * a.scale;
       const k = a.weight === 'heavy' ? 7 : 12;
-      a.vel.set((tp.x - a.pos.x) * k, (tp.y - a.pos.y) * k, (g.offsets[i].z * 0 + (a.pos.z * 0.9) - a.pos.z) * k);
+      a.vel.set((tp.x - a.pos.x) * k, (tp.y - a.pos.y) * k, LOOK25 ? (clamp(g.z + g.offsets[i].z, BACK, FRONT) - a.pos.z) * k * 0.6 : (a.pos.z * 0.9 - a.pos.z) * k);
       a.pos.addScaledVector(a.vel, dt);
       a.pos.x = clamp(a.pos.x, -ARENA, ARENA);
       // lift them high enough and the next hit of the floor is a slam
@@ -77,14 +78,14 @@ export class BattleGrab {
       if (!a.prop || !a.grabbed || a.gone) continue;
       const sp = Math.hypot(a.vel.x, a.vel.y);
       if (sp < 3) continue; // only a moving stone strikes; one held still against a foe just rests there
-      const hit = this.enemies.find(o => !o.dead && !o.grabbed && !o.champion && !(o.ally > 0) && Math.abs(o.pos.z - a.pos.z) <= 1.8 + o.scale
+      const hit = this.enemies.find(o => !o.dead && !o.grabbed && !o.champion && !(o.ally > 0) && Math.abs(o.pos.z - a.pos.z) <= (LOOK25 ? 0.8 : 1.8) + o.scale
         && Math.hypot(o.pos.x - a.pos.x, (o.pos.y + o.scale) - (a.pos.y + a.scale)) < 0.75 * (a.scale + o.scale));
       if (hit) this.strikeFromGrip(a, hit);
       if (this.grab !== g) return;
     }
     // tendrils from the host's hand to each held body
     const hand = this.host.dead ? this.pointer.world.clone() : this.host.body.handPos ? this.host.body.handPos() : this.host.center;
-    for (const a of g.actors) if (a.grabbed) { graspFx(a.center.clone().setZ(a.pos.z + 0.8), hand.clone().setZ(1)); graspHoldFx(a.center.clone().setZ(a.pos.z + 0.9)); }
+    for (const a of g.actors) if (a.grabbed) { graspFx(a.center.clone().setZ(a.pos.z + 0.8), hand); graspHoldFx(a.center.clone().setZ(a.pos.z + 0.9)); }
     let ti = 0;
     for (const a of g.actors) {
       const end = a.center;
@@ -98,7 +99,7 @@ export class BattleGrab {
           const amp = Math.sin(u * Math.PI) * (0.35 + k * 0.25);
           p.y += Math.sin(u * 9 + this.t * (6 + k * 3) + k * 2) * amp;
           p.x += Math.cos(u * 7 + this.t * (5 + k) + k) * amp * 0.4;
-          p.z = 1.0;
+          if (!LOOK25) p.z = 1.0;
           pts.push(p);
         }
         // a few coils around the victim
@@ -146,7 +147,7 @@ export class BattleGrab {
       if (a.dead) floatText(a.center.add(V(0, 1.2, 0)), n > 2 ? `PULPED ×${n}` : 'SLAMMED', 'green big');
     }
     // what's under them gets crushed too
-    for (const o of this.enemies) if (o !== a && !o.dead && !o.grabbed && !o.boss && Math.abs(o.pos.x - a.pos.x) < 1.4 && Math.abs(o.pos.z - a.pos.z) < 1.6) {
+    for (const o of this.enemies) if (o !== a && !o.dead && !o.grabbed && !o.boss && flat(o.pos, a.pos) < 1.5) {
       this.damage(o, dmg * 0.5, { cause: 'impact', dir: V(Math.sign(o.pos.x - a.pos.x), 0.6, 0), source: 'spell' });
       if (!o.dead && o.light) { o.down = 0.8; o.fall = 1; o.attackT = -1; }
     }
@@ -164,7 +165,7 @@ export class BattleGrab {
   // let a held stone go into a foe at the speed it was swept, at least fast enough to count as a hurled one
   strikeFromGrip(a, o) {
     const g = this.grab;
-    const v = V(a.vel.x, a.vel.y, 0);
+    const v = V(a.vel.x, a.vel.y, (o.pos.z - a.pos.z) * 6);
     if (Math.abs(v.x) < 2) v.x = (Math.sign(o.pos.x - a.pos.x) || 1) * 2;
     const len = v.length(), want = clamp(len * 1.15, 14, 40);
     v.multiplyScalar(want / Math.max(0.001, len));
@@ -199,6 +200,7 @@ export class BattleGrab {
     const speed = v.length();
     const maxS = 48;
     if (speed > maxS) v.multiplyScalar(maxS / speed);
+    if (LOOK25 && !drop && !weak && speed > 6) this.aimThrow(g.actors[0], v);
     for (const a of g.actors) {
       if (!a.grabbed) continue;
       a.grabbed = false;
@@ -211,6 +213,36 @@ export class BattleGrab {
     if (drop || g.t > 0.22 || speed > 8) this.startCd('grasp'); // a bare tap costs nothing
     this.dropRocks(v);
     if (!drop && speed > 10 && this.has('hurl')) { SFX.hurl(); this.game.ui.tutorialDone('hurl'); }
+  }
+
+  // the pointer moves on an upright pane that stands where the held body is
+  replane() { if (this.grab) screenToWorld(this.pointer.x, this.pointer.y, this.pointer.world, this.grab.z); }
+  // the pane slides through the depth of the box by itself: onto the lane of the foe nearest the cursor, or to the spot
+  // on the floor when the cursor is low. So a flat mouse moves a body anywhere in the room
+  driftLane(g, dt) {
+    if (!LOOK25) return;
+    const P = this.pointer, s = { x: 0, y: 0 }; let want = g.z, best = 230;
+    if (P.world.y < 0.7) want = screenToGround(P.x, P.y, V(), BACK).z;
+    else for (const o of this.enemies) {
+      if (o.dead || o.grabbed || o.ally > 0) continue;
+      worldToScreen(o.center, s); const d = Math.hypot(s.x - P.x, s.y - P.y); if (d < best) { best = d; want = o.pos.z; }
+    }
+    g.z += (clamp(want, BACK, FRONT) - g.z) * Math.min(1, dt * 5);
+    this.replane();
+  }
+  // a throw goes where it looks like it goes: the foe nearest the line drawn on the screen is hit, near or far.
+  // With nobody on that line, a flick up flies away toward the back of the box
+  aimThrow(a, v) {
+    const s0 = worldToScreen(a.center), s1 = worldToScreen(a.center.add(v.clone().multiplyScalar(0.1))), dx = s1.x - s0.x, dy = s1.y - s0.y, l = Math.hypot(dx, dy) || 1;
+    let best = null, bs = 1e9; const s = { x: 0, y: 0 };
+    for (const o of this.enemies) {
+      if (o.dead || o.grabbed || o.ally > 0 || o === a) continue;
+      worldToScreen(o.center, s); const ex = s.x - s0.x, ey = s.y - s0.y, d = Math.hypot(ex, ey), off = Math.acos(clamp((ex * dx + ey * dy) / (d * l || 1), -1, 1));
+      if (off < 0.6 && d * (0.4 + off) < bs) { bs = d * (0.4 + off); best = o; }
+    }
+    if (!best) { if (v.y > Math.abs(v.x) * 0.5) { v.z = -v.y * 0.55; v.y *= 0.6; } return; }
+    const c = best.center, from = a.center, D = c.distanceTo(from), t = clamp(D / Math.max(v.length(), 14), 0.1, 0.8);
+    v.set((c.x - from.x) / t, (c.y - from.y) / t + 13 * t, (c.z - from.z) / t);
   }
 
   pointerVelocity() {

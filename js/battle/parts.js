@@ -8,7 +8,13 @@ import { claimGlows, claimDisc } from '../engine/swarm.js';
 export const hasRelic = (run, k) => !!run.relics?.includes(k);
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-export const ARENA = 18.2;
+// the field: the floor of the relic box. x runs left to right, z from the back wall toward the camera
+export const ARENA = LOOK25 ? 14 : 18.2, BACK = LOOK25 ? -4.4 : -2, FRONT = LOOK25 ? 3.5 : 2;
+// how far apart two things stand on the floor, whichever way
+export const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// the unit direction on the floor from a to b (its own heading when they stand on one spot)
+export const toward = (a, b, out = {}) => { const x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, z); out.x = l > 1e-4 ? x / l : 1; out.z = l > 1e-4 ? z / l : 0; out.d = l; return out; };
+const _ax = new THREE.Vector3(), _q = new THREE.Quaternion(), _Z = new THREE.Vector3(0, 0, 1);
 // ---------- Glowing ribbon (telekinesis tendrils, chains) ----------
 export class Ribbon {
   constructor(n = 24, width = 0.08, color = 0x8cff9c, additive = true) {
@@ -45,7 +51,7 @@ export class Actor {
     this.body = body;
     this.pos = V(opts.x ?? 0, 0, opts.z ?? 0);
     this.vel = V();
-    this.facing = opts.facing ?? -1;
+    this.hx = 1; this.hz = 0; this.facing = opts.facing ?? -1; // the way it looks: a direction on the floor (look), and its left or right (facing)
     this.team = opts.team;           // 'host' | 'enemy'
     this.kind = opts.kind;           // enemy type id, 'host' or boss id
     this.def = opts.def;
@@ -71,6 +77,13 @@ export class Actor {
     if (body.shadow.geometry.parameters?.radius) claimDisc(body.shadow, body.shadow.geometry.parameters.radius);
     this.sync();
   }
+  get facing() { return this._f; }
+  set facing(v) { this._f = v; if (v && Math.sign(this.hx) !== v) { this.hx = v; this.hz = 0; } }
+  // turn to look along a direction on the floor
+  look(x, z) { const l = Math.hypot(x, z); if (l < 1e-4) return; this.hx = x / l; this.hz = z / l; if (Math.abs(this.hx) > 0.05) this._f = Math.sign(this.hx); }
+  // walk along the floor, kept inside the field
+  go(x, z, step) { this.pos.x += x * step; this.pos.z += z * step; if (!(this.entering > 0)) this.keepIn(); }
+  keepIn(m = 0.5) { this.pos.x = clamp(this.pos.x, -ARENA + m, ARENA - m); this.pos.z = clamp(this.pos.z, BACK, FRONT); }
   get center() { return V(this.pos.x, this.pos.y + 1.05 * this.scale, this.pos.z); }
   get light() { return this.weight === 'light'; }
   grabbable() {
@@ -82,8 +95,10 @@ export class Actor {
   sync() {
     const r = this.body.root;
     r.position.copy(this.pos);
-    r.position.z += this.body.zOff || 0; // props stand a step toward the camera, so fighters pass behind them, not through
-    r.rotation.z = this.spin + (this.fall * (this.facing > 0 ? 1 : -1) * 1.5);
+    r.position.z += this.body.zOff || 0;
+    // a body falls straight back from the way it looks; one flung through the air tumbles on top of that
+    r.quaternion.setFromAxisAngle(_ax.set(-this.hz, 0, this.hx), this.fall * 1.5 - (this.lean || 0));
+    if (this.spin) r.quaternion.premultiply(_q.setFromAxisAngle(_Z, this.spin));
     if (this.fall > 0) r.position.y += this.fall * 0.22 * this.scale;
     const sh = this.body.shadow;
     sh.position.set(this.pos.x, 0.03, this.pos.z + (this.body.zOff || 0));
@@ -101,7 +116,7 @@ export class Actor {
 // ---------- Arena objects: things the worm can lift and throw ----------
 export class PropBody {
   constructor(kind) {
-    this.kind = kind; this.scale = 0.65; this.attached = {}; this.zOff = 1.1;
+    this.kind = kind; this.scale = 0.65; this.attached = {}; this.zOff = LOOK25 ? 0 : 1.1;
     this.root = new THREE.Group();
     let mesh;
     if (LOOK25) { // the sculpted keg and boulders, centred so they tumble about their middle when thrown

@@ -5,6 +5,7 @@
 //                         great caster comes down and saves the body (js/tutorial/rescue.js). Then the town.
 // Each place in the town explains itself the first time it is opened (js/ui/stations.js), not here.
 // These methods are part of the App class (js/main.js joins them in with mixin).
+import { LOOK25 } from '../sculpt/flag.js';
 import { log } from './teach.js';
 import { rescueDue, startRescue } from './rescue.js';
 
@@ -55,7 +56,13 @@ export class AppFirstFight {
     // lesson 1
     if (beat === 'watch') {
       const e = b.spawnEnemy('grunt', 1); e.hp = e.hpMax = 14; F.watchFoe = e;
-      say('YOUR BODY FIGHTS ALONE · WATCH');
+      say('YOUR BODY STRIKES BY ITSELF · WATCH');
+    } else if (beat === 'steer') {
+      b.inputLock = false; F.from = b.host.pos.clone(); F.walked = 0;
+      say('W A S D · WALK YOUR BODY');
+    } else if (beat === 'dodge') {
+      F.dodge0 = b.dodges || 0;
+      say('SPACE · DODGE');
     } else if (beat === 'move') {
       b.inputLock = false; F.moved = 0; F.lastP = null;
       say('MOVE THE MOUSE · YOU ARE THE WORM');
@@ -96,7 +103,10 @@ export class AppFirstFight {
     const free = foes.filter(e => e.grabbable() && !e.grabbed);
     const want = F.n === 2 ? 2 : (b.grab ? 1 : 2);
     if (['hold', 'drop', 'rest', 'throw', 'crash'].includes(F.beat) && free.length + b.spawnQueue.length < want) b.spawnQueue.push({ t: 0.3, type: 'grunt', side: 1 });
-    if (F.beat === 'watch') { if (F.watchFoe.dead && (F.done = (F.done || 0) + dt) > 2.2 && F.t > 4) this.firstBeat('move'); return; }
+    if (F.beat === 'watch') { if (F.watchFoe.dead && (F.done = (F.done || 0) + dt) > 2.2 && F.t > 4) this.firstBeat(LOOK25 ? 'steer' : 'move'); return; }
+    // the body's own steps: walk a little, dodge once; anyone who never touches the keys is not held up
+    if (F.beat === 'steer') { F.walked += b.host.pos.distanceTo(F.from); F.from.copy(b.host.pos); if (F.walked > 3.5 || F.t > 14) this.firstBeat('dodge'); return; }
+    if (F.beat === 'dodge') { if (((b.dodges || 0) > F.dodge0 && (F.done2 = (F.done2 || 0) + dt) > 0.7) || F.t > 12) this.firstBeat('move'); return; }
     if (F.beat === 'move') {
       const P = b.pointer, p = { x: P.x, y: P.y };
       if (F.lastP) F.moved += Math.hypot(p.x - F.lastP.x, p.y - F.lastP.y);

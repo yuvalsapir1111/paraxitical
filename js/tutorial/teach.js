@@ -10,6 +10,7 @@ import { SPELLS, SPELL_ORDER } from '../game/data.js';
 import { worldToScreen } from '../engine/render.js';
 import { floatText } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
+import { flat } from '../battle/parts.js';
 
 const GOLD = '#f0c860';
 // path in a 90x70 box; anchor = the point that sits on the foe; words = what the prompt says
@@ -95,9 +96,9 @@ export class Teacher {
     if (['grasp', 'hurl', 'rend'].includes(id)) pool = foes.filter(e => e.grabbable() && e.light);
     if (id === 'ground') pool = foes.filter(e => e.weight === 'heavy').length ? foes.filter(e => e.weight === 'heavy') : foes;
     if (id === 'puppet') pool = foes.filter(e => e.weight !== 'light').length ? foes.filter(e => e.weight !== 'light') : foes;
-    pool.sort((a, c) => Math.abs(a.pos.x - h.pos.x) - Math.abs(c.pos.x - h.pos.x));
+    pool.sort((a, c) => flat(a.pos, h.pos) - flat(c.pos, h.pos));
     if (id === 'vortex' && pool.length) { // the middle of the nearest cluster
-      const c = pool[0]; const group = pool.filter(e => Math.abs(e.pos.x - c.pos.x) < 4);
+      const c = pool[0]; const group = pool.filter(e => flat(e.pos, c.pos) < 4);
       return group[Math.floor(group.length / 2)];
     }
     return pool[0] || null;
@@ -223,10 +224,10 @@ export class Teacher {
       const r = this.game.run;
       const id = TEACH_ORDER.find(k => (r.spells[k] || 0) > 0 && !this.everCast(k) && b.ready(k, true));
       const t = id && this.targetFor(id);
-      if (t && Math.abs(t.pos.x - b.host.pos.x) < 9) { this.lesson(id, { words: `NEW GIFT · ${SPELLS[id].name.toUpperCase()}` }); return; }
+      if (t && flat(t.pos, b.host.pos) < 9) { this.lesson(id, { words: `NEW GIFT · ${SPELLS[id].name.toUpperCase()}` }); return; }
     }
     // struggling quietly: 5 seconds (8 after the tutorial) with foes near and nothing cast → the path for a gesture not yet known
-    const near = b.enemies.some(e => !e.dead && !(e.ally > 0) && Math.abs(e.pos.x - b.host.pos.x) < 9);
+    const near = b.enemies.some(e => !e.dead && !(e.ally > 0) && flat(e.pos, b.host.pos) < 9);
     if (near && !b.grab && !this.app.training) this.idleT += dt; else this.idleT = 0;
     if (this.idleT > (this.game.run?.tutorial ? 5 : 8) && !this.hintId) { this.idleT = 0; const id = this.guess(null); if (id) this.hint(id); }
   }

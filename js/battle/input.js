@@ -1,10 +1,11 @@
 // PARAXITICAL — Battle, mouse and keyboard in a fight: clicks, drags and drawn strokes turned into spells.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import { nearMiss } from '../tutorial/teach.js';
-import { screenToWorld, worldToScreen, addShake } from '../engine/render.js';
+import { screenToWorld, screenToGround, worldToScreen, pxPerUnit, addShake } from '../engine/render.js';
 import { blood, floatText } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
-import { V } from './parts.js';
+import { V, flat } from './parts.js';
+import { LOOK25 } from '../sculpt/flag.js';
 import { classifyStroke, distSeg } from './strokes.js';
 
 export class BattleInput {
@@ -22,9 +23,8 @@ export class BattleInput {
     P.downT = performance.now();
     P.rev = []; P.lastDirX = 0; P.extremeX = sx; P.graspDenied = false; P.sawE = null; P.sawed = false;
     // grab hold of your own vortex and stir it
-    const wv = P.world;
-    const vx = this.vortexes.find(v => Math.hypot(wv.x - v.pos.x, wv.y - v.pos.y) < v.radius * 0.8);
-    if (vx) { P.mode = 'stir'; P.stirV = vx; P.stirA = Math.atan2(wv.y - vx.pos.y, wv.x - vx.pos.x); P.stirAcc = 0; this.hostCast = 0.6; this.castAt = vx.pos.clone(); return; }
+    const vx = this.vortexes.find(v => { const c = worldToScreen(v.pos), u = pxPerUnit(v.pos); return Math.hypot(sx - c.x, (sy - c.y) * (LOOK25 ? 1.8 : 1)) < v.radius * 0.8 * u; });
+    if (vx) { const c = worldToScreen(vx.pos); P.mode = 'stir'; P.stirV = vx; P.stirA = Math.atan2(c.y - sy, sx - c.x); P.stirAcc = 0; this.hostCast = 0.6; this.castAt = vx.pos.clone(); return; }
     const e = this.pickActor(sx, sy, (o) => !o.boss && !(o.ally > 100));
     // pumping a body that is already boiling makes it burst sooner
     if (e && !e.dead && e.boil > 0) {
@@ -55,7 +55,7 @@ export class BattleInput {
   pointerMove(sx, sy) {
     const P = this.pointer;
     P.x = sx; P.y = sy;
-    screenToWorld(sx, sy, P.world);
+    screenToWorld(sx, sy, P.world, this.grab?.z ?? 0);
     const now = performance.now();
     P.hist.push({ t: now, w: P.world.clone() });
     if (P.hist.length > 20) P.hist.shift();
@@ -67,7 +67,7 @@ export class BattleInput {
     } else if (P.mode === 'stir') {
       const v = P.stirV;
       if (!this.vortexes.includes(v)) { P.mode = 'none'; return; }
-      const a = Math.atan2(P.world.y - v.pos.y, P.world.x - v.pos.x);
+      const c = worldToScreen(v.pos), a = Math.atan2(c.y - sy, sx - c.x);
       let dA = a - P.stirA; P.stirA = a;
       if (dA > Math.PI) dA -= Math.PI * 2; else if (dA < -Math.PI) dA += Math.PI * 2;
       const ad = Math.abs(dA);
@@ -138,11 +138,11 @@ export class BattleInput {
       if (this.has('leech')) this.castLeech(this.enemiesAlong(stroke, 70, REACH).filter(e => !e.dead));
       else this.castSever(...this.aimCut(stroke, g, REACH));
     } else if (g.type === 'zigzag') {
-      this.castSmite(this.aimSpot(screenToWorld(g.cx, g.cy), 2.4));
+      this.castSmite(this.aimSpot(this.spotAt(g.cx, g.cy), 2.4));
     } else if (g.type === 'circle') {
-      this.castVortex(this.aimSpot(screenToWorld(g.cx, g.cy), 3));
+      this.castVortex(this.aimSpot(this.spotAt(g.cx, g.cy), 3));
     } else if (g.type === 'spiral') {
-      const e = this.pickActor(g.cx, g.cy, (o) => !o.dead && !o.boss && !o.prop && !(o.ally > 0)) || this.nearestTo(screenToWorld(g.cx, g.cy), 8);
+      const e = this.pickActor(g.cx, g.cy, (o) => !o.dead && !o.boss && !o.prop && !(o.ally > 0)) || this.nearestTo(g.cx, g.cy, 8);
       if (e) this.castPuppet(e);
     }
   }
@@ -163,20 +163,21 @@ export class BattleInput {
     return this.ready(id, true);
   }
   // aim help: a shape drawn over empty ground slides to the nearest foe, if one is close enough to have been meant
+  // the place in the box a shape was drawn over: shapes are drawn round bodies, so it is read at the height of a belt
+  spotAt(sx, sy) { return LOOK25 ? screenToGround(sx, sy + pxPerUnit() * 0.9) : screenToWorld(sx, sy); }
   aimSpot(w, r) {
     const foes = this.enemies.filter(e => !e.dead && !e.prop && !(e.ally > 0)); let best = null, bd = 6.5;
-    for (const e of foes) { const d = Math.abs(e.pos.x - w.x); if (d <= r) return w; if (d < bd) { bd = d; best = e; } }
-    if (best) w.x = best.pos.x;
+    for (const e of foes) { const d = LOOK25 ? flat(e.pos, w) : Math.abs(e.pos.x - w.x); if (d <= r) return w; if (d < bd) { bd = d; best = e; } }
+    if (best) { w.x = best.pos.x; if (LOOK25) w.z = best.pos.z; }
     return w;
   }
   // a slash that would pass over or under everybody is lifted or lowered, at the same slant, onto the nearest foe
   aimCut(stroke, g, reach) {
-    const a = screenToWorld(g.a.x, g.a.y), b = screenToWorld(g.b.x, g.b.y), dx = b.x - a.x, dy = b.y - a.y;
-    if (Math.abs(dx) < 0.05) return [a, b];
-    const at = (e) => a.y + (e.pos.x - a.x) * dy / dx, foes = this.enemies.filter(e => !e.dead && !e.prop && !(e.ally > 0));
-    const lo = Math.min(a.x, b.x) - 1.5, hi = Math.max(a.x, b.x) + 1.5;
-    if (foes.some(e => { const h = (at(e) - e.pos.y) / e.scale; return h >= 0 && h <= 2.2 && e.pos.x > lo && e.pos.x < hi; })) return [a, b];
-    const e = this.enemiesAlong(stroke, 70, reach).find(o => foes.includes(o)); if (!e) return [a, b];
+    const foes = this.enemies.filter(e => !e.dead && !e.prop && !(e.ally > 0)), e = this.enemiesAlong(stroke, 70, reach).find(o => foes.includes(o)), z = e?.pos.z ?? 0;
+    const a = screenToWorld(g.a.x, g.a.y, V(), z), b = screenToWorld(g.b.x, g.b.y, V(), z), dx = b.x - a.x, dy = b.y - a.y; // the cut hangs where its nearest foe stands
+    if (Math.abs(dx) < 0.05 || !e) return [a, b];
+    const at = (o) => a.y + (o.pos.x - a.x) * dy / dx, lo = Math.min(g.a.x, g.b.x) - 60, hi = Math.max(g.a.x, g.b.x) + 60;
+    if (foes.some(o => { const h = this.cutHeight(o, a, b), x = worldToScreen(o.pos).x; return h >= 0 && h <= 2.2 && x > lo && x < hi; })) return [a, b];
     const lift = e.pos.y + 1.2 * e.scale - at(e); a.y += lift; b.y += lift;
     return [a, b];
   }
@@ -198,9 +199,9 @@ export class BattleInput {
     return out.map(o => o[1]);
   }
 
-  nearestTo(w, bd = 4) {
-    let best = null;
-    for (const e of this.enemies) { if (e.dead || e.boss || e.prop || e.ally > 0) continue; const d = e.center.distanceTo(w); if (d < bd) { bd = d; best = e; } }
+  nearestTo(sx, sy, m = 4) { // the living foe nearest a point of the screen, within m metres of it
+    let best = null, bd = m * pxPerUnit(); const s = { x: 0, y: 0 };
+    for (const e of this.enemies) { if (e.dead || e.boss || e.prop || e.ally > 0) continue; worldToScreen(e.center, s); const d = Math.hypot(s.x - sx, s.y - sy); if (d < bd) { bd = d; best = e; } }
     return best;
   }
 
@@ -208,6 +209,7 @@ export class BattleInput {
     if (this.result) return;
     const P = this.pointer;
     const hover = () => this.pickActor(P.x, P.y, (o) => !o.boss) ;
+    if (down && (k === ' ' || k === 'shift')) { this.dodge(); return; }
     if (!down) {
       if (k === 'q' && this.grab && P.keyGrab) { P.keyGrab = false; this.releaseGrab(false); }
       return;
@@ -225,13 +227,13 @@ export class BattleInput {
       }
     }
     else if (k === 'e') { const e = this.pickActor(P.x, P.y); if (e) this.castGround([e]); }
-    else if (k === 'r') this.castVortex(P.world.clone());
+    else if (k === 'r') this.castVortex(this.spotAt(P.x, P.y));
     else if (k === 'a') { if (this.grab) this.rendTear(this.grab.actors[0]); }
     else if (k === 's') this.castSever(P.world.clone().add(V(-1, 0, 0)), P.world.clone().add(V(1, 0, 0)));
     else if (k === 'd') { const e = hover(); if (e) this.castBoil(e); }
     else if (k === 'f') { const e = hover(); if (e) this.castPuppet(e); }
     else if (k === 'g') this.castLeech(this.enemies.filter(e => !e.dead).slice(0, 3));
-    else if (k === 'h') this.castSmite(P.world.clone());
+    else if (k === 'h') this.castSmite(this.spotAt(P.x, P.y));
     else if (k === 'c') this.castCocoon();
   }
 

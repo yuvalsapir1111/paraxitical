@@ -60,7 +60,7 @@ function addDom(S, tag, cls, text) {
 }
 const alive = (b, S) => b.enemies.filter(e => !e.dead && e !== S.champ);
 const foes = (b, S) => alive(b, S).filter(e => !(e.ally > 0));
-function center(list) { const c = V(0, 1.2, 0); for (const e of list) c.x += e.pos.x / list.length; return c; }
+function center(list) { const c = V(0, 1.2, 0); for (const e of list) { c.x += e.pos.x / list.length; c.z += e.pos.z / list.length; } return c; }
 
 export function updateRescue(app, dt) {
   const S = app.rescue, b = app.battle, g = app.game; if (!S || !b) return;
@@ -77,7 +77,7 @@ export function updateRescue(app, dt) {
       if (kind.startsWith('BOSS:')) {
         // a Great One, quietly: no banner, bar or tip, no gifts of its own; a sliver of health, so one blow ends it
         const ui = g.ui, keep = [ui.bossBar, ui.banner, ui.hint]; ui.bossBar = ui.banner = ui.hint = () => {};
-        try { const e = b.spawnBoss(kind.slice(5)); e.pos.x = side * 15; e.facing = -side; e.hp = e.hpMax = 30; e.boss.abilityT = 999; e.boss.summonT = 999; e.dmg *= 1.5; e.body.setEyes?.('red'); }
+        try { const e = b.spawnBoss(kind.slice(5)); e.pos.x = side * 12.5; e.facing = -side; e.hp = e.hpMax = 30; e.boss.abilityT = 999; e.boss.summonT = 999; e.dmg *= 1.5; e.body.setEyes?.('red'); }
         finally { [ui.bossBar, ui.banner, ui.hint] = keep; }
       } else {
         const e = b.spawnEnemy(kind, side);
@@ -106,12 +106,12 @@ export function updateRescue(app, dt) {
     if (S.pt > 2.8) {
       // a green beam from the sky beside the body
       go('beam');
-      const x = Math.max(-15, Math.min(15, h.pos.x + (h.pos.x > 10 ? -2.8 : 2.8)));
+      const x = Math.max(-13, Math.min(13, h.pos.x + (h.pos.x > 8 ? -2.8 : 2.8))), z = h.pos.z;
       const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 40, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x7dff9a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-      m.position.set(x, 20, 0); m.scale.set(0.05, 1, 0.05); R.fx.add(m);
+      m.position.set(x, 20, z); m.scale.set(0.05, 1, 0.05); R.fx.add(m);
       const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0xc8ffd0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-      core.position.set(x, 1.2, 0.4); core.scale.set(4, 4, 1); R.fx.add(core);
-      S.beam = { m, core, x };
+      core.position.set(x, 1.2, z + 0.4); core.scale.set(4, 4, 1); R.fx.add(core);
+      S.beam = { m, core, x, z };
       SFX.lord?.(); SFX.possess?.();
       app.ui.waveText('THE LORD SENDS HELP'); // December 19 playtest: "it isn't clear that someone comes to rescue you"
     }
@@ -122,13 +122,13 @@ export function updateRescue(app, dt) {
     const k = S.phase === 'beam' ? Math.min(1, S.pt / 0.5) : Math.max(0, 1 - (S.landT ? (S.t - S.landT) / 1.6 : 0));
     const w = (0.15 + 0.85 * k) * (1 + Math.sin(S.t * 18) * 0.06);
     B.m.scale.set(w, 1, w); B.m.material.opacity = 0.42 * k; B.core.material.opacity = 0.8 * k;
-    R.spellLight.position.set(B.x, 3, 3); R.spellLight.intensity = Math.max(R.spellLight.intensity, 60 * k);
+    R.spellLight.position.set(B.x, 3, B.z + 3); R.spellLight.intensity = Math.max(R.spellLight.intensity, 60 * k);
     if (k <= 0 && S.landT) { B.m.parent?.remove(B.m); B.core.parent?.remove(B.core); B.m.geometry.dispose(); S.beam = null; }
   }
   if (S.phase === 'beam') {
     if (S.pt > 0.6 && !S.champ) {
       const c = S.champ = b.spawnChampion(B.x);
-      c.pos.y = 9; c.facing = Math.sign(h.pos.x - B.x) || -1; c.speed = 0;
+      c.pos.y = 9; c.pos.z = B.z; c.facing = Math.sign(h.pos.x - B.x) || -1; c.speed = 0;
       S.champCtl = (a, dt) => { a.mode = S.champMode || 'idle'; };
       c.body.setFlash(1, 0x9dffb0);
     }
@@ -159,7 +159,7 @@ export function updateRescue(app, dt) {
     const cast = [
       [0.7, 'SMITE', () => { if (F.length) b.castSmite(center(F.slice(0, 4))); }],
       [1.9, 'VORTEX', () => { if (far[0]) b.castVortex(at(far[0])); }],
-      [3.1, 'SEVER', () => { const xs = F.map(e => e.pos.x); if (xs.length) b.castSever(V(Math.min(...xs) - 3, 1.6, 0), V(Math.max(...xs) + 3, 1.1, 0), true); }],
+      [3.1, 'SEVER', () => { const xs = F.map(e => e.pos.x); if (xs.length) { const z = center(F).z; b.castSever(V(Math.min(...xs) - 3, 1.6, z), V(Math.max(...xs) + 3, 1.1, z), true); } }],
       [4.2, 'BOIL', () => { if (heavy) b.castBoil(heavy); }],
       [5.1, 'PUPPET', () => { const e = F.find(f => f !== heavy); if (e) b.castPuppet(e); }],
       [6.0, 'LEECH', () => { b.castLeech(F.slice(0, 3)); }],
