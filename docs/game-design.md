@@ -958,6 +958,34 @@ Hard jobs that end with a Great One are not in the table: they are harder. The s
 
 - *Playtest:* do players notice that gift kills heal? Is two minutes too long? Is Sever or Vortex a must on Hard jobs?
 
+## Great ones, Rend and the board (December 24)
+
+Asked for by Yuval after a run where killing the Mother of Hooks unlocked the next great one at once.
+
+**Pacing.** Favour toward a great one is now counted from the death of the one before it (`Game.bossGoal` in
+`js/game/game.js`), so her own reward no longer pays for the next. At least 3 other jobs must also be won in between
+(`Game.BOSS_JOBS`). From the death of the Mother, Medium jobs alone take 4-5, a mix of Easy and Medium about 7, and Hard jobs
+or doubled contracts 3. When the favour is there but the jobs are not, the town, the goal and the results say how many jobs
+are left. Older saves count the jobs already won from the chronicle.
+
+**Strength.** Each step of a Decree has its own `hp` and `dmg` (`DECREES` in `js/game/data.js`), and from the second on the
+great one uses its ability more often, its ability hurts more and it calls three helpers instead of two. Health bars lost
+to each boss by a simulated player who cannot die and knows none of the boss tricks (two foes, then the boss):
+
+| Decree | First | Second | Third |
+|---|---|---|---|
+| Silence the Bells | Mother 1.6 | Colossus 2.8 | Abbot 3.8 |
+| Seven Crowned Skulls | Abbot 1.8 | Rival 2.5 | Colossus 3.6 |
+| Drown the Saints | Rival 0.8 | Mother 2.6 | Colossus 3.7 |
+
+The numbers compare the bosses with each other. They do not say how often a person wins, so the third ones need a playtest.
+
+**Rend.** A foe killed by Rend bursts: every part flies its own way, with its insides, a red cloud and a pool of blood
+(`tornApart` in `js/battle/combat.js`). Nothing is left in the grip.
+
+**The board** runs from the easiest on the left to the hardest on the right, with the great one last. Its poster always shows
+at least one skull more than the hardest job beside it.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

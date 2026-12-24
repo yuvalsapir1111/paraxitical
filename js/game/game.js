@@ -74,6 +74,10 @@ export class Game {
       for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
       if (this.run.tutorial && !this.run.op) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // a tutorial from before the opening of December 23: everything is simply open
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
+      if (this.run.decreeStep > 0 && this.run.jobsSinceBoss == null) { // saved before the jobs between great ones were counted: count them in the chronicle
+        const L = this.run.log || [], i = L.findIndex(l => l.text.startsWith('Decree fulfilled'));
+        this.run.jobsSinceBoss = Math.max(0, (i < 0 ? L : L.slice(0, i)).filter(l => / won "/.test(l.text)).length - 1); // (one of them is the great one's own)
+      }
       return true;
     } catch (e) { return false; }
   }
@@ -381,7 +385,7 @@ export class Game {
     }
     if (m.boss && BOSSES[m.boss]) { // a great one shrugs off most gifts and never waits its turn: its health counts many times over
       const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08), bk = m.bossK || 1;
-      fight(d.dmg * (0.6 + 0.4 * kb) * Math.sqrt(bk) / d.cd, d.hp * kb * bk * 13.3, 20);
+      fight(d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) / d.cd, d.hp * kb * bk * 13.3, 20);
     }
     const ratio = peak <= 0 ? 9 : 1 / peak;
     const level = ratio >= READY.safe ? 'safe' : ratio >= READY.fight ? 'fight' : 'deadly';
@@ -391,11 +395,6 @@ export class Game {
     const r = this.run, w = this.world;
     const out = [];
     const yearD = 1 + r.year / 55;
-    const decree = this.decree;
-    const step = decree.steps[r.decreeStep];
-    if (step && r.sat >= step.sat && this.gate('decree')) {
-      out.push(this.makeMission({ decree: true, boss: step.boss, name: step.name, text: step.text, difficulty: 3 + r.decreeStep * 1.5 + yearD * 0.4 }));
-    }
     // always one easy, one medium and one hard job; the tutorial shows them one at a time
     const base = yearD + this.power();
     const tiers = !this.hardOpen() ? ['easy', 'medium'] : ['easy', 'medium', 'hard'];
@@ -407,7 +406,21 @@ export class Game {
       if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: w.boss, text: BOSS_MISSION_TEXTS[w.boss] }));
       else out.push(this.makeMission({ type: types[i], tier, difficulty: d }));
     });
+    // the board reads from the easiest on the left to the hardest on the right, the great one last of all
+    const step = this.decree.steps[r.decreeStep];
+    if (step && this.bossGoal().ready && this.gate('decree')) {
+      out.push(this.makeMission({ decree: true, step, boss: step.boss, name: step.name, text: step.text, difficulty: 3 + r.decreeStep * 1.5 + yearD * 0.4 }));
+    }
     return out;
+  }
+  // The way to the next great one. Favour is counted from the death of the last one, and at least BOSS_JOBS jobs must be won
+  // in between: before December 24 her own reward (about 160) paid for the whole way to the next.
+  static BOSS_JOBS = 3;
+  bossGoal() {
+    const r = this.run, S = this.decree.steps, s = S[Math.min(r.decreeStep, S.length - 1)];
+    const have = Math.max(0, r.sat - (r.favBase || 0)), need = s.sat;
+    const jobs = r.decreeStep > 0 ? Math.max(0, Game.BOSS_JOBS - (r.jobsSinceBoss ?? Game.BOSS_JOBS)) : 0;
+    return { have, need, jobs, step: s, frac: Math.min(1, have / need), ready: have >= need && !jobs };
   }
 
   makeMission(o) {
@@ -469,7 +482,7 @@ export class Game {
       tier: o.decree ? "decree" : (o.tier || "medium"), tierLabel: TT.label, reward, xpBonus,
       waves, boss: o.boss || null, decree: !!o.decree, years, satBase,
       plunder: Math.round(reward / 1.5), tomeChance: 0,
-      hpMul: (T.hpMul || 1) * (TT.hp || 1), dmgMul: TT.dmg || 1, attrition: !!TT.attrition, bossK: o.boss && TT.bossK || 1,
+      hpMul: (T.hpMul || 1) * (TT.hp || 1), dmgMul: TT.dmg || 1, attrition: !!TT.attrition, bossK: o.step?.hp || (o.boss && TT.bossK) || 1, bossDmg: o.step?.dmg || Math.sqrt((o.boss && TT.bossK) || 1), escort: o.step && r.decreeStep > 0 ? 3 : 2,
     };
   }
 
@@ -618,10 +631,11 @@ export class Game {
         }
       }
       if (mission.decree) {
-        r.decreeStep++;
+        r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
         this.log(`Decree fulfilled: ${mission.title}.`);
         if (r.decreeStep >= this.decree.steps.length) rep.runWon = true;
       }
+      if (!mission.decree && r.jobsSinceBoss != null) r.jobsSinceBoss++;
       this.log(`${h.name} won "${mission.title}" (${st.kills} slain).`);
     } else {
       if (stake > 0) rep.lines.push(['Wager lost', `-${stake} LE`]);
@@ -701,6 +715,7 @@ export class Game {
     h.age += years;
     const decay = RULES.satDecayPerYear * years;
     r.sat = Math.max(0, r.sat - decay);
+    if (r.favBase > r.sat) r.favBase = r.sat;
     if (rep) {
       rep.lines.push([`${years} year${years === 1 ? " passes" : "s pass"}`, `${h.name} is now ${h.age}`]);
       rep.lines.push(['Upkeep to ride the host', `-${cost} LE`]);

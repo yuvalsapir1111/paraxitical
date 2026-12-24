@@ -31,7 +31,7 @@ export function initDev(app) {
   const VALUES = {
     le: { label: 'Essence', get: () => G.run?.le, set: (v) => { G.run.le = v; }, add: [100, 1000] },
     xp: { label: 'XP', get: () => G.run?.xp, set: (v) => { G.run.xp = Math.max(0, v); }, add: [50, 500] },
-    sat: { label: 'Favour', get: () => G.run?.sat, set: (v) => { G.run.sat = Math.max(0, v); G.run.satPeak = Math.max(G.run.satPeak || 0, G.run.sat); }, add: [10, 50], of: () => G.run && step().sat },
+    sat: { label: 'Favour', get: () => G.run && G.bossGoal().have, set: (v) => { G.run.sat = Math.max(0, v) + (G.run.favBase || 0); G.run.satPeak = Math.max(G.run.satPeak || 0, G.run.sat); }, add: [10, 50], of: () => G.run && step().sat },
     year: { label: 'Year', get: () => G.run?.year, set: (v) => { G.run.year = Math.max(0, v); }, add: [10, 50], of: () => RULES.runYears },
     age: { label: 'Body age', get: () => G.host?.age, set: (v) => { if (G.host) G.host.age = Math.max(1, v); }, add: [5, 20], of: () => G.host?.lifespan },
     missions: { label: 'Fights won', get: () => G.run?.missionsDone, set: (v) => { G.run.missionsDone = Math.max(0, v); }, add: [1, 5] },
@@ -138,7 +138,7 @@ export function initDev(app) {
     close: () => open(false),
     add: (a) => { const [k, n] = a.split(':'); needRun(); VALUES[k].set((VALUES[k].get() || 0) + +n); refresh(); toast(`${VALUES[k].label} +${n}`); },
     zero: (k) => { needRun(); VALUES[k].set(0); refresh(); },
-    favour: () => { needRun(); freeRun(); VALUES.sat.set(Math.max(G.run.sat, step().sat)); refresh(); toast(`Favour ${Math.round(G.run.sat)}: ${step().name} is on the Mission Board`); },
+    favour: () => { needRun(); freeRun(); if (G.run.decreeStep) G.run.jobsSinceBoss = Math.max(3, G.run.jobsSinceBoss || 0); VALUES.sat.set(Math.max(G.bossGoal().have, step().sat)); refresh(); toast(`Favour ${Math.round(G.run.sat)}: ${step().name} is on the Mission Board`); },
     gift: (s) => { needRun(); const t = ((G.run.spells[s] || 0) + 1) % 4; if (t) G.run.spells[s] = t; else delete G.run.spells[s]; refresh(); hudAgain(); },
     spells: (lv) => { needRun(); for (const s of SPELL_ORDER) if (+lv || s !== 'grasp') { if (+lv) G.run.spells[s] = Math.max(G.run.spells[s] || 0, +lv); else delete G.run.spells[s]; } if (!+lv) G.run.spells.grasp = 1; refresh(); hudAgain(); toast(+lv ? `All gifts, level ${lv}` : 'Only Grasp'); },
     nocd: () => { G.devNoCd = !G.devNoCd; toast(G.devNoCd ? 'No recharge' : 'Recharge is back'); },
@@ -157,8 +157,8 @@ export function initDev(app) {
     // the decree's own boss mission, as the board would offer it, without the waves before the boss
     bossFight: (i) => {
       needRun(); freeRun(); const r = G.run, n = i === '' || i == null ? Math.min(r.decreeStep, G.decree.steps.length - 1) : +i, s = G.decree.steps[n];
-      leave(); r.decreeStep = n; VALUES.sat.set(Math.max(r.sat, s.sat)); G.saveRun();
-      const m = G.makeMission({ decree: true, boss: s.boss, name: s.name, text: s.text, difficulty: 3 + n * 1.5 + (1 + r.year / 55) * 0.4 });
+      leave(); r.decreeStep = n; VALUES.sat.set(Math.max(G.bossGoal().have, s.sat)); G.saveRun();
+      const m = G.makeMission({ decree: true, step: s, boss: s.boss, name: s.name, text: s.text, difficulty: 3 + n * 1.5 + (1 + r.year / 55) * 0.4 });
       m.waves = []; // the boss comes by itself after the last wave
       app.embark(m, null);
     },

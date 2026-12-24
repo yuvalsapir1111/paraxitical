@@ -385,14 +385,17 @@ export const PARASITES = {
 export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm'];
 
 // ---------- Decrees ----------
+// sat: the favour to earn for each great one, counted from the death of the one before (see Game.bossGoal). hp, dmg: how much
+// stronger it is than its own numbers below; set so that the second and third of a Decree are
+// each a clear step up from the last (the Abbot and the Colossus are harder by themselves than the Rival)
 export const DECREES = [
   {
     id: 'bells', name: 'Silence the Bells',
     speech: 'THE BELLS OF THE LESSER GODS ANNOY ME. SILENCE THEM. ALL OF THEM.',
     steps: [
       { sat: 90,  boss: 'motherHooks',   name: 'The Hook-Choir', text: 'Cut the chains that ring the marsh-bells.' },
-      { sat: 250, boss: 'choirColossus', name: 'The Singing Flesh', text: 'Silence the choir that sings for the bells.' },
-      { sat: 460, boss: 'bellAbbot',     name: 'The Last Bell', text: 'Break the great bell and its keeper.' },
+      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Singing Flesh', text: 'Silence the choir that sings for the bells.' },
+      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Last Bell', text: 'Break the great bell and its keeper.' },
     ],
   },
   {
@@ -400,9 +403,9 @@ export const DECREES = [
     speech: 'BRING ME THE CROWNED SKULLS OF THOSE WHO THINK THEMSELVES KINGS.',
     unlock: 'Win one run.',
     steps: [
-      { sat: 100, boss: 'bellAbbot',     name: 'The Abbot-King', text: 'Take the skull of the bell-crowned abbot.' },
-      { sat: 280, boss: 'rivalParasite', name: 'The Worm-King', text: 'Another of my children grew proud. Unmake it.' },
-      { sat: 500, boss: 'choirColossus', name: 'The Thousand Crowns', text: 'Tear the crowns from the fused choir.' },
+      { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Abbot-King', text: 'Take the skull of the bell-crowned abbot.' },
+      { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Worm-King', text: 'Another of my children grew proud. Unmake it.' },
+      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Thousand Crowns', text: 'Tear the crowns from the fused choir.' },
     ],
   },
   {
@@ -410,9 +413,9 @@ export const DECREES = [
     speech: 'THEIR SAINTS LOOK UPWARD. TEACH THEM TO LOOK DOWN, INTO THE WATER.',
     unlock: 'Finish three runs.',
     steps: [
-      { sat: 110, boss: 'rivalParasite', name: 'The False Saint', text: 'A rival wears a saint. Peel it off.' },
-      { sat: 310, boss: 'motherHooks',   name: 'Mother of the Deep', text: 'She drags the faithful under. Drag her up.' },
-      { sat: 550, boss: 'choirColossus', name: 'The Drowned Choir', text: 'End the choir that sings beneath the sea.' },
+      { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The False Saint', text: 'A rival wears a saint. Peel it off.' },
+      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'Mother of the Deep', text: 'She drags the faithful under. Drag her up.' },
+      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Drowned Choir', text: 'End the choir that sings beneath the sea.' },
     ],
   },
 ];

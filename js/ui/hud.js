@@ -58,13 +58,12 @@ export class UIHud {
     }
     if (this._dg !== (b.dodgeCd > 0)) { this._dg = b.dodgeCd > 0; document.getElementById('h-dodge')?.classList.toggle('off', this._dg); }
     const le = Math.round(g.run.le); if (H.lastLe !== le) H.le.textContent = H.lastLe = le;
-    const d = g.decree, step = d.steps[Math.min(g.run.decreeStep, d.steps.length - 1)];
-    const frac = Math.min(1, g.run.sat / step.sat);
+    const goal = g.bossGoal(), frac = goal.frac;
     if (this._lastFrac !== frac) {
       this._lastFrac = frac;
       const segs = H.seg.children, n = segs.length;
       for (let i = 0; i < n; i++) { const k = frac * n - i; segs[i].className = k >= 1 ? 'on' : k > 0 ? 'part' : ''; if (k > 0 && k < 1) segs[i].style.setProperty('--p', (k * 100) + '%'); }
-      H.satn.textContent = `${Math.round(g.run.sat)} / ${step.sat}`;
+      H.satn.textContent = `${Math.round(goal.have)} / ${goal.need}`;
     }
     // each icon carries its own recharge dial; Grasp's dial drains while you hold
     if (!this._cdEls) this._cdEls = new Map();

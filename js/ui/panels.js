@@ -22,7 +22,7 @@ export class UIPanels {
     let sel = 0, pick = -1; // pick: which contract card (−1 = none)
     const offers = ms.map(m => g.makeContracts(m)); // fixed per mission while the board is up
     const wagerOpen = g.isOpen('wager') && offers.some(o => o.length);
-    const skulls = (m, extra = 0) => { const n = Math.max(1, Math.round(m.difficulty)); return Array.from({ length: Math.max(6, n + extra) }, (_, i) => `<i class="${i < n ? 'on' : i < n + extra ? 'wag' : ''}">${GLYPH.skull}</i>`).join(''); };
+    const skulls = (m, extra = 0) => { const top = Math.max(...ms.filter(x => !x.decree).map(x => Math.round(x.difficulty))), n = Math.max(1, m.decree ? top + 1 : 0, Math.round(m.difficulty)); /* the great one is the hardest thing on the board */ return Array.from({ length: Math.max(6, n + extra) }, (_, i) => `<i class="${i < n ? 'on' : i < n + extra ? 'wag' : ''}">${GLYPH.skull}</i>`).join(''); };
     const fit = (m) => g.host.knowsAffinity ? (g.host.affinity.best === m.type ? '<span class="chip good">▲</span>' : g.host.affinity.worst === m.type ? '<span class="chip bad">▼</span>' : '') : '';
     const CICON = { elite: GLYPH.boss, grasp: SPELL_ICON.grasp, hurl: SPELL_ICON.hurl, ground: SPELL_ICON.ground, rend: SPELL_ICON.rend, sever: SPELL_ICON.sever, vortex: SPELL_ICON.vortex, boil: SPELL_ICON.boil, leech: SPELL_ICON.leech, smite: SPELL_ICON.smite, puppet: SPELL_ICON.puppet };
     const contracts = () => {
@@ -316,16 +316,16 @@ export class UIPanels {
   // The goal, drawn: the Lord's three great ones on a track, the favour bar to the next, and the years left.
   goalTrack() {
     const g = this.game, r = g.run, d = g.decree;
-    const left = Math.max(0, RULES.runYears - Math.floor(r.year));
+    const left = Math.max(0, RULES.runYears - Math.floor(r.year)), goal = g.bossGoal();
     const nodes = d.steps.map((s, i) => {
       const done = i < r.decreeStep, next = i === r.decreeStep;
       const art = ART.has('boss_' + s.boss) ? `<img src="${ART.get('boss_' + s.boss)}" alt="">` : GLYPH.boss;
-      const frac = done ? 1 : next ? Math.min(1, r.sat / s.sat) : 0;
+      const frac = done ? 1 : next ? goal.frac : 0;
       return `<div class="gnode ${done ? 'done' : next ? 'next' : 'far'}" title="${esc(s.name)}: ${esc(s.text)}">
         <div class="gport">${art}${done ? '<div class="gx">✓</div>' : ''}</div>
         <div class="gname">${esc(s.name)}</div>
         <div class="gbar"><i style="width:${frac * 100}%"></i></div>
-        <div class="gneed">${GLYPH.favour}${done ? '✓' : `${Math.min(Math.round(r.sat), s.sat)} / ${s.sat}`}</div>
+        <div class="gneed">${GLYPH.favour}${done ? '✓' : next && goal.frac >= 1 && goal.jobs ? `${goal.jobs} more ${goal.jobs > 1 ? 'jobs' : 'job'}` : `${next ? Math.min(Math.round(goal.have), s.sat) : 0} / ${s.sat}`}</div>
       </div>`;
     }).join('<div class="glink"></div>');
     return `<div class="goal">
