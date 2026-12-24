@@ -4,7 +4,7 @@
 // Characters face +x; +z is toward the camera.
 import * as THREE from 'three';
 import { Sculpt, vnoise } from './sdf.js';
-import { partMesh, sculptMat } from './look.js';
+import { partMesh } from './look.js';
 
 const C = {
   skin: 0xb08a6c, skinPale: 0xa89a86, ghoul: 0x6b7a63, brute: 0x76806c,

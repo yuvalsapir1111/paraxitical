@@ -1,7 +1,7 @@
 // PARAXITICAL — UI, picture lessons: the cards that teach a new gift, new-power popups.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { WORLDS } from '../game/data.js';
-import { lessonScene } from './spellscenes.js';
+import { lessonScene, spellScene, graspHand, graspSteps } from './spellscenes.js';
 import { SPELL_ICON, eyeSVG, planetSVG, advisorFace } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
@@ -11,7 +11,7 @@ export class UILessons {
   // ---------- picture lessons ----------
   // The rules shown as small animated diagrams with a handful of words. Click to go on.
   teachCards(kinds, done) {
-    const g = this.game, arrowR = '<div class="tc-arrow">➜</div>';
+    const arrowR = '<div class="tc-arrow">➜</div>';
     const face = (k) => `<div class="tc-face" style="--k:${k}">${GLYPH.life(0.3 + k * 1.6)}</div>`;
     const C = {
       loop: ['HOW TO PLAY', `<div class="tc-row">${`<div class="tc-i">${planetSVG(WORLDS[0], 72)}<span>world</span></div>`}${arrowR}<div class="tc-i">${GLYPH.vigor}<span>body</span></div>${arrowR}<div class="tc-i">${GLYPH.might}<span>fight</span></div>${arrowR}<div class="tc-i fav">${GLYPH.favour}<span>win</span></div></div>`],
@@ -51,6 +51,16 @@ export class UILessons {
   }
 
   // a big "you got something new" card: what it is and what it does for you, in a line or two
+  // the worm's own gift, the first one a player ever has: its name, what it does in five words, and the hand that does it.
+  // The fight stands still behind it (js/tutorial/opening.js). A click goes on, and the gift lands in its place on the bar.
+  graspCard(done) {
+    SFX.lord(); SFX.jackpot?.(1);
+    this.over.innerHTML = `<div class="lord gift-card" data-act="gcNext"><div class="gc frame">
+      <div class="gc-h"><span class="gc-ic">${SPELL_ICON.grasp}</span><b>Grasp</b></div><div class="gc-w">Lift a foe with your mind</div>
+      ${spellScene('grasp', graspHand())}<div class="gc-steps">${graspSteps()}</div></div><div class="lord-hint">${TAP}</div></div>`;
+    const born = performance.now();
+    this.act('gcNext', () => { if (performance.now() - born < 700) return; this.actions.gcNext = null; this.over.innerHTML = ''; SFX.thunk(); done && done(); }); // (a click meant for the fight doesn't close it)
+  }
   powerPopup(o, done) {
     SFX.lord(); SFX.jackpot?.(1);
     const list = Array.isArray(o) ? o : [o];

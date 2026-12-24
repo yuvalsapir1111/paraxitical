@@ -12,7 +12,6 @@ export class BattleBosses {
     const B = e.boss;
     B.t += dt;
     if (B.vulnerable > 0) B.vulnerable -= dt;
-    const h = this.host;
     if (!B.phase2 && e.hp < e.hpMax * 0.5) { B.phase2 = true; this.bossPhase2(e); }
     // casting windup
     if (e.bossBusy) {
@@ -28,7 +27,7 @@ export class BattleBosses {
     if (B.abilityT <= 0) {
       e.bossBusy = true;
       B.castT = { bellAbbot: 1.1, motherHooks: 0.7, choirColossus: 1.3, rivalParasite: 1.1 }[B.id];
-      B.abilityT = { bellAbbot: 8, motherHooks: 6.5, choirColossus: 9, rivalParasite: 6 }[B.id] * (B.phase2 ? 0.75 : 1);
+      B.abilityT = { bellAbbot: 8, motherHooks: 6.5, choirColossus: 9, rivalParasite: 6 }[B.id] * (B.phase2 ? 0.75 : 1) / Math.sqrt(this.bossPow());
       if (B.id === 'bellAbbot') floatText(e.center.add(V(0, 3, 0)), 'THE BELL RISES', 'grey');
       if (B.id === 'rivalParasite') floatText(e.center.add(V(0, 2.5, 0)), this.has('ground') ? 'IT GATHERS POWER: GROUND IT' : 'IT GATHERS POWER', 'red');
       return;
@@ -36,7 +35,7 @@ export class BattleBosses {
     if (B.summonT <= 0) {
       B.summonT = 12;
       const t = { bellAbbot: 'grunt', motherHooks: 'ghoul', choirColossus: 'zealot', rivalParasite: 'grunt' }[B.id];
-      for (let i = 0; i < 2; i++) this.spawnEnemy(t, Math.random() < 0.5 ? 1 : -1);
+      for (let i = 0; i < (this.mission.escort || 2); i++) this.spawnEnemy(t, Math.random() < 0.5 ? 1 : -1);
     }
     // Colossus seeks corpses when hurt
     if (B.id === 'choirColossus' && !B.quiet && e.hp < e.hpMax * 0.92) { // (quiet: in the opening's ambush, a show)
@@ -54,7 +53,7 @@ export class BattleBosses {
           e.eating = false;
           if (e.dead || !best.corpse) return;
           best.body.explode(V(-e.facing, 1, 0), 6); best.corpse = false; best.remove();
-          const heal = 80 * TUNE.difficulty;
+          const heal = 80 * TUNE.difficulty * Math.max(1, this.mission.bossK || 1);
           e.hp = Math.min(e.hpMax, e.hp + heal);
           floatText(e.center.add(V(0, 2, 0)), '+' + Math.round(heal), 'green');
           this.game.ui.bossBar(null, null, e.hp / e.hpMax);
@@ -64,15 +63,16 @@ export class BattleBosses {
     }
   }
   skip() { return; }
+  bossPow() { return Math.max(1, this.mission.bossDmg || 1); }
 
   bossAbility(e) {
-    const B = e.boss, h = this.host;
+    const B = e.boss, h = this.host, pow = this.bossPow(); // the later great ones of a Decree hit harder with their abilities too
     if (B.id === 'bellAbbot') {
       SFX.bell(1);
       ring(e.center, 0xc9a24a, 16, 1.0, false);
       ring(V(e.pos.x, 0.1, e.pos.z), 0xc9a24a, 14, 0.9);
       addShake(0.8);
-      if (!h.dead && flat(h.pos, e.pos) < 13) { h.stun = 1.3; this.hurtHost(8, e); floatText(h.center.add(V(0, 1, 0)), 'STUNNED', 'grey'); }
+      if (!h.dead && flat(h.pos, e.pos) < 13) { h.stun = 1.3; this.hurtHost(8 * pow, e); floatText(h.center.add(V(0, 1, 0)), 'STUNNED', 'grey'); }
       if (this.grab) { this.releaseGrab(true); floatText(e.center.add(V(0, 3, 0)), 'YOUR GRIP BREAKS', 'red'); }
       for (const v of this.vortexes) v.t = Math.max(v.t, v.dur - 0.3);
     } else if (B.id === 'motherHooks') {
@@ -80,7 +80,6 @@ export class BattleBosses {
       const from = e.center.add(V(e.hx * 0.8, 0.8, e.hz * 0.8));
       const rb = new Ribbon(16, 0.05, 0x5d6a6a, false);
       let t = 0;
-      const startX = h.pos.x;
       timed(null, 0.9, (ev, dt) => {
         t += dt;
         const end = t < 0.35 ? from.clone().lerp(h.center, t / 0.35) : h.center;
@@ -92,7 +91,7 @@ export class BattleBosses {
         if (h.dead || this.result) return;
         if (this.cocoon > 0) return;
         const to = toward(e.pos, h.pos); h.pull = { x: e.pos.x + to.x * 2.4, z: e.pos.z + to.z * 2.4, t: 0.5 };
-        this.hurtHost(12, e);
+        this.hurtHost(12 * pow, e);
         blood(h.center, 20, V(Math.sign(e.pos.x - h.pos.x), 0.5, 0), 6, 1);
         SFX.clink();
       }, 330);
@@ -100,7 +99,7 @@ export class BattleBosses {
       SFX.hymn();
       ring(e.center, 0xd89a9a, 18, 1.2, false);
       addShake(0.6);
-      if (!h.dead && flat(h.pos, e.pos) < 10) this.hurtHost(14, e);
+      if (!h.dead && flat(h.pos, e.pos) < 10) this.hurtHost(14 * pow, e);
     } else if (B.id === 'rivalParasite') {
       // hurl a minion or corpse at the host
       let victim = null, bd = 1e9;
@@ -125,7 +124,7 @@ export class BattleBosses {
     const check = () => {
       if (this.result || !victim.airborne) return;
       if (!h.dead && flat(victim.pos, h.pos) < 1.1 && victim.pos.y < 2.5) {
-        this.hurtHost(18, boss);
+        this.hurtHost(18 * this.bossPow(), boss);
         this.damage(victim, 40, { cause: 'crash', dir: V(Math.sign(victim.vel.x), 0.5, 0) });
         victim.vel.x *= -0.3;
         return;

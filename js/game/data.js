@@ -14,6 +14,8 @@ export const TUNE = {
   aging: 1,           // years per mission multiplier
   whisperAccuracy: 0.7,
   wagerMult: 1,       // multiplier on wager payouts
+  contractsAt: 3,     // fights finished before the Lord offers contracts (the hard kind 2 fights later, the elite 4)
+  blows: 0.75,        // how hard blows land on the body (the player has no dodge: this is what one gave, a blow in four)
   xpGain: 1,
   gameSpeed: 1,
   gore: 1,            // amount of blood and gibs
@@ -30,6 +32,8 @@ export const TUNE_SPEC = [
   ['aging', 'Aging speed (years per mission)', 0.25, 3, 0.05, 'x'],
   ['whisperAccuracy', 'Whisper accuracy', 0, 1, 0.05, '%'],
   ['wagerMult', 'Wager multipliers', 0.5, 3, 0.05, 'x'],
+  ['contractsAt', 'Fights before contracts', 0, 20, 1, ''],
+  ['blows', 'Damage the body takes', 0.25, 2, 0.05, 'x'],
   ['xpGain', 'Worm XP gain', 0.5, 10, 0.1, 'x'],
   ['gameSpeed', 'Game speed', 0.1, 3, 0.05, 'x'],
   ['gore', 'Gore amount', 0, 3, 0.1, 'x'],
@@ -232,9 +236,14 @@ export const BOSSES = {
 export const MISSION_TIERS = {
   easy:   { label: "Easy",   dOff: -0.5, waves: [1, 2], years: [1, 2], mul: 1, size: 0.6 },
   medium: { label: "Medium", dOff: 1,    waves: [2, 3], years: [3, 4], mul: 2.2, size: 0.9 },
-  hard:   { label: "Hard",   dOff: 2.5,  waves: [3, 4], years: [5, 7], mul: 5.5, size: 1.15 }, // earned (see Game.hardOpen), so it pays well
+  // earned (see Game.hardOpen), so it pays well. A job of attrition since December 24: many small waves, see ATTRITION
+  hard:   { label: "Hard",   dOff: 3.5, min: 6, waves: [5, 6], bossWaves: [2, 3], years: [5, 7], mul: 5, size: 0.9, grow: 0.5, hp: 0.7, dmg: 1.2, bossK: 0.55, attrition: true },
   decree: { label: "Decree", dOff: 3,    waves: [3, 4], years: [6, 8], mul: 4.5, size: 1.2 },
+  tower:  { label: "Tower",  dOff: 0,    waves: [3, 4], years: [1, 1], mul: 5.5, size: 1.15 }, // the high floors of the Tower
 };
+// Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
+// mend: the share of full health each foe gives back when a gift (or a puppet) kills it, not the body's own blade
+export const ATTRITION = { mend: 0.03 };
 export const MISSION_TYPES = {
   purge:  { label: 'Purge',  waves: [2, 3], mix: null },
   horde:  { label: 'Horde',  waves: [3, 3], mix: { grunt: 4, zealot: 3, ghoul: 3 }, countMul: 1.5, hpMul: 0.7 },
@@ -286,11 +295,12 @@ export const BOSS_MISSION_TEXTS = {
 
 // ---------- Spells ----------
 export const SPELLS = {
+  // Grasp, Hurl and Rend share one hold, and each has its own recharge (js/battle/grab.js)
   grasp:  { name: 'Grasp',  gesture: 'Hold on a foe',       cd: 5, hold: 6, icon: '✋', desc: 'Grab a foe and lift it.',        tiers: ['Grab 1', 'Grab 3', 'Grab 6'] },
-  hurl:   { name: 'Hurl',   gesture: 'Hold, flick, let go', cd: 0,  icon: '➶', desc: 'Throw what you hold.',           tiers: ['Throw', 'Harder hits', 'Hits explode'] },
+  hurl:   { name: 'Hurl',   gesture: 'Hold, flick, let go', cd: 5,  icon: '➶', desc: 'Throw what you hold.',           tiers: ['Throw', 'Harder hits', 'Hits explode'] },
   ground: { name: 'Ground', gesture: 'Swipe down on a foe', cd: 6,  icon: '⤓', desc: 'Smash a foe into the ground. Now you can lift heavy enemies: ground one, then grab it while it is down.',   tiers: ['Smash', 'Bone spikes', 'Spike field'] },
   vortex: { name: 'Vortex', gesture: 'Draw a circle',       cd: 16, icon: '◎', desc: 'A whirl that lifts foes and holds them helpless. They drop out stunned.', tiers: ['Whirl', 'Bigger, longer whirl', 'Whirl bursts, stunning all'] },
-  rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 0.35, icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },
+  rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 5,  icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },
   leech:  { name: 'Leech',  gesture: 'Swipe up',            cd: 10, icon: '⤒', desc: 'Blood lines drain foes and regenerate your body.', tiers: ['3 lines, 7s', '5 lines, 9s, heal more', 'Drained kills give fire'] },
   sever:  { name: 'Sever',  gesture: 'Slash',               cd: 9,  icon: '⟋', desc: 'Cut every foe on a line.',       tiers: ['Cut', 'Double cut', 'Burning cut'] },
   boil:   { name: 'Boil',   gesture: 'Click 5 times',       cd: 10, icon: '✺', desc: 'Boil a foe until it pops.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
@@ -321,7 +331,7 @@ export const PASSIVES = {
   thrift:    { name: 'Thrift of Rot', max: 3, cost: [50, 150, 300], desc: '-15% upkeep per rank.' },
   deepScry:  { name: 'Deep Scry', max: 3, cost: [40, 120, 240], desc: 'One stat of every body revealed per rank.' },
   embalm:    { name: 'Embalm', max: 3, cost: [60, 180, 360], desc: 'Hosts age 10% slower per rank.' },
-  cocoon:    { name: 'Cocoon', max: 2, cost: [70, 210], desc: 'Press C to save a dying host once per mission (costs LE). Rank 2 halves the cost.' },
+  cocoon:    { name: 'Cocoon', max: 2, cost: [70, 210], desc: 'Saves a dying host by itself, once per mission (80 essence). Rank 2 halves the cost.' },
   fleshward: { name: 'Fleshward', max: 3, cost: [50, 150, 300], desc: 'Hosts gain +10% health per rank.' },
 };
 
@@ -380,14 +390,17 @@ export const PARASITES = {
 export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm'];
 
 // ---------- Decrees ----------
+// sat: the favour to earn for each great one, counted from the death of the one before (see Game.bossGoal). hp, dmg: how much
+// stronger it is than its own numbers below; set so that the second and third of a Decree are
+// each a clear step up from the last (the Abbot and the Colossus are harder by themselves than the Rival)
 export const DECREES = [
   {
     id: 'bells', name: 'Silence the Bells',
     speech: 'THE BELLS OF THE LESSER GODS ANNOY ME. SILENCE THEM. ALL OF THEM.',
     steps: [
       { sat: 90,  boss: 'motherHooks',   name: 'The Hook-Choir', text: 'Cut the chains that ring the marsh-bells.' },
-      { sat: 250, boss: 'choirColossus', name: 'The Singing Flesh', text: 'Silence the choir that sings for the bells.' },
-      { sat: 460, boss: 'bellAbbot',     name: 'The Last Bell', text: 'Break the great bell and its keeper.' },
+      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Singing Flesh', text: 'Silence the choir that sings for the bells.' },
+      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Last Bell', text: 'Break the great bell and its keeper.' },
     ],
   },
   {
@@ -395,9 +408,9 @@ export const DECREES = [
     speech: 'BRING ME THE CROWNED SKULLS OF THOSE WHO THINK THEMSELVES KINGS.',
     unlock: 'Win one run.',
     steps: [
-      { sat: 100, boss: 'bellAbbot',     name: 'The Abbot-King', text: 'Take the skull of the bell-crowned abbot.' },
-      { sat: 280, boss: 'rivalParasite', name: 'The Worm-King', text: 'Another of my children grew proud. Unmake it.' },
-      { sat: 500, boss: 'choirColossus', name: 'The Thousand Crowns', text: 'Tear the crowns from the fused choir.' },
+      { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Abbot-King', text: 'Take the skull of the bell-crowned abbot.' },
+      { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Worm-King', text: 'Another of my children grew proud. Unmake it.' },
+      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Thousand Crowns', text: 'Tear the crowns from the fused choir.' },
     ],
   },
   {
@@ -405,9 +418,9 @@ export const DECREES = [
     speech: 'THEIR SAINTS LOOK UPWARD. TEACH THEM TO LOOK DOWN, INTO THE WATER.',
     unlock: 'Finish three runs.',
     steps: [
-      { sat: 110, boss: 'rivalParasite', name: 'The False Saint', text: 'A rival wears a saint. Peel it off.' },
-      { sat: 310, boss: 'motherHooks',   name: 'Mother of the Deep', text: 'She drags the faithful under. Drag her up.' },
-      { sat: 550, boss: 'choirColossus', name: 'The Drowned Choir', text: 'End the choir that sings beneath the sea.' },
+      { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The False Saint', text: 'A rival wears a saint. Peel it off.' },
+      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'Mother of the Deep', text: 'She drags the faithful under. Drag her up.' },
+      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Drowned Choir', text: 'End the choir that sings beneath the sea.' },
     ],
   },
 ];

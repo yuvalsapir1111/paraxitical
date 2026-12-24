@@ -13,7 +13,7 @@ import { SPELL_ICON } from '../ui/icons.js';
 export class AppPractice {
   // ---------- the practice yard: right after a gift is learned, cast it until it sticks ----------
   // Safe: the host can't fall, no years pass, nothing is paid or lost. Foes are kept topped up, light and heavy,
-  // so the player sees what the gift does to each. The first yard (Grasp) also teaches that gifts must recharge.
+  // so the player sees what the gift does to each. Nothing recharges here: a miss is tried again at once.
   // Several gifts to practise (December 18): one session runs their yards back to back, and Skip ends it at any time.
   startPractice(list, done) {
     list = [...new Set(list)].filter(s => TRAINING[s]);
@@ -51,19 +51,18 @@ export class AppPractice {
     // only this gift (and what it is built on) works here
     const allow = new Set(T.needs || [spell, ...(spell === 'hurl' || spell === 'rend' ? ['grasp'] : [])]);
     const has0 = b.has.bind(b); b.has = (id) => allow.has(id) && has0(id);
-    // the first recharge is met at full length (the cooldown lesson), then cut short, except Grasp's
-    const cm = b.cdMul.bind(b); b.cdMul = (id) => cm(id) * (spell !== 'grasp' && this.training?.cdTaught ? 0.35 : 1);
+    b.cdMul = () => 0; // no recharge while learning (December 24, Ofek): a missed try is never followed by a wait
     this.ui.battleHUD(b);
     document.body.classList.add('practice');
     for (const el of document.querySelectorAll('[id^="sp-"]')) if (!allow.has(el.id.slice(3))) el.classList.add('tr-off');
     document.getElementById('wpips')?.replaceChildren();
     this.setMusic('battle');
-    this.training = { spell, T, n: 0, t: 0, quietT: 0, spawnT: 0, done, laterShown: true, wait: false, ended: false };
+    this.training = { spell, T, n: 0, t: 0, quietT: 0, spawnT: 0, done, laterShown: true, ended: false };
     this.ui.trainingBar(spell, 0, T.goal, true, this.setPos());
     this.ui.act('trainLater', () => this.endTraining(false));
     T.foes.forEach((type, i) => b.spawnQueue.push({ t: 0.2 + i * 0.15, type, side: 1 }));
     this.ui.waveText(this.trainSet?.list.length > 1 ? `PRACTICE ${this.trainSet.i + 1} / ${this.trainSet.list.length}` : 'PRACTICE');
-    setTimeout(() => { if (this.training?.spell === spell) this.ui.lordSay(T.say); }, 1200);
+    if (!g.run.tutorial) setTimeout(() => { if (this.training?.spell === spell) this.ui.lordSay(T.say); }, 1200);
   }
   updateTraining(dt) {
     const tr = this.training, b = this.battle; if (!tr || !b || tr.ended) return;
@@ -94,9 +93,7 @@ export class AppPractice {
     }
     // the gesture is shown again whenever the player has gone quiet for a few seconds
     const near = alive.some(e => Math.abs(e.pos.x - b.host.pos.x) < 12);
-    if (near && !tr.wait && !this.ui.hintFor && tr.quietT > (tr.n ? 6 : 1.2) && b.ready(tr.spell, true)) { tr.quietT = 0; this.ui.tutorialHint(tr.spell); }
-    // after a recharge lesson, say clearly when the gift is ready again
-    if (tr.wait && b.ready(tr.spell, true)) { tr.wait = false; this.ui.waveText('NOW!'); this.ui.shine('#sp-' + tr.spell); }
+    if (near && !this.ui.hintFor && tr.quietT > (tr.n ? 6 : 1.2)) { tr.quietT = 0; this.ui.tutorialHint(tr.spell); }
     // the way out is offered, never led with
     if (!tr.laterShown && tr.t > 25) { tr.laterShown = true; this.ui.trainingBar(tr.spell, tr.n, tr.T.goal, true, this.setPos()); }
   }
@@ -113,16 +110,9 @@ export class AppPractice {
       this.ui.waveText('LEARNED');
       SFX.victory();
       setTimeout(() => this.endTraining(true), 2200);
-    } else if (tr.n === 1 && !tr.cdTaught) {
-      // the recharge lesson: ask for another cast at once, so the wait is met here and not in a real fight
+    } else if (tr.n === 1) {
       setTimeout(() => { if (this.training === tr && !tr.ended) this.ui.waveText('AGAIN!'); }, 700);
     }
-  }
-  trainingFizzle(id) {
-    const tr = this.training; if (!tr || tr.ended || id !== tr.spell) return;
-    tr.wait = true; tr.quietT = 0;
-    this.ui.clearGhost();
-    if (!tr.cdTaught) { tr.cdTaught = true; this.freezeT = 1.6; this.ui.cooldownLesson(id); } // the world stops, flashes red: ON COOLDOWN
   }
   endTraining(passed) {
     const tr = this.training, b = this.battle; if (!tr) return;
@@ -130,13 +120,13 @@ export class AppPractice {
     document.body.classList.remove('practice');
     this.ui.trainingBarRemove();
     this.ui.clearHint();
+    if (this.game.run?.tutorial && b) { this.trainSet = null; return this.bodyDies(); } // the opening goes on right here (opening.js)
     if (b) { b.dispose(); this.battle = null; }
     document.body.classList.remove('dying', 'victory');
     clearFX();
     const set = this.trainSet;
     if (!passed) { // Skip: the whole session ends here
       this.trainSet = null;
-      this.ui.toast(`Practice skipped. Practise any gift in the Cathedral`, 3500);
       const d = set ? set.done : tr.done; return d ? d() : this.town();
     }
     // a gift that completes a set opens its advanced yard straight away (Ground after Hurl: heavy into heavy)

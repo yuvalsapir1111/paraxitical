@@ -7,7 +7,7 @@ import { propMesh } from '../sculpt/dress25.js';
 import { blood, decal, ring, floatText, hitFx, dustFx, graspFx, graspStartFx, graspHoldFx, hurlReleaseFx, rendFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
-import { V, clamp, ARENA, BACK, FRONT, flat, toward, Ribbon } from './parts.js';
+import { V, clamp, ARENA, BACK, FRONT, flat, Ribbon } from './parts.js';
 
 export class BattleGrab {
   // ---------- grab, hurl, rend ----------
@@ -27,8 +27,27 @@ export class BattleGrab {
     return best;
   }
 
+  // ---------- three gifts share one hold ----------
+  // Grasp (slam, or only lift and let go), Hurl (throw) and Rend (tear) all begin by lifting a foe, and each has its own
+  // recharge. A lift needs any one of them ready. Nothing is spent while the body is held: when the grip ends, only the
+  // gifts that were really used in that hold (grab.did) start to recharge. One that is still recharging does nothing.
+  liftGifts() { return ['grasp', 'hurl', 'rend'].filter(id => this.has(id)); }
+  canLift() { return this.liftGifts().some(id => this.ready(id, true)); }
+  // no lift now: show the clock of the gift that is back first
+  liftDenied() { const id = this.liftGifts().sort((a, b) => (this.cds[a] || 0) - (this.cds[b] || 0))[0]; if (id) this.ready(id); }
+  // the hold is over. `free`: a bare tap, which costs nothing
+  endGrip(v = V(), free = false) {
+    const g = this.grab;
+    if (!g) return;
+    for (const t of g.tendrils) t.dispose();
+    this.grab = null;
+    if (!g.did.size && !free) g.did.add('grasp');
+    for (const id of g.did) this.startCd(id);
+    this.dropRocks(v);
+  }
+
   startGrab(e) {
-    if (!this.has('grasp') || !this.ready('grasp', true)) return false;
+    if (!this.has('grasp') || !this.canLift()) return false;
     const tier = this.spellTier('grasp') || 1;
     const actors = [e];
     if (tier >= 2) {
@@ -39,7 +58,7 @@ export class BattleGrab {
     const offsets = actors.map(a => V(a.pos.x - e.pos.x, 0, a.pos.z - e.pos.z).multiplyScalar(0.6));
     for (const a of actors) { a.grabbed = true; a.weakToss = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
     const tendrils = actors.map(() => [new Ribbon(22, 0.07), new Ribbon(22, 0.04), new Ribbon(22, 0.03)]).flat();
-    this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z };
+    this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z, did: new Set() };
     this.replane();
     this.spawnRocks(e.center);
     for (const a of actors) graspStartFx(a.center.clone().setZ(a.pos.z + 0.8), a.pos);
@@ -127,6 +146,8 @@ export class BattleGrab {
 
   // Slamming a held body into the floor, again and again.
   gripSlam(a, speed) {
+    if (!this.ready('grasp')) return; // still recharging: the body only touches the floor
+    this.grab.did.add('grasp');
     if (a.prop === 'keg') { this.kegBlast(a); return; }
     const g = this.grab;
     const k = clamp(speed / 30, 0.4, 1.6);
@@ -165,6 +186,10 @@ export class BattleGrab {
   // let a held stone go into a foe at the speed it was swept, at least fast enough to count as a hurled one
   strikeFromGrip(a, o) {
     const g = this.grab;
+    // it flies off like a throw, so it is Hurl's; a worm without Hurl ready strikes with what it holds, and that is Grasp's
+    const gift = this.has('hurl') && this.ready('hurl', true) ? 'hurl' : this.ready('grasp', true) ? 'grasp' : null;
+    if (!gift) return;
+    g.did.add(gift);
     const v = V(a.vel.x, a.vel.y, (o.pos.z - a.pos.z) * 6);
     if (Math.abs(v.x) < 2) v.x = (Math.sign(o.pos.x - a.pos.x) || 1) * 2;
     const len = v.length(), want = clamp(len * 1.15, 14, 40);
@@ -177,7 +202,7 @@ export class BattleGrab {
     a.thrownT = this.t; a.weakToss = false; a.spent = false; a.heavyScored = false;
     hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
     SFX.hurl();
-    if (!g.actors.length) { for (const t of g.tendrils) t.dispose(); this.grab = null; this.startCd('grasp'); this.dropRocks(v); this.pointer.mode = 'none'; }
+    if (!g.actors.length) { this.endGrip(v); this.pointer.mode = 'none'; }
   }
 
   dropFromGrip(a) {
@@ -187,20 +212,21 @@ export class BattleGrab {
     if (i >= 0) { g.actors.splice(i, 1); g.offsets.splice(i, 1); }
     a.grabbed = false;
     if (a.pos.y > 0.05 && !a.gone) { a.airborne = true; a.vel.set(0, 0, 0); } // let go mid-air: it falls, never hangs there
-    if (!g.actors.length) { for (const t of g.tendrils) t.dispose(); this.grab = null; this.startCd('grasp'); this.dropRocks(V()); this.pointer.mode = 'none'; }
+    if (!g.actors.length) { this.endGrip(); this.pointer.mode = 'none'; }
   }
 
   releaseGrab(drop = false) {
     const g = this.grab;
     if (!g) return;
     const v = drop ? V(0, 0, 0) : this.pointerVelocity();
-    // without Hurl the worm can only let go: the body tumbles out with a weak toss that knocks no one down
-    const weak = !drop && !this.has('hurl');
+    // without Hurl, or while it recharges, the worm can only let go: the body tumbles out with a weak toss that knocks no one down
+    const flick = v.length() > 6, weak = !drop && !(this.has('hurl') && this.ready('hurl', !flick));
     if (weak) v.multiplyScalar(0.25);
-    const speed = v.length();
+    const speed = v.length(), thrown = flick && !drop && !weak;
+    if (thrown) g.did.add('hurl');
     const maxS = 48;
     if (speed > maxS) v.multiplyScalar(maxS / speed);
-    if (LOOK25 && !drop && !weak && speed > 6) this.aimThrow(g.actors[0], v);
+    if (LOOK25 && thrown) this.aimThrow(g.actors[0], v);
     for (const a of g.actors) {
       if (!a.grabbed) continue;
       a.grabbed = false;
@@ -208,11 +234,8 @@ export class BattleGrab {
       if (!weak && !drop) hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
       a.thrownT = this.t; a.weakToss = weak; a.heavyScored = false;
     }
-    for (const t of g.tendrils) t.dispose();
-    this.grab = null;
-    if (drop || g.t > 0.22 || speed > 8) this.startCd('grasp'); // a bare tap costs nothing
-    this.dropRocks(v);
-    if (!drop && speed > 10 && this.has('hurl')) { SFX.hurl(); this.game.ui.tutorialDone('hurl'); }
+    this.endGrip(v, !(drop || g.t > 0.22 || speed > 8));
+    if (thrown) { SFX.hurl(); this.game.ui.tutorialDone('hurl'); }
   }
 
   // the pointer moves on an upright pane that stands where the held body is
@@ -271,13 +294,13 @@ export class BattleGrab {
   rendTear(e) {
     if (e?.prop) return;
     if (!this.has('rend') || !e || e.dead) return;
-    if (!this.ready('rend', true)) return;
-    this.startCd('rend');
+    const g = this.grab;
+    if (!this.ready('rend') || g.t < (g.tearT || 0)) return;
+    g.did.add('rend'); g.tearT = g.t + 0.35; // the beat between two tears of one hold
     const tier = this.spellTier('rend') || 1;
     const b = e.body;
     const dir = V((Math.random() - 0.5) * 2, 1, 0);
     if (tier >= 3 || (!b.nextLimb() || ['legL', 'legR', 'armL', 'armR'].filter(n => b.attached[n]).length === 0)) {
-      b.splitTorso(V(this.pointerVelocity().x * 0.1, 7, 0));
       this.stats.rends++; this.run.stats.rends++;
       this.damage(e, 9999, { cause: 'rend', dir, source: 'spell' });
       this.kill(e, 'rend', dir, 99);
@@ -288,7 +311,7 @@ export class BattleGrab {
       const bite = Math.max(18, e.hpMax * 0.45) * this.spellMul();
       this.stats.rends++; this.run.stats.rends++;
       floatText(e.center.add(V(0, 1.2, 0)), 'REND', 'green');
-      if (e.hp - bite <= 0) { b.splitTorso(V(0, 7, 0)); this.damage(e, 9999, { cause: 'rend', dir, source: 'spell' }); if (!e.dead) this.kill(e, 'rend', dir, 99); }
+      if (e.hp - bite <= 0) { this.damage(e, 9999, { cause: 'rend', dir, source: 'spell' }); if (!e.dead) this.kill(e, 'rend', dir, 99); }
       else this.damage(e, bite, { cause: 'rend', dir, source: 'spell' });
     }
     SFX.rip();

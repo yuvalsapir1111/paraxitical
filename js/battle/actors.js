@@ -1,7 +1,7 @@
 // PARAXITICAL — procedural cel-shaded bodies made of severable parts.
 import * as THREE from 'three';
 import { R, toon, inked } from '../engine/render.js';
-import { addGib, blood, organs, guts, decal } from '../engine/fx.js';
+import { addGib, blood, organs, guts } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { emblem, rag } from '../engine/textures.js';
@@ -42,7 +42,7 @@ function geos() {
 
 // the worm: wet, pale, almost see-through, with a light beating inside it
 const PULSE = { value: 0 };
-function wormMat(skin, light) {
+export function wormMat(skin, light) {
   const m = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.16, transparent: true, opacity: 0.93 });
   m.userData.u = { uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) } };
   m.onBeforeCompile = (sh) => {
@@ -588,7 +588,6 @@ export function makeEnemyBody(type, world, extra = {}) {
 }
 
 export function makeHostBody(host, world, parasite) {
-  const p = world.palette;
   const might = host.stats.might, vigor = host.stats.vigor;
   const bulk = 0.95 + (might - 10) * 0.02 + (vigor - 10) * 0.012;
   const b = new Body({
@@ -608,7 +607,6 @@ export function makeHostBody(host, world, parasite) {
 }
 
 export function makeBossBody(id, world) {
-  const p = world.palette;
   let b;
   if (id === 'bellAbbot') {
     b = new Body({ skin: 0x9a8c80, cloth: 0x2b2c30, cloth2: 0x151618, metal: 0x6b5a3a, head: 'mitre', weapon: 'staff', bulk: 1.3, tall: 1.2 });

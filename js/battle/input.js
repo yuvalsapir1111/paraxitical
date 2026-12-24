@@ -13,6 +13,7 @@ export class BattleInput {
   pointerDown(sx, sy, button) {
     if (this.result) return;
     if (this.entrance) return this.skipEntrance();
+    if (this.grab) return; // a second finger, or a release the window never saw: a new grip would leave the first foe hanging in the air for good
     const P = this.pointer;
     P.x = sx; P.y = sy;
     if (this.inputLock) return; // the first fight's opening beat: only watch
@@ -95,7 +96,7 @@ export class BattleInput {
           // the body is gone: drop the grip on it
           this.grab.actors = this.grab.actors.filter(a => a !== victim);
           victim.grabbed = false;
-          if (!this.grab.actors.length) { for (const t of this.grab.tendrils) t.dispose(); this.grab = null; this.startCd('grasp'); this.dropRocks(V()); P.mode = 'none'; }
+          if (!this.grab.actors.length) { this.endGrip(); P.mode = 'none'; }
         }
       }
     }
@@ -113,7 +114,7 @@ export class BattleInput {
     P.mode = 'none';
     const T = this.game.ui.app?.teach;
     if (stroke.length < 4 && Math.hypot(sx - stroke[0].x, sy - stroke[0].y) < 45) { // (a very fast flick has few points but goes far)
-      if (P.graspDenied) this.ready('grasp');
+      if (P.graspDenied) this.liftDenied();
       else if (P.downOn && !(this.clicks?.length > 1)) T?.emptyClick(P.downOn); // a click on a foe: the body attacks, not you
       P.graspDenied = false; return;
     }
@@ -211,12 +212,11 @@ export class BattleInput {
     if (this.entrance) { if (down && [' ', 'enter', 'escape'].includes(k)) this.skipEntrance(); return; }
     const P = this.pointer;
     const hover = () => this.pickActor(P.x, P.y, (o) => !o.boss) ;
-    if (down && (k === ' ' || k === 'shift')) { this.dodge(); return; }
     if (!down) {
       if (k === 'q' && this.grab && P.keyGrab) { P.keyGrab = false; this.releaseGrab(false); }
       return;
     }
-    if (k !== 'c' && !this.game.devAllSpells) return; // spells are gestures; key casting is a dev shortcut only
+    if (!this.game.devAllSpells) return; // the game is played with the mouse alone; key casting is a dev shortcut only
     if (k === 'q') { const e = hover(); if (e && e.grabbable() && !this.grab) { this.startGrab(e); P.keyGrab = true; } }
     else if (k === 'w') { // Hurl: throw the held body at the nearest foe
       if (this.grab) {
@@ -236,7 +236,6 @@ export class BattleInput {
     else if (k === 'f') { const e = hover(); if (e) this.castPuppet(e); }
     else if (k === 'g') this.castLeech(this.enemies.filter(e => !e.dead).slice(0, 3));
     else if (k === 'h') this.castSmite(this.spotAt(P.x, P.y));
-    else if (k === 'c') this.castCocoon();
   }
 
   // a kill that the wager contract asked for: count it and say so over the body

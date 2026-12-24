@@ -25,7 +25,7 @@ export class Ribbon {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setIndex(idx);
-    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false }));
+    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false }));
     this.mesh.frustumCulled = false;
     R.fx.add(this.mesh);
   }
@@ -97,7 +97,7 @@ export class Actor {
     r.position.copy(this.pos);
     r.position.z += this.body.zOff || 0;
     // a body falls straight back from the way it looks; one flung through the air tumbles on top of that
-    r.quaternion.setFromAxisAngle(_ax.set(-this.hz, 0, this.hx), this.fall * 1.5 - (this.lean || 0));
+    r.quaternion.setFromAxisAngle(_ax.set(-this.hz, 0, this.hx), this.fall * 1.5);
     if (this.spin) r.quaternion.premultiply(_q.setFromAxisAngle(_Z, this.spin));
     if (this.fall > 0) r.position.y += this.fall * 0.22 * this.scale;
     const sh = this.body.shadow;

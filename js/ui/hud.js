@@ -5,10 +5,9 @@ import { SPELL_ICON, eyeSVG, posterPic } from './icons.js';
 import { portrait } from './portraits.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
-import { ENEMIES, TRAINING } from '../game/data.js';
+import { TRAINING } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { LOOK25 } from '../sculpt/flag.js';
-import { $, esc, BRAND, TAP, pick } from './common.js';
+import { $, esc, BRAND, pick } from './common.js';
 
 export class UIHud {
   // ---------- battle HUD ----------
@@ -17,8 +16,7 @@ export class UIHud {
     const g = this.game;
     const img = portrait(g.host, g.world, g.run.parasite, 'face');
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
-    const stake = battle.stake;
-    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op-${g.run.missionsDone + 1}` : ''}" id="hud">
+    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : ''}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
@@ -30,9 +28,8 @@ export class UIHud {
       <div class="combo" id="combo"><div class="n" id="combo-n">3</div><div class="w">CARNAGE</div></div>
       <div class="hint frame" id="hint"></div>
       <div class="spellbar">${spells}</div>
-      ${LOOK25 && !battle.hostPassive ? '<div class="hud-keys"><div><span class="kc"><i>W</i><i>A</i><i>S</i><i>D</i></span>Move</div><div><span class="kc" id="h-dodge"><i class="wide">Space</i></span>Dodge</div></div>' : ''}
       <div class="hud-brand">${BRAND}</div>
-      <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : 'No contract'}</span></div>
+      <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : ''}</span></div>
     </div>`;
     this.hudEl = { hp: $('#h-hp'), hpb: $('#h-hpb'), lag: $('#h-lag'), le: $('#h-le'), seg: $('#h-seg'), satn: $('#h-satn') };
     this.hudSpells = SPELL_ORDER.map(s => [s, document.getElementById('sp-' + s)]).filter(x => x[1]);
@@ -56,26 +53,22 @@ export class UIHud {
       H.hp.textContent = `${Math.ceil(hp)} / ${h.hpMax}`;
       H.hpb.style.width = H.lag.style.width = `calc(${hp / h.hpMax * 100}% - 2px)`;
     }
-    if (this._dg !== (b.dodgeCd > 0)) { this._dg = b.dodgeCd > 0; document.getElementById('h-dodge')?.classList.toggle('off', this._dg); }
     const le = Math.round(g.run.le); if (H.lastLe !== le) H.le.textContent = H.lastLe = le;
-    const d = g.decree, step = d.steps[Math.min(g.run.decreeStep, d.steps.length - 1)];
-    const frac = Math.min(1, g.run.sat / step.sat);
+    const goal = g.bossGoal(), frac = goal.frac;
     if (this._lastFrac !== frac) {
       this._lastFrac = frac;
       const segs = H.seg.children, n = segs.length;
       for (let i = 0; i < n; i++) { const k = frac * n - i; segs[i].className = k >= 1 ? 'on' : k > 0 ? 'part' : ''; if (k > 0 && k < 1) segs[i].style.setProperty('--p', (k * 100) + '%'); }
-      H.satn.textContent = `${Math.round(g.run.sat)} / ${step.sat}`;
+      H.satn.textContent = `${Math.round(goal.have)} / ${goal.need}`;
     }
-    // each icon carries its own recharge dial; Grasp's dial drains while you hold
+    // each icon carries its own recharge dial; Grasp's dial drains while you hold (unless it is recharging: then its clock stays)
     if (!this._cdEls) this._cdEls = new Map();
     for (const [s, el] of this.hudSpells) {
       let c = this._cdEls.get(el);
       if (!c) { c = { v: el.querySelector('.cdv'), n: el.querySelector('.cdn'), last: '' }; this._cdEls.set(el, c); }
-      const key = s === 'hurl' ? 'grasp' : s;
-      let frac = b.cdFrac(key), left = b.cds[key] || 0, held = false, ready;
-      if (s === 'grasp' && b.grab) { held = true; frac = Math.min(1, b.grab.t / b.holdMax()); left = 0; ready = true; }
-      else if (s === 'hurl' || s === 'rend') ready = !!b.grab && (s === 'hurl' || frac <= 0);
-      else ready = frac <= 0;
+      let frac = b.cdFrac(s), left = b.cds[s] || 0, held = false;
+      const ready = frac <= 0;
+      if (s === 'grasp' && b.grab && ready) { held = true; frac = Math.min(1, b.grab.t / b.holdMax()); }
       const sig = `${ready}|${held}|${Math.round(frac * 60)}|${left > 0 ? Math.ceil(left) : ''}`;
       if (sig === c.last) continue;
       c.last = sig;
@@ -83,11 +76,11 @@ export class UIHud {
       el.classList.toggle('low', !ready);
       el.classList.toggle('held', held);
       const cool = frac > 0 && !held;
-      if (c.cool && !cool && s !== 'rend') { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); if (!b.result) SFX.ready?.(); }
+      if (c.cool && !cool) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); if (!b.result) SFX.ready?.(); }
       c.cool = cool;
       el.classList.toggle('cooling', cool);
       c.v.style.setProperty('--p', (frac * 100).toFixed(1) + '%');
-      c.n.textContent = left > 0.05 && s !== 'rend' ? Math.ceil(left) : '';
+      c.n.textContent = left > 0.05 ? Math.ceil(left) : '';
     }
   }
   waveText(t) { const el = $('#wave'); if (!el) return; el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
@@ -148,12 +141,6 @@ export class UIHud {
     const main = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
     if (main && ART.has('enemy_' + main)) return `<img src="${ART.get('enemy_' + main)}" alt="">`;
     return posterPic(m.type, !!m.boss);
-  }
-  bestiaryHTML() {
-    const seen = this.game.meta.bossesSeen;
-    const foes = Object.keys(ENEMIES).map(k => { const E = ENEMIES[k]; return `<div class="beast">${ART.has('enemy_' + k) ? `<img src="${ART.get('enemy_' + k)}" alt="">` : ''}<div class="bn">${E.name}</div><div class="bd">${E.lore ? E.lore + ' ' : ''}${E.weight === 'heavy' ? (this.game.run?.spells?.ground ? 'Heavy: ground it before you lift it.' : 'Heavy: too big to lift.') : E.ranged ? 'Shoots from afar.' : 'Light: lift and throw.'} ${E.hp} health.</div></div>`; }).join('');
-    const bosses = Object.keys(BOSSES).map(k => { const B = BOSSES[k], s = seen.includes(k); return `<div class="beast boss">${ART.has('boss_' + k) ? `<img src="${ART.get('boss_' + k)}" class="${s ? '' : 'unknown'}" alt="">` : ''}<div class="bn">${s ? B.name : 'Unknown Great One'}</div><div class="bd">${s ? esc(B.desc) : 'Not yet met.'}</div></div>`; }).join('');
-    return `<div class="section-h">Bestiary</div><div class="bestiary">${foes}</div><div class="bestiary bosses">${bosses}</div>`;
   }
   banner(name, sub) { this.waveText(name.toUpperCase()); }
   hint(html, secs = 5, svg = '') {
@@ -233,7 +220,9 @@ export class UIHud {
     el.innerHTML = `<div class="cdi">${SPELL_ICON[id] || ''}</div>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), 900);
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('shake'); void sp.offsetWidth; sp.classList.add('shake'); }
-    this.app.trainingFizzle?.(id);
+    // the first time it ever happens in a fight, it is also said out loud, once (nothing recharges in the practice yards)
+    const m = this.game.meta, tips = m.seenTips = m.seenTips || {};
+    if (!tips.cooldown) { tips.cooldown = true; this.game.saveMeta(); this.app.freezeT = Math.max(this.app.freezeT || 0, 1.6); this.cooldownLesson(id); }
   }
   // the cooldown lesson: the world stops, the screen flashes red, the gift's icon burns: ON COOLDOWN
   cooldownLesson(id) {
@@ -263,8 +252,7 @@ export class UIHud {
     const icons = list.map(s => SPELL_ICON[TRAINING[s]?.icon || s]).filter(Boolean).map(ic => `<div class="pa-ic">${ic}</div>`).join('');
     const el = document.createElement('div'); el.className = 'tut-skip-ask practice-ask';
     el.innerHTML = `<div class="tsa frame">${icons ? `<div class="pa-ics">${icons}</div>` : ''}
-      <div class="tsa-t">${esc(title || `Practise ${said}?`)}</div>${list.length > 1 ? `<div class="pa-s">One after another. Skip any time.</div>` : ''}
-      <div class="pa-s">A safe yard: nothing can hurt you, and no years pass.</div>
+      <div class="tsa-t">${esc(title || said)}</div>
       <div class="tc-btns"><button class="btn green" data-k="y">▶ Practise</button><button class="btn" data-k="n">Not now</button></div></div>`;
     document.body.appendChild(el);
     SFX.lord?.();
@@ -272,7 +260,7 @@ export class UIHud {
       const k = e.target.closest('button')?.dataset.k; if (!k) return;
       el.remove();
       if (k === 'y') yes && yes();
-      else { this.toast('Practise it any time in the Cathedral', 3000); no && no(); }
+      else no && no();
     });
   }
   confirmSkipTutorial() {
@@ -288,7 +276,7 @@ export class UIHud {
     if (!el) { el = document.createElement('div'); el.id = 'train-bar'; $('#ui').appendChild(el); }
     const pips = Array.from({ length: goal }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
     el.innerHTML = `<div class="tb-t">${SPELL_ICON[TRAINING[spell]?.icon || spell] || ''}<span>PRACTICE${pos ? ' ' + pos : ''} · ${esc((TRAINING[spell]?.name || SPELLS[spell].name).toUpperCase())}</span></div>
-      <div class="tb-p">${pips}</div>${later ? '<button class="btn tb-later" data-act="trainLater">Skip ▸</button>' : ''}`;
+      <div class="tb-p">${pips}</div>${later && !this.game.run?.tutorial ? '<button class="btn tb-later" data-act="trainLater">Skip ▸</button>' : ''}`;
   }
   trainingBarRemove() { $('#train-bar')?.remove(); }
 }

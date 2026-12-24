@@ -1,63 +1,81 @@
 // PARAXITICAL — prepares the graphics card's programs ahead of time (performance).
-// The browser builds a shader the first time something needs it, and builds it again for every different number of
-// lamps in a scene. That froze the first walk into the hamlet and the first fight in some arenas for a third of a
-// second or more. While the title is on screen, this asks for all of them, a few at a time; browsers build them on another thread.
+// The browser builds a program the first time something needs it, and the whole game waits for it: up to several seconds
+// each on a laptop. So one sample of everything the game draws is made here, with the game's own materials, and their
+// programs are asked for early, on the browser's other threads:
+//   warmFights  what a fight needs. Starts at once, while the models are still downloading; the curtain waits for it.
+//   warmRest    the hamlet, the crawl and the portraits: behind the title.
+// A new kind of material? Add a sample of it to the list it belongs to. Only what is really drawn: each one costs a second.
 import * as THREE from 'three';
-import { R, toon, getOutlineMat } from './render.js';
+import { R, toon } from './render.js';
 import { GFX } from './gfx.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { depthMat } from '../sculpt/fuse.js';
+import { depthMat, casterMat } from '../sculpt/fuse.js';
 import { sculptMat } from '../sculpt/look.js';
+import { wormMat } from '../battle/actors.js';
+import { setSamples, eyeSample } from '../world/set25.js';
+import { spriteSample } from './fx.js';
+import { swarmSamples } from './swarm.js';
 import { grunge } from './textures.js';
 
-// the shaders of the scene that is up now, before its first frame is drawn (the loading screen keeps moving meanwhile)
-export async function readyScene(ms = 5000) {
-  if (!GFX.low && R.makeComposer) await R.makeComposer();
-  const was = R.renderer.getRenderTarget();
-  R.renderer.setRenderTarget(R.composer?.renderTarget1 ?? null);
-  let p; try { p = R.renderer.compileAsync(R.scene, R.camera); } finally { R.renderer.setRenderTarget(was); }
-  await Promise.race([p, new Promise(r => setTimeout(r, ms))]); // never holds the game up for longer than that
-}
+const plane = new THREE.PlaneGeometry(1, 1), painted = new THREE.PlaneGeometry(1, 1);
+painted.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(16), 4, true)); // the models carry their paint
+const T = { transparent: true, depthWrite: false }, FLAT = { ...T, fog: false, side: THREE.DoubleSide, forceSinglePass: true };
+const mesh = (m, g = plane) => new THREE.Mesh(g, m), basic = (o) => mesh(new THREE.MeshBasicMaterial(o)), spr = (o) => new THREE.Sprite(new THREE.SpriteMaterial({ map: grunge(), ...T, ...o }));
+const body = () => [mesh(sculptMat({ bones: { value: [] } }), painted), mesh(wormMat(0xffffff, 0xffffff))];
 
 const KEEP = []; // a program lives as long as a material that uses it
-const LIGHTS = [1]; // lamps: only the spell light, the sets carry their own light in their colours
-let started = false;
-export async function warmShaders() {
-  if (started || !LOOK25) return;
-  started = true;
-  const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 60)));
-  const map = grunge(), plane = new THREE.PlaneGeometry(1, 1), sculpt = new THREE.PlaneGeometry(1, 1);
-  sculpt.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(16), 4, true));
-  const lit = [toon(0xffffff), toon(0xffffff, { map }), toon(0xffffff, { map, side: THREE.DoubleSide }), toon(0xffffff, { transparent: true }),
-    new THREE.MeshToonMaterial({ map, gradientMap: R.ramp, side: THREE.DoubleSide, alphaTest: 0.5 }),
-    new THREE.MeshToonMaterial({ gradientMap: R.ramp, side: THREE.DoubleSide }), new THREE.MeshToonMaterial({ map, gradientMap: R.ramp }), new THREE.MeshToonMaterial()];
-  const bodies = [sculptMat(), sculptMat({ bones: { value: [] } }), sculptMat({ emissive: 0xffffff })];
-  const basic = (o) => new THREE.MeshBasicMaterial(o), T = { transparent: true, depthWrite: false };
-  const flat = [basic({}), basic({ map }), basic({ map, fog: false }), basic({ map, ...T }), basic({ map, ...T, fog: false }), basic({ ...T }), basic({ ...T, fog: false }),
-    basic({ ...T, side: THREE.DoubleSide }), basic({ ...T, fog: false, side: THREE.DoubleSide }), basic({ map, ...T, side: THREE.DoubleSide }), basic({ map, ...T, fog: false, side: THREE.DoubleSide })];
-  // the shaders with no lamps in them are rebuilt per number of lamps all the same
-  const drawn = [getOutlineMat(0.03), depthMat({ value: [] }), new THREE.PointsMaterial({ map, ...T }), new THREE.PointsMaterial({ ...T }), new THREE.SpriteMaterial({ map, ...T }), new THREE.SpriteMaterial({ map, ...T, fog: false }),
-    ...[THREE.BackSide, THREE.DoubleSide].map(side => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side }))];
-  R.world.traverse(o => { if (o.material?.isShaderMaterial && !o.material.userData.isInkOutline) drawn.push(o.material.clone()); }); // the sky
-  KEEP.push(...lit, ...bodies, ...flat, ...drawn);
-  const thing = (m) => (m.isPointsMaterial ? new THREE.Points(plane, m) : m.isSpriteMaterial ? new THREE.Sprite(m) : new THREE.Mesh(bodies.includes(m) ? sculpt : plane, m));
-  const build = (root, scene) => {
-    const was = R.renderer.getRenderTarget();
-    R.renderer.setRenderTarget(R.composer?.renderTarget1 ?? null); // the picture they will be drawn into is part of a program
-    try { return R.renderer.compileAsync(root, R.camera, scene); } finally { R.renderer.setRenderTarget(was); }
-  };
-  for (const n of LIGHTS) {
-    const s = new THREE.Scene(); s.fog = R.scene.fog;
-    s.add(new THREE.HemisphereLight());
-    const key = new THREE.DirectionalLight(); key.castShadow = R.keyLight.castShadow; s.add(key); s.add(new THREE.DirectionalLight()); // candle and moon
-    for (let i = 0; i < n; i++) s.add(new THREE.PointLight());
-    const swarms = R.scene.children.filter(o => o.isSwarm).map(o => new THREE.Mesh(o.geometry, o.material));
-    // one at a time, each finished before the next: a click never waits behind a queue of them
-    for (const o of [...lit, ...bodies, ...drawn, ...flat].map(thing).concat(swarms, R.fx)) {
-      await idle();
-      while (['battle', 'crawl', 'aging'].includes(window.HB?.state)) await new Promise(r => setTimeout(r, 1000)); // never during a fight
-      await build(o, s);
+// ask for the programs of these things, as they will be drawn: under which lights and fog, and into which picture
+async function build(things, scene, target) {
+  const was = R.renderer.getRenderTarget(), root = new THREE.Group();
+  root.children = things; // (not add: some of them already stand in the world)
+  KEEP.push(...things);
+  R.renderer.setRenderTarget(target);
+  let p; try { p = R.renderer.compileAsync(root, R.camera, scene); } finally { R.renderer.setRenderTarget(was); }
+  await p;
+}
+// the game's lights: the candle (with its shadows), the moon, the fog all round and the light of a spell
+function lights(fog, low = GFX.low) {
+  const s = new THREE.Scene(); s.fog = fog ? R.scene.fog : null;
+  const key = new THREE.DirectionalLight(); key.castShadow = !low;
+  s.add(new THREE.HemisphereLight(), key, new THREE.DirectionalLight(), new THREE.PointLight());
+  return s;
+}
+// the very first frame draws its shadows before three.js has counted the lights: programs of their own, half a second of them
+function firstShadows() { const s = new THREE.Scene(), l = new THREE.Light(); l.castShadow = true; s.add(l); return s; }
+const shadow = () => mesh(depthMat({ value: [] }), painted);
+const picture = () => R.composer?.readBuffer ?? null; // (the one of the two that is drawn into: the other never takes up any memory)
+
+const fight = () => [...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(toon(0xffffff)), mesh(new THREE.MeshStandardMaterial()), ...swarmSamples(), spriteSample(), ...R.fx.children.slice(),
+  mesh(casterMat()), basic({}), basic({ ...T }), basic({ map: grunge(), ...T }), basic({ map: grunge(), ...T, fog: false }), basic(FLAT)];
+let fights = null;
+export function warmFights() {
+  return (fights ||= (async () => {
+    if (!GFX.low && R.makeComposer) await R.makeComposer();
+    const all = [build(fight(), lights(true), picture())];
+    if (!GFX.low) all.push(build([shadow()], lights(false), picture()), build([shadow(), mesh(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }))], firstShadows(), picture()));
+    if (R.composer) { // the film: bloom and the grade; the grade is the one that draws on the screen itself
+      const [, bloom, grade] = R.composer.passes, S = new THREE.Scene();
+      all.push(build([bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial].map(m => mesh(m)), S, picture()), build([mesh(grade.material)], S, null));
     }
-  }
-  warmShaders.done = true;
+    await Promise.all(all);
+  })());
+}
+// the scene that is up now, before its first frame is drawn (the loading screen keeps moving meanwhile)
+export async function readyScene(ms = 6000) {
+  await Promise.race([warmFights(), new Promise(r => setTimeout(r, ms))]); // never holds the game up for longer than that
+}
+
+export async function warmRest(portrait) {
+  if (!LOOK25) return;
+  await fights;
+  const room = portrait();
+  await build([eyeSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
+  await build([...body(), basic({}), spr({ fog: false })], room.scene, room.target);
+  warmRest.done = true;
+}
+
+// Low graphics draw straight to the screen and without shadows: another set of programs. Auto asks for them before it
+// switches over, or a slow computer would stand still for seconds in the middle of the fight that was too much for it.
+export async function warmLow() {
+  if (LOOK25) await Promise.race([Promise.all([build(fight(), lights(true, true), null), build([eyeSample()], lights(true, true), null)]), new Promise(r => setTimeout(r, 15000))]);
 }

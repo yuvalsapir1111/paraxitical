@@ -73,7 +73,6 @@ export function log(ev, data = {}) {
     localStorage.setItem(LOG_KEY, JSON.stringify(a));
   } catch (e) { /* storage full or blocked: the game goes on */ }
 }
-export function exportLog() { return localStorage.getItem(LOG_KEY) || '[]'; }
 
 // which spells' gestures are taught in what order (simplest first)
 export const TEACH_ORDER = ['grasp', 'hurl', 'ground', 'leech', 'boil', 'sever', 'rend', 'vortex', 'smite', 'puppet'];
@@ -168,7 +167,7 @@ export class Teacher {
     if (!L || (id !== L.id && !(L.id === 'grasp' && id === 'hurl'))) return;
     // "again" only for a gift that is ready again at once: a long recharge (Leech, Vortex...) would leave the player
     // stuck on AGAIN with nothing that works, while the gold path keeps asking (December 19 playtest, Amit)
-    const cdLong = (SPELLS[id].cd || 0) > 4 && id !== 'grasp';
+    const cdLong = (SPELLS[id].cd || 0) > 4 && !['grasp', 'hurl', 'rend'].includes(id);
     if (L.phase === 'show' && L.again && !cdLong) {
       L.phase = 'again'; L.stall = 0; L.wait = 1.1; // let the first one play out before asking again
       this.clearGhost();
@@ -195,7 +194,7 @@ export class Teacher {
   // a click on a foe that did nothing: the body attacks, the worm draws (once per profile)
   emptyClick(e) {
     const m = this.game.meta; log('empty_click');
-    if (m.seenTips?.bodySwings || this.clickNoted) return;
+    if (m.seenTips?.bodySwings || this.clickNoted || !this.usable('grasp')) return; // (before the worm's first gift there is nothing to draw)
     this.clickNoted = true; m.seenTips = m.seenTips || {}; m.seenTips.bodySwings = true; this.game.saveMeta();
     floatText(e.center.add({ x: 0, y: 1.8 * e.scale, z: 0 }), 'THE BODY ATTACKS · YOU DRAW', 'grey big');
   }

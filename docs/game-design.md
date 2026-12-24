@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-23 (The Cursed Reliquary: a new look, a tilted camera, steering and a dodge, joined with the five-minute opening, the great ones' entrance and the gallery of bodies)
+**Last meaningful update:** 2026-12-24 (the opening in Ofek's order: one thing at a time, pay that is just enough, Grasp explained, contracts after three fights and picked after the job, far less text)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -79,12 +79,30 @@ pulsing and the world slowed to 40% (`js/ui/ui.js` `tutorialHint`, `js/battle/co
 **Design (agreed)** - The game must explain that spells go on cooldown. A playtester didn't
 understand why a spell wouldn't cast again.
 
-The first training scene (Grasp) teaches it. Right after a success, the scene asks for another cast at once.
-The icon visibly drains, the attempt fails with a short word ("WAIT"), and once it's ready the cast works.
-The player meets the cooldown on purpose, in safety, before it can confuse them in a real fight.
+**No recharge in the practice yards (December 24, Ofek).** The yards used to teach the cooldown by making the player wait. But a
+player who misses while learning a gift was only left waiting to try again, so nothing recharges there any more.
+Instead, the first time a player casts too early in a fight, the world stops for 1.6 s and the screen says ON COOLDOWN with
+the gift's icon. It shows once per profile (`meta.seenTips.cooldown`).
 
-**Current behaviour** - Casting too early shows a draining clock under the cursor and shakes the icon, with
-no words (`js/ui/ui.js` `onCooldown`). The README and tutorial never mention cooldowns.
+**Current behaviour** - After that first time, casting too early shows a draining clock under the cursor and shakes the icon, with
+no words (`js/ui/hud.js` `onCooldown`). The README and tutorial never mention cooldowns.
+
+**Grasp, Hurl and Rend each spend only themselves (December 24, Ofek).** All three begin by lifting a foe, so they used to
+share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other two. Now each has its own 5 s recharge:
+
+- Nothing is spent while the body is held. When it is let go, only what was done in that hold starts to recharge.
+
+| Done in the hold | Spends |
+|---|---|
+| Only lifted and let go, slammed, or the grip slipped | Grasp |
+| Thrown (or a held stone swept into a foe) | Hurl |
+| Torn, any number of times | Rend |
+| Two of them (torn, then thrown) | Both |
+| A bare tap | Nothing |
+
+- A foe can be lifted while any one of the three is ready. The one that is recharging does nothing (a slam does no harm, a
+  flick is only the weak toss, a shake tears nothing) and shows its clock.
+- With Grasp alone nothing changed. The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
 
 ### Grasp and Hurl
 
@@ -140,11 +158,13 @@ The bet changes how the player plays that fight.
 
 **Built** - The stake slider and its tiers are gone (`makeContracts`/`contractMet` in `js/game/game.js`, `CONTRACT_STYLES` and
 `CONTRACT_KINDS` in `js/game/data.js`, cards in `panelMissions`, counting in `contractKill` in `js/battle/combat.js`).
+- **Where they are picked (December 24):** the board shows only the jobs. A click on a job opens its own page with its cards and the
+  Fight button. Before contracts exist, the click sets out at once.
 - Each mission offers up to three cards, plus "No contract". The stake is fixed by the card and paid when the fight starts.
-  - **Request** (from the first wager, mission 1, or mission 5 on the first run): a style kill. Stake is 35% of the mission's
+  - **Request** (once 3 fights of the run are behind the player; `contractsAt` in the Dev Tool's sliders): a style kill. Stake is 35% of the mission's
     essence reward (min 15). Pays stake +60% and favour ×1.5.
-  - **Hard request** (from mission 4): the same kind of request with more kills. Stake 70% (min 30). Pays +100% and favour ×2.
-  - **Elite** (from mission 4): the mission's toughest foe type joins the last wave as an elite (×3.2 health, ×1.5 damage,
+  - **Hard request** (2 fights later): the same kind of request with more kills. Stake 70% (min 30). Pays +100% and favour ×2.
+  - **Elite** (4 fights after the first Request): the mission's toughest foe type joins the last wave as an elite (×3.2 health, ×1.5 damage,
     bigger, red eyes, red halo). Stake 100% (min 45). Pays +140% and favour ×2.5.
 - **Realistic:**
   - A request is offered only when its spells are owned.
@@ -184,11 +204,11 @@ of words and up/down marks, never numbers. Buying puts the piece on at once and 
 mission. The Tonic cures plague for good.
 
 **Three sellers, not seven stalls (creator's call)** - The town has three shops (`SELLERS` in `js/game/data.js`):
-- **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens after mission 3, one mission after the Armourer (December 18: armour comes first, so the first host is not sent out bare).
+- **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens in the opening, after the second fight.
 - **The Armourer** (the right half of the smithy) sells all armour, with tabs: Helmets, Pauldrons, Chestplates, Leggings, Footwear.
-  It opens after mission 3.
-- **The Apothecary** (the stall left of the Cathedral) sells potions. It opens after mission 5.
-Each one shows a picture card the first time it opens on the first run.
+  It opens as soon as the first weapon is bought.
+- **The Apothecary** (the stall left of the Cathedral) sells potions. It opens with the rest of the town, when the opening is over.
+No shop explains itself with a card (December 24): the opening shows the first two with a hand, and the rest work the same way.
 
 **The town in 3D (December 16)** - The hamlet is now a 3D scene built from the town painting (`buildTown3D` in
 `js/world/scenes.js`), with the same places in the same order: the Black Well, the Mission Board, the Apothecary, the
@@ -245,7 +265,7 @@ a little per passive. The worst wave decides the result. Bosses count at 80% hea
 
 **Design (agreed)** - Rewards are **taught one at a time**, each one **alongside where the player uses it**.
 
-*(Since December 23 the opening shows one reward after each of its first two fights, and the usual payout shows all of them.)*
+*(Since December 24 the opening shows one reward after each of its fights: essence, then XP. The usual payout shows all of them.)*
 
 **Built** - In the first run, the payout shows XP from mission 1 (when the Cathedral opens), essence from mission 2
 (the Market) and favour from mission 4 (the goal). A reward shown for the first time is outlined, with a line saying where it goes.
@@ -257,7 +277,7 @@ The town already points at the newly opened building. Later runs show all three.
 **high-level caster** arrives and saves the player. The **Lord's eye floats above him**, marking him as another of
 the Lord's casters and not an enemy.
 
-*(Shortened to about 15 seconds on December 23, see [the five-minute opening](#the-five-minute-opening-dec-23): four gifts instead of eight, one line, no walk home.)*
+*(Since December 24 this scene ends the opening's **first** fight, see [the opening](#the-opening-dec-24): about 14 seconds, four gifts, one line. He doesn't heal the body: it is dead, and three new ones fall from the sky.)*
 
 **Remade December 16 (your brief)** - The saviour scene now happens at the **end of the first level**, not before it.
 Built in `js/tutorial/rescue.js` (`rescueDue`, `startRescue`, `updateRescue`), triggered from the first fight in `js/main.js`.
@@ -312,24 +332,22 @@ colour lie over everything, and fighters keep a bright side and a cold edge so a
 toward and away from the camera as well as left and right (28 m wide, about 8 m deep: `ARENA`, `BACK`, `FRONT` in
 `js/battle/parts.js`). The camera follows the host and steps back when the fight spreads.
 
-**Moving (new).** The host still strikes by itself, but the player can steer it.
-
-| Input | What it does |
-|---|---|
-| W A S D or arrows | Walk the host. It strikes anyone in reach by itself. 1.2 s after the last key it fights alone again. |
-| Space or Shift | Dodge the way you steer, or away from the nearest foe. Nothing hits the host for 0.34 s; 1.3 s rest. |
+**The mouse, and nothing else (December 24, Ofek).** The host walks and strikes by itself; the player only uses the worm's gifts.
+The steering keys and the dodge that came with this look on December 23 were taken out: the whole point of the game is that you are
+the mind and not the body. What a dodge used to save (one blow in four) is now taken off every blow instead (`TUNE.blows` 0.75,
+"Damage the body takes" in the Dev Tool), so the fights and the danger colours stay as hard as they were fitted. Cocoon, the one gift
+that had a key, now closes by itself on the blow that would have killed the body.
 
 **Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others circle. A
 foe about to strike flares warm for a blink. Great Ones ignore the limit. Some foes climb out of the ground. This
-answers three tester notes: no way to move, no dodge, and groups that killed the host too fast.
+answers the tester note about groups that killed the host too fast.
 
 **Essence is life.** The fight's essence counter now says YOUR LIFE, and How to Play says it is the worm's life and its
 only money (testers did not understand why a run ended at 0).
 
 **Joined with the five-minute opening (December 23, asked for by Omer: the look and 3D from here, the gameplay from Ofek's branch).**
 Where the two changed the same thing, the opening's gameplay stays and is filmed by the tilted camera. What was decided:
-- The old tutorial fights are gone. Fight 1 of the opening gets two short beats after the first foe falls, **WASD · WALK** and
-  **SPACE · DODGE**; both move on by themselves (10 s and 8 s) if the player does nothing. Then LIFT, as before.
+- The old tutorial fights are gone.
 - The worm on the floor is wet flesh lit from inside instead of pure light, and the lens sinks to the floor for the crawl, the
   old body's death and the choice of three (`NEAR` in `js/tutorial/opening.js`). Light from the sky is a soft shaft.
 - A great one's entrance starts and stops nearer the middle (this field is smaller) and the lens steps back and looks up, so a
@@ -449,7 +467,7 @@ pack (CC0) now supplies the keg fire and smoke.
 
 ### The tutorial choice (built, December 15)
 
-*(Replaced on December 23 by [the five-minute opening](#the-five-minute-opening-dec-23).)*
+*(Replaced on December 23 by [the opening](#the-opening-dec-24).)*
 
 Every new run starts with a popup, "THE TUTORIAL", with **Play the tutorial** (the big button) and **Skip tutorial**
 (`tutorialChoice` in `js/ui/ui.js`, `startRun` in `js/main.js`). Playing clears everything the tutorial remembers
@@ -499,41 +517,16 @@ wrong weapon and did not understand an old-age death. Fixed with as little new t
 - **Practice yard** (`startTraining`): the host stands still and never attacks (`battle.hostPassive`), the dummies
   stand in fixed slots, never move or hurt, and cannot die (hp topped up). Only the gift being practised (plus Grasp
   for Hurl and Rend) is shown and usable; the others are hidden (`.tr-off`). "PRACTICE" flashes at the start.
-- **Cooldown lesson**: the first cast that fails because the gift is recharging stops the world for 1.6 s, flashes
-  the screen red and says ON COOLDOWN with the gift's icon; the HUD icon flashes red (`cooldownLesson`). After the
-  first cast "AGAIN!" invites the mistake; when the gift is ready "NOW!" shows.
+- **No recharge in the yard** (December 24): every try can follow the last one at once. "AGAIN!" shows after the first cast.
+  A second Ground on a foe still pinned (a stomp) counts too. The red ON COOLDOWN scene (`cooldownLesson` in
+  `js/ui/hud.js`) used to play here; it now plays once, in the first fight where a gift is cast too early.
 - **Old age**: the results screen shows a red line, "☠ {host} died of old age" (or the other cause), even on a win,
   and the Lord says "FIND A NEW BODY." in the tutorial.
 
-### The first run, step by step (built)
+### The first run, step by step
 
-The first run opens one new thing per return to the hamlet. It shows a picture card for each, and points one big arrow at
-the next place to visit (`Game.TUT_OPEN`, `showNews` in `js/main.js`). A yard for an unpractised gift comes after the cards, but never before the first mission, and not for a gift already cast 3 or more times in real fights (the first fight teaches Grasp, so its yard is skipped; the Cathedral can still run it).
-
-| Missions done | Opens | Cards and scenes |
-|---|---|---|
-| Start | (opening) | The first fight, then the ambush, the fall and the saviour from the green beam; the Lord's words in the hamlet, the loop and goal cards. (No Grasp yard: the first fight teaches it.) |
-| 0 | Mission Board | One small, easy job. |
-| 1 | Host, Cathedral, a second poster | The payout introduces XP. |
-| 2 | Armourer | ARMOUR card. The payout introduces essence. |
-| 3 | Weaponsmith | WEAPONS and BODIES GET OLD cards. |
-| 4 | Goal | GREEN FIRE card. The payout introduces favour. Hurl's yard if Hurl was learned. |
-| 5 | Contracts, a Hard poster | DANGER FOR YOU (the three colours) and CONTRACTS cards. Contracts offer one simple Request only until mission 7. Boons come as favour crosses each 90. |
-| 6 | Apothecary, leaving a body | POTIONS and LEAVE A BODY cards. The Ground yard, then the heavy-into-heavy yard. |
-| 8 | - | BOSS card. The board's advice line says when the host may be ready for the Great One. |
-
-### Shop guidance in the first run (built)
-
-- A shop counts as visited only once the player buys something there, or when there is nothing they can afford.
-  The arrow stays on it until then.
-- In the first run each shop marks one piece **BEST BUY**: of the pieces the player can afford that beat what
-  they wear, the one in the middle of the price range (December 17: the dearest piece as BEST BUY felt wrong in play).
-  From December 18 the Armourer marks the piece with the most Armour and Health that costs at most 60% of the purse, and the
-  Weaponsmith marks the cheapest better blade, so essence is left for armour. The shop opens on it, and a line above the cards explains it ("You have N essence...").
-  After buying, the line says to close the shop and follow the arrow.
-- The town arrow moves as soon as a panel closes. It carries a short label: the next shop to visit, then
-  "You have enough XP: learn a new gift" (Cathedral) when a gift is affordable, else "Ready. Pick your next fight."
-  (Mission Board).
+*(Replaced on December 24 by [the opening](#the-opening-dec-24). It used to open one place per return to the hamlet over eight
+missions, each with a picture card.)*
 
 ### Difficulty and prices (December 15, second pass)
 
@@ -670,8 +663,8 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
 
 **December 18 playtest, second round:**
 - **Favour bar:** bigger in the fight HUD (420 px wide). The results screen has its own favour bar that grows from
-  before to after the mission, then says what is next: "Next unlock: The Hook-Choir at 90 favour (20 more)", or
-  "GREAT ONE UNLOCKED: The Hook-Choir" when the goal is reached (`rep.satBefore`, `results` in `js/ui/ui.js`).
+  before to after the mission, then says "GREAT ONE UNLOCKED: The Hook-Choir" when the goal is reached, or how many more jobs she hides for
+  (the line "Next unlock..." is gone since December 24: the bar and the face at its end say it) (`rep.satBefore`, `results` in `js/ui/ui.js`).
 - **Bodies stuck in the air:** two thrown bodies could knock each other up again and again and hang out of reach (it
   locked a practice yard). Now the body that knocked another can't be knocked straight back for 0.6 s, a body already
   knocked twice in one flight is only hurt, and anything aloft over 4 s drops (bodies held by a Vortex excepted).
@@ -685,11 +678,10 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
   step measured them while the town was still zooming in (`fitLabels` now uses layout sizes), and they were placed only
   once, before the camera settled (they now follow the buildings, `relayoutTown3D` from `updateTown`).
 - **The Scriptorium is gone** from the 3D town; the Goal button in the bottom bar opens the same goal page.
-- **Contracts explained:** the first time contracts are on the Mission Board, a box explains them in words, using a
+- **Contracts explained** *(since December 24 only for whoever presses the "?"; it no longer opens by itself)*: a box explains them, using a
   real card on the board as the example: pick a card, pay its stake now, do what it asks and win to get the stake back
   with profit and more favour, fail and the stake is gone (the mission still pays if won); No contract is free; Elite
-  cards add one big foe instead (`explainContracts` in `js/ui/ui.js`, `meta.seenTips.contractHow`). A "?" next to "The
-  Lord's contracts" reopens it any time, and How to Play has a Contracts line.
+  cards add one big foe instead (`explainContracts` in `js/ui/panels.js`). How to Play has a Contracts line.
 - **Lifespan always shown:** it was hidden (†?) until the Mourner told it, and the Mourner left with the advisors.
   Every body now shows the age it dies at on its card, age bar and host page (`knowsFate` is true from the start, and
   for bodies in older saves).
@@ -703,7 +695,7 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
 - The code is grouped by feature for three people working at once: `js/engine`, `js/game`, `js/battle`, `js/world`, `js/ui`, `js/tutorial`, `js/art`, `js/sculpt`, and one stylesheet per feature in `css/`. The Battle, UI and App classes are each split into feature files joined with `js/engine/mixin.js`. The map is in `CONTRIBUTING.md`. Nothing a player sees changed.
 
 ### The basics tutorial: three fights, and the town explains itself (Dec 19)
-*(Replaced on December 23 by [the five-minute opening](#the-five-minute-opening-dec-23).)*
+*(Replaced on December 23 by [the opening](#the-opening-dec-24).)*
 
 From Amit's playtest (19.12): the tutorial was too long, it wasn't clear that someone comes to save you, and the XP was
 easy to miss. Chosen by Omer. This replaces the old first run (one scripted fight with the rescue at its end, then 8
@@ -818,6 +810,20 @@ EZduzziteh, Independent.nu, rubberduck) and Freesound; credits are in `assets/sf
 - **Hosts never run.** The Coward trait is gone, and saved hosts lose it on load. With no foe in reach, a host now
   holds its ground facing the nearest foe; before, it walked back to the left of the field, which looked like fleeing.
 
+### Performance pass (December 24): twice the frame rate, the same picture
+
+Measured on a laptop with Intel UHD 620 graphics, High, 1920x1080, a fight with four extra foes: 15 to 27 frames a second;
+the title 12 to 32. Every screen, boss and enemy was visited before and after, on High and Low.
+- **The film** (`js/sculpt/post.js`) took over half of each frame. The glow is now added inside the grade instead of in a pass
+  of its own, and the grade smooths the edges itself (FXAA) instead of drawing everything twice. Low is unchanged.
+- **Preparing the graphics programs** (`js/engine/warm.js`): 17 of them belonged to the old look and were never drawn with, yet
+  stopped the title for seconds. The list now holds only what is drawn, and starts while the models download. A new kind of
+  material needs a sample in that list. To see a shader's errors, open the game with `?shaders`.
+- **No waiting for the graphics card:** the check for a black picture reads the frame when it is ready, and the shop keeps
+  its figure's programs between visits.
+- **Removed:** the first 3D hamlet (`buildTown`), the Smith's panel, the bestiary page, the Tower's old door and the styles
+  nothing used. `?look=classic` still works.
+
 ### Performance pass (December 22): smoother fights, half the download, the same picture
 
 The rule was that nothing may look different. Ten fixed scenes (seven arenas, ten hosts, cut-up bodies, the hamlet) were
@@ -834,7 +840,7 @@ the game's own work per frame 7.0 to 4.4 ms (6.0 to 3.3).
 - **The page:** the film grain layer is no longer four screens big, and the HUD and trail canvas are only written when they change.
 
 **No more freezes:** cutting the first limb sculpted its stump on the spot (up to 157 ms); stumps are now baked in `props.bin`.
-Shaders are prepared behind the title, one at a time and never during a fight (`js/engine/warm.js`).
+Shaders are prepared ahead of time (`js/engine/warm.js`; changed on December 24, below).
 
 **Loading** (what a visitor downloads): 10.3 MB to 5.8 MB, and 2.5 MB of models instead of 6.3 before a first fight.
 - Models are coded with meshoptimizer (`js/sculpt/pack.js`), checked triangle by triangle to be identical. Bosses load last; a boss fight waits for them.
@@ -869,67 +875,119 @@ played by itself. On the same job, a weak or a strong body moves the rating 2.8x
 second time, red 19 times in 20.
 **Mission difficulty follows the worm only** (`Game.power`): gear no longer makes jobs harder (1500 essence of gear used to add 2.5).
 Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
-- *Playtest:* Hard jobs are still almost always red, as before. Decide whether they should be.
+- *Decided December 24:* Hard jobs were always red. They are jobs of attrition now, see "Hard jobs are won by lasting".
 
-### The five-minute opening (Dec 23)
-Playtesters said the story isn't clear and the tutorial is long and unclear. The model is Swords and Sandals: you play from
-the first second, and each time you come home one more thing in town is open. Things are shown, not written. Code:
-`js/tutorial/opening.js` (the script, all its numbers in `FIGHT` and `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the
-floor), `js/ui/story.js` (the picture scenes).
+### The opening (Dec 24)
+First built on December 23 on the model of Swords and Sandals: you play from the first second, and the town opens as you go.
+Ofek's playtest of that version: far too much XP, too many text boxes, contracts too early; "a new player should not be swallowed
+by text and lose interest". This is the order he asked for. Code: `js/tutorial/opening.js` (the script; the fights in `FIGHT`, the
+pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tutorial/rescue.js` (the saviour), `js/ui/story.js`.
 
-| Step | What the player does | What it teaches, without saying it |
+| Step | What the player does | What it teaches |
 |---|---|---|
-| Crawl | You are a worm. Move the mouse to the body on the floor; it gets up | Who you are: the worm, not the body |
-| Fight 1 | The body kills one foe alone. Then lift one and let go | The body fights; all a new worm can do is grab |
-| Spoils | One picture: the body's age goes up by a year, XP comes in | Every fight costs time |
-| The bells | Three bells burn the Lord's eye. The three who ring them. The years left | The goal of the run |
-| Town 1 | The Cathedral is lit: learn Hurl | XP buys gifts |
-| Fight 2 | Throw. A knight comes with a weight over its head; grabbing it only shakes the weight | Throwing; some foes are too heavy |
-| Town 2 | The Weaponsmith is lit: buy any weapon | Essence buys gear: what the worm can't lift, the body cuts down |
-| Fight 3 | On your own. Then a swarm, and the Lord's caster ends it | What this worm may become |
-| Old age | The body ages to its end in front of you and falls | Bodies die, the worm goes on |
-| New body | Three fall from the sky: strong and old, young and weak, good and dear. Crawl into one | Choosing a body is a trade |
-| Town 3 | Armourer and a real Mission Board | Choosing a danger |
-| Town 4 | Everything is open: "THE TOWN IS YOURS" | |
+| Crawl | You are a worm. Click the body on the floor; it gets up | Who you are: the worm, not the body |
+| Fight 1 | The body walks up to a foe and kills it alone | The body fights by itself |
+| Grasp | The world stops. A card: "Lift a foe with your mind", a looping scene, and three mouse pictures that light up in time with it: hold, lift, let go. Only then does the gift appear on the bar, and you do it | What the first power is and how it is used |
+| The saviour | A swarm beats the body to death; one of the Lord's own ends the swarm and says one line | What this worm may become |
+| New body | Three fall from the sky, free and old, five years left each | Strong or tough; how long a body has |
+| Fight 2 | The Mission Board, with one job on it. Pays essence | Jobs pay and cost years |
+| Shops | The Weaponsmith, then the Armourer. A hand points at one piece, then at its price: two clicks each | Buying |
+| Fight 3 | With both on. Pays XP; its bar fills up to the first gift | What XP is for |
+| Cathedral | One gift, Hurl. One click learns it | Learning |
+| Practice | Straight into the yard: throw three times | Using it |
+| Old age | The body ages to its end in front of you | Bodies die, the worm goes on |
+| New body | Three real ones, each with its price | The first real choice |
+| The Black Well | One small scene: out of an old body, through the well, into a new one, 40% back | Leaving before it dies |
+| The bells | Three bells burn the Lord's eye; the three who ring them; the years left | The goal of the run |
+| The town | "THE TOWN IS YOURS". Everything is open, and the run starts | |
 
-- **It shows the game and does not speed it up.** After its first version the playtest said: too many powers, too soon. The
-  worm now leaves the opening as strong as it left the three tutorial fights this replaced:
-
-  | After the third fight | Tutorial fights before | Now |
-  |---|---|---|
-  | Gifts | Grasp, Hurl | Grasp, Hurl (the first version also gave Ground) |
-  | XP to spend | 121, or 470 when the saviour scene played | about 120, always |
-  | Favour | 22 | about 22 |
-  | Essence before the new body | about 1,130 | about 1,130 |
-  | Years passed | 3 | 3 |
-
-  The extra 350 XP were the saviour's own kills, counted as the player's. The old tutorial played his scene only the first
-  time; the first version of this opening always did. His kills no longer pay (`S.score` in `js/tutorial/rescue.js`).
-  `TOP_UP` in `opening.js` closes the few points left between the old fights and the new ones.
+- **The pay is exactly the next step's price.** Fight 2 brings the purse to 230: a cleaver (150), a gambeson (60) and 20 over. Fight 3
+  pays 40 XP, Hurl's cost, and leaves 0. Kills, upkeep and favour count for nothing in the opening.
+- **Then the run starts from the top** (`Game.beginRun`): year 0, no XP, no favour, 1,000 essence less the price of the body, like a
+  run of the first version of the game. Only that body and Hurl are kept.
+- **Contracts wait** until three fights of the run are done, one kind at a time (see [the wager](#the-wager-contracts)). Passives appear in the
+  Cathedral after three fights of a player's first run.
+- **Text:** two sentences from the Lord, one from the saviour, one on the Grasp card; the rest is one to four words. Everything readable from New Game to
+  the open town, item names included, is about 200 different words. Gone from the rest of the game too: the card on every door, the board's advice
+  line, the contracts box, the new-foe lore, the sentences on the payout and in the shops. What they said is on a hover.
 - **Later gifts are shown when they come.** A weight hangs over every heavy foe in every fight until the player has once lifted
   one. Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
   it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
   second run on they come first, as before.
-- **Text:** four lines from the Lord, one from the caster, and two to four words over a slowed lesson. The lesson also shows a
-  mouse pointer making the stroke, with a foe flying off its end.
-- **Guidance:** one arrow over one building, no locks inside the shops. The player may ignore it and press Fight; a player who
-  walks past the Cathedral still gets Hurl for the same XP.
-- **Nothing to lose yet:** the body can't fall below 30% in these fights, and the first body always dies of age after fight 3.
-- **Skip** is in the corner the whole time (the fight waits while it asks). Before the new body it starts a normal run; after it,
-  the run goes on with everything open. A reload goes on from the last step.
+- **Guidance:** one arrow over one building; only the places the step needs are open. The shops can be walked past: the Fight button is there.
+- **Nothing to lose yet:** the body can't fall below 30% in these fights (until the swarm, which nobody survives).
+- **Skip** is in the corner the whole time (the fight waits while it asks). Before the second new body it starts a normal run;
+  after it, the run starts with everything open. A reload goes on from the last step.
 - **Seeing it again:** New Game plays the opening only for a player who has never finished or skipped it. **Reset Memory** on
   the title (press twice) forgets the player: the run, unlocks and lessons, so the next New Game starts with the opening.
   Settings → Play it again shows it without erasing unlocks.
 - **The bells come back:** when a great one dies, the same scene plays with its bell broken. The years counter carries three
   small bells, in fights and in town.
-- **Measured** with a script that plays fast and reads nothing. A person is expected to need about five minutes; not yet
-  tested with new players.
+- **Measured** with a script that plays fast and reads nothing: two and a half minutes. A person is expected to need about five;
+  not yet tested with new players.
+- **Fixed on the way:** a second press while a foe was held left the first foe hanging in the air for good, and the fight could not end.
+  Practice targets thrown off the screen now walk back to their place.
 
 ### The logo (Dec 23)
 `assets/ui/logo.webp` (with its glow) is on the title and loading screens. `logo-small.webp` (no rays) is in the corner of the
 town, the world map and the fights (`BRAND` in `js/ui/common.js`) and on the run picture. `icon.png` (the X with the eye) is the
 browser tab. All three were cut from one 1600×900 picture and have see-through backgrounds.
+
+## Hard jobs are won by lasting (December 24)
+
+Yuval: a strong worm should be able to win a Hard job, but it should stay dangerous: attrition instead of pure damage.
+Before this a Hard job cost about six full health bars in simulated fights, whatever the worm knew.
+
+- **Many small waves.** 5 or 6 instead of 3 or 4 (2 or 3 when a Great One ends the job). Foes have 30% less health and hit
+  20% harder (`MISSION_TIERS.hard` in `js/game/data.js`). A job takes about two minutes, a Medium one about one.
+- **Wounds stay open.** The 10% heal between waves is gone on Hard jobs.
+- **Only the worm mends the body.** Each foe killed by a gift or a puppet gives back 3% of full health (`ATTRITION.mend`); the
+  body's own blade gives nothing. A Great One has no crowd to feed on: every tenth of its health torn off by gifts gives 6%.
+- **The Great One of a Hard job is weaker** (55% health, about three quarters of the damage). Those of the Decree are unchanged.
+- **A young worm is kept out.** A Hard job is never below difficulty 6. Pay is about the same as before.
+- The poster says "Long fight · gift kills heal", and the first wave repeats it. The Tower keeps its old high floors (`MISSION_TIERS.tower`).
+- **The danger colour was fitted again**, because the box arena and the dodge changed every fight: about 2000 simulated fights
+  with an ordinary player's hand. Green lost the body 1 time in 50, amber 4 in 10, red 9 in 10. Each gift now has its own weight
+  (`Game.GIFT_DPS`): Vortex and Sever count for most, because they take a crowd at once.
+
+| Worm, in a body geared for its time | Medium won | Hard won | Hard poster |
+|---|---|---|---|
+| 5 gifts | about 80% | under 10% | mostly red |
+| 7 gifts | about 95% | about 63% | mostly amber |
+| 9 gifts and up | about 90% | about 80% | mostly amber |
+
+Hard jobs that end with a Great One are not in the table: they are harder. The simulated hand does not know the great ones' tricks.
+
+- *Playtest:* do players notice that gift kills heal? Is two minutes too long? Is Sever or Vortex a must on Hard jobs?
+
+## Great ones, Rend and the board (December 24)
+
+Asked for by Yuval after a run where killing the Mother of Hooks unlocked the next great one at once.
+
+**Pacing.** Favour toward a great one is now counted from the death of the one before it (`Game.bossGoal` in
+`js/game/game.js`), so her own reward no longer pays for the next. At least 3 other jobs must also be won in between
+(`Game.BOSS_JOBS`). From the death of the Mother, Medium jobs alone take 4-5, a mix of Easy and Medium about 7, and Hard jobs
+or doubled contracts 3. When the favour is there but the jobs are not, the town, the goal and the results say how many jobs
+are left. Older saves count the jobs already won from the chronicle.
+
+**Strength.** Each step of a Decree has its own `hp` and `dmg` (`DECREES` in `js/game/data.js`), and from the second on the
+great one uses its ability more often, its ability hurts more and it calls three helpers instead of two. Health bars lost
+to each boss by a simulated player who cannot die and knows none of the boss tricks (two foes, then the boss):
+
+| Decree | First | Second | Third |
+|---|---|---|---|
+| Silence the Bells | Mother 1.6 | Colossus 2.8 | Abbot 3.8 |
+| Seven Crowned Skulls | Abbot 1.8 | Rival 2.5 | Colossus 3.6 |
+| Drown the Saints | Rival 0.8 | Mother 2.6 | Colossus 3.7 |
+
+The numbers compare the bosses with each other. They do not say how often a person wins, so the third ones need a playtest.
+
+**Rend.** A foe killed by Rend bursts: every part flies its own way, with its insides, a red cloud and a pool of blood
+(`tornApart` in `js/battle/combat.js`). Nothing is left in the grip.
+
+**The board** runs from the easiest on the left to the hardest on the right, with the great one last. Its poster always shows
+at least one skull more than the hardest job beside it.
 
 ## Implementation gaps
 
@@ -947,7 +1005,7 @@ browser tab. All three were cut from one 1600×900 picture and have see-through 
   and practised one after another in a single session (`startPractice`; the bar reads "PRACTICE 1/2 · HURL"). Gifts
   learned in the Cathedral are held until the player closes it, or until nothing more can be learned, then offered
   together. An advanced yard that the session unlocks joins the end of it. A **Skip** button is on the bar from the
-  first second and ends the whole session (it used to be "Later", shown only after 25 seconds). Cooldowns other than Grasp's are cut to 35% in the yard. In-fight tips show until a spell has worked once in a real
+  first second and ends the whole session (it used to be "Later", shown only after 25 seconds). Nothing recharges in the yard. In-fight tips show until a spell has worked once in a real
   fight, then never again on that profile (`meta.tipCasts`; it was 3 times until playtesters found the tip
   coming back run after run). The green hand floats small, just above the foe's head, so it never hides the foe.
 
@@ -958,12 +1016,9 @@ browser tab. All three were cut from one 1600×900 picture and have see-through 
   whole row of light foes. A hurled Militia hit a Templar, which staggered and stopped it. A hurled Templar knocked down a
   Ghoul, a Templar and a Brute. The Hurl tip only counts when Hurl is owned. (`updateAirborne` / `releaseGrab` in `js/battle/combat.js`.)
 
-### Cooldowns are never explained
-- **Actual:** only a wordless clock icon (`js/ui/ui.js` `onCooldown`).
+### Cooldowns are explained once
 - **Player impact (observed):** a player didn't understand that spells are on a cooldown.
-- **Status:** partly built. In every practice yard, casting too early shows "WAIT: every gift must rest after it is
-  used", followed by "NOW!" when it's ready. The Grasp yard asks for a second grab right away so the player hits it. Real fights
-  still show only the clock icon.
+- **Status:** built. The first early cast in a fight says ON COOLDOWN, once per profile; later ones show only the clock icon.
 
 ## The end of a run
 

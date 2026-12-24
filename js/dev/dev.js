@@ -1,13 +1,14 @@
 // PARAXITICAL — the team's Dev Tool: give yourself anything, jump anywhere, reset the game; and the tuning sliders.
 // It opens only with the DEV TOOL button in the top right corner: no keys, so nothing is set off by accident in a fight.
 // On this computer the button is always there, on the live site only with ?dev in the address (js/main.js).
-import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, STAT_KEYS, SKILL_TREE, RULES } from '../game/data.js';
+import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, STAT_KEYS, GEAR, RULES } from '../game/data.js';
 import { startRescue } from '../tutorial/rescue.js';
+import { crawlTo } from '../tutorial/crawl.js';
 
 const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
-// what a run looks like after each of the opening's fights, for jumping into the middle of it
-const OPENING_AT = { 1: { xp: 69, le: 187, sat: 6, opPaid: 37 }, 2: { xp: 84, le: 245, sat: 13, opPaid: 95 }, 3: { xp: 121, le: 283, sat: 20, opPaid: 133 } };
-const OPENING_STEPS = [['crawl', 'Crawl'], ['story', 'Story'], ['town1', 'Town 1'], ['fight2', 'Fight 2'], ['town2', 'Town 2'], ['fight3', 'Fight 3'], ['saviour', 'Saviour'], ['choice', 'New body'], ['town3', 'Town 3']];
+// the opening's steps, in order: [name, label, fights behind it] (js/tutorial/opening.js)
+const OPENING_STEPS = [['crawl', 'Crawl', 0], ['grasp', 'Grasp', 0], ['saviour', 'Saviour', 0], ['body1', 'Old bodies', 1], ['job', 'Board', 1], ['fight2', 'Fight 2', 1], ['shops', 'Shops', 2], ['fight3', 'Fight 3', 2],
+  ['gift', 'First gift', 3], ['yard', 'Practice', 3], ['oldAge', 'Old age', 3], ['body2', 'Real bodies', 3], ['well', 'Well', 3], ['bells', 'Bells', 3]];
 
 export function initDev(app) {
   const el = document.getElementById('dev');
@@ -31,7 +32,7 @@ export function initDev(app) {
   const VALUES = {
     le: { label: 'Essence', get: () => G.run?.le, set: (v) => { G.run.le = v; }, add: [100, 1000] },
     xp: { label: 'XP', get: () => G.run?.xp, set: (v) => { G.run.xp = Math.max(0, v); }, add: [50, 500] },
-    sat: { label: 'Favour', get: () => G.run?.sat, set: (v) => { G.run.sat = Math.max(0, v); G.run.satPeak = Math.max(G.run.satPeak || 0, G.run.sat); }, add: [10, 50], of: () => G.run && step().sat },
+    sat: { label: 'Favour', get: () => G.run && G.bossGoal().have, set: (v) => { G.run.sat = Math.max(0, v) + (G.run.favBase || 0); G.run.satPeak = Math.max(G.run.satPeak || 0, G.run.sat); }, add: [10, 50], of: () => G.run && step().sat },
     year: { label: 'Year', get: () => G.run?.year, set: (v) => { G.run.year = Math.max(0, v); }, add: [10, 50], of: () => RULES.runYears },
     age: { label: 'Body age', get: () => G.host?.age, set: (v) => { if (G.host) G.host.age = Math.max(1, v); }, add: [5, 20], of: () => G.host?.lifespan },
     missions: { label: 'Fights won', get: () => G.run?.missionsDone, set: (v) => { G.run.missionsDone = Math.max(0, v); }, add: [1, 5] },
@@ -70,20 +71,29 @@ export function initDev(app) {
   const toOpening = (where) => {
     leave(); G.resetTutorial(); G.clearRun(); app.news = []; app.ui.missions = null;
     G.newRun('vermis', 'bells', true);
-    const r = G.run, n = { crawl: 0, story: 1, town1: 1, fight2: 1, town2: 2, fight3: 2, saviour: 2, choice: 3, town3: 3 }[where];
-    if (n) { Object.assign(r, OPENING_AT[n], { missionsDone: n, year: n, xpTotal: OPENING_AT[n].xp, bellsTold: where !== 'story' }); G.host.age += n; }
-    if (n > 1 || where === 'fight2') r.spells.hurl = 1;
-    if (where === 'fight2') r.xp -= SKILL_TREE.hurl.cost;
-    if (n === 3) { G.endHost('age'); G.openingPurse(); }
+    const r = G.run, n = OPENING_STEPS.find(o => o[0] === where)[2], O = G.constructor.OPENING;
+    const wear = (id) => { G.gearOf(G.host)[GEAR[id].slot] = id; };
+    const inFight = (f) => { const w = setInterval(() => { if (app.battle && ['battle', 'training'].includes(app.state) && !app.intro) { clearInterval(w); f(); } }, 100); };
+    r.missionsDone = r.year = n;
+    if (n) { const c = G.oldBodies(); G.possess(c[1], c); G.host.age += n - 1; }
+    if (n > 1) r.le += O.pay[2].le;
+    if (n > 2) { r.le -= GEAR[O.weapon].cost + GEAR[O.armour].cost; wear(O.weapon); wear(O.armour); r.xp = O.pay[3].xp; }
+    if (['yard', 'oldAge', 'body2', 'well', 'bells'].includes(where)) { r.xp = 0; r.spells.hurl = 1; }
+    if (['body2', 'well', 'bells'].includes(where)) { G.endHost('age'); G.openingPurse(); }
+    if (['well', 'bells'].includes(where)) { const c = G.openingBodies(); G.possess(c[1], c); r.reborn = true; }
+    if (where === 'body1') G.endHost('battle');
     app.basicsTrained(); G.saveRun(); // (the opening's fights do this: no practice yard is offered in the middle of it)
-    if (where === 'crawl') app.startOpening(1);
-    else if (where === 'story') { app.state = 'results'; app.bells(); }
-    else if (where === 'fight2') app.startOpening(2);
-    else if (where === 'fight3' || where === 'saviour') {
-      app.startOpening(3);
-      if (where === 'saviour') { const w = setInterval(() => { if (app.battle && app.state === 'battle') { clearInterval(w); startRescue(app, () => app.bodyDies()); } }, 100); }
-    } else if (where === 'choice') app.changeBody(null);
-    else { if (where === 'town3') { const c = G.openingBodies(); G.possess(c[1], c); } app.town(); }
+    if (where === 'crawl') app.startOpening();
+    else if (where === 'grasp' || where === 'saviour') { // straight into the body, and on
+      app.startOpening();
+      const w = setInterval(() => { if (app.state === 'crawl') return crawlTo(app, 0); if (!app.battle || app.state !== 'battle' || app.intro) return; clearInterval(w); if (where === 'grasp') app.openingBeat('gift'); else startRescue(app, () => app.bodyFell()); }, 100);
+    }
+    else if (where === 'fight2' || where === 'fight3') app.embark(app.openingMission(), null);
+    else if (where === 'body1' || where === 'body2') app.changeBody(null);
+    else if (where === 'yard') app.openingYard();
+    else if (where === 'oldAge') { app.openingYard(); inFight(() => app.endTraining(true)); }
+    else if (where === 'bells') app.openingOver();
+    else app.town();
   };
   const hudAgain = () => { const b = B(); if (b && app.state === 'battle' && !app.intro) app.ui.battleHUD(b); }; // the row of gifts is made when a fight starts
 
@@ -138,7 +148,7 @@ export function initDev(app) {
     close: () => open(false),
     add: (a) => { const [k, n] = a.split(':'); needRun(); VALUES[k].set((VALUES[k].get() || 0) + +n); refresh(); toast(`${VALUES[k].label} +${n}`); },
     zero: (k) => { needRun(); VALUES[k].set(0); refresh(); },
-    favour: () => { needRun(); freeRun(); VALUES.sat.set(Math.max(G.run.sat, step().sat)); refresh(); toast(`Favour ${Math.round(G.run.sat)}: ${step().name} is on the Mission Board`); },
+    favour: () => { needRun(); freeRun(); if (G.run.decreeStep) G.run.jobsSinceBoss = Math.max(3, G.run.jobsSinceBoss || 0); VALUES.sat.set(Math.max(G.bossGoal().have, step().sat)); refresh(); toast(`Favour ${Math.round(G.run.sat)}: ${step().name} is on the Mission Board`); },
     gift: (s) => { needRun(); const t = ((G.run.spells[s] || 0) + 1) % 4; if (t) G.run.spells[s] = t; else delete G.run.spells[s]; refresh(); hudAgain(); },
     spells: (lv) => { needRun(); for (const s of SPELL_ORDER) if (+lv || s !== 'grasp') { if (+lv) G.run.spells[s] = Math.max(G.run.spells[s] || 0, +lv); else delete G.run.spells[s]; } if (!+lv) G.run.spells.grasp = 1; refresh(); hudAgain(); toast(+lv ? `All gifts, level ${lv}` : 'Only Grasp'); },
     nocd: () => { G.devNoCd = !G.devNoCd; toast(G.devNoCd ? 'No recharge' : 'Recharge is back'); },
@@ -157,8 +167,8 @@ export function initDev(app) {
     // the decree's own boss mission, as the board would offer it, without the waves before the boss
     bossFight: (i) => {
       needRun(); freeRun(); const r = G.run, n = i === '' || i == null ? Math.min(r.decreeStep, G.decree.steps.length - 1) : +i, s = G.decree.steps[n];
-      leave(); r.decreeStep = n; VALUES.sat.set(Math.max(r.sat, s.sat)); G.saveRun();
-      const m = G.makeMission({ decree: true, boss: s.boss, name: s.name, text: s.text, difficulty: 3 + n * 1.5 + (1 + r.year / 55) * 0.4 });
+      leave(); r.decreeStep = n; VALUES.sat.set(Math.max(G.bossGoal().have, s.sat)); G.saveRun();
+      const m = G.makeMission({ decree: true, step: s, boss: s.boss, name: s.name, text: s.text, difficulty: 3 + n * 1.5 + (1 + r.year / 55) * 0.4 });
       m.waves = []; // the boss comes by itself after the last wave
       app.embark(m, null);
     },

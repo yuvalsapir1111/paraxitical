@@ -66,6 +66,7 @@ export class UIStory {
   }
 
   // ---------- after a scripted fight: what it paid, and the years it took ----------
+  // o.gift: the picture of what this pay is just enough for; its bar fills with the pay and the gift lights up at the end
   spoils(o, done) {
     this.stopStory();
     const g = this.game, h = o.host, L = this.lifeOf(h).age, img = portrait(h, g.world, g.run.parasite), pct = (a) => Math.min(100, a / L * 100);
@@ -74,18 +75,19 @@ export class UIStory {
     el.innerHTML = `<div class="sp-card frame"><div class="sp-side"><div class="sp-face"><img src="${img}" alt="" style="filter:${old}"></div>
         <div class="sp-age"><span class="sp-glass">${GLYPH.hourglass}</span><b>${o.from}</b></div>
         <div class="sp-life"><i style="width:${pct(o.from)}%"></i><em style="left:${pct(o.from)}%"></em><span>${GLYPH.skull}</span></div></div>
-      <div class="sp-side pay k-${o.icon}"><div class="sp-ic">${GLYPH[o.icon]}</div><b class="sp-n">0</b></div></div>`;
+      <div class="sp-side pay k-${o.icon}"><div class="sp-ic">${GLYPH[o.icon]}</div><b class="sp-n">0</b>${o.gift ? `<div class="sp-gift"><i></i><span>${o.gift}</span></div>` : ''}</div></div>`;
     document.body.appendChild(el);
     const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000));
     const age = el.querySelector('.sp-age b'), num = el.querySelector('.sp-n');
     let left = false;
     const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 350); done && done(); };
     // first the pay, counted in; then the price: the glass turns and the years go by one at a time
-    const N = 14; for (let k = 1; k <= N; k++) at(0.35 + k * 0.04, () => { num.textContent = '+' + Math.round(o.n * k / N); if (k % 2) SFX.tick(); if (k === N) { SFX.coin(); el.classList.add('paid'); } });
+    const N = 14, bar = el.querySelector('.sp-gift i'), step = bar ? 0.075 : 0.04, t1 = 0.35 + N * step + (bar ? 0.9 : 0.44);
+    for (let k = 1; k <= N; k++) at(0.35 + k * step, () => { num.textContent = '+' + Math.round(o.n * k / N); if (bar) bar.style.width = k / N * 100 + '%'; if (k % 2) SFX.tick(); if (k === N) { SFX.coin(); if (bar) SFX.jackpot(1); el.classList.add('paid'); } });
     const years = o.to - o.from;
-    at(1.35, () => { el.classList.add('turn'); SFX.thunk(); const f = el.querySelector('.sp-face img'); f.style.filter = now; el.querySelector('.sp-life i').style.width = pct(o.to) + '%'; });
-    for (let y = 1; y <= years; y++) at(1.5 + y * 0.3, () => { age.textContent = o.from + y; age.classList.remove('beat'); void age.offsetWidth; age.classList.add('beat'); SFX.tick(1.6); });
-    at(1.5 + years * 0.3 + 1.1, leave);
+    at(t1, () => { el.classList.add('turn'); SFX.thunk(); const f = el.querySelector('.sp-face img'); f.style.filter = now; el.querySelector('.sp-life i').style.width = pct(o.to) + '%'; });
+    for (let y = 1; y <= years; y++) at(t1 + 0.15 + y * 0.3, () => { age.textContent = o.from + y; age.classList.remove('beat'); void age.offsetWidth; age.classList.add('beat'); SFX.tick(1.6); });
+    at(t1 + 0.15 + years * 0.3 + 1.1, leave);
     const born = performance.now();
     el.addEventListener('click', () => { if (performance.now() - born > 400) leave(); });
   }
@@ -97,12 +99,12 @@ export class UIStory {
   purseTag(le) { return `<div class="ob-purse plaque"><span class="flame"></span><b>${Math.round(le)}</b></div>`; }
   bodyTag(c, i) {
     const pips = (v) => { const n = Math.max(1, Math.min(5, Math.round(v / 3.8))); return Array.from({ length: 5 }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join(''); };
-    const L = this.lifeOf(c).age, left = L - c.age;
+    const L = this.lifeOf(c).age, left = L - c.age, k = this.game.ageMul(c); // an old body is weaker than it was
     return `<div class="ob-tag frame" data-act="obPick" data-arg="${i}"><div class="ot-n">${esc(c.title.replace(/^The /, ''))}</div>
-      <div class="ot-r" title="How hard it hits">${GLYPH.might}<span class="ot-p">${pips(c.stats.might)}</span></div>
-      <div class="ot-r" title="How much it can take">${GLYPH.vigor}<span class="ot-p">${pips(c.stats.vigor)}</span></div>
+      <div class="ot-r" title="How hard it hits">${GLYPH.might}<span class="ot-p">${pips(c.stats.might * k)}</span></div>
+      <div class="ot-r" title="How much it can take">${GLYPH.vigor}<span class="ot-p">${pips(c.stats.vigor * k)}</span></div>
       <div class="ot-r ${left < 16 ? 'late' : ''}" title="${left} years left to live">${GLYPH.hourglass}<span class="ot-life"><i style="width:${Math.min(100, left / 52 * 100)}%"></i></span><b>${left}</b></div>
-      <div class="ot-c"><span class="flame"></span> ${c.cost}</div></div>`;
+      ${c.cost ? `<div class="ot-c"><span class="flame"></span> ${c.cost}</div>` : ''}</div>`;
   }
 
   // a weight, for a foe the worm can't lift; the arrow says how to change that, once the worm knows

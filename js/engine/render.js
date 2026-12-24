@@ -117,8 +117,9 @@ export function initRenderer(canvas) {
   renderer.setPixelRatio(pixelRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   R.renderer = renderer;
-  // asking whether a shader compiled makes the browser stop and wait for it: only done where the game is being worked on
-  renderer.debug.checkShaderErrors = /^(localhost|127\.|$)/.test(location.hostname);
+  // asking whether a shader compiled makes the browser stop and wait for it (seconds, on a laptop): only with ?shaders in
+  // the address, for whoever is changing one
+  renderer.debug.checkShaderErrors = /[?&]shaders\b/.test(location.search);
   const scene = new THREE.Scene();
   R.scene = scene;
   scene.fog = new THREE.Fog(0x1b2420, 46, 130);
@@ -142,7 +143,7 @@ export function initRenderer(canvas) {
     const sc = key.shadow.camera; sc.left = -17; sc.right = 17; sc.top = 9; sc.bottom = -9; sc.near = 4; sc.far = 50;
     key.shadow.mapSize.set(2048, 1024); key.shadow.radius = 3; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.03;
     // bloom and the grade cost a full-screen pass each: Low skips them (made on demand if the player turns High on)
-    R.makeComposer = (again) => R.noFilm ? Promise.resolve() : import('../sculpt/post.js').then(m => { if (again) R.composer?.dispose(); R.composer = (!again && R.composer) || m.makeComposer(renderer, scene, camera); resize(); });
+    R.makeComposer = () => R.noFilm ? Promise.resolve() : import('../sculpt/post.js').then(m => { R.composer ||= m.makeComposer(renderer, scene, camera); resize(); });
     if (!GFX.low) R.makeComposer();
   }
   GFX.onChange(applyGfx);
@@ -165,7 +166,7 @@ const pixelRatio = () => {
   const px = window.innerWidth * window.innerHeight, cap = Math.sqrt((LOOK25 ? 2.3e6 : 4.2e6) / Math.max(1, px));
   return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, cap) * (GFX.res || 1));
 };
-GFX.onRes = () => { if (R.renderer) { R.renderer.setPixelRatio(pixelRatio()); if (R.composer) R.makeComposer(true); resize(); } }; // (the film is rebuilt without its smooth edges)
+GFX.onRes = () => { if (R.renderer) resize(); };
 // switch quality without a reload: resolution, shadows and post-processing (antialiasing changes on the next load)
 function applyGfx(low) {
   R.renderer.setPixelRatio(pixelRatio());
@@ -178,7 +179,7 @@ export function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   if (Math.abs(R.renderer.getPixelRatio() - pixelRatio()) > 0.01) R.renderer.setPixelRatio(pixelRatio());
   R.renderer.setSize(w, h, false);
-  R.composer?.setSize(w, h);
+  if (R.composer) { R.composer._pixelRatio = R.renderer.getPixelRatio(); R.composer.setSize(w, h); }
   R.camera.aspect = w / h;
   if (R.view === 'box' || R.shot) { // narrow windows get a wider lens, so the fight still fits
     const half = Math.tan(BOX.fov * Math.PI / 360) * Math.min(1.9, Math.max(1, 1.6 / R.camera.aspect));
@@ -280,16 +281,34 @@ export function tick(t, dt) {
 let lastRender = 0;
 // A black picture must never reach a player: a few times after each change of scene the finished frame is looked at (32 x 18
 // pixels), and if it is black twice running the film effects are switched off and the scene is drawn plainly.
-const eye = { left: 0, next: 0, dark: 0, x: null };
-export function filmBlack() { // is the frame just drawn black?
-  eye.x ||= Object.assign(document.createElement('canvas'), { width: 32, height: 18 }).getContext('2d', { willReadFrequently: true });
-  eye.x.drawImage(R.renderer.domElement, 0, 0, 32, 18);
-  return !eye.x.getImageData(0, 0, 32, 18).data.some((v, i) => i % 4 < 3 && v > 9);
+// The graphics card shrinks the frame and hands the copy over when it is done with it: reading it at once made the whole
+// game wait for the card, a visible hitch five times over at the start of every fight.
+const eye = { left: 0, next: 0, dark: 0, fb: null, buf: null, sync: null, px: new Uint8Array(32 * 18 * 4) };
+function askFrame(gl) {
+  if (!eye.fb) {
+    const rb = gl.createRenderbuffer(); eye.fb = gl.createFramebuffer(); eye.buf = gl.createBuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, 32, 18); gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, eye.fb); gl.framebufferRenderbuffer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, eye.buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, eye.px.length, gl.STREAM_READ);
+  }
+  const c = gl.canvas;
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, eye.fb);
+  gl.blitFramebuffer(0, 0, c.width, c.height, 0, 0, 32, 18, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, eye.fb); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, eye.buf);
+  gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); // as the last pass left it: the screen
+  eye.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
 }
 function watchBlack(t) {
-  if (eye.left <= 0 || t < eye.next) return;
-  eye.left--; eye.next = t + 900;
-  eye.dark = filmBlack() ? eye.dark + 1 : 0;
+  const gl = R.renderer.getContext();
+  if (!eye.sync) {
+    if (eye.left <= 0 || t < eye.next) return;
+    eye.left--; eye.next = t + 900; askFrame(gl); return;
+  }
+  if (gl.getSyncParameter(eye.sync, gl.SYNC_STATUS) !== gl.SIGNALED) return; // not yet: ask again next frame
+  gl.deleteSync(eye.sync); eye.sync = null;
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, eye.buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, eye.px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  eye.dark = eye.px.some((v, i) => i % 4 < 3 && v > 9) ? 0 : eye.dark + 1;
   if (eye.dark < 2) return;
   console.warn('the film effects drew a black picture on this graphics card: they are off now');
   R.composer.dispose?.(); R.composer = null; R.noFilm = true; resize();

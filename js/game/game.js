@@ -1,11 +1,11 @@
 // PARAXITICAL — run logic: worlds and whispers, hosts, missions, wagers, aging, the Decree, unlocks, saves.
-import { MISSION_TIERS, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, TRAITS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
-  BOSS_MISSION_TEXTS, BOSSES, SPELLS, TOME_SPELLS, PASSIVES, UPGRADES, ADVISORS, PARASITES, PARASITE_ORDER, DECREES, TIER_COST, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
+import { MISSION_TIERS, ATTRITION, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, TRAITS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
+  BOSS_MISSION_TEXTS, BOSSES, SPELLS, TOME_SPELLS, PASSIVES, UPGRADES, ADVISORS, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
-// (from the played-out fights: green lost the body about 1 time in 12, amber about every second time, red 19 times in 20)
-export const READY = { safe: 1.6, fight: 0.8 };
+// (from the played-out fights, December 24: see the note on readiness() below)
+export const READY = { safe: 2, fight: 0.7 };
 const pick = (a) => a[Math.floor(R() * a.length)];
 const randi = (a, b) => a + Math.floor(R() * (b - a + 1));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -67,13 +67,17 @@ export class Game {
     try {
       const s = JSON.parse(localStorage.getItem(RUN_KEY));
       if (!s || !s.run || !s.run.spells) return false; // missing or from a much older version
-      if (!s.host && !(s.run.missionsDone > 0)) return false; // between two bodies is fine: the run goes on at the choice of the next
+      if (!s.host && !(s.run.missionsDone > 0 || s.run.hostsUsed > 0)) return false; // between two bodies is fine: the run goes on at the choice of the next
       this.run = s.run; this.host = s.host; this.world = WORLDS.find(w => w.id === s.worldId) || WORLDS[0];
       if (this.host) this.host.knowsFate = true; // saved before December 18: the lifespan is shown now
       // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
       for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
-      if (this.run.tutorial && !this.run.op) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // a tutorial from before the opening of December 23: everything is simply open
+      if (this.run.tutorial && this.run.op !== 2) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
+      if (this.run.decreeStep > 0 && this.run.jobsSinceBoss == null) { // saved before the jobs between great ones were counted: count them in the chronicle
+        const L = this.run.log || [], i = L.findIndex(l => l.text.startsWith('Decree fulfilled'));
+        this.run.jobsSinceBoss = Math.max(0, (i < 0 ? L : L.slice(0, i)).filter(l => / won "/.test(l.text)).length - 1); // (one of them is the great one's own)
+      }
       return true;
     } catch (e) { return false; }
   }
@@ -86,8 +90,8 @@ export class Game {
     m.seenTips = {}; m.trained = {}; m.tipCasts = {}; m.gestures = {}; m.skipLessons = false;
     this.saveMeta();
   }
-  // tutorial: the run begins with the opening (js/tutorial/opening.js), already inside a body, with a little essence for its
-  // first weapon. The worm itself is as weak as in any other run: it can grab, and nothing else
+  // tutorial: the run begins with the opening (js/tutorial/opening.js), already inside a body, with almost no essence.
+  // The worm itself is as weak as in any other run: it can grab, and nothing else
   newRun(parasite = 'vermis', decreeId = 'bells', tutorial = true) {
     const first = !!tutorial;
     this.run = {
@@ -96,8 +100,8 @@ export class Game {
       xp: first ? 0 : 15, xpTotal: 0, // a returning worm remembers enough for its first gift
       spells: { grasp: 1 }, // the worm wakes able to grab; every other gift is learned in the Cathedral with XP
       passives: {},
-      missionsDone: 0, hostsUsed: 0, tutorial: first, op: first, mediumWins: 0, upgradesBought: 0, hardOpen: false,
-      stats: { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, advisorUses: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [] },
+      missionsDone: 0, hostsUsed: 0, tutorial: first, op: first ? 2 : 0, mediumWins: 0, upgradesBought: 0, hardOpen: false,
+      stats: Game.freshStats(),
       log: [],
       tomesFound: 0,
     };
@@ -106,6 +110,7 @@ export class Game {
     this.saveRun();
     return this.run;
   }
+  static freshStats() { return { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, advisorUses: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [] }; }
   get decree() { return DECREES.find(d => d.id === this.run.decreeId) || DECREES[0]; }
   parasiteMods() { return PARASITES[this.run?.parasite || 'vermis'].mods || {}; }
   log(text) { this.run.log.unshift({ year: Math.floor(this.run.year), text }); if (this.run.log.length > 60) this.run.log.pop(); }
@@ -114,8 +119,10 @@ export class Game {
   gate(what) {
     const r = this.run;
     if (what === 'lies') return false; // December 18: the advisors who told the truth are gone, so whispers never lie now
-    if (!r.tutorial) return true;
-    return r.missionsDone >= Game.TUT_END; // the opening's fights are scripted or plain: no wagers, no great ones
+    if (r.tutorial) return false; // no bets and no great ones in the opening
+    // contracts come after a few plain fights, one kind at a time: a Request, then the hard one, then the elite (December 24)
+    const at = { wager: 0, sacrifice: 2, covenant: 4 }[what];
+    return at == null || r.missionsDone >= TUNE.contractsAt + at;
   }
   advisorUnlocked(id) {
     if (!this.run.tutorial) return true;
@@ -186,13 +193,20 @@ export class Game {
     return out;
   }
 
-  // ---------- the opening's bodies (js/tutorial/opening.js) ----------
-  // The opening shows the game, it does not speed it up: after it the worm stands where the three old tutorial fights left
-  // it (Grasp and Hurl, 3 years gone, the XP and favour of three small fights, and a full purse less one body).
-  // le: enough for the first body's first weapon. That body and its weapon are on loan: both are gone before the first choice.
-  static OPENING = { le: 150, world: 'gallow' };
-  // the choice of the first real body: the purse every run starts with, and what the three fights paid (r.opPaid)
-  openingPurse() { this.run.le = TUNE.startLE + Math.round(this.run.opPaid || 0); this.saveRun(); }
+  // ---------- the opening's bodies and its pay (js/tutorial/opening.js) ----------
+  // The opening is a prologue: it shows the game and does not speed it up. Its fights pay what its next step costs and not
+  // a coin more: the second buys one weapon and one piece of armour, the third the first gift, Hurl. Both bodies it lends
+  // die in it, and then the run starts as every run does: beginRun.
+  static OPENING = { le: 60, world: 'gallow', weapon: 'cleaver', armour: 'gambeson',
+    pay: { 2: { le: GEAR.cleaver.cost + GEAR.gambeson.cost - 40 }, 3: { xp: SKILL_TREE.hurl.cost } } };
+  openingPurse() { this.run.le = TUNE.startLE; this.saveRun(); }
+  // the prologue is over: year 0, no favour, nothing counted, the full purse less one body. What stays is that body and Hurl
+  beginRun() {
+    const r = this.run, h = this.host;
+    Object.assign(r, { year: 0, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0, xp: 0, xpTotal: 0,
+      missionsDone: 0, hostsUsed: 1, mediumWins: 0, upgradesBought: 0, hardOpen: false, stats: Game.freshStats(), log: [], tomesFound: 0 });
+    if (h) { Object.assign(h, { possessedYear: 0, realTime: 0, missions: 0, kills: 0 }); this.log(`Possessed ${h.name}, ${h.title.toLowerCase()} of ${this.world.name}, aged ${h.age}.`); }
+  }
   scriptedBody(archetype, o) {
     const c = this.makeCandidates({ id: Game.OPENING.world, cost: 100 })[0], w = WORLDS.find(x => x.id === c.worldId);
     const title = { guard: 'The Guard', butcher: 'The Butcher', squire: 'The Squire', gravedigger: 'The Gravedigger' }[archetype];
@@ -200,10 +214,18 @@ export class Game {
     c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats }; c.revealed = Object.fromEntries(STAT_KEYS.map(k => [k, true]));
     return c;
   }
-  // the first body: an old soldier with three years left, which is what three small fights cost. (Old age takes nearly half
-  // of a body's strength: with these numbers it fights like the young guard below.)
+  // the first body: an old soldier the worm finds on the floor. (Old age takes nearly half of a body's strength: with these
+  // numbers it fights like the young guard below.)
   openingBody() { return this.scriptedBody('guard', { age: 58, lifespan: 61, cost: 0, stats: { might: 27, vigor: 29 } }); }
-  // the first choice: strong but old, young but weak, and in the middle the one that is good at everything and costs the
+  // the saviour's three: free, and all of them old. Strong, tough, or a little of both, with five years left
+  oldBodies() {
+    return [
+      this.scriptedBody('butcher', { age: 57, lifespan: 62, cost: 0, stats: { might: 31, vigor: 21 } }),
+      this.scriptedBody('guard', { age: 60, lifespan: 65, cost: 0, stats: { might: 26, vigor: 27 } }),
+      this.scriptedBody('gravedigger', { age: 59, lifespan: 64, cost: 0, stats: { might: 20, vigor: 32 } }),
+    ];
+  }
+  // the first real choice: strong but old, young but weak, and in the middle the one that is good at everything and costs the
   // most: the guard every tutorial run was led to before (December 22, Yuval), at the price it cost then
   openingBodies() {
     const life = WORLDS.find(w => w.id === Game.OPENING.world).life[1];
@@ -266,8 +288,7 @@ export class Game {
   }
 
   // ---------- effective host numbers ----------
-  ageMul() {
-    const h = this.host;
+  ageMul(h = this.host) {
     const r = h.age / h.lifespan;
     if (r < 0.22) return 0.85 + r * 0.68;
     if (r < 0.62) return 1;
@@ -344,16 +365,18 @@ export class Game {
   // A duel on paper: how much health the mission costs. Two fighters share the killing, and they add up: the body's own
   // blows (stats, age, gear) and the worm's gifts, whose damage has nothing to do with the body. The gifts also hold foes
   // off, so fewer blows land. (Before December 22 the gifts only multiplied the body's blows: a strong worm in a weak
-  // body was shown far more danger than there was.) The numbers were fitted to about 660 fights the game played out by
-  // itself, over every gift, tier, kind of body and difficulty. Enemy numbers mirror Battle.enemyStats / spawnBoss.
+  // body was shown far more danger than there was.) The numbers were fitted again on December 24, after the box arena
+  // arrived, to about 2000 fights the game played out by itself with an ordinary player's hand (a gift about every second
+  // when one is ready, one blow in four dodged; the dodge is gone since, and TUNE.blows takes the same quarter off every blow). Enemy numbers mirror Battle.enemyStats / spawnBoss.
   // ratio = 1 / the share of max health lost at the worst point: under 1 the host should die.
-  static GIFT_DPS = { grasp: 5, hurl: 6, ground: 4, leech: 8, rend: 5, vortex: 6, smite: 11, sever: 11, boil: 7, puppet: 6 };
+  // what each gift is worth in those fights: Vortex and Sever, which take a whole crowd at once, carry a strong worm
+  static GIFT_DPS = { grasp: 9.5, hurl: 4, ground: 2.2, leech: 2.8, rend: 2, vortex: 24, smite: 5.5, sever: 15.5, boil: 4, puppet: 5 };
   // what the worm itself brings to a fight: damage a second, and the share of blows its grip lets through
   wormForce(e = this.hostEffective()) {
     const r = this.run, own = Object.entries(r.spells).filter(([, t]) => t > 0);
     const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1);
-    return { dps: 0.9 * own.reduce((a, [s, t]) => a + (Game.GIFT_DPS[s] || 5) * (1 + (t - 1) * 0.3), 0) * mul / e.cdMul,
-      through: 1 / (1 + 0.055 * own.reduce((a, [, t]) => a + 1 + (t - 1) * 0.3, 0)) };
+    const force = own.reduce((a, [g, t]) => a + (Game.GIFT_DPS[g] || 4) * (1 + (t - 1) * 0.3), 0);
+    return { dps: force * mul / e.cdMul, through: 1 / (1 + 0.072 * force) };
   }
   readiness(m) {
     const r = this.run, e = this.hostEffective(), worm = this.wormForce(e);
@@ -361,23 +384,25 @@ export class Game {
     const yearF = 1 + r.year / RULES.runYears * 1.3, diffF = 0.9 + m.difficulty * 0.15;
     const k = TUNE.difficulty * TUNE.enemyStats * yearF * diffF;
     const H = Game.heavyScale(this.heavyK());
-    const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * 0.5), dps: d.dmg * (0.8 + 0.35 * k) * (hv ? H.dmg : 1) / d.cd }; };
-    const waves = m.waves.map(w => w.map(foe));
-    if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ hp: f.hp * CONTRACT_KINDS.elite.hpMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
-    if (m.boss && BOSSES[m.boss]) { // a boss shrugs off most of what stops a common foe: its health counts three times
-      const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08);
-      waves.push([{ hp: d.hp * kb * 3, dps: d.dmg * (0.6 + 0.4 * kb) / d.cd }]);
-    }
-    // health carries over between waves (Battle.nextWave heals 10%), so the damage of the whole mission adds up
+    const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { far: d.ranged || d.flying, hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * 0.5), dps: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1) / d.cd }; };
+    const waves = m.waves.map(w => w.map(foe)), sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
+    if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * CONTRACT_KINDS.elite.hpMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
     const dodge = this.host.archetype === 'hunter' ? 0.75 : 1;
+    const taken = 1.13 * TUNE.blows / 0.75 * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
+    // wounds carry over between waves, so the whole mission adds up; on a job of attrition the worm's kills close some
+    const mend = m.attrition ? ATTRITION.mend * 0.19 * worm.dps / dps : 0;
     let lost = 0, peak = 0;
+    const fight = (incoming, hp, kills) => { lost = Math.max(0, lost + incoming * hp * taken - mend * kills); peak = Math.max(peak, lost); };
     for (const w of waves) {
       if (!w.length) continue;
-      const hp = w.reduce((a, f) => a + f.hp, 0);
-      const incoming = w.reduce((a, f) => a + f.dps, 0) * Math.pow(w.length, -0.74) // a crowd waits its turn: twice the foes, a fifth more blows
-        * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through;
-      lost += 0.665 * incoming * hp / Math.max(0.1, dps) / e.hpMax; peak = Math.max(peak, lost);
-      lost = Math.max(0, lost - 0.07);
+      // two foes strike at a time (MOVE.strikers) while the others circle; bows and flyers keep shooting over them
+      const near = w.filter(f => !f.far), n = near.length;
+      const blows = n ? 0.34 * sum(near, f => f.dps) / n * Math.min(2, n) * Math.pow(Math.max(1, n / 2), 0.27) : 0;
+      fight(blows + 0.05 * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length);
+    }
+    if (m.boss && BOSSES[m.boss]) { // a great one shrugs off most gifts and never waits its turn: its health counts many times over
+      const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08), bk = m.bossK || 1;
+      fight(d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) / d.cd, d.hp * kb * bk * 13.3, 20);
     }
     const ratio = peak <= 0 ? 9 : 1 / peak;
     const level = ratio >= READY.safe ? 'safe' : ratio >= READY.fight ? 'fight' : 'deadly';
@@ -387,23 +412,32 @@ export class Game {
     const r = this.run, w = this.world;
     const out = [];
     const yearD = 1 + r.year / 55;
-    const decree = this.decree;
-    const step = decree.steps[r.decreeStep];
-    if (step && r.sat >= step.sat && this.gate('decree')) {
-      out.push(this.makeMission({ decree: true, boss: step.boss, name: step.name, text: step.text, difficulty: 3 + r.decreeStep * 1.5 + yearD * 0.4 }));
-    }
     // always one easy, one medium and one hard job; the tutorial shows them one at a time
     const base = yearD + this.power();
     const tiers = !this.hardOpen() ? ['easy', 'medium'] : ['easy', 'medium', 'hard'];
     const types = shuffle(Object.keys(MISSION_TYPES));
     tiers.forEach((tier, i) => {
       const T = MISSION_TIERS[tier];
-      const d = clamp(Math.round((base + T.dOff) * 2) / 2, 1, 10);
+      const d = clamp(Math.round((base + T.dOff) * 2) / 2, T.min || 1, 10);
       const bossOk = tier === 'hard' && this.gate('boss') && d >= 3 && R() < 0.3;
       if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: w.boss, text: BOSS_MISSION_TEXTS[w.boss] }));
       else out.push(this.makeMission({ type: types[i], tier, difficulty: d }));
     });
+    // the board reads from the easiest on the left to the hardest on the right, the great one last of all
+    const step = this.decree.steps[r.decreeStep];
+    if (step && this.bossGoal().ready && this.gate('decree')) {
+      out.push(this.makeMission({ decree: true, step, boss: step.boss, name: step.name, text: step.text, difficulty: 3 + r.decreeStep * 1.5 + yearD * 0.4 }));
+    }
     return out;
+  }
+  // The way to the next great one. Favour is counted from the death of the last one, and at least BOSS_JOBS jobs must be won
+  // in between: before December 24 her own reward (about 160) paid for the whole way to the next.
+  static BOSS_JOBS = 3;
+  bossGoal() {
+    const r = this.run, S = this.decree.steps, s = S[Math.min(r.decreeStep, S.length - 1)];
+    const have = Math.max(0, r.sat - (r.favBase || 0)), need = s.sat;
+    const jobs = r.decreeStep > 0 ? Math.max(0, Game.BOSS_JOBS - (r.jobsSinceBoss ?? Game.BOSS_JOBS)) : 0;
+    return { have, need, jobs, step: s, frac: Math.min(1, have / need), ready: have >= need && !jobs };
   }
 
   makeMission(o) {
@@ -412,7 +446,7 @@ export class Game {
     const T = MISSION_TYPES[type];
     const d = o.difficulty;
     const TT = MISSION_TIERS[o.tier || (o.decree ? "decree" : "medium")];
-    const waveCount = o.small ? 1 : randi(TT.waves[0], TT.waves[1]);
+    const span = (o.boss && TT.bossWaves) || TT.waves, waveCount = o.small ? 1 : randi(span[0], span[1]);
     // late game: the bug-humans join every roster from their year (earlier on harder jobs), slowly growing in number
     const mix = { ...(T.mix || w.roster) };
     // December 18: they trickle in by missions done too (BUG_AT), so a first run meets them before its first Great One;
@@ -428,7 +462,7 @@ export class Game {
     const waves = [];
     const lvl = this.wormLevel(), heavyCap = lvl < 5 ? 1 : 99;
     for (let i = 0; i < waveCount; i++) {
-      let budget = (3.6 + d * 1.5 + r.year / 45 + i * 1.4) * TUNE.enemyCount * Math.sqrt(TUNE.difficulty) * Math.sqrt(T.countMul || 1) * (TT.size || 1);
+      let budget = (3.6 + d * 1.5 + r.year / 45 + i * (TT.grow ?? 1.4)) * TUNE.enemyCount * Math.sqrt(TUNE.difficulty) * Math.sqrt(T.countMul || 1) * (TT.size || 1);
       if (o.small) budget = 3;
       if (o.boss) budget *= 0.6;
       const list = [];
@@ -438,7 +472,7 @@ export class Game {
         const flyCap = r.year >= 80 ? 2 : 1;
         // a young worm: one heavy foe a wave at most, and none in the first wave below level 3
         const heavyOk = (k) => ENEMIES[k].weight !== 'heavy' || (list.filter(t => ENEMIES[t].weight === 'heavy').length < heavyCap && !(lvl < 3 && i === 0 && waveCount > 1));
-        const tpe = weighted(mix, (k) => ENEMIES[k] && heavyOk(k) && !(ENEMIES[k].flying && list.filter(t => ENEMIES[t].flying).length >= flyCap) && (r.tutorial && r.missionsDone < 2 ? ENEMIES[k].weight === 'light' && k !== 'archer' : r.tutorial && r.missionsDone < 5 ? ENEMIES[k].weight === 'light' : true));
+        const tpe = weighted(mix, (k) => ENEMIES[k] && heavyOk(k) && !(ENEMIES[k].flying && list.filter(t => ENEMIES[t].flying).length >= flyCap) && (!r.tutorial || ENEMIES[k].weight === 'light'));
         const cost = ENEMIES[tpe].cost ?? (ENEMIES[tpe].weight === 'heavy' ? 3 : 1);
         list.push(tpe); budget -= cost;
       }
@@ -465,7 +499,7 @@ export class Game {
       tier: o.decree ? "decree" : (o.tier || "medium"), tierLabel: TT.label, reward, xpBonus,
       waves, boss: o.boss || null, decree: !!o.decree, years, satBase,
       plunder: Math.round(reward / 1.5), tomeChance: 0,
-      hpMul: T.hpMul || 1,
+      hpMul: (T.hpMul || 1) * (TT.hp || 1), dmgMul: TT.dmg || 1, attrition: !!TT.attrition, bossK: o.step?.hp || (o.boss && TT.bossK) || 1, bossDmg: o.step?.dmg || Math.sqrt((o.boss && TT.bossK) || 1), escort: o.step && r.decreeStep > 0 ? 3 : 2,
     };
   }
 
@@ -481,7 +515,7 @@ export class Game {
     const t = this.run.tower, n = t.floor + 1;
     const relicFloor = n % TOWER.relicEvery === 0;
     const bosses = Object.keys(BOSSES).filter(k => !BOSSES[k].decree && !BOSSES[k].final);
-    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'hard', difficulty: 1 + this.power() + n * 0.45, boss: relicFloor ? pick(bosses) : null, name: `The Tower — floor ${n}` });
+    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss: relicFloor ? pick(bosses) : null, name: `The Tower — floor ${n}` });
     m.waves = m.waves.slice(0, relicFloor || n < 8 ? 1 : 2);
     m.tower = n; m.years = 1;
     return m;
@@ -614,10 +648,11 @@ export class Game {
         }
       }
       if (mission.decree) {
-        r.decreeStep++;
+        r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
         this.log(`Decree fulfilled: ${mission.title}.`);
         if (r.decreeStep >= this.decree.steps.length) rep.runWon = true;
       }
+      if (!mission.decree && r.jobsSinceBoss != null) r.jobsSinceBoss++;
       this.log(`${h.name} won "${mission.title}" (${st.kills} slain).`);
     } else {
       if (stake > 0) rep.lines.push(['Wager lost', `-${stake} LE`]);
@@ -697,6 +732,7 @@ export class Game {
     h.age += years;
     const decay = RULES.satDecayPerYear * years;
     r.sat = Math.max(0, r.sat - decay);
+    if (r.favBase > r.sat) r.favBase = r.sat;
     if (rep) {
       rep.lines.push([`${years} year${years === 1 ? " passes" : "s pass"}`, `${h.name} is now ${h.age}`]);
       rep.lines.push(['Upkeep to ride the host', `-${cost} LE`]);
@@ -734,23 +770,27 @@ export class Game {
   canAffordAny(offers) { return offers.some(o => this.run.le >= Math.ceil(o.cost * 0.5)); } // half a body's price buys a last chance
 
   // ---------- the opening: the hamlet opens one place at a time ----------
-  // fights finished before each part of the hamlet opens; after TUT_END fights the opening is over and all of it is open.
-  // One new place on each return: the first gift, then a weapon, then armour and a real Mission Board
-  static TUT_OPEN = { missions: 1, worm: 1, weaponsmith: 2, armourer: 3, host: 3, tier: 3, favour: 3, apothecary: 4, wager: 4, ledger: 4, leave: 4, tower: 4, advisors: 4 };
+  // the opening's next step, and the only places it needs. null = the opening is over and everything is open
+  openStep() {
+    const r = this.run; if (!r?.tutorial) return null;
+    const n = r.missionsDone || 0;
+    if (n < 3) return ['crawl', 'job', 'shops'][n];
+    return !(r.spells.hurl > 0) ? 'gift' : r.reborn ? 'well' : 'yard';
+  }
+  static OPEN_AT = { job: ['missions'], shops: ['weaponsmith', 'armourer', 'missions'], gift: ['worm'], well: ['leave'] };
   // places taken out of the game for now (the advisors may return at the body choice)
   static HIDDEN = new Set(['advisors']);
   isOpen(id) {
     if (Game.HIDDEN.has(id)) return false;
-    const r = this.run;
-    if (!r?.tutorial) return true;
-    const at = Game.TUT_OPEN[id];
-    return at == null || r.missionsDone >= at;
+    const step = this.openStep(); if (!step) return true;
+    if (id === 'armourer' && !this.run.tut?.weaponsmith) return false; // the weapon first, then the armour
+    return !!Game.OPEN_AT[step]?.includes(id);
   }
-  static TUT_END = 4;
   // missions done before each bug-man kind starts to trickle in (it also comes once its year, ENEMIES[k].from, is reached)
   static BUG_AT = { locust: 5, wasp: 7, mantis: 9, beetle: 12 };
   endTutorial(skipped = false) {
     const r = this.run; if (!r) return;
+    this.beginRun();
     r.tutorial = false; r.tutSkipped = skipped;
     this.meta.tutorialDone = true; if (skipped) this.meta.skipLessons = true;
     this.saveMeta(); this.saveRun();
@@ -792,14 +832,12 @@ export class Game {
     const p = PASSIVES[id];
     return rank >= p.max ? null : p.cost[rank];
   }
-  // passives stay out of the opening's three scripted fights (the Cathedral's panel hides them too)
-  passivesOpen() { return !this.scripted(); }
-  // the opening's three fights are still ahead: the Cathedral has one gift to give, Hurl, and nothing else is for sale
-  scripted() { const r = this.run; return !!r?.tutorial && r.missionsDone < 3; }
+  // passives wait until a first-time player has met the gifts: a few fights into the first run
+  passivesOpen() { const r = this.run; return !!r && !r.tutorial && (this.meta.runs > 0 || r.missionsDone >= 3); }
   // what the worm's XP can buy in the Cathedral right now: 'gift' (a new spell), 'upgrade' (a tier or a passive) or null
   xpReady() {
     const r = this.run; if (!r || !this.isOpen('worm')) return null;
-    if (this.scripted()) return this.skillState('hurl') === 'ready' ? 'gift' : null;
+    if (r.tutorial) return this.skillState('hurl') === 'ready' ? 'gift' : null;
     const spells = Object.keys(SKILL_TREE);
     if (spells.some(s => this.skillState(s) === 'ready')) return 'gift';
     const can = (c) => c != null && r.xp >= c;
@@ -821,7 +859,6 @@ export class Game {
   // equipped pieces plus the potion waiting for the next mission
   gearItems(h = this.host) { const g = this.gearOf(h); return [...Object.values(g), h?.potion].filter(id => id && GEAR[id]).map(id => GEAR[id]); }
   gearStat(k, h = this.host) { return this.gearItems(h).reduce((a, it) => a + (it.stats[k] || 0), 0); }
-  gearValue(h = this.host) { return Object.values(this.gearOf(h)).reduce((a, id) => a + (GEAR[id]?.cost || 0), 0); }
   // buy and put on at once; the piece it replaces is thrown away. Potions wait for the next mission.
   buyGear(id) {
     const it = GEAR[id], h = this.host;
@@ -878,7 +915,7 @@ export class Game {
     if (result.win) m.wins++;
     // dying early does not skip the lessons: the next run opens the hamlet one place at a time again,
     // until a first run has got far enough to have seen every building (or won)
-    if (result.win || !r.tutorial || r.missionsDone >= 6) m.tutorialDone = true;
+    if (result.win || !r.tutorial) m.tutorialDone = true;
     const dec = [];
     if (m.wins >= 1 && !m.decrees.includes('skulls')) { m.decrees.push('skulls'); dec.push('skulls'); }
     if (m.runs >= 3 && !m.decrees.includes('saints')) { m.decrees.push('saints'); dec.push('saints'); }
