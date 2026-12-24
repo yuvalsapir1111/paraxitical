@@ -117,10 +117,10 @@ export class UITown {
   refreshTown() {
     const el = $('#town-plaques');
     if (!el) return;
-    const g = this.game, h = g.host, r = g.run, d = g.decree, st = d.steps[Math.min(r.decreeStep, d.steps.length - 1)];
+    const g = this.game, h = g.host, r = g.run, goal = g.bossGoal(), wait = goal.jobs > 0 && goal.frac >= 1; // enough favour, but the next great one still hides
     el.innerHTML = `<div class="sp plaque" title="Life essence"><span class="flame"></span><b>${Math.round(r.le)}</b></div>
       ${r.tutorial ? '' : `<div class="sp plaque" title="Years left in the run. Every job spends years (easy few, hard many) and your body ages with them. At 0 the Lord ends the run: kill the 3 great ones first.">${GLYPH.hourglass}<b>${Math.max(0, RULES.runYears - Math.floor(r.year))}</b><span style="color:var(--bone2)">years</span>${this.bellPips()}</div>`}
-      ${!r.tutorial ? `<div class="sp plaque gp" title="Favour toward the next great one (your goal)" data-act="tab" data-arg="ledger">${GLYPH.favour}<b>${Math.round(r.sat)}</b><span style="color:var(--bone2)">/ ${st.sat}</span>${GLYPH.boss}</div>` : ''}`;
+      ${!r.tutorial ? `<div class="sp plaque gp" title="${wait ? `The next great one hides. Win ${goal.jobs} more ${goal.jobs > 1 ? 'jobs' : 'job'} to find it` : 'Favour toward the next great one (your goal)'}" data-act="tab" data-arg="ledger">${GLYPH.favour}${wait ? `<b>${goal.jobs}</b><span style="color:var(--bone2)">more ${goal.jobs > 1 ? 'jobs' : 'job'}</span>` : `<b>${Math.round(goal.have)}</b><span style="color:var(--bone2)">/ ${goal.need}</span>`}${GLYPH.boss}</div>` : ''}`;
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
     this.flashCathedral();
   }

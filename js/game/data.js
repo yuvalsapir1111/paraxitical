@@ -234,9 +234,14 @@ export const BOSSES = {
 export const MISSION_TIERS = {
   easy:   { label: "Easy",   dOff: -0.5, waves: [1, 2], years: [1, 2], mul: 1, size: 0.6 },
   medium: { label: "Medium", dOff: 1,    waves: [2, 3], years: [3, 4], mul: 2.2, size: 0.9 },
-  hard:   { label: "Hard",   dOff: 2.5,  waves: [3, 4], years: [5, 7], mul: 5.5, size: 1.15 }, // earned (see Game.hardOpen), so it pays well
+  // earned (see Game.hardOpen), so it pays well. A job of attrition since December 24: many small waves, see ATTRITION
+  hard:   { label: "Hard",   dOff: 3.5, min: 6, waves: [5, 6], bossWaves: [2, 3], years: [5, 7], mul: 5, size: 0.9, grow: 0.5, hp: 0.7, dmg: 1.2, bossK: 0.55, attrition: true },
   decree: { label: "Decree", dOff: 3,    waves: [3, 4], years: [6, 8], mul: 4.5, size: 1.2 },
+  tower:  { label: "Tower",  dOff: 0,    waves: [3, 4], years: [1, 1], mul: 5.5, size: 1.15 }, // the high floors of the Tower
 };
+// Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
+// mend: the share of full health each foe gives back when a gift (or a puppet) kills it, not the body's own blade
+export const ATTRITION = { mend: 0.03 };
 export const MISSION_TYPES = {
   purge:  { label: 'Purge',  waves: [2, 3], mix: null },
   horde:  { label: 'Horde',  waves: [3, 3], mix: { grunt: 4, zealot: 3, ghoul: 3 }, countMul: 1.5, hpMul: 0.7 },
@@ -382,14 +387,17 @@ export const PARASITES = {
 export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm'];
 
 // ---------- Decrees ----------
+// sat: the favour to earn for each great one, counted from the death of the one before (see Game.bossGoal). hp, dmg: how much
+// stronger it is than its own numbers below; set so that the second and third of a Decree are
+// each a clear step up from the last (the Abbot and the Colossus are harder by themselves than the Rival)
 export const DECREES = [
   {
     id: 'bells', name: 'Silence the Bells',
     speech: 'THE BELLS OF THE LESSER GODS ANNOY ME. SILENCE THEM. ALL OF THEM.',
     steps: [
       { sat: 90,  boss: 'motherHooks',   name: 'The Hook-Choir', text: 'Cut the chains that ring the marsh-bells.' },
-      { sat: 250, boss: 'choirColossus', name: 'The Singing Flesh', text: 'Silence the choir that sings for the bells.' },
-      { sat: 460, boss: 'bellAbbot',     name: 'The Last Bell', text: 'Break the great bell and its keeper.' },
+      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Singing Flesh', text: 'Silence the choir that sings for the bells.' },
+      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Last Bell', text: 'Break the great bell and its keeper.' },
     ],
   },
   {
@@ -397,9 +405,9 @@ export const DECREES = [
     speech: 'BRING ME THE CROWNED SKULLS OF THOSE WHO THINK THEMSELVES KINGS.',
     unlock: 'Win one run.',
     steps: [
-      { sat: 100, boss: 'bellAbbot',     name: 'The Abbot-King', text: 'Take the skull of the bell-crowned abbot.' },
-      { sat: 280, boss: 'rivalParasite', name: 'The Worm-King', text: 'Another of my children grew proud. Unmake it.' },
-      { sat: 500, boss: 'choirColossus', name: 'The Thousand Crowns', text: 'Tear the crowns from the fused choir.' },
+      { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Abbot-King', text: 'Take the skull of the bell-crowned abbot.' },
+      { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Worm-King', text: 'Another of my children grew proud. Unmake it.' },
+      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Thousand Crowns', text: 'Tear the crowns from the fused choir.' },
     ],
   },
   {
@@ -407,9 +415,9 @@ export const DECREES = [
     speech: 'THEIR SAINTS LOOK UPWARD. TEACH THEM TO LOOK DOWN, INTO THE WATER.',
     unlock: 'Finish three runs.',
     steps: [
-      { sat: 110, boss: 'rivalParasite', name: 'The False Saint', text: 'A rival wears a saint. Peel it off.' },
-      { sat: 310, boss: 'motherHooks',   name: 'Mother of the Deep', text: 'She drags the faithful under. Drag her up.' },
-      { sat: 550, boss: 'choirColossus', name: 'The Drowned Choir', text: 'End the choir that sings beneath the sea.' },
+      { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The False Saint', text: 'A rival wears a saint. Peel it off.' },
+      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'Mother of the Deep', text: 'She drags the faithful under. Drag her up.' },
+      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Drowned Choir', text: 'End the choir that sings beneath the sea.' },
     ],
   },
 ];

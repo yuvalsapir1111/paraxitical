@@ -647,8 +647,8 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
 
 **December 18 playtest, second round:**
 - **Favour bar:** bigger in the fight HUD (420 px wide). The results screen has its own favour bar that grows from
-  before to after the mission, then says what is next: "Next unlock: The Hook-Choir at 90 favour (20 more)", or
-  "GREAT ONE UNLOCKED: The Hook-Choir" when the goal is reached (`rep.satBefore`, `results` in `js/ui/ui.js`).
+  before to after the mission, then says "GREAT ONE UNLOCKED: The Hook-Choir" when the goal is reached, or how many more jobs she hides for
+  (the line "Next unlock..." is gone since December 24: the bar and the face at its end say it) (`rep.satBefore`, `results` in `js/ui/ui.js`).
 - **Bodies stuck in the air:** two thrown bodies could knock each other up again and again and hang out of reach (it
   locked a practice yard). Now the body that knocked another can't be knocked straight back for 0.6 s, a body already
   knocked twice in one flight is only hurt, and anything aloft over 4 s drops (bodies held by a Vortex excepted).
@@ -845,7 +845,7 @@ played by itself. On the same job, a weak or a strong body moves the rating 2.8x
 second time, red 19 times in 20.
 **Mission difficulty follows the worm only** (`Game.power`): gear no longer makes jobs harder (1500 essence of gear used to add 2.5).
 Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
-- *Playtest:* Hard jobs are still almost always red, as before. Decide whether they should be.
+- *Decided December 24:* Hard jobs were always red. They are jobs of attrition now, see "Hard jobs are won by lasting".
 
 ### The opening (Dec 24)
 First built on December 23 on the model of Swords and Sandals: you play from the first second, and the town opens as you go.
@@ -903,6 +903,61 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 `assets/ui/logo.webp` (with its glow) is on the title and loading screens. `logo-small.webp` (no rays) is in the corner of the
 town, the world map and the fights (`BRAND` in `js/ui/common.js`) and on the run picture. `icon.png` (the X with the eye) is the
 browser tab. All three were cut from one 1600×900 picture and have see-through backgrounds.
+
+## Hard jobs are won by lasting (December 24)
+
+Yuval: a strong worm should be able to win a Hard job, but it should stay dangerous: attrition instead of pure damage.
+Before this a Hard job cost about six full health bars in simulated fights, whatever the worm knew.
+
+- **Many small waves.** 5 or 6 instead of 3 or 4 (2 or 3 when a Great One ends the job). Foes have 30% less health and hit
+  20% harder (`MISSION_TIERS.hard` in `js/game/data.js`). A job takes about two minutes, a Medium one about one.
+- **Wounds stay open.** The 10% heal between waves is gone on Hard jobs.
+- **Only the worm mends the body.** Each foe killed by a gift or a puppet gives back 3% of full health (`ATTRITION.mend`); the
+  body's own blade gives nothing. A Great One has no crowd to feed on: every tenth of its health torn off by gifts gives 6%.
+- **The Great One of a Hard job is weaker** (55% health, about three quarters of the damage). Those of the Decree are unchanged.
+- **A young worm is kept out.** A Hard job is never below difficulty 6. Pay is about the same as before.
+- The poster says "Long fight · gift kills heal", and the first wave repeats it. The Tower keeps its old high floors (`MISSION_TIERS.tower`).
+- **The danger colour was fitted again**, because the box arena and the dodge changed every fight: about 2000 simulated fights
+  with an ordinary player's hand. Green lost the body 1 time in 50, amber 4 in 10, red 9 in 10. Each gift now has its own weight
+  (`Game.GIFT_DPS`): Vortex and Sever count for most, because they take a crowd at once.
+
+| Worm, in a body geared for its time | Medium won | Hard won | Hard poster |
+|---|---|---|---|
+| 5 gifts | about 80% | under 10% | mostly red |
+| 7 gifts | about 95% | about 63% | mostly amber |
+| 9 gifts and up | about 90% | about 80% | mostly amber |
+
+Hard jobs that end with a Great One are not in the table: they are harder. The simulated hand does not know the great ones' tricks.
+
+- *Playtest:* do players notice that gift kills heal? Is two minutes too long? Is Sever or Vortex a must on Hard jobs?
+
+## Great ones, Rend and the board (December 24)
+
+Asked for by Yuval after a run where killing the Mother of Hooks unlocked the next great one at once.
+
+**Pacing.** Favour toward a great one is now counted from the death of the one before it (`Game.bossGoal` in
+`js/game/game.js`), so her own reward no longer pays for the next. At least 3 other jobs must also be won in between
+(`Game.BOSS_JOBS`). From the death of the Mother, Medium jobs alone take 4-5, a mix of Easy and Medium about 7, and Hard jobs
+or doubled contracts 3. When the favour is there but the jobs are not, the town, the goal and the results say how many jobs
+are left. Older saves count the jobs already won from the chronicle.
+
+**Strength.** Each step of a Decree has its own `hp` and `dmg` (`DECREES` in `js/game/data.js`), and from the second on the
+great one uses its ability more often, its ability hurts more and it calls three helpers instead of two. Health bars lost
+to each boss by a simulated player who cannot die and knows none of the boss tricks (two foes, then the boss):
+
+| Decree | First | Second | Third |
+|---|---|---|---|
+| Silence the Bells | Mother 1.6 | Colossus 2.8 | Abbot 3.8 |
+| Seven Crowned Skulls | Abbot 1.8 | Rival 2.5 | Colossus 3.6 |
+| Drown the Saints | Rival 0.8 | Mother 2.6 | Colossus 3.7 |
+
+The numbers compare the bosses with each other. They do not say how often a person wins, so the third ones need a playtest.
+
+**Rend.** A foe killed by Rend bursts: every part flies its own way, with its insides, a red cloud and a pool of blood
+(`tornApart` in `js/battle/combat.js`). Nothing is left in the grip.
+
+**The board** runs from the easiest on the left to the hardest on the right, with the great one last. Its poster always shows
+at least one skull more than the hardest job beside it.
 
 ## Implementation gaps
 

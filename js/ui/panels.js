@@ -22,7 +22,7 @@ export class UIPanels {
     const ms = this.missions;
     let sel = -1, pick = -1; // the job, and which of its contract cards (−1 = none)
     const offers = ms.map(m => g.makeContracts(m)); // fixed per mission while the board is up
-    const skulls = (m) => { const n = Math.max(1, Math.round(m.difficulty)); return Array.from({ length: Math.max(6, n) }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
+    const skulls = (m) => { const top = Math.max(...ms.filter(x => !x.decree).map(x => Math.round(x.difficulty))), n = Math.max(1, m.decree ? top + 1 : 0, Math.round(m.difficulty)); /* the great one is the hardest thing on the board */ return Array.from({ length: Math.max(6, n) }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
     const fit = (m) => g.host.knowsAffinity ? (g.host.affinity.best === m.type ? '<span class="chip good">▲</span>' : g.host.affinity.worst === m.type ? '<span class="chip bad">▼</span>' : '') : '';
     // danger for THIS host: green / amber / red, recomputed when an elite contract adds a foe
     const RD = { safe: ['You\'ll manage', 'rd-safe'], fight: ['A real fight', 'rd-fight'], deadly: ['Likely death', 'rd-deadly'] };
@@ -34,6 +34,7 @@ export class UIPanels {
         <div class="pt">${esc(m.title)}</div>
         <div class="pic">${this.posterArt(m)}${m.boss ? `<div class="pboss">${GLYPH.boss}${m.decree ? esc(BOSSES[m.boss].name) : '?'}</div>` : ''}${act ? `<div class="pgo">${GLYPH.might}</div>` : ''}</div>
         <div class="pskulls" title="Danger">${skulls(m)}</div>${tut ? '' : rdHtml(i)}
+        ${m.attrition ? '<div class="plong" title="Many small waves. The body does not heal between them: only foes killed by your gifts, not by its own blade, give health back.">Long fight · gift kills heal</div>' : ''}
         <div class="picons">
           ${pay('age', GLYPH.hourglass, m.years, 'Years this job takes: the body ages')}
           ${pay('ess', GLYPH.essence, Math.round(m.reward ?? m.plunder * 1.5), 'Life essence')}
@@ -299,16 +300,16 @@ export class UIPanels {
   // The goal, drawn: the Lord's three great ones on a track, the favour bar to the next, and the years left.
   goalTrack() {
     const g = this.game, r = g.run, d = g.decree;
-    const left = Math.max(0, RULES.runYears - Math.floor(r.year));
+    const left = Math.max(0, RULES.runYears - Math.floor(r.year)), goal = g.bossGoal();
     const nodes = d.steps.map((s, i) => {
       const done = i < r.decreeStep, next = i === r.decreeStep;
       const art = ART.has('boss_' + s.boss) ? `<img src="${ART.get('boss_' + s.boss)}" alt="">` : GLYPH.boss;
-      const frac = done ? 1 : next ? Math.min(1, r.sat / s.sat) : 0;
+      const frac = done ? 1 : next ? goal.frac : 0;
       return `<div class="gnode ${done ? 'done' : next ? 'next' : 'far'}" title="${esc(s.name)}: ${esc(s.text)}">
         <div class="gport">${art}${done ? '<div class="gx">✓</div>' : ''}</div>
         <div class="gname">${esc(s.name)}</div>
         <div class="gbar"><i style="width:${frac * 100}%"></i></div>
-        <div class="gneed">${GLYPH.favour}${done ? '✓' : `${Math.min(Math.round(r.sat), s.sat)} / ${s.sat}`}</div>
+        <div class="gneed">${GLYPH.favour}${done ? '✓' : next && goal.frac >= 1 && goal.jobs ? `${goal.jobs} more ${goal.jobs > 1 ? 'jobs' : 'job'}` : `${next ? Math.min(Math.round(goal.have), s.sat) : 0} / ${s.sat}`}</div>
       </div>`;
     }).join('<div class="glink"></div>');
     return `<div class="goal">
