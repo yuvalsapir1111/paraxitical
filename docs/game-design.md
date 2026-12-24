@@ -79,12 +79,13 @@ pulsing and the world slowed to 40% (`js/ui/ui.js` `tutorialHint`, `js/battle/co
 **Design (agreed)** - The game must explain that spells go on cooldown. A playtester didn't
 understand why a spell wouldn't cast again.
 
-The first training scene (Grasp) teaches it. Right after a success, the scene asks for another cast at once.
-The icon visibly drains, the attempt fails with a short word ("WAIT"), and once it's ready the cast works.
-The player meets the cooldown on purpose, in safety, before it can confuse them in a real fight.
+**No recharge in the practice yards (December 24, Ofek).** The yards used to teach the cooldown by making the player wait. But a
+player who misses while learning a gift was only left waiting to try again, so nothing recharges there any more.
+Instead, the first time a player casts too early in a fight, the world stops for 1.6 s and the screen says ON COOLDOWN with
+the gift's icon. It shows once per profile (`meta.seenTips.cooldown`).
 
-**Current behaviour** - Casting too early shows a draining clock under the cursor and shakes the icon, with
-no words (`js/ui/ui.js` `onCooldown`). The README and tutorial never mention cooldowns.
+**Current behaviour** - After that first time, casting too early shows a draining clock under the cursor and shakes the icon, with
+no words (`js/ui/hud.js` `onCooldown`). The README and tutorial never mention cooldowns.
 
 **Grasp, Hurl and Rend each spend only themselves (December 24, Ofek).** All three begin by lifting a foe, so they used to
 share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other two. Now each has its own 5 s recharge:
@@ -516,9 +517,9 @@ wrong weapon and did not understand an old-age death. Fixed with as little new t
 - **Practice yard** (`startTraining`): the host stands still and never attacks (`battle.hostPassive`), the dummies
   stand in fixed slots, never move or hurt, and cannot die (hp topped up). Only the gift being practised (plus Grasp
   for Hurl and Rend) is shown and usable; the others are hidden (`.tr-off`). "PRACTICE" flashes at the start.
-- **Cooldown lesson**: the first cast that fails because the gift is recharging stops the world for 1.6 s, flashes
-  the screen red and says ON COOLDOWN with the gift's icon; the HUD icon flashes red (`cooldownLesson`). After the
-  first cast "AGAIN!" invites the mistake; when the gift is ready "NOW!" shows.
+- **No recharge in the yard** (December 24): every try can follow the last one at once. "AGAIN!" shows after the first cast.
+  A second Ground on a foe still pinned (a stomp) counts too. The red ON COOLDOWN scene (`cooldownLesson` in
+  `js/ui/hud.js`) used to play here; it now plays once, in the first fight where a gift is cast too early.
 - **Old age**: the results screen shows a red line, "☠ {host} died of old age" (or the other cause), even on a win,
   and the Lord says "FIND A NEW BODY." in the tutorial.
 
@@ -1004,7 +1005,7 @@ at least one skull more than the hardest job beside it.
   and practised one after another in a single session (`startPractice`; the bar reads "PRACTICE 1/2 · HURL"). Gifts
   learned in the Cathedral are held until the player closes it, or until nothing more can be learned, then offered
   together. An advanced yard that the session unlocks joins the end of it. A **Skip** button is on the bar from the
-  first second and ends the whole session (it used to be "Later", shown only after 25 seconds). Cooldowns other than Grasp's are cut to 35% in the yard. In-fight tips show until a spell has worked once in a real
+  first second and ends the whole session (it used to be "Later", shown only after 25 seconds). Nothing recharges in the yard. In-fight tips show until a spell has worked once in a real
   fight, then never again on that profile (`meta.tipCasts`; it was 3 times until playtesters found the tip
   coming back run after run). The green hand floats small, just above the foe's head, so it never hides the foe.
 
@@ -1015,12 +1016,9 @@ at least one skull more than the hardest job beside it.
   whole row of light foes. A hurled Militia hit a Templar, which staggered and stopped it. A hurled Templar knocked down a
   Ghoul, a Templar and a Brute. The Hurl tip only counts when Hurl is owned. (`updateAirborne` / `releaseGrab` in `js/battle/combat.js`.)
 
-### Cooldowns are never explained
-- **Actual:** only a wordless clock icon (`js/ui/ui.js` `onCooldown`).
+### Cooldowns are explained once
 - **Player impact (observed):** a player didn't understand that spells are on a cooldown.
-- **Status:** partly built. In every practice yard, casting too early shows "WAIT: every gift must rest after it is
-  used", followed by "NOW!" when it's ready. The Grasp yard asks for a second grab right away so the player hits it. Real fights
-  still show only the clock icon.
+- **Status:** built. The first early cast in a fight says ON COOLDOWN, once per profile; later ones show only the clock icon.
 
 ## The end of a run
 

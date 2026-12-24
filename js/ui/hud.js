@@ -220,7 +220,9 @@ export class UIHud {
     el.innerHTML = `<div class="cdi">${SPELL_ICON[id] || ''}</div>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), 900);
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('shake'); void sp.offsetWidth; sp.classList.add('shake'); }
-    this.app.trainingFizzle?.(id);
+    // the first time it ever happens in a fight, it is also said out loud, once (nothing recharges in the practice yards)
+    const m = this.game.meta, tips = m.seenTips = m.seenTips || {};
+    if (!tips.cooldown) { tips.cooldown = true; this.game.saveMeta(); this.app.freezeT = Math.max(this.app.freezeT || 0, 1.6); this.cooldownLesson(id); }
   }
   // the cooldown lesson: the world stops, the screen flashes red, the gift's icon burns: ON COOLDOWN
   cooldownLesson(id) {
