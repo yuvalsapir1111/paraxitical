@@ -18,7 +18,7 @@ export class BattleSpells {
     if (!targets.length) return;
     // a body still pinned by your last Ground can be stomped again for free
     const pinned = targets.filter(t => t.pinT > 0 && !t.dead);
-    if (pinned.length) { for (const e of pinned) this.stomp(e); return; }
+    if (pinned.length) { for (const e of pinned) this.stomp(e); this.game.ui.app?.trainingCast?.('ground'); return; } // (in the yard a stomp is a right swipe too)
     if (!this.ready('ground')) return;
     this.startCd('ground');
     const tier = this.spellTier('ground') || 1;

@@ -220,7 +220,6 @@ export class UIHud {
     el.innerHTML = `<div class="cdi">${SPELL_ICON[id] || ''}</div>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), 900);
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('shake'); void sp.offsetWidth; sp.classList.add('shake'); }
-    this.app.trainingFizzle?.(id);
   }
   // the cooldown lesson: the world stops, the screen flashes red, the gift's icon burns: ON COOLDOWN
   cooldownLesson(id) {
