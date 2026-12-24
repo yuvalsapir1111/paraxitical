@@ -1,10 +1,10 @@
 // PARAXITICAL — Battle, mouse and keyboard in a fight: clicks, drags and drawn strokes turned into spells.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import { nearMiss } from '../tutorial/teach.js';
-import { screenToWorld, screenToGround, worldToScreen, pxPerUnit, addShake } from '../engine/render.js';
+import { screenToWorld, worldToScreen, pxPerUnit, addShake } from '../engine/render.js';
 import { blood, floatText } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
-import { V, flat } from './parts.js';
+import { V, LANE } from './parts.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { classifyStroke, distSeg } from './strokes.js';
 
@@ -165,12 +165,12 @@ export class BattleInput {
     return this.ready(id, true);
   }
   // aim help: a shape drawn over empty ground slides to the nearest foe, if one is close enough to have been meant
-  // the place in the box a shape was drawn over: shapes are drawn round bodies, so it is read at the height of a belt
-  spotAt(sx, sy) { return LOOK25 ? screenToGround(sx, sy + pxPerUnit() * 0.9) : screenToWorld(sx, sy); }
+  // the place on the line of the fight a shape was drawn over
+  spotAt(sx, sy) { return screenToWorld(sx, sy, V(), LANE); }
   aimSpot(w, r) {
     const foes = this.enemies.filter(e => !e.dead && !e.prop && !(e.ally > 0)); let best = null, bd = 6.5;
-    for (const e of foes) { const d = LOOK25 ? flat(e.pos, w) : Math.abs(e.pos.x - w.x); if (d <= r) return w; if (d < bd) { bd = d; best = e; } }
-    if (best) { w.x = best.pos.x; if (LOOK25) w.z = best.pos.z; }
+    for (const e of foes) { const d = Math.abs(e.pos.x - w.x); if (d <= r) return w; if (d < bd) { bd = d; best = e; } }
+    if (best) w.x = best.pos.x;
     return w;
   }
   // a slash that would pass over or under everybody is lifted or lowered, at the same slant, onto the nearest foe

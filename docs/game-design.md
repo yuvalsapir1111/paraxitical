@@ -328,9 +328,23 @@ colour lie over everything, and fighters keep a bright side and a cold edge so a
 - The Lord is one huge living Eye behind smoke and leaded glass. It follows the mouse.
 - The live game's look is on `main`. `?look=classic` still opens the older 2D look.
 
-**The camera: looking into the box.** A fight is a small film set seen from the front and a little above. Bodies move
-toward and away from the camera as well as left and right (28 m wide, about 8 m deep: `ARENA`, `BACK`, `FRONT` in
-`js/battle/parts.js`). The camera follows the host and steps back when the fight spreads.
+**The camera: looking into the box.** A fight is a small film set seen from the front and a little above. The camera
+follows the host and steps back when the fight spreads.
+
+**One straight line (December 24, asked for by Omer: easier to understand and play).** Nobody steps into or out of the screen any
+more. The host, every foe, the great ones, the saviour, thrown bodies, stones, kegs and spells are all on one line that runs left
+and right (28 m wide: `ARENA` and `LANE` in `js/battle/parts.js`). Things still fly up and fall down. What follows from it:
+- A gift is aimed left and right only: a shape drawn anywhere above or below a foe finds it. A throw along the ground meets
+  everyone in its way.
+- Foes wait in a row behind the one who strikes, and on a side of their own when they come from both. Small foes walk on past a
+  great one that stands between them and the host.
+- Stones and kegs on the ground are drawn a step behind the line, so fighters walk past them and never through them. Lifted, they
+  come onto it.
+- A Vortex carries bodies to and fro through its whirlpool.
+- The worm outside a body crawls left and right too, and climbs over a body that lies in its way.
+- The host wastes no steps walking round a crowd, which made fights about half as costly in simulated runs. The blows of foes (not
+  of great ones) land 1.4 times harder to make up for it (`MOVE.crowdBlows`). Health lost in the same fight, in full bars, before
+  and after: 8 foes, body alone 1.03 and 1.08; 8 foes with gifts 0.36 and 0.33; 16 foes with gifts 1.15 and 0.92.
 
 **The mouse, and nothing else (December 24, Ofek).** The host walks and strikes by itself; the player only uses the worm's gifts.
 The steering keys and the dodge that came with this look on December 23 were taken out: the whole point of the game is that you are
@@ -338,8 +352,8 @@ the mind and not the body. What a dodge used to save (one blow in four) is now t
 "Damage the body takes" in the Dev Tool), so the fights and the danger colours stay as hard as they were fitted. Cocoon, the one gift
 that had a key, now closes by itself on the blow that would have killed the body.
 
-**Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others circle. A
-foe about to strike flares warm for a blink. Great Ones ignore the limit. Some foes climb out of the ground. This
+**Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others wait in a row.
+A foe about to strike flares warm for a blink. Great Ones ignore the limit. Some foes climb out of the ground. This
 answers the tester note about groups that killed the host too fast.
 
 **Essence is life.** The fight's essence counter now says YOUR LIFE, and How to Play says it is the worm's life and its

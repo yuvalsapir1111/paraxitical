@@ -12,8 +12,8 @@ import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
 const at = (x) => sfxAt(x, R.camX || 0);
 import { glow, lordEye } from '../engine/textures.js';
-import { V, clamp, ARENA, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
-import { BattleMoves } from './moves.js';
+import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
+import { BattleMoves, MOVE } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
 import { BattleBosses } from './bosses.js';
@@ -103,7 +103,7 @@ export class Battle {
     const body = makeEnemyBody(type, this.world, extra.body || {});
     const x = LOOK25 ? side * (ARENA + 0.8 + Math.random() * 1.2) : side * (ARENA - 0.5 - Math.random() * 1.5); // through the gold doors at the sides
     if (extra.elite) { body.inner.scale.multiplyScalar(1.22); body.scale *= 1.22; st.dmg *= CONTRACT_KINDS.elite.dmgMul; }
-    const a = new Actor(body, { x, z: LOOK25 ? BACK + Math.random() * (FRONT - BACK) : (Math.random() - 0.5) * 3, facing: -side, team: 'enemy', kind: type, def: d, ...st, weight: d.weight, armor: st.armor ?? d.armor });
+    const a = new Actor(body, { x, z: LOOK25 ? LANE : (Math.random() - 0.5) * 3, facing: -side, team: 'enemy', kind: type, def: d, ...st, weight: d.weight, armor: st.armor ?? d.armor });
     a.entering = LOOK25 ? 1.1 : 0.6;
     if (extra.rise) this.riseFrom(a);
     if (extra.elite) {
@@ -149,7 +149,7 @@ export class Battle {
     body.scale = d.scale;
     const k = TUNE.difficulty * TUNE.enemyStats * (1 + this.run.year / RULES.runYears * 0.9) * (0.85 + this.mission.difficulty * 0.08); 
     const kw = this.mission.wagerK || 1, M = this.mission; // on a Hard job the Great One comes weaker; the later ones of a Decree stronger
-    const a = new Actor(body, { x, z: -0.5, facing: x < 0 ? 1 : -1, team: 'enemy', kind: id, def: d, hp: d.hp * k * kw * (M.bossK || 1), dmg: d.dmg * (0.6 + 0.4 * k) * Math.sqrt(kw) * (M.bossDmg || 1), speed: d.speed, range: d.range, cd: d.cd, weight: 'colossal' });
+    const a = new Actor(body, { x, z: LOOK25 ? LANE : -0.5, facing: x < 0 ? 1 : -1, team: 'enemy', kind: id, def: d, hp: d.hp * k * kw * (M.bossK || 1), dmg: d.dmg * (0.6 + 0.4 * k) * Math.sqrt(kw) * (M.bossDmg || 1), speed: d.speed, range: d.range, cd: d.cd, weight: 'colossal' });
     a.scale = d.scale;
     a.boss = { id, t: 0, abilityT: 5, summonT: 10, phase2: false, cracks: 0 };
     this.enemies.push(a);
@@ -267,6 +267,7 @@ export class Battle {
     this.updateCorpses(dt);
     this.updateRocks(dt);
     this.updateProps(dt);
+    if (LOOK25) this.holdLine();
 
     // combo decay
     if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.stats.combo = 0; }
@@ -502,7 +503,7 @@ export class Battle {
     }
     if (def.ranged) {
       // backed against the wall it stands and shoots, instead of walking into the wall forever (December 22)
-      const cornered = Math.abs(e.pos.x - to.x * 0.3) > ARENA - 0.7 || e.pos.z - to.z * 0.3 < BACK + 0.05 || e.pos.z - to.z * 0.3 > FRONT - 0.05;
+      const cornered = Math.abs(e.pos.x - to.x * 0.3) > ARENA - 0.7 || !LOOK25 && (e.pos.z - to.z * 0.3 < BACK + 0.05 || e.pos.z - to.z * 0.3 > FRONT - 0.05);
       if (ad < 6 && !cornered) { e.go(-to.x, -to.z, e.speed * 0.8 * dt); e.mode = 'walk'; }
       else if (ad > 10 || e.entering > 0) { e.go(to.x, to.z, e.speed * dt); e.mode = 'walk'; }
       else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; }
@@ -514,7 +515,7 @@ export class Battle {
       e.lungeT = 0.32; e.lungeCd = 3 + Math.random() * 1.5; // it waits, then crosses the gap in one leap
       line(e.center, e.center.add(V(to.x * 3, 0, to.z * 3)), 0xb8a888, 0.06, 0.2);
     }
-    if (LOOK25 && target === this.host && !this.mayStrike(e)) { this.prowl(e, dt); return; } // two strike at a time, the rest circle
+    if (LOOK25 && target === this.host && !this.mayStrike(e)) { this.waitTurn(e, dt); return; } // two strike at a time, the rest wait
     if (ad > reach) {
       const sp = e.speed * (e.ally > 0 ? 1.2 : 1) * (e.lungeT > 0 ? 4 : 1);
       e.go(to.x, to.z, sp * dt);
@@ -541,7 +542,7 @@ export class Battle {
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
     if (this.cls === "guard" && !this.shieldUsed) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
-    dmg *= this.eff.dmgTaken * TUNE.blows;
+    dmg *= this.eff.dmgTaken * TUNE.blows * (LOOK25 && !src?.boss ? MOVE.crowdBlows : 1);
     h.hp -= dmg;
     if (this.eff.thorns && src && src.team === 'enemy' && !src.dead && src !== h) { this.damage(src, dmg * this.eff.thorns, { cause: 'melee', dir: V(Math.sign(src.pos.x - h.pos.x) || 1, 0.3, 0), source: 'host' }); }
     h.body.setFlash(0.8, 0xff3030);
@@ -783,7 +784,7 @@ export class Battle {
     for (let i = 0; i < n; i++) {
       const kind = Math.random() < 0.4 ? 'keg' : 'stone';
       const x = -8 + i * (16 / n) + Math.random() * 3;
-      const a = new Actor(new PropBody(kind), { x, z: LOOK25 ? (i % 2 ? BACK + 0.4 + Math.random() * 1.2 : FRONT - 0.2 - Math.random() * 1.1) : (Math.random() - 0.5) * 2.6, team: 'prop', kind, hp: 1, weight: 'light' });
+      const a = new Actor(new PropBody(kind), { x, z: LOOK25 ? LANE : (Math.random() - 0.5) * 2.6, team: 'prop', kind, hp: 1, weight: 'light' });
       a.prop = kind; a.mode = 'idle';
       this.props.push(a);
     }
@@ -792,7 +793,7 @@ export class Battle {
     for (const p of this.props) {
       if (p.airborne && !p.grabbed) this.updateAirborne(p, dt);
       // once lifted it flies in the fighters' own plane, so what it seems to hit is what it hits
-      const zt = LOOK25 || p.grabbed || p.airborne ? 0 : 1.1;
+      const zt = p.grabbed || p.airborne ? 0 : LOOK25 ? PROP_REST : 1.1;
       p.body.zOff += (zt - p.body.zOff) * Math.min(1, dt * 8);
       p.sync();
     }
@@ -802,7 +803,7 @@ export class Battle {
     const meta = this.game.meta;
     if (!meta.seenTips?.prop && this.has('hurl') && !this.grab && !this.game.devAllSpells && (this.propCueT = (this.propCueT ?? 2) - dt) <= 0) {
       this.propCueT = 4;
-      for (const p of this.props) if (p.prop === 'keg' && !p.airborne) { floatText(p.center.add(V(0, 1.1, 0)), 'GRAB · THROW', 'green'); ring(V(p.pos.x, 0.1, p.pos.z), 0xff7a2a, 1.4, 0.5); }
+      for (const p of this.props) if (p.prop === 'keg' && !p.airborne) { floatText(p.center.add(V(0, 1.1, 0)), 'GRAB · THROW', 'green'); ring(V(p.pos.x, 0.1, p.pos.z + p.body.zOff), 0xff7a2a, 1.4, 0.5); }
     }
   }
   // a powder keg bursts on any hard landing
@@ -1019,7 +1020,7 @@ export class Battle {
   }
 
   separate() {
-    if (LOOK25) { this.separateFlat(); return; }
+    if (LOOK25) { this.separateLine(); return; }
     const list = this.enemies;
     for (let i = 0; i < list.length; i++) {
       const a = list[i]; if (a.dead || a.airborne || a.grabbed) continue;

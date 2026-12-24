@@ -6,7 +6,7 @@ import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustF
 import { TUNE } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
-import { V, clamp, ARENA, BACK, FRONT, flat, toward, Ribbon } from './parts.js';
+import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { segIntersect } from './strokes.js';
 
@@ -85,7 +85,7 @@ export class BattleSpells {
     if (!this.ready('vortex')) return;
     this.startCd('vortex');
     const tier = this.spellTier('vortex') || 1;
-    const pos = V(clamp(at.x, -ARENA + 2, ARENA - 2), LOOK25 ? 1.7 : clamp(at.y, 1.2, 6), LOOK25 ? clamp(at.z, BACK + 1, FRONT - 0.8) : 0);
+    const pos = V(clamp(at.x, -ARENA + 2, ARENA - 2), LOOK25 ? 1.7 : clamp(at.y, 1.2, 6), LANE);
     const radius = tier >= 2 ? 5 : 3.6, dur = tier >= 2 ? 4.4 : 3;
     const g = new THREE.Group();
     const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x020403, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -115,8 +115,8 @@ export class BattleSpells {
       const grow = Math.min(1, v.t / 0.3) * (v.t > v.dur - 0.3 ? Math.max(0, (v.dur - v.t) / 0.3) : 1);
       v.g.scale.setScalar(v.radius * 0.55 * grow);
       v.stir = Math.max(0, v.stir - dt * 0.7);
-      if (this.pointer.mode === 'stir' && this.pointer.stirV === v) { const w = LOOK25 ? screenToGround(this.pointer.x, this.pointer.y) : this.pointer.world; v.pos.x = clamp(v.pos.x + (w.x - v.pos.x) * dt * 1.2, -ARENA + 2, ARENA - 2); if (LOOK25) v.pos.z = clamp(v.pos.z + (w.z - v.pos.z) * dt * 1.2, BACK + 1, FRONT - 0.8); else v.pos.y = clamp(v.pos.y + (w.y - v.pos.y) * dt * 1.2, 1.2, 6); }
-      v.g.position.x = v.pos.x; v.g.position.y = v.pos.y; if (LOOK25) v.g.position.z = v.pos.z;
+      if (this.pointer.mode === 'stir' && this.pointer.stirV === v) { const w = this.pointer.world; v.pos.x = clamp(v.pos.x + (w.x - v.pos.x) * dt * 1.2, -ARENA + 2, ARENA - 2); if (!LOOK25) v.pos.y = clamp(v.pos.y + (w.y - v.pos.y) * dt * 1.2, 1.2, 6); }
+      v.g.position.x = v.pos.x; v.g.position.y = v.pos.y;
       const fury = 1 + v.stir;
       v.rings.forEach((r, k) => { r.rotation.z += dt * (6 + k * 3) * (k % 2 ? -1 : 1) * fury * v.spinDir; });
       v.halo.scale.setScalar(4 * grow);
@@ -138,9 +138,17 @@ export class BattleSpells {
         // drag in and spin around
         if (!e.airborne) this.launch(e, V(0, 3, 0));
         const toC = v.pos.clone().sub(c);
-        const tang = (LOOK25 ? V(-toC.z, 0, toC.x) : V(-toC.y, toC.x, 0)).normalize().multiplyScalar(v.spinDir);
-        const pull = (e.weight === 'heavy' ? 10 : 20) * grow * (1 + v.stir * 0.5);
-        e.vel.lerp(toC.normalize().multiplyScalar(pull * 0.6).add(tang.multiplyScalar(pull)), Math.min(1, dt * 5));
+        const pull = (e.weight === 'heavy' ? 10 : 20) * grow * (1 + v.stir * 0.5), tang = V();
+        if (LOOK25) { // round the lying whirlpool, seen from its side: to and fro along the line, a little lower going one way than the other
+          if (this.t - (e.whirlT ?? -9) > 0.3) { e.whirlA = toC.x > 0 ? Math.PI : 0; e.whirlR = clamp(Math.abs(toC.x), 0.8, v.radius); }
+          e.whirlR += (v.radius * (0.35 + (e.id % 4) * 0.12) - e.whirlR) * dt; e.whirlA += dt * v.spinDir * pull * 0.8 / Math.max(1.6, e.whirlR);
+          tang.set(-Math.sin(e.whirlA) * v.spinDir, Math.cos(e.whirlA) * 0.3 * v.spinDir, 0);
+          const want = V(toC.x + Math.cos(e.whirlA) * e.whirlR, toC.y + 0.3 + Math.sin(e.whirlA) * 0.55, 0).multiplyScalar(7).clampLength(0, 22);
+          e.vel.lerp(want, Math.min(1, dt * 9));
+        } else {
+          tang.set(-toC.y, toC.x, 0).normalize().multiplyScalar(v.spinDir);
+          e.vel.lerp(toC.normalize().multiplyScalar(pull * 0.6).add(tang.multiplyScalar(pull)), Math.min(1, dt * 5));
+        }
         e.vel.y += 26 * dt; // cancel gravity
         e.spin += dt * 12;
         // a control spell: it holds them helpless and grinds a little; the real harm is what you do to them meanwhile
@@ -265,7 +273,7 @@ export class BattleSpells {
     const tier = this.spellTier('smite') || 1;
     const R = tier >= 2 ? 3.8 : 2.8;
     // a jagged bolt from the sky to the ground, redrawn each flicker
-    const z = LOOK25 ? clamp(at.z || 0, BACK, FRONT) : 0;
+    const z = LANE;
     const bolt = (x, w, color, dur) => {
       let p = V(x + (Math.random() - 0.5) * 3, 18, z);
       for (let k = 1; k <= 9; k++) {

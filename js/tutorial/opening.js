@@ -177,7 +177,7 @@ export class AppOpening {
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
     R.camX = R.camTargetX = -1.5; R.lift = R.liftNow = -1; R.camZoom = NEAR.start; R.camY = -2.6; R.camLook = 2;
     log('opening', { fight: 1, beat: 'crawl' });
-    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -5.2, z: 0.6 }, dir: 1, cx: -1.2, zoom: NEAR.crawl,
+    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -5.2, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl,
       onEnter: () => { this.intro = null; this.state = 'battle'; h.mode = 'idle'; h.fall = 0; this.openingBeat('alone'); } });
   }
 
@@ -261,8 +261,14 @@ export class AppOpening {
     for (const m of R.world.children) if (m.position.z > 8) m.visible = false; // the stones in front of the camera would hide a body here
     for (const x of FX.gibs) x.life = Math.max(x.life, 24); // the pieces of the swarm sink away: only bodies to choose from lie here
     const cands = this.cands = first ? g.oldBodies() : g.openingBodies();
+    // all on one line, so none may land on the old body or on each other: a body lies to the left of its x, or to the right when it faced left
+    const taken = old ? [old.facing > 0 ? [old.pos.x - 2, old.pos.x] : [old.pos.x, old.pos.x + 2]] : [], free = (x) => taken.every(([a, b]) => x < a - 0.2 || x - 2 > b + 0.2);
+    const spots = [-5.4, 2.2, 8].map(d => {
+      let x = cx + d; for (let k = 1; k < 20 && !free(x); k++) x = cx + d + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
+      taken.push([x - 2, x]); return x;
+    });
     const bodies = cands.map((c, i) => {
-      const a = new Actor(makeHostBody(c, g.world, null), { x: cx + [-5.4, 1.6, 7.4][i], z: [0.9, -1.5, 0.9][i], facing: 1, team: 'host', kind: 'host', hp: 1, weight: 'heavy' });
+      const a = new Actor(makeHostBody(c, g.world, null), { x: spots[i], z: 0, facing: 1, team: 'host', kind: 'host', hp: 1, weight: 'heavy' });
       a.pos.y = 16; a.fall = 1; a.mode = 'down'; a.body.setEyes(null); a.sync();
       return { a, data: c, falling: true, at: 1.1 + i * 0.45, v: 0 };
     });
@@ -271,9 +277,9 @@ export class AppOpening {
     this.ui.act('obPick', (i) => crawlTo(this, +i));
     const purse = box.querySelector('.ob-purse b'); let from = first ? null : this.purseFrom, tick = 0; if (from != null) purse.textContent = Math.round(from);
     const tags = [...box.querySelectorAll('.ob-tag')], s = { x: 0, y: 0 }, z = this.ui.zoom || 1;
-    const worm = newWorm(old ? old.pos.x - 1.3 : cx - 1, old ? old.pos.z + 0.3 : 0.6, -1); worm.eaten = old ? worm.length : 0;
-    if (old) { SFX.squelch(0.9); worm.path = worm.path.map((_, i) => V(old.pos.x - 1.3 + i * 0.05, 0.35, old.pos.z)); }
-    const C = startCrawl(this, { bodies, worm, pick: true, cx: cx + (LOOK25 ? 0.1 : 0.6), zoom: NEAR.pick, wide: NEAR.pick, lift: -0.3, locked: true,
+    const worm = newWorm(old ? old.pos.x - old.facing * 1.3 : cx - 1, 0, -1); worm.eaten = old ? worm.length : 0;
+    if (old) { SFX.squelch(0.9); worm.path = worm.path.map((_, i) => V(old.pos.x - old.facing * 1.3 + i * 0.05, 0.35, old.pos.z)); }
+    const C = startCrawl(this, { bodies, worm, shed: old, pick: true, cx: cx + (LOOK25 ? 0.1 : 0.6), zoom: NEAR.pick, wide: NEAR.pick, lift: -0.3, locked: true,
       old: old && ((dt) => { old.fall = 1; old.body.setFlash(0.5, 0x9a9a92); old.sync(); }),
       onFrame: (dt, C) => {
         if (from != null) { // the purse fills up: what every worm starts a run with
@@ -281,7 +287,7 @@ export class AppOpening {
           if (C.t - tick > 0.09) { tick = C.t; SFX.tick(); }
           if (k >= 1) { from = null; SFX.coin(); purse.parentNode.classList.add('full'); }
         }
-        if (worm.eaten > 0 && C.phase === 'free') { worm.eaten = Math.max(0, worm.eaten - dt * 2.4); worm.pos.x -= dt * 1.3; worm.pos.y = 0.14; worm.pos.z += dt * 0.6; worm.track(); } // out of the old one
+        if (worm.eaten > 0 && C.phase === 'free') { worm.eaten = Math.max(0, worm.eaten - dt * 2.4); worm.pos.x -= dt * 1.3; worm.pos.y = 0.14; worm.track(); } // out of the old one
         bodies.forEach((b, i) => {
           if (b.falling && C.t > b.at) {
             if (!b.beam) { b.beam = true; skyBeam(b.a.pos.x - 1, b.a.pos.z, 0.95); SFX.whisper?.(); }

@@ -1,19 +1,19 @@
-// PARAXITICAL — the worm outside a body: it crawls on the arena floor after the mouse, and leaps into a body that lies there.
+// PARAXITICAL — the worm outside a body: it crawls left and right along the line of the fight after the mouse, and leaps into a body that lies there.
 // Used twice in the opening (js/tutorial/opening.js): the very first thing a new player does (one body, no words), and
 // the first change of body, when the old one has died of age (three bodies; a click picks one).
 // The scene runs on its own (App state 'crawl'), beside any battle: nothing fights while the worm is outside.
 import * as THREE from 'three';
-import { R, toon, worldToScreen, addShake } from '../engine/render.js';
+import { R, toon, worldToScreen, screenToWorld, addShake } from '../engine/render.js';
 import { ring, blood, possessFx, dustFx, timed } from '../engine/fx.js';
 import { glow, shaft } from '../engine/textures.js';
 import { SFX } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
+import { LANE } from '../battle/parts.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const FLESH = new THREE.Color(0x5f9a4a), GLOW = LOOK25 ? 0.4 : 1; // the glow round the worm and under a body: fainter in candlelight
 const ease = (k) => k * k * (3 - 2 * k);
-const Z0 = LOOK25 ? -3.4 : -2.2, Z1 = LOOK25 ? 3 : 2.6; // how deep and how near the worm may crawl
 
 // ---------- the worm: a chain of glowing beads that follows the path its head took ----------
 class FloorWorm {
@@ -35,11 +35,11 @@ class FloorWorm {
     this.pos = V(x, 0.18, z); this.vel = V();
     this.path = Array.from({ length: 60 }, (_, i) => V(x - dir * i * 0.05, 0.18, z)); // it starts stretched out behind its head
   }
-  // crawl toward a point on the floor
-  crawl(to, dt, max = 5.2) {
+  // crawl toward a point on its line; `y`: how high what it crawls over stands
+  crawl(to, dt, max = 5.2, y = 0) {
     this.vel.set((to.x - this.pos.x) * 4, 0, (to.z - this.pos.z) * 4);
     const s = this.vel.length(); if (s > max) this.vel.multiplyScalar(max / s);
-    this.pos.addScaledVector(this.vel, dt); this.pos.y = 0.18;
+    this.pos.addScaledVector(this.vel, dt); this.pos.y += (0.18 + y - this.pos.y) * Math.min(1, dt * 9);
     this.speed = Math.min(s, max);
     if (this.speed > 0.6 && (this.sqT = (this.sqT ?? 0.2) - dt * this.speed) <= 0) { this.sqT = 2.6 + Math.random(); SFX.squelch(0.25); }
     this.track();
@@ -66,19 +66,13 @@ class FloorWorm {
   remove() { this.g.parent?.remove(this.g); this.g.traverse(o => { o.material?.dispose?.(); }); }
 }
 
-const _ray = new THREE.Raycaster(), _m = new THREE.Vector2(), _floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _p = V();
-// where on the floor the mouse points; above the horizon it still means "that way"
-function floorAt(sx, sy, cx) {
-  _m.set(sx / innerWidth * 2 - 1, 1 - sy / innerHeight * 2); _ray.setFromCamera(_m, R.camera);
-  const o = _ray.ray.origin, d = _ray.ray.direction, hit = _ray.ray.intersectPlane(_floor, _p);
-  const out = hit && _p.z > Z0 ? _p.clone() : V(o.x + d.x * (-(o.z - Z0) / d.z), 0, Z0);
-  out.x = clamp(out.x, cx - 9.5, cx + 9.5); out.z = clamp(out.z, Z0, Z1); return out;
-}
+// where on its line the mouse points
+const lineAt = (sx, sy, cx) => { const p = screenToWorld(sx, sy, V(), LANE); return V(clamp(p.x, cx - 9.5, cx + 9.5), 0, LANE); };
 const chest = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.15 * a.scale, 0.35, a.pos.z); // of a body lying on its back
 const headOf = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.8 * a.scale, 0.35, a.pos.z);
 
 // o: { bodies: [{ a: Actor, data }], from: {x, z}, dir, cx: the middle of the view, pick: a click chooses (else touching is enough),
-//      worm: one that is already out, zoom, onLeap(body), onEnter(body) }
+//      worm: one that is already out, shed: the dead body it came out of, zoom, onLeap(body), onEnter(body) }
 export function startCrawl(app, o) {
   const C = app.crawl = { pick: false, zoom: BATTLE_ZOOM * 1.5, phase: 'free', t: 0, pt: 0, idle: 0, best: 1e9, dom: [], ...o };
   C.worm = o.worm || new FloorWorm(o.from.x, o.from.z, o.dir ?? 1);
@@ -107,6 +101,8 @@ export function crawlClick(app, sx, sy) {
   const C = app.crawl; if (!C || C.phase !== 'free') return;
   const b = bodyUnder(C, sx, sy); if (b) C.target = b;
 }
+// on one line, the way to a body can lead over another one
+const climb = (C, x) => Math.max(0, ...[...C.bodies, ...(C.shed && !C.worm.eaten ? [{ a: C.shed }] : [])].filter(b => !b.falling && b !== C.target).map(b => 0.55 * clamp(2.2 - Math.abs(x - b.a.pos.x + 0.9 * b.a.facing), 0, 1)));
 export function crawlTo(app, i) { const C = app.crawl; if (C?.phase === 'free' && C.bodies[i]) C.target = C.bodies[i]; }
 function bodyUnder(C, sx, sy) {
   let best = null, bd = 1e9; const s = { x: 0, y: 0 };
@@ -137,10 +133,10 @@ export function updateCrawl(app, dt) {
   if (C.phase === 'free') {
     const hot = C.pick ? C.target || bodyUnder(C, M.x, M.y) : null;
     if (hot !== C.hot) { C.hot = hot; document.body.classList.toggle('crawl-hot', !!hot); if (hot) SFX.hover?.(); }
-    // a pointer on the body means the body: read as a spot on the floor it lies behind it, and the worm would crawl past
+    // a pointer on the body means the body: read as a spot on the line it can lie past the chest, and the worm would crawl past
     const over = C.target || (C.pick ? null : bodyUnder(C, M.x, M.y));
-    const to = over ? chest(over.a) : floorAt(M.x, M.y, C.cx);
-    if (!C.locked) W.crawl(to, dt, C.target ? 9 : 5.2);
+    const to = over ? chest(over.a) : lineAt(M.x, M.y, C.cx);
+    if (!C.locked) W.crawl(to, dt, C.target ? 9 : 5.2, climb(C, W.pos.x));
     if (!C.pick && (C.callT = (C.callT ?? 0.8) - dt) <= 0) { C.callT = 1.85; ring(chest(near.a).setY(0.08), 0x7dff9a, 2.2, 0.9); SFX.heartbeat?.(0.55); }
     // close enough: it leaps
     const hit = C.locked ? null : C.bodies.find(b => (b === C.target || !C.pick) && touches(b.a, W.pos));

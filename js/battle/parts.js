@@ -8,8 +8,10 @@ import { claimGlows, claimDisc } from '../engine/swarm.js';
 export const hasRelic = (run, k) => !!run.relics?.includes(k);
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-// the field: the floor of the relic box. x runs left to right, z from the back wall toward the camera
-export const ARENA = LOOK25 ? 14 : 18.2, BACK = LOOK25 ? -4.4 : -2, FRONT = LOOK25 ? 3.5 : 2;
+// the field is one straight line (December 24, Omer): x runs left to right, and nobody steps into or out of the screen.
+// LANE is where that line lies on the floor of the relic box (z runs from the back wall toward the camera); every fighter,
+// thrown body, stone and spell is on it. Only the classic look still has a strip of depth, from BACK to FRONT.
+export const LANE = 0, ARENA = LOOK25 ? 14 : 18.2, BACK = LOOK25 ? LANE : -2, FRONT = LOOK25 ? LANE : 2;
 // how far apart two things stand on the floor, whichever way
 export const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // the unit direction on the floor from a to b (its own heading when they stand on one spot)
@@ -114,9 +116,11 @@ export class Actor {
 
 
 // ---------- Arena objects: things the worm can lift and throw ----------
+// one lying on the ground is drawn a step behind the line, so the fighters walk past it and never through it
+export const PROP_REST = -1.15;
 export class PropBody {
   constructor(kind) {
-    this.kind = kind; this.scale = 0.65; this.attached = {}; this.zOff = LOOK25 ? 0 : 1.1;
+    this.kind = kind; this.scale = 0.65; this.attached = {}; this.zOff = LOOK25 ? PROP_REST : 1.1;
     this.root = new THREE.Group();
     let mesh;
     if (LOOK25) { // the sculpted keg and boulders, centred so they tumble about their middle when thrown
