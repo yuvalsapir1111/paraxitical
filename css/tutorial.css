@@ -276,7 +276,7 @@ body.crawl-hot #gl { cursor: pointer; }
 @keyframes fgGot { 0% { box-shadow: 0 0 0 0 rgba(157, 255, 176, 0.9); transform: scale(1); } 30% { transform: scale(1.5); } 100% { box-shadow: 0 0 0 130px rgba(157, 255, 176, 0); transform: none; } }
 .sdetail .fg-row { justify-content: center; gap: 12px; } .sdetail .fg-i { width: 44px; height: 44px; } .sdetail .fg-i svg { width: 38px; height: 38px; } .sdetail .fg-i.gift { width: 58px; height: 58px; }
 /* the body is dead and the kills are his: its bars, gifts and combo step aside while the saviour is at work (js/tutorial/rescue.js) */
-body.saviour #hud > :is(.hud-host, .spellbar, .hud-keys, .combo) { opacity: 0 !important; transition: opacity 0.5s; }
+body.saviour #hud > :is(.hud-host, .spellbar, .combo) { opacity: 0 !important; transition: opacity 0.5s; }
 /* the worm's own gift, explained in the first fight (js/ui/lessons.js graspCard); until then its place on the bar is empty */
 #hud.op-1:not(.gifted) .spellbar { visibility: hidden; } #hud.op-1.gifted #sp-grasp { animation: giftLand 0.7s cubic-bezier(0.3, 0, 0.3, 1.2) both; }
 @keyframes giftLand { from { transform: translateY(-46vh) scale(2.6); filter: brightness(2.2) drop-shadow(0 0 30px var(--glow)); } 80% { transform: none; filter: brightness(2) drop-shadow(0 0 22px var(--glow)); } to { transform: none; filter: none; } }

@@ -7,7 +7,6 @@ import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { ENEMIES, TRAINING } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { LOOK25 } from '../sculpt/flag.js';
 import { $, esc, BRAND, TAP, pick } from './common.js';
 
 export class UIHud {
@@ -30,7 +29,6 @@ export class UIHud {
       <div class="combo" id="combo"><div class="n" id="combo-n">3</div><div class="w">CARNAGE</div></div>
       <div class="hint frame" id="hint"></div>
       <div class="spellbar">${spells}</div>
-      ${LOOK25 && !battle.hostPassive ? '<div class="hud-keys"><div><span class="kc"><i>W</i><i>A</i><i>S</i><i>D</i></span>Move</div><div><span class="kc" id="h-dodge"><i class="wide">Space</i></span>Dodge</div></div>' : ''}
       <div class="hud-brand">${BRAND}</div>
       <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : ''}</span></div>
     </div>`;
@@ -56,7 +54,6 @@ export class UIHud {
       H.hp.textContent = `${Math.ceil(hp)} / ${h.hpMax}`;
       H.hpb.style.width = H.lag.style.width = `calc(${hp / h.hpMax * 100}% - 2px)`;
     }
-    if (this._dg !== (b.dodgeCd > 0)) { this._dg = b.dodgeCd > 0; document.getElementById('h-dodge')?.classList.toggle('off', this._dg); }
     const le = Math.round(g.run.le); if (H.lastLe !== le) H.le.textContent = H.lastLe = le;
     const goal = g.bossGoal(), frac = goal.frac;
     if (this._lastFrac !== frac) {

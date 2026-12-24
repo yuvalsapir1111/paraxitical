@@ -365,9 +365,9 @@ export class Game {
   // A duel on paper: how much health the mission costs. Two fighters share the killing, and they add up: the body's own
   // blows (stats, age, gear) and the worm's gifts, whose damage has nothing to do with the body. The gifts also hold foes
   // off, so fewer blows land. (Before December 22 the gifts only multiplied the body's blows: a strong worm in a weak
-  // body was shown far more danger than there was.) The numbers were fitted again on December 24, after the box arena and the
-  // dodge arrived, to about 2000 fights the game played out by itself with an ordinary player's hand (a gift about every second
-  // when one is ready, one blow in four dodged). Enemy numbers mirror Battle.enemyStats / spawnBoss.
+  // body was shown far more danger than there was.) The numbers were fitted again on December 24, after the box arena
+  // arrived, to about 2000 fights the game played out by itself with an ordinary player's hand (a gift about every second
+  // when one is ready, one blow in four dodged; the dodge is gone since, and TUNE.blows takes the same quarter off every blow). Enemy numbers mirror Battle.enemyStats / spawnBoss.
   // ratio = 1 / the share of max health lost at the worst point: under 1 the host should die.
   // what each gift is worth in those fights: Vortex and Sever, which take a whole crowd at once, carry a strong worm
   static GIFT_DPS = { grasp: 9.5, hurl: 4, ground: 2.2, leech: 2.8, rend: 2, vortex: 24, smite: 5.5, sever: 15.5, boil: 4, puppet: 5 };
@@ -388,7 +388,7 @@ export class Game {
     const waves = m.waves.map(w => w.map(foe)), sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
     if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * CONTRACT_KINDS.elite.hpMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
     const dodge = this.host.archetype === 'hunter' ? 0.75 : 1;
-    const taken = 1.13 * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
+    const taken = 1.13 * TUNE.blows / 0.75 * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
     // wounds carry over between waves, so the whole mission adds up; on a job of attrition the worm's kills close some
     const mend = m.attrition ? ATTRITION.mend * 0.19 * worm.dps / dps : 0;
     let lost = 0, peak = 0;

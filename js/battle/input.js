@@ -212,12 +212,11 @@ export class BattleInput {
     if (this.entrance) { if (down && [' ', 'enter', 'escape'].includes(k)) this.skipEntrance(); return; }
     const P = this.pointer;
     const hover = () => this.pickActor(P.x, P.y, (o) => !o.boss) ;
-    if (down && (k === ' ' || k === 'shift')) { this.dodge(); return; }
     if (!down) {
       if (k === 'q' && this.grab && P.keyGrab) { P.keyGrab = false; this.releaseGrab(false); }
       return;
     }
-    if (k !== 'c' && !this.game.devAllSpells) return; // spells are gestures; key casting is a dev shortcut only
+    if (!this.game.devAllSpells) return; // the game is played with the mouse alone; key casting is a dev shortcut only
     if (k === 'q') { const e = hover(); if (e && e.grabbable() && !this.grab) { this.startGrab(e); P.keyGrab = true; } }
     else if (k === 'w') { // Hurl: throw the held body at the nearest foe
       if (this.grab) {
@@ -237,7 +236,6 @@ export class BattleInput {
     else if (k === 'f') { const e = hover(); if (e) this.castPuppet(e); }
     else if (k === 'g') this.castLeech(this.enemies.filter(e => !e.dead).slice(0, 3));
     else if (k === 'h') this.castSmite(this.spotAt(P.x, P.y));
-    else if (k === 'c') this.castCocoon();
   }
 
   // a kill that the wager contract asked for: count it and say so over the body

@@ -527,18 +527,20 @@ export class BattleSpells {
   }
 
   // ---------- Cocoon ----------
+  // it closes by itself on the blow that would have killed the body, once a fight. True when it did
   castCocoon() {
     const rank = this.run.passives.cocoon || 0;
-    if (!rank || this.cocoonUsed || this.host.dead) return;
+    if (!rank || this.cocoonUsed || this.host.dead) return false;
     const cost = rank >= 2 ? 40 : 80;
-    if (this.run.le < cost) { this.game.ui.toast('Not enough life essence for Cocoon'); return; }
+    if (this.run.le <= cost) return false; // (never the worm's own last drop)
     this.run.le -= cost;
     this.cocoonUsed = true;
     this.cocoon = 3;
-    this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.host.hpMax * 0.5);
+    this.host.hp = this.host.hpMax * 0.5;
     const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), new THREE.MeshBasicMaterial({ color: 0x6aff8a, transparent: true, opacity: 0.4, wireframe: true, blending: THREE.AdditiveBlending }));
     R.fx.add(m); this.cocoonMesh = m;
     floatText(this.host.center, `COCOON  -${cost} LE`, 'green big');
     SFX.puppet();
+    return true;
   }
 }

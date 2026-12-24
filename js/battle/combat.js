@@ -305,8 +305,6 @@ export class Battle {
       if (h.pull.t <= 0) h.pull = null;
       return;
     }
-    if (this.updateDodge(h, dt)) return;
-    const manual = this.readSteer(dt); // the player's own steps (WASD); null when the body is left to fight by itself
     // a foe the host has chased for seconds without closing in is out of its reach (thrown past the wall, left hanging
     // after a grab...): skip it for a while, so the host never walks on the spot at the edge of the field
     const now = this.t;
@@ -321,8 +319,7 @@ export class Battle {
       const glory = this.cls === "squire" ? 1 + Math.min(0.4, this.stats.combo * 0.04) : 1;
       h.attackT += dt * glory / Math.max(0.25, h.cd * 0.8);
       h.mode = 'attack';
-      if (manual?.on) h.go(manual.x, manual.z, h.speed * 0.55 * dt); // a step while striking, slower
-      else if (target && flat(target.pos, h.pos) < 4) h.look(target.pos.x - h.pos.x, target.pos.z - h.pos.z);
+      if (target && flat(target.pos, h.pos) < 4) h.look(target.pos.x - h.pos.x, target.pos.z - h.pos.z);
       if (!h.hitDone && h.attackT > 0.55) {
         h.hitDone = true;
         this.hostStrike();
@@ -331,7 +328,6 @@ export class Battle {
       return;
     }
     h.attackCd -= dt;
-    if (manual) { this.hostSteered(h, manual, target, dt); return; }
     if (!target) {
       // nothing to strike just now: hold the ground and face the nearest foe. It used to walk back to the left of the
       // field, which looked like running away whenever every foe was out of reach for a moment (December 22 playtest)
@@ -543,10 +539,9 @@ export class Battle {
     const h = this.host;
     if (h.dead || this.result || this.game.devGod) return;
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
-    if (h.safeT > 0) { this.slipped(h); return; } // in the middle of a dodge
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
     if (this.cls === "guard" && !this.shieldUsed) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
-    dmg *= this.eff.dmgTaken;
+    dmg *= this.eff.dmgTaken * TUNE.blows;
     h.hp -= dmg;
     if (this.eff.thorns && src && src.team === 'enemy' && !src.dead && src !== h) { this.damage(src, dmg * this.eff.thorns, { cause: 'melee', dir: V(Math.sign(src.pos.x - h.pos.x) || 1, 0.3, 0), source: 'host' }); }
     h.body.setFlash(0.8, 0xff3030);
@@ -562,6 +557,7 @@ export class Battle {
       if (k > 0.12) { this.hitstop = Math.max(this.hitstop || 0, 0.06); addImpact(0.25 + k); } }
     if (src && src.weight !== 'light') { h.pos.x -= Math.sign(src.pos.x - h.pos.x) * 0.5; }
     if (h.hp <= 0) {
+      if (this.castCocoon()) return;
       if (this.hostData.traits.includes('twinSoul') && !this.twinUsed) {
         this.twinUsed = true; h.hp = h.hpMax * 0.3;
         floatText(h.center, 'THE TWIN SOUL ANSWERS', 'green big');

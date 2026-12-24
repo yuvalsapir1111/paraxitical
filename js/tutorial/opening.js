@@ -1,7 +1,7 @@
 // PARAXITICAL — the App, the opening: about five minutes of play that show the whole game without explaining it
 // (December 23, modelled on Swords and Sandals; the order below is Ofek's of December 24: one thing at a time, hardly any text).
-//   Fight 1   you are a worm on the floor. A body lies there: crawl in, it gets up. It strikes by itself; you walk it
-//             (WASD), dodge with it (Space). Then the world stops and the worm's own gift, Grasp, is shown: what it is and
+//   Fight 1   you are a worm on the floor. A body lies there: crawl in, it gets up. It walks and strikes by itself:
+//             the player has only the mouse, here and in the whole game. Then the world stops and the worm's own gift, Grasp, is shown: what it is and
 //             how it is done; and you do it: pick a foe up and let go. Then a swarm no body could beat, and one of the
 //             Lord's own comes down and ends it (rescue.js). The body is dead.
 //   Choice    three bodies fall from the sky, free and all of them old. Crawl into one.
@@ -99,8 +99,6 @@ export class AppOpening {
     const lesson = beat === 'gift' || beat === 'lift';
     b.host.dmg = F.hostDmg * (lesson ? 0.04 : 1); // the body holds back while a foe is meant for the worm
     if (beat === 'alone') { const e = F.first = b.spawnEnemy('grunt', 1); e.hp = e.hpMax = 16; e.pos.x = Math.min(e.pos.x, b.host.pos.x + 11); }
-    if (beat === 'steer') { F.from = b.host.pos.clone(); F.walked = 0; this.teach.words('<b>WASD · WALK</b>'); }
-    if (beat === 'dodge') { F.dodge0 = b.dodges || 0; this.teach.words('<b>SPACE · DODGE</b>'); }
     if (beat === 'gift') for (let i = 0; i < 2; i++) b.spawnQueue.push({ t: 0.1 + i * 0.7, type: 'grunt', side: 1 });
     if (beat === 'use') { this.teach.words(null); F.next(); }
   }
@@ -111,12 +109,9 @@ export class AppOpening {
     const foes = b.enemies.filter(e => !e.dead && !(e.ally > 0));
     const near = (e, d) => flat(e.pos, b.host.pos) < d;
     if (F.beat === 'alone') { // it fights by itself: seen, not said
-      if (F.first.dead && (F.done = (F.done || 0) + dt) > 0.9) this.openingBeat(LOOK25 ? 'steer' : 'gift');
+      if (F.first.dead && (F.done = (F.done || 0) + dt) > 0.9) this.openingBeat('gift');
       return;
     }
-    // the body's own steps: walk a little, dodge once. Anyone who never touches the keys is not held up
-    if (F.beat === 'steer') { F.walked += flat(b.host.pos, F.from); F.from.copy(b.host.pos); if (F.walked > 3 || F.t > 10) this.openingBeat('dodge'); return; }
-    if (F.beat === 'dodge') { if (((b.dodges || 0) > F.dodge0 && (F.slid = (F.slid || 0) + dt) > 0.6) || F.t > 8) { T.words(null); this.openingBeat('gift'); } return; }
     // the worm's own gift: two foes come, the world stops, and a card shows what Grasp is and how it is done
     if (F.beat === 'gift') {
       if (F.card || !(foes.some(e => e.grabbable() && near(e, 6)) || F.t > 5 && foes.length)) return;

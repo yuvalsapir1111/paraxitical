@@ -314,24 +314,22 @@ colour lie over everything, and fighters keep a bright side and a cold edge so a
 toward and away from the camera as well as left and right (28 m wide, about 8 m deep: `ARENA`, `BACK`, `FRONT` in
 `js/battle/parts.js`). The camera follows the host and steps back when the fight spreads.
 
-**Moving (new).** The host still strikes by itself, but the player can steer it.
-
-| Input | What it does |
-|---|---|
-| W A S D or arrows | Walk the host. It strikes anyone in reach by itself. 1.2 s after the last key it fights alone again. |
-| Space or Shift | Dodge the way you steer, or away from the nearest foe. Nothing hits the host for 0.34 s; 1.3 s rest. |
+**The mouse, and nothing else (December 24, Ofek).** The host walks and strikes by itself; the player only uses the worm's gifts.
+The steering keys and the dodge that came with this look on December 23 were taken out: the whole point of the game is that you are
+the mind and not the body. What a dodge used to save (one blow in four) is now taken off every blow instead (`TUNE.blows` 0.75,
+"Damage the body takes" in the Dev Tool), so the fights and the danger colours stay as hard as they were fitted. Cocoon, the one gift
+that had a key, now closes by itself on the blow that would have killed the body.
 
 **Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others circle. A
 foe about to strike flares warm for a blink. Great Ones ignore the limit. Some foes climb out of the ground. This
-answers three tester notes: no way to move, no dodge, and groups that killed the host too fast.
+answers the tester note about groups that killed the host too fast.
 
 **Essence is life.** The fight's essence counter now says YOUR LIFE, and How to Play says it is the worm's life and its
 only money (testers did not understand why a run ended at 0).
 
 **Joined with the five-minute opening (December 23, asked for by Omer: the look and 3D from here, the gameplay from Ofek's branch).**
 Where the two changed the same thing, the opening's gameplay stays and is filmed by the tilted camera. What was decided:
-- The old tutorial fights are gone. Fight 1 of the opening gets two short beats after the first foe falls, **WASD · WALK** and
-  **SPACE · DODGE**; both move on by themselves (10 s and 8 s) if the player does nothing. Then LIFT, as before.
+- The old tutorial fights are gone.
 - The worm on the floor is wet flesh lit from inside instead of pure light, and the lens sinks to the floor for the crawl, the
   old body's death and the choice of three (`NEAR` in `js/tutorial/opening.js`). Light from the sky is a soft shaft.
 - A great one's entrance starts and stops nearer the middle (this field is smaller) and the lens steps back and looks up, so a
@@ -856,7 +854,7 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 | Step | What the player does | What it teaches |
 |---|---|---|
 | Crawl | You are a worm. Click the body on the floor; it gets up | Who you are: the worm, not the body |
-| Fight 1 | The body kills one foe alone. Walk, dodge | The body fights; you move it |
+| Fight 1 | The body walks up to a foe and kills it alone | The body fights by itself |
 | Grasp | The world stops. A card: "Lift a foe with your mind", a looping scene, and three mouse pictures that light up in time with it: hold, lift, let go. Only then does the gift appear on the bar, and you do it | What the first power is and how it is used |
 | The saviour | A swarm beats the body to death; one of the Lord's own ends the swarm and says one line | What this worm may become |
 | New body | Three fall from the sky, free and old, five years left each | Strong or tough; how long a body has |

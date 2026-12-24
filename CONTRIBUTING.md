@@ -110,8 +110,8 @@ js/
   game/               the rules: data.js (every number, spell, enemy, item, world) and game.js (a run: money,
                       missions, hosts, ageing, favour, saving)
   battle/             a fight. combat.js is its core (setup, update loop, host, enemies, damage, thrown bodies);
-                      grab.js, spells.js, bosses.js, entrance.js (a boss walks in), input.js and moves.js (steering, the
-                      dodge, who strikes) add to the same Battle class; parts.js has
+                      grab.js, spells.js, bosses.js, entrance.js (a boss walks in), input.js and moves.js (who strikes,
+                      who circles) add to the same Battle class; parts.js has
                       Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; bugs.js the
                       bug-men; menufight.js the silent fight behind the title
   world/              scenes.js: the arenas and the 3D town; set25.js: the film sets made in Blender, their flames, mist
