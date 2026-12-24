@@ -86,6 +86,23 @@ The player meets the cooldown on purpose, in safety, before it can confuse them 
 **Current behaviour** - Casting too early shows a draining clock under the cursor and shakes the icon, with
 no words (`js/ui/ui.js` `onCooldown`). The README and tutorial never mention cooldowns.
 
+**Grasp, Hurl and Rend each spend only themselves (December 24, Ofek).** All three begin by lifting a foe, so they used to
+share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other two. Now each has its own 5 s recharge:
+
+- Nothing is spent while the body is held. When it is let go, only what was done in that hold starts to recharge.
+
+| Done in the hold | Spends |
+|---|---|
+| Only lifted and let go, slammed, or the grip slipped | Grasp |
+| Thrown (or a held stone swept into a foe) | Hurl |
+| Torn, any number of times | Rend |
+| Two of them (torn, then thrown) | Both |
+| A bare tap | Nothing |
+
+- A foe can be lifted while any one of the three is ready. The one that is recharging does nothing (a slam does no harm, a
+  flick is only the weak toss, a shake tears nothing) and shows its clock.
+- With Grasp alone nothing changed. The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
+
 ### Grasp and Hurl
 
 **Design (agreed)** - Learning Hurl should feel like a new ability.

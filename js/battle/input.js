@@ -96,7 +96,7 @@ export class BattleInput {
           // the body is gone: drop the grip on it
           this.grab.actors = this.grab.actors.filter(a => a !== victim);
           victim.grabbed = false;
-          if (!this.grab.actors.length) { for (const t of this.grab.tendrils) t.dispose(); this.grab = null; this.startCd('grasp'); this.dropRocks(V()); P.mode = 'none'; }
+          if (!this.grab.actors.length) { this.endGrip(); P.mode = 'none'; }
         }
       }
     }
@@ -114,7 +114,7 @@ export class BattleInput {
     P.mode = 'none';
     const T = this.game.ui.app?.teach;
     if (stroke.length < 4 && Math.hypot(sx - stroke[0].x, sy - stroke[0].y) < 45) { // (a very fast flick has few points but goes far)
-      if (P.graspDenied) this.ready('grasp');
+      if (P.graspDenied) this.liftDenied();
       else if (P.downOn && !(this.clicks?.length > 1)) T?.emptyClick(P.downOn); // a click on a foe: the body attacks, not you
       P.graspDenied = false; return;
     }

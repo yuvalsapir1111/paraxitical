@@ -245,8 +245,8 @@ export class Battle {
       }
     }
 
-    // spell cooldowns (Grasp's clock waits until the grip ends)
-    for (const k in this.cds) if (this.cds[k] > 0 && !(k === 'grasp' && this.grab)) this.cds[k] = Math.max(0, this.cds[k] - (this.lessonSlow ? cdDt : dt));
+    // spell cooldowns
+    for (const k in this.cds) if (this.cds[k] > 0) this.cds[k] = Math.max(0, this.cds[k] - (this.lessonSlow ? cdDt : dt));
     if (this.grab && this.grab.t > this.holdMax()) {
       floatText(this.grab.actors[0].center.add(V(0, 1.4, 0)), 'YOUR GRIP SLIPS', 'grey');
       this.releaseGrab(true);
@@ -1087,7 +1087,7 @@ export class Battle {
   }
   cdMul(id) {
     const m = this.mods;
-    const own = id === 'grasp' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
+    const own = id === 'grasp' || id === 'hurl' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
     const lesson = this.mission?.lesson && this.run?.tutorial ? 0.5 : 1; // the opening's three fights: gifts recharge twice as fast
     return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1) * lesson;
   }

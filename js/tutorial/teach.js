@@ -167,7 +167,7 @@ export class Teacher {
     if (!L || (id !== L.id && !(L.id === 'grasp' && id === 'hurl'))) return;
     // "again" only for a gift that is ready again at once: a long recharge (Leech, Vortex...) would leave the player
     // stuck on AGAIN with nothing that works, while the gold path keeps asking (December 19 playtest, Amit)
-    const cdLong = (SPELLS[id].cd || 0) > 4 && id !== 'grasp';
+    const cdLong = (SPELLS[id].cd || 0) > 4 && !['grasp', 'hurl', 'rend'].includes(id);
     if (L.phase === 'show' && L.again && !cdLong) {
       L.phase = 'again'; L.stall = 0; L.wait = 1.1; // let the first one play out before asking again
       this.clearGhost();
