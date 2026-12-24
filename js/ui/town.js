@@ -124,21 +124,6 @@ export class UITown {
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
     this.flashCathedral();
   }
-  stationLabels(stations) {
-    const L = $('#labels');
-    L.innerHTML = stations.map(s => `<div class="st-label" id="st-${s.id}" data-act="station" data-arg="${s.id}"><div class="sn plaque">${s.label}</div><div class="sv"><span class="keycap">E</span>${s.verb}</div></div>`).join('');
-    L.style.pointerEvents = 'none';
-    for (const el of L.children) el.style.pointerEvents = 'auto';
-    this.act('station', (id) => this.app.walkTo(id));
-  }
-  updateLabels(positions, nearId) {
-    for (const p of positions) {
-      const el = document.getElementById('st-' + p.id);
-      if (!el) continue;
-      el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
-      el.classList.toggle('near', p.id === nearId);
-    }
-  }
 
   // the 3D hamlet after a resize: its buildings moved on screen, so move the places and labels with them
   relayoutTown3D() {

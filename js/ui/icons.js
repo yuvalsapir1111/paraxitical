@@ -129,5 +129,3 @@ export function parasiteSVG(id) {
   };
   return `<svg viewBox="0 0 160 84">${P[id] || P.vermis}</svg>`;
 }
-
-export const WHISPER_ICON = { strong: '⚔', weak: '✕', clever: '✶', dull: '◌', longlived: '⧗', shortlived: '✝', swift: '➶', slow: '⚓', hardy: '⛨', frail: '☍', devout: '✟', hollow: '◯' };

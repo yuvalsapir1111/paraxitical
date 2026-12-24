@@ -12,7 +12,6 @@ export class UITower {
   // ---------- the Tower ----------
   // the Tower's door: the rules as a picture, then climb
   panelTower() {
-    const g = this.game;
     this.panel(`<h2>${GLYPH.tower} The Tower</h2>
       <div class="tw-panel">${lessonScene('tower')}
         <div class="tw-rules">
@@ -26,20 +25,13 @@ export class UITower {
     this.act('tower', () => { this.over.innerHTML = ''; this.app.startTower(); });
   }
 
-  towerDoor() {
-    const g = this.game;
-    return g.towerOpen() ? `<div class="tower-door frame" data-act="tower" title="Climb floor after floor. Each floor ages the host 1 year. Cash out between floors. If the host dies in the Tower, the pot is lost.">
-          <span class="td-ic">${GLYPH.tower}</span><div class="td-t">The Tower</div>
-          <div class="td-i"><span>${GLYPH.hourglass}<b>1</b><small>per floor</small></span><span>${GLYPH.skull}${GLYPH.up}<small>harder</small></span><span class="rel">${GLYPH.relic}<small>every 5</small></span><span class="bad">${GLYPH.skull}<b>=</b>${GLYPH.essence}<b>✕</b><small>die: lose pot</small></span></div>
-        </div>` : '';
-  }
   relicChip(k) { const d = RELICS[k]; return `<span class="relic-chip" title="${esc(d.name)}: ${esc(d.desc)}">${GLYPH[d.icon] || GLYPH.relic}<b>${esc(d.name)}</b></span>`; }
   towerFloors(done, next) {
     return `<div class="t-floors">${Array.from({ length: TOWER.floors }, (_, i) => { const n = i + 1; return `<i class="${n <= done ? 'done' : n === next ? 'next' : ''} ${n % TOWER.relicEvery === 0 ? 'rel' : ''}">${n % TOWER.relicEvery === 0 ? GLYPH.relic : n}</i>`; }).join('')}</div>`;
   }
   towerBreak(rep, onClimb, onCash) {
     const g = this.game, t = g.run.tower, h = g.host, next = t.floor + 1, p = g.towerPrize(next);
-    const life = h.lifespan, left = Math.max(0, life - h.age);
+    const life = h.lifespan;
     const pot = `<div class="t-pot"><div class="tp-i ess">${GLYPH.essence}<b>${t.le}</b></div><div class="tp-i xp">${GLYPH.xp}<b>${t.xp}</b></div>${t.relics.map(k => this.relicChip(k)).join('')}</div>`;
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame tower-panel">
       <h2>${GLYPH.tower} Floor ${t.floor} cleared</h2>

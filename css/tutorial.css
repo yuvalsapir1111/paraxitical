@@ -49,7 +49,6 @@
 @keyframes bet { 50% { transform: translateY(-8px) scale(1.08); } }
 .tcard .goal { margin: 0; }
 #hud.intro .hud-wager, #hud.intro .hud-sat, #hud.intro .hud-center { display: none; }
-.vlegend { top: 86px; bottom: auto; padding: 5px 22px; background: rgba(8, 10, 9, 0.75); border: 1px solid rgba(107, 101, 80, 0.5); }
 /* ---------- the next thing to click: a big bouncing arrow and a pulse ---------- */
 .nudge-arrow { position: absolute; width: 0; height: 0; z-index: 6; pointer-events: none; }
 .nudge-arrow::before { content: ""; position: absolute; left: -28px; top: -120px; width: 56px; height: 64px; background: var(--glow); clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%); filter: drop-shadow(0 0 10px rgba(157, 255, 176, 0.9)); animation: nudgeBob 0.7s ease-in-out infinite alternate; }
@@ -69,7 +68,7 @@
 @keyframes tcIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 .tcard .tc-note { font-size: 26px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .tcard .tc-note .gl { width: 36px; height: 36px; }
-.tcard .ghow, .tcard .gname, .tcard .gneed { display: none; }
+.tcard .gname, .tcard .gneed { display: none; }
 .wpips { display: flex; gap: 8px; justify-content: center; margin-bottom: 6px; }
 .wpips i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bone2); background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; }
 .wpips i.done { background: var(--green); border-color: var(--glow); }

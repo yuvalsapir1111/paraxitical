@@ -11,7 +11,7 @@ export class UILessons {
   // ---------- picture lessons ----------
   // The rules shown as small animated diagrams with a handful of words. Click to go on.
   teachCards(kinds, done) {
-    const g = this.game, arrowR = '<div class="tc-arrow">➜</div>';
+    const arrowR = '<div class="tc-arrow">➜</div>';
     const face = (k) => `<div class="tc-face" style="--k:${k}">${GLYPH.life(0.3 + k * 1.6)}</div>`;
     const C = {
       loop: ['HOW TO PLAY', `<div class="tc-row">${`<div class="tc-i">${planetSVG(WORLDS[0], 72)}<span>world</span></div>`}${arrowR}<div class="tc-i">${GLYPH.vigor}<span>body</span></div>${arrowR}<div class="tc-i">${GLYPH.might}<span>fight</span></div>${arrowR}<div class="tc-i fav">${GLYPH.favour}<span>win</span></div></div>`],

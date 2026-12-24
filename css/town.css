@@ -17,7 +17,6 @@
 .place-name::before { content: ""; width: 26px; height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
 .place-name::after { content: none; }
 .place-name::after { transform: scaleX(-1); }
-.walk-hint { position: absolute; bottom: 104px; left: 50%; transform: translateX(-50%); font-size: 14px; color: var(--dim); font-style: italic; pointer-events: none; }
 
 /* ---------- panels (town stations) ---------- */
 .panel-wrap { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; animation: fadeIn 0.25s; }
@@ -33,10 +32,8 @@
 .poster:hover { transform: translateY(-4px) rotate(-0.4deg); }
 .poster.sel { filter: drop-shadow(0 0 14px rgba(157, 255, 176, 0.6)); }
 .poster .pt { font-family: var(--f-head); font-size: 21px; text-align: center; line-height: 1.15; font-weight: 600; }
-.poster .ptype { text-align: center; font-family: var(--f-head); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #6a5a44; }
 .poster .pic { height: 100px; border: 1px solid rgba(40, 30, 20, 0.5); background: linear-gradient(180deg, #8a8270, #4a463c); position: relative; overflow: hidden; }
 .poster .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.poster .ptext { font-style: italic; font-size: 16px; line-height: 1.25; flex: 1; }
 .poster .prow { display: flex; justify-content: space-between; font-family: var(--f-head); font-size: 13px; letter-spacing: 0.06em; border-top: 1px solid rgba(60, 40, 20, 0.3); padding-top: 5px; }
 .poster .seal { position: absolute; right: -8px; bottom: -8px; }
 .poster .seal.top { top: -10px; right: 14px; bottom: auto; }
@@ -171,10 +168,8 @@
 .sdh { font-family: var(--f-head); font-size: 22px; letter-spacing: 0.1em; display: flex; align-items: center; gap: 8px; }
 .sdh svg { width: 30px; height: 30px; }
 .sdg { color: var(--glow); font-style: italic; }
-.sdd { font-size: 15px; color: var(--bone2); }
 .sdt div { font-size: 14px; color: var(--dim); }
 .sdt div.on { color: var(--bone); }
-.sdc { font-size: 13px; color: var(--dim); font-family: var(--f-head); letter-spacing: 0.1em; text-transform: uppercase; }
 .sneed { font-style: italic; color: #c08a6a; }
 
 /* mission posters: icons, numbers, skulls */
@@ -200,12 +195,6 @@
 .wager .wt svg.gl { width: 22px; height: 22px; color: var(--glow); display: inline-block; }
 .wager .wt b { font-size: 26px; color: #fff; }
 .wager .locked svg.gl { width: 30px; height: 30px; color: var(--dim); }
-.wtier { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 14px; font-size: 15px; color: var(--dim); }
-.wtier svg.gl { width: 18px; height: 18px; display: inline-block; }
-.wtier i { display: inline-flex; gap: 1px; color: #a01c1c; opacity: 0.5; }
-.wtier i svg.gl { width: 13px; height: 13px; }
-.wtier.on { color: var(--glow); border-color: var(--glow); box-shadow: 0 0 12px rgba(157, 255, 176, 0.3); }
-.wtier.on i { opacity: 1; }
 /* smith: the effect in numbers */
 .smith-item { display: grid; grid-template-columns: 46px 1fr; grid-template-rows: auto auto auto; column-gap: 12px; }
 .smith-item .sm-ic { grid-row: span 3; width: 46px; height: 46px; color: var(--gold2); }
@@ -241,8 +230,6 @@
 .gnode.done .gbar i { background: var(--green); }
 .gneed { display: flex; align-items: center; gap: 4px; font-family: var(--f-head); font-size: 13px; color: var(--bone2); }
 .gneed svg.gl { width: 16px; height: 16px; color: #c88ad8; }
-.ghow { display: flex; align-items: center; gap: 10px; color: var(--bone2); font-style: italic; font-size: 15px; }
-.ghow svg.gl { width: 26px; height: 26px; color: #c88ad8; flex: none; }
 /* the Tower on the town painting */
 .tower-spot { position: absolute; cursor: pointer; pointer-events: auto; transition: filter 0.2s; filter: drop-shadow(0 0 0 transparent); }
 .tower-spot svg { width: 100%; height: 100%; display: block; }

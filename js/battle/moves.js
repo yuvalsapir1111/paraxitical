@@ -2,7 +2,7 @@
 // foes climbing out of the ground, keeping bodies apart, and framing it all for the camera.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import { R } from '../engine/render.js';
-import { decal, ring, floatText, dustFx } from '../engine/fx.js';
+import { decal, ring, dustFx } from '../engine/fx.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { V, clamp, ARENA, BACK, FRONT, flat, toward } from './parts.js';
 

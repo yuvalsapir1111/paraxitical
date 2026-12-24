@@ -206,7 +206,7 @@ const ringGeo = new THREE.RingGeometry(0.85, 1, 48);
 // rings and lines are pooled (they were made and thrown away on every hit: a new material, and for lines a new shape)
 const RING_POOL = [], LINE_POOL = [], lineGeo = new THREE.PlaneGeometry(1, 1);
 export function ring(pos, color = 0x7fbf8a, maxR = 5, dur = 0.5, flat = true) {
-  const m = RING_POOL.pop() || new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  const m = RING_POOL.pop() || new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, fog: false }));
   m.material.color.set(color); m.material.opacity = 0.9; m.rotation.set(flat ? -Math.PI / 2 : 0, 0, 0); m.scale.setScalar(0.1);
   m.position.copy(pos);
   if (flat) m.position.y = Math.max(0.08, pos.y);
@@ -215,7 +215,7 @@ export function ring(pos, color = 0x7fbf8a, maxR = 5, dur = 0.5, flat = true) {
 }
 export function line(a, b, color = 0xd8ffe0, width = 0.18, dur = 0.35) {
   const len = a.distanceTo(b);
-  const m = LINE_POOL.pop() || new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+  const m = LINE_POOL.pop() || new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true }));
   m.material.color.set(color); m.material.opacity = 1; m.rotation.set(0, 0, 0); m.scale.set(len, width, 1);
   m.position.copy(a).add(b).multiplyScalar(0.5);
   m.position.z += 0.3;
@@ -369,6 +369,7 @@ function spriteBatch(a, add, depth) {
   BATCHES.set(key, b);
   return b;
 }
+export const spriteSample = () => spriteBatch(0, true, true).mesh; // to build their one program ahead of time (warm.js)
 // a stand-in with the parts of THREE.Sprite the effects touch
 function spriteRec(a) {
   return { position: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1), parent: null, userData: { atlas: a, cell: 0, add: true, depth: true },

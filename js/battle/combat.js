@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { blood, decal, guts, organs, ring, line, spikes, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, boilFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, boilGlowFx, puppetMarkFx } from '../engine/fx.js';
+import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, boilFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, boilGlowFx, puppetMarkFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
 import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS, ATTRITION } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';

@@ -61,7 +61,6 @@ function loadBank(base = 'assets/sfx/') {
   return bankPromise;
 }
 const FIRST = ['punch', 'punchHeavy', 'swish', 'squish', 'splat', 'soft', 'softHeavy', 'plate', 'metal', 'step', 'click', 'tick'];
-export const sfxReady = () => BANK.size > 0;
 
 // where the next sounds come from: set by the battle just before it plays a sound for something at world x
 let PAN = 0, GAIN = 1, panReset = false;

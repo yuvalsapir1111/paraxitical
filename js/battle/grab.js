@@ -7,7 +7,7 @@ import { propMesh } from '../sculpt/dress25.js';
 import { blood, decal, ring, floatText, hitFx, dustFx, graspFx, graspStartFx, graspHoldFx, hurlReleaseFx, rendFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
-import { V, clamp, ARENA, BACK, FRONT, flat, toward, Ribbon } from './parts.js';
+import { V, clamp, ARENA, BACK, FRONT, flat, Ribbon } from './parts.js';
 
 export class BattleGrab {
   // ---------- grab, hurl, rend ----------

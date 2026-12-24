@@ -23,7 +23,8 @@ import { Teacher, log } from './tutorial/teach.js';
 import { updateRescue } from './tutorial/rescue.js';
 import { MenuFight } from './battle/menufight.js';
 import { GFX } from './engine/gfx.js';
-import { warmShaders, readyScene } from './engine/warm.js';
+import { warmFights, warmRest, warmLow, readyScene } from './engine/warm.js';
+import { portraitRoom } from './ui/portraits.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
@@ -432,6 +433,7 @@ async function boot() {
     document.body.appendChild(d);
   });
   initFX();
+  if (LOOK25) { warmFights().catch(console.warn); GFX.beforeLow = warmLow; } // the graphics programs, while the models download
   await ART.load();
   if (!LOOK25) { // the 2D paintings only dress the classic look; the 3D look never shows them (about 9 MB not downloaded)
     await HOSTART.load(); // frame-by-frame host sheets, if any have been painted
@@ -460,7 +462,7 @@ async function boot() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  setTimeout(() => warmShaders().catch(console.warn), 400); // the shaders for the hamlet and every arena, behind the title
+  setTimeout(() => warmRest(portraitRoom).catch(console.warn), 400); // the hamlet's and the portraits' programs, behind the title
   await window.HB_STYLES?.(12000); // a stylesheet that had to be asked for again (index.html)
   const bootEl = document.getElementById('boot');
   bootEl.classList.add('gone');

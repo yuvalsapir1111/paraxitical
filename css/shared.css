@@ -62,7 +62,6 @@ body .hlabel .hn.plaque { font-size: inherit; } #ui .hspot ~ .hlabel .hn { font-
 .gtile .gw { font-family: var(--f-head); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bone); text-align: center; margin-top: 2px; white-space: nowrap; }
 .sdetail .sscene { display: block; width: 100%; height: auto; margin: 8px 0 10px; border: 1px solid var(--line); border-radius: 3px; }
 .sdetail .sdg { font-size: 20px; color: var(--glow); }
-.sdetail .sdd { font-size: 19px; }
 .panel .sub .gl { width: 22px; height: 22px; vertical-align: middle; color: var(--gold2); }
 .tcard .lscene { display: block; width: 560px; max-width: 100%; height: auto; margin: 10px auto 6px; border: 1px solid var(--line); border-radius: 4px; }
 .tcard .tc-cap { font-family: var(--f-head); font-size: 30px; letter-spacing: 0.1em; color: var(--glow); text-transform: uppercase; }

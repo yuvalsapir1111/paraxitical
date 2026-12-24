@@ -18,7 +18,7 @@ function setup() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !GFX.low, alpha: true });
   renderer.setPixelRatio(GFX.low ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(W, H, false);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.debug.checkShaderErrors = false; // (it makes the browser wait: js/engine/render.js)
   renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0x7f95ba, 0x57432f, 2.1));
@@ -35,7 +35,9 @@ function setup() {
 function dropBody() {
   if (!cur?.body) return;
   V.scene.remove(cur.body.root);
-  (cur.body.mats || []).forEach(m => m.dispose?.());
+  // the first body keeps its materials: their programs live only as long as they do, and building those again at every
+  // click on a piece of armour stopped the shop for half a second
+  if (V.kept) (cur.body.mats || []).forEach(m => m.dispose?.()); else V.kept = cur.body.mats;
   cur.body = null;
 }
 
@@ -65,7 +67,8 @@ export function showHost(el, host, world, parasite, wear, opts = {}) {
   }
   cur.el = el;
   el.prepend(V.canvas);
-  if (!raf) loop();
+  if (raf || V.wait) return;
+  V.wait = V.renderer.compileAsync(V.scene, V.cam).catch(() => {}).then(() => { V.wait = null; if (!raf && cur) loop(); }); // (the first time: the shop opens at once and the body steps in when it is ready)
 }
 
 function loop() {

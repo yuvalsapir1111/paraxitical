@@ -103,6 +103,9 @@ function mist(air, town) {
   m.position.set(0, town ? 0.7 : 0.45, town ? -8 : -5.5); m.renderOrder = 2; return m;
 }
 
+// one of each thing a set is made of, to build their programs ahead of time (js/engine/warm.js)
+export const setSamples = (geo, map) => [new THREE.Mesh(geo, setMat(AIR.void)), new THREE.Mesh(geo, glassMat()), flames([[0, 0, 0, 1]]), mist(AIR.void), skyWall(map)];
+
 // put a loaded set into the world
 export function placeSet(S) {
   const air = AIR[S.name] || AIR.void, town = S.name === 'town', W = R.world;
@@ -123,11 +126,7 @@ function glassMat() {
   return m;
 }
 
-// The Lord: one huge living eye behind smoke and leaded glass. It follows `look` (-1..1) and blinks when it likes.
-export const LORD_EYE = { look: new THREE.Vector2(), open: 1 };
-export function lordEyeMesh(w, h, glass = 1) {
-  const u = { uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: glass } };
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
+const eyeMat = (u) => new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `varying vec2 vUv; uniform float uT; uniform vec2 uLook; uniform float uLid; uniform float uGlass;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -160,7 +159,13 @@ export function lordEyeMesh(w, h, glass = 1) {
         gl_FragColor = vec4(pow(max(col, 0.0), vec3(2.2)) * 1.1, uGlass > 0.5 ? smoothstep(1.0, 0.99, rim) : e * 0.95);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }` }));
+      }` });
+export const eyeSample = () => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), eyeMat({ uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: 1 } }));
+// The Lord: one huge living eye behind smoke and leaded glass. It follows `look` (-1..1) and blinks when it likes.
+export const LORD_EYE = { look: new THREE.Vector2(), open: 1 };
+export function lordEyeMesh(w, h, glass = 1) {
+  const u = { uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: glass } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), eyeMat(u));
   let wait = 4, lid = 1; const look = u.uLook.value, drift = new THREE.Vector2(); let dT = 0;
   R.animated.push((t, dt) => {
     if ((dT -= dt) < 0) { dT = 1.2 + Math.random() * 3; drift.set((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.6); }

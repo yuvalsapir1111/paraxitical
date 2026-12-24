@@ -21,6 +21,9 @@ function setup() {
   canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
 }
 
+// where the portraits are taken, to build their programs ahead of time (js/engine/warm.js)
+export function portraitRoom() { setup(); return { scene, target: rt }; }
+
 const half = THREE.DataUtils.fromHalfFloat;
 // light → what the film shows (the same curve as js/sculpt/post.js)
 const CURVE = new Map();
