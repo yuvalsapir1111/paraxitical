@@ -1,13 +1,13 @@
 // PARAXITICAL — Battle, grab, hurl, rend: holding bodies with the mind, flinging them, tearing limbs, dropped rocks.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
-import { R, worldToScreen, screenToWorld, screenToGround, pxPerUnit, addShake, toon, inked } from '../engine/render.js';
+import { R, worldToScreen, screenToWorld, pxPerUnit, addShake, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { propMesh } from '../sculpt/dress25.js';
 import { blood, decal, ring, floatText, hitFx, dustFx, graspFx, graspStartFx, graspHoldFx, hurlReleaseFx, rendFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
-import { V, clamp, ARENA, BACK, FRONT, flat, Ribbon } from './parts.js';
+import { V, clamp, ARENA, flat, Ribbon } from './parts.js';
 
 export class BattleGrab {
   // ---------- grab, hurl, rend ----------
@@ -72,7 +72,7 @@ export class BattleGrab {
     const g = this.grab;
     if (!g) return;
     g.t += dt;
-    this.driftLane(g, dt);
+    this.replane(); // the camera moves while a body is held
     const target = this.pointer.world.clone();
     target.y = Math.max(target.y, 0.6);
     for (let i = 0; i < g.actors.length; i++) {
@@ -80,7 +80,7 @@ export class BattleGrab {
       if (!a.grabbed) continue;
       const tp = target.clone().add(g.offsets[i]); tp.y -= 1.0 * a.scale;
       const k = a.weight === 'heavy' ? 7 : 12;
-      a.vel.set((tp.x - a.pos.x) * k, (tp.y - a.pos.y) * k, LOOK25 ? (clamp(g.z + g.offsets[i].z, BACK, FRONT) - a.pos.z) * k * 0.6 : (a.pos.z * 0.9 - a.pos.z) * k);
+      a.vel.set((tp.x - a.pos.x) * k, (tp.y - a.pos.y) * k, LOOK25 ? 0 : (a.pos.z * 0.9 - a.pos.z) * k);
       a.pos.addScaledVector(a.vel, dt);
       a.pos.x = clamp(a.pos.x, -ARENA, ARENA);
       // lift them high enough and the next hit of the floor is a slam
@@ -240,21 +240,8 @@ export class BattleGrab {
 
   // the pointer moves on an upright pane that stands where the held body is
   replane() { if (this.grab) screenToWorld(this.pointer.x, this.pointer.y, this.pointer.world, this.grab.z); }
-  // the pane slides through the depth of the box by itself: onto the lane of the foe nearest the cursor, or to the spot
-  // on the floor when the cursor is low. So a flat mouse moves a body anywhere in the room
-  driftLane(g, dt) {
-    if (!LOOK25) return;
-    const P = this.pointer, s = { x: 0, y: 0 }; let want = g.z, best = 230;
-    if (P.world.y < 0.7) want = screenToGround(P.x, P.y, V(), BACK).z;
-    else for (const o of this.enemies) {
-      if (o.dead || o.grabbed || o.ally > 0) continue;
-      worldToScreen(o.center, s); const d = Math.hypot(s.x - P.x, s.y - P.y); if (d < best) { best = d; want = o.pos.z; }
-    }
-    g.z += (clamp(want, BACK, FRONT) - g.z) * Math.min(1, dt * 5);
-    this.replane();
-  }
   // a throw goes where it looks like it goes: the foe nearest the line drawn on the screen is hit, near or far.
-  // With nobody on that line, a flick up flies away toward the back of the box
+  // With nobody on that line, a flick up goes up, and comes down on the line of the fight
   aimThrow(a, v) {
     const s0 = worldToScreen(a.center), s1 = worldToScreen(a.center.add(v.clone().multiplyScalar(0.1))), dx = s1.x - s0.x, dy = s1.y - s0.y, l = Math.hypot(dx, dy) || 1;
     let best = null, bs = 1e9; const s = { x: 0, y: 0 };
@@ -265,12 +252,12 @@ export class BattleGrab {
       if (off < cone && d * (0.4 + off) < bs) { bs = d * (0.4 + off); best = o; }
     }
     if (!best) {
-      // up: high, but not out of sight, and down again inside the box, toward its back
-      if (v.y > Math.abs(v.x) * 0.5) { v.y = Math.min(clamp(v.y * 0.6, 12, 17), Math.sqrt(52 * Math.max(1.6, 6.6 - a.pos.y))); const T = v.y / 13; v.x = clamp(v.x, -16, 16); v.z = clamp(-v.y * 0.12, (BACK + 0.4 - a.pos.z) / T, 0); }
+      // up: high, but not out of sight
+      if (v.y > Math.abs(v.x) * 0.5) { v.y = Math.min(clamp(v.y * 0.6, 12, 17), Math.sqrt(52 * Math.max(1.6, 6.6 - a.pos.y))); v.x = clamp(v.x, -16, 16); }
       return;
     }
     const c = best.center, from = a.center, D = c.distanceTo(from), t = clamp(D / Math.max(v.length(), 14), 0.1, 0.8);
-    v.set((c.x - from.x) / t, (c.y - from.y) / t + 13 * t, (c.z - from.z) / t);
+    v.set((c.x - from.x) / t, (c.y - from.y) / t + 13 * t, 0);
   }
 
   // How fast the pointer was flicked, in metres a second: the quickest tenth of a second in the last quarter, so a hand that
