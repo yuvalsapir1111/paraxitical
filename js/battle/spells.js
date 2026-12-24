@@ -1,12 +1,13 @@
 // PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, Puppet, Cocoon.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
-import { R, R as R_, addShake, addImpact } from '../engine/render.js';
+import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';
 import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilBurstFx, puppetFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
-import { V, clamp, ARENA, Ribbon } from './parts.js';
+import { V, clamp, ARENA, BACK, FRONT, flat, toward, Ribbon } from './parts.js';
+import { LOOK25 } from '../sculpt/flag.js';
 import { segIntersect } from './strokes.js';
 
 export class BattleSpells {
@@ -46,7 +47,7 @@ export class BattleSpells {
       blood(V(e.pos.x, 0.2, e.pos.z), 14, V(0, 1, 0), 5, 1.4);
       if (tier >= 2) {
         spikes(V(e.pos.x, 0, e.pos.z), tier >= 3 ? 9 : 6, 2.2, tier >= 3 ? 6 : 1.1);
-        for (const o of this.enemies) if (o !== e && !o.dead && !o.grabbed && Math.abs(o.pos.x - e.pos.x) < 2.4) this.damage(o, 25 * this.spellMul(), { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' });
+        for (const o of this.enemies) if (o !== e && !o.dead && !o.grabbed && flat(o.pos, e.pos) < 2.4) this.damage(o, 25 * this.spellMul(), { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' });
         if (tier >= 3) this.spikeField = 6;
       }
     }
@@ -84,7 +85,7 @@ export class BattleSpells {
     if (!this.ready('vortex')) return;
     this.startCd('vortex');
     const tier = this.spellTier('vortex') || 1;
-    const pos = V(clamp(at.x, -ARENA + 2, ARENA - 2), clamp(at.y, 1.2, 6), 0);
+    const pos = V(clamp(at.x, -ARENA + 2, ARENA - 2), LOOK25 ? 1.7 : clamp(at.y, 1.2, 6), LOOK25 ? clamp(at.z, BACK + 1, FRONT - 0.8) : 0);
     const radius = tier >= 2 ? 5 : 3.6, dur = tier >= 2 ? 4.4 : 3;
     const g = new THREE.Group();
     const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x020403, transparent: true, opacity: 0.85, depthWrite: false }));
@@ -96,12 +97,12 @@ export class BattleSpells {
     }
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     g.add(halo);
-    g.position.copy(pos); g.position.z = 0.8;
+    g.position.copy(pos); if (LOOK25) g.rotation.x = -1.2; else g.position.z = 0.8; // a whirlpool lying over the floor
     const v = { pos, radius, dur, baseDur: dur, t: 0, tier, g, rings: ringsArr, halo, shredT: 0, stir: 0, spinDir: 1 };
     this.vortexes.push(v);
     R.fx.add(g);
     this.castFlourish(pos);
-    swirlFx(V(pos.x, pos.y, 1.2), radius, dur); vortexOpenFx(pos, radius);
+    swirlFx(V(pos.x, pos.y, pos.z + 0.4), radius * (LOOK25 ? 0.6 : 1), dur); vortexOpenFx(pos, radius);
     SFX.vortex(dur);
     addShake(0.4);
     this.game.ui.tutorialDone('vortex');
@@ -114,8 +115,8 @@ export class BattleSpells {
       const grow = Math.min(1, v.t / 0.3) * (v.t > v.dur - 0.3 ? Math.max(0, (v.dur - v.t) / 0.3) : 1);
       v.g.scale.setScalar(v.radius * 0.55 * grow);
       v.stir = Math.max(0, v.stir - dt * 0.7);
-      if (this.pointer.mode === 'stir' && this.pointer.stirV === v) { v.pos.x = clamp(v.pos.x + (this.pointer.world.x - v.pos.x) * dt * 1.2, -ARENA + 2, ARENA - 2); v.pos.y = clamp(v.pos.y + (this.pointer.world.y - v.pos.y) * dt * 1.2, 1.2, 6); }
-      v.g.position.x = v.pos.x; v.g.position.y = v.pos.y;
+      if (this.pointer.mode === 'stir' && this.pointer.stirV === v) { const w = LOOK25 ? screenToGround(this.pointer.x, this.pointer.y) : this.pointer.world; v.pos.x = clamp(v.pos.x + (w.x - v.pos.x) * dt * 1.2, -ARENA + 2, ARENA - 2); if (LOOK25) v.pos.z = clamp(v.pos.z + (w.z - v.pos.z) * dt * 1.2, BACK + 1, FRONT - 0.8); else v.pos.y = clamp(v.pos.y + (w.y - v.pos.y) * dt * 1.2, 1.2, 6); }
+      v.g.position.x = v.pos.x; v.g.position.y = v.pos.y; if (LOOK25) v.g.position.z = v.pos.z;
       const fury = 1 + v.stir;
       v.rings.forEach((r, k) => { r.rotation.z += dt * (6 + k * 3) * (k % 2 ? -1 : 1) * fury * v.spinDir; });
       v.halo.scale.setScalar(4 * grow);
@@ -137,7 +138,7 @@ export class BattleSpells {
         // drag in and spin around
         if (!e.airborne) this.launch(e, V(0, 3, 0));
         const toC = v.pos.clone().sub(c);
-        const tang = V(-toC.y, toC.x, 0).normalize().multiplyScalar(v.spinDir);
+        const tang = (LOOK25 ? V(-toC.z, 0, toC.x) : V(-toC.y, toC.x, 0)).normalize().multiplyScalar(v.spinDir);
         const pull = (e.weight === 'heavy' ? 10 : 20) * grow * (1 + v.stir * 0.5);
         e.vel.lerp(toC.normalize().multiplyScalar(pull * 0.6).add(tang.multiplyScalar(pull)), Math.min(1, dt * 5));
         e.vel.y += 26 * dt; // cancel gravity
@@ -209,7 +210,7 @@ export class BattleSpells {
     for (let i = this.tethers.length - 1; i >= 0; i--) {
       const L = this.tethers[i], e = L.e;
       L.t -= dt;
-      const broken = e.dead || e.gone || h.dead || this.result || Math.abs(e.pos.x - h.pos.x) > 16;
+      const broken = e.dead || e.gone || h.dead || this.result || flat(e.pos, h.pos) > 16;
       if (broken || L.t <= 0) {
         if (e.dead && tier >= 3 && !L.paid) { L.paid = true; this.stats.le += 5; floatText(e.center.add(V(0, 1.4, 0)), '+5', 'green'); }
         for (const D of L.drops || []) D.sp.t = D.sp.life;
@@ -231,19 +232,19 @@ export class BattleSpells {
       for (let k = 0; k < 20; k++) {
         const u = k / 19, p = a.clone().lerp(b, u);
         p.y += -Math.sin(u * Math.PI) * 0.5 + Math.sin(u * 9 + this.t * 5 + L.ph) * 0.06;
-        p.z = 0.8; pts.push(p);
+        if (!LOOK25) p.z = 0.8; pts.push(p);
       }
       L.rb.set(pts, (u) => (0.55 + 0.6 * Math.max(0, Math.sin((u - this.t * 1.6) * Math.PI * 4)) ** 4) * fade);
       L.rb.mesh.material.opacity = 0.9 * fade;
-      L.core.set(pts.map(p => p.clone().setZ(0.82)), (u) => (0.4 + 1.4 * Math.max(0, Math.sin((u - this.t * 1.6) * Math.PI * 4)) ** 6) * fade);
+      L.core.set(pts.map(p => p.clone().setZ(p.z + 0.02)), (u) => (0.4 + 1.4 * Math.max(0, Math.sin((u - this.t * 1.6) * Math.PI * 4)) ** 6) * fade);
       // drops of blood carried down the line into the host
       L.drops = L.drops || [];
-      if ((L.dropT = (L.dropT || 0) - dt) <= 0 && fade > 0.5) { L.dropT = 0.22 + Math.random() * 0.12; const d = leechDropFx(pts[0].clone().setZ(0.85)); if (d) L.drops.push({ u: 0, sp: d }); }
+      if ((L.dropT = (L.dropT || 0) - dt) <= 0 && fade > 0.5) { L.dropT = 0.22 + Math.random() * 0.12; const d = leechDropFx(pts[0].clone().setZ(pts[0].z + 0.05)); if (d) L.drops.push({ u: 0, sp: d }); }
       for (let j = L.drops.length - 1; j >= 0; j--) {
         const D = L.drops[j]; D.u += dt * 1.1;
-        if (D.u >= 1) { D.sp.t = D.sp.life; leechSipFx(b.clone().setZ(0.9)); if (Math.random() < 0.3) leechDrinkFx(b.clone().setZ(0.95)); L.drops.splice(j, 1); continue; }
+        if (D.u >= 1) { D.sp.t = D.sp.life; leechSipFx(b.clone().setZ(b.z + 0.4)); if (Math.random() < 0.3) leechDrinkFx(b.clone().setZ(b.z + 0.45)); L.drops.splice(j, 1); continue; }
         const f = D.u * 19, k0 = Math.floor(f), q = pts[k0].clone().lerp(pts[Math.min(19, k0 + 1)], f - k0);
-        D.sp.obj.position.set(q.x, q.y, 0.86);
+        D.sp.obj.position.set(q.x, q.y, q.z + 0.06);
       }
       L.core.mesh.material.opacity = 0.8 * fade;
     }
@@ -264,10 +265,11 @@ export class BattleSpells {
     const tier = this.spellTier('smite') || 1;
     const R = tier >= 2 ? 3.8 : 2.8;
     // a jagged bolt from the sky to the ground, redrawn each flicker
+    const z = LOOK25 ? clamp(at.z || 0, BACK, FRONT) : 0;
     const bolt = (x, w, color, dur) => {
-      let p = V(x + (Math.random() - 0.5) * 3, 18, 0);
+      let p = V(x + (Math.random() - 0.5) * 3, 18, z);
       for (let k = 1; k <= 9; k++) {
-        const q = k === 9 ? V(x, 0.1, 0) : V(x + (Math.random() - 0.5) * (2.4 - k * 0.2), 18 - k * 2, 0);
+        const q = k === 9 ? V(x, 0.1, z) : V(x + (Math.random() - 0.5) * (2.4 - k * 0.2), 18 - k * 2, z);
         line(p, q, color, w, dur); p = q;
         if (Math.random() < 0.35 && k < 8) { const f = q.clone().add(V((Math.random() - 0.5) * 4, -1.5 - Math.random() * 2, 0)); line(q, f, color, w * 0.45, dur * 0.8); }
       }
@@ -275,49 +277,57 @@ export class BattleSpells {
     const strike = (x) => {
       if (this.result && !this.result.win) return;
       // 1. the warning: the Eye looks down, a column of light narrows on the spot
-      ring(V(x, 0.1, 0), 0x9dffb0, R * 0.6, 0.38); smiteMarkFx(x, R);
-      line(V(x, 18, 0), V(x, 0.1, 0), 0x9dffb0, 0.06, 0.38);
-      R_.spellLight.position.set(x, 8, 3); R_.spellLight.intensity = 25;
+      ring(V(x, 0.1, z), 0x9dffb0, R * 0.6, 0.38); smiteMarkFx(x, R, z);
+      line(V(x, 18, z), V(x, 0.1, z), 0x9dffb0, 0.06, 0.38);
+      R_.spellLight.position.set(x, 8, z + 3); R_.spellLight.intensity = 25;
       SFX.vortex?.(0.4);
       setTimeout(() => {
         if (this.result && !this.result.win) return;
         // 2. the strike
-        const top = V(x, 18, 0), foot = V(x, 0.1, 0);
+        const top = V(x, 18, z), foot = V(x, 0.1, z);
         line(top, foot, 0xffffff, 0.5, 0.25); line(top, foot, 0x9dffb0, 1.5, 0.45); line(top, foot, 0x2f8a46, 3, 0.3);
-        boltFx(x, 0); smiteStrikeFx(x, R);
+        boltFx(x, z); smiteStrikeFx(x, R, z);
         for (let f = 0; f < 4; f++) setTimeout(() => { bolt(x, 0.16, f % 2 ? 0xe8ffe8 : 0x9dffb0, 0.12); R_.spellLight.intensity = 90 - f * 15; }, f * 70);
-        ring(foot, 0xe8ffe8, R * 2.2, 0.55); ring(foot, 0x9dffb0, R * 1.4, 0.4); ring(V(x, 1.4, 0), 0x9dffb0, R * 1.2, 0.35, false);
-        decal(x, 0, 2.2); decal(x - 1, 0.4, 1.2); decal(x + 1, -0.3, 1.2);
-        R_.spellLight.position.set(x, 4, 3); R_.spellLight.intensity = 110;
+        ring(foot, 0xe8ffe8, R * 2.2, 0.55); ring(foot, 0x9dffb0, R * 1.4, 0.4); ring(V(x, 1.4, z), 0x9dffb0, R * 1.2, 0.35, false);
+        decal(x, z, 2.2); decal(x - 1, z + 0.4, 1.2); decal(x + 1, z - 0.3, 1.2);
+        R_.spellLight.position.set(x, 4, z + 3); R_.spellLight.intensity = 110;
         addShake(1.1); this.hitstop = Math.max(this.hitstop || 0, 0.13);
         R_.punchTarget = 0.12; setTimeout(() => { if (!this.result) R_.punchTarget = 0; }, 260);
         addImpact(0.8), SFX.smite ? (SFX.smite(), SFX.splatter(0.8)) : (SFX.thud(1.4), SFX.bell(0.6), SFX.splatter(0.8));
-        blood(V(x, 0.4, 0), 16, V(0, 1, 0), 12, 2.2);
+        blood(V(x, 0.4, z), 16, V(0, 1, 0), 12, 2.2);
         for (const o of this.enemies) {
-          if (o.dead || o.grabbed || o.ally > 0 || Math.abs(o.pos.x - x) > R * (o.boss ? 1.4 : 1)) continue;
-          const side = Math.sign(o.pos.x - x) || 1, near = 1 - Math.min(1, Math.abs(o.pos.x - x) / R);
+          if (o.dead || o.grabbed || o.ally > 0 || flat(o.pos, foot) > R * (o.boss ? 1.4 : 1)) continue;
+          const side = Math.sign(o.pos.x - x) || 1, near = 1 - Math.min(1, flat(o.pos, foot) / R), oz = toward(foot, o.pos).z;
           this.damage(o, (o.boss ? 40 : 55 + 30 * near) * this.spellMul(), { cause: 'smite', dir: V(side * 0.4, 1, 0), source: 'spell' });
           if (o.dead || o.boss) { if (!o.dead) { o.stun = Math.max(o.stun || 0, 0.8); o.body.setFlash(1, 0x9dffb0); } continue; }
           // the survivors are thrown into the air, burning, and lose a piece of themselves
           o.body.setFlash(1, 0x9dffb0);
           o.stun = Math.max(o.stun || 0, tier >= 2 ? 2.8 : 1.8);
-          if (o.weight !== 'colossal') this.launch(o, V(side * (5 + 6 * near), (o.weight === 'heavy' ? 9 : 15) + 6 * near, 0));
+          if (o.weight !== 'colossal') this.launch(o, V(side * (5 + 6 * near), (o.weight === 'heavy' ? 9 : 15) + 6 * near, oz * 5));
           o.spin = (o.spin || 0) + side * 6;
           if (o.weight !== 'heavy' || Math.random() < 0.5) { const l = o.body.nextLimb(); if (l && l !== 'torso') { o.body.sever(l, V(side * 4 + (Math.random() - 0.5) * 6, 14 + Math.random() * 6, (Math.random() - 0.5) * 3), 24); SFX.rip?.(); } }
           blood(o.center, 30, V(side, 1.4, 0), 10, 1.6);
         }
-        for (const p of this.props || []) if (p.prop === 'keg' && Math.abs(p.pos.x - x) < R) this.kegBlast(p);
+        for (const p of this.props || []) if (p.prop === 'keg' && flat(p.pos, foot) < R) this.kegBlast(p);
         // 3. green fire licks the ground for a moment
         timed(null, 0.9, (ev) => {
-          if (Math.random() < 0.7) { const fx = x + (Math.random() - 0.5) * R * 1.8, h = (1 - ev.t / 0.9) * (1 + Math.random() * 2); line(V(fx, 0.1, 0.4), V(fx + (Math.random() - 0.5) * 0.4, 0.1 + h, 0.4), Math.random() < 0.5 ? 0x9dffb0 : 0x4adf6a, 0.12, 0.18); }
+          if (Math.random() < 0.7) { const fx = x + (Math.random() - 0.5) * R * 1.8, h = (1 - ev.t / 0.9) * (1 + Math.random() * 2); line(V(fx, 0.1, z + 0.4), V(fx + (Math.random() - 0.5) * 0.4, 0.1 + h, z + 0.4), Math.random() < 0.5 ? 0x9dffb0 : 0x4adf6a, 0.12, 0.18); }
         });
       }, 380);
     };
     const x0 = clamp(at.x, -ARENA, ARENA);
     strike(x0);
     if (tier >= 3) { setTimeout(() => strike(clamp(x0 - 4, -ARENA, ARENA)), 300); setTimeout(() => strike(clamp(x0 + 4, -ARENA, ARENA)), 600); }
-    this.castFlourish(V(x0, 2, 0));
+    this.castFlourish(V(x0, 2, z));
     this.game.ui.tutorialDone('smite');
+  }
+
+  // where a cut drawn on the screen crosses a body, in units of its own height (0 the feet, 2.2 above the head; -1 a miss).
+  // Judged as the player sees it, so a slash cuts whoever it is drawn over, near or far
+  cutHeight(e, a, b) {
+    const A = worldToScreen(a), B = worldToScreen(b), f = worldToScreen(e.pos), t = worldToScreen(V(e.pos.x, e.pos.y + 2.2 * e.scale, e.pos.z)), dx = B.x - A.x;
+    if (Math.abs(dx) < Math.abs(B.y - A.y) * 0.05) return Math.abs(f.x - A.x) < 0.6 * e.scale * pxPerUnit(e.pos) ? 1.2 : -1;
+    return (f.y - (A.y + (f.x - A.x) * (B.y - A.y) / dx)) / Math.max(1, f.y - t.y) * 2.2;
   }
 
   castSever(a, b, free = false) {
@@ -338,10 +348,7 @@ export class BattleSpells {
     for (const e of this.enemies) {
       if (e.grabbed && false) continue;
       if (e === this.host || e.champion || (e.dead && !e.corpse)) continue;
-      // line height at the actor's x
-      if (Math.abs(dir.x) < 0.05) { if (Math.abs(e.pos.x - a.x) > 0.6 * e.scale) continue; }
-      const yAt = Math.abs(dir.x) < 0.05 ? e.pos.y + 1.2 * e.scale : a.y + (e.pos.x - a.x) * dir.y / dir.x;
-      const h = (yAt - e.pos.y) / e.scale;
+      const h = this.cutHeight(e, a, b);
       if (h < 0 || h > 2.2) continue;
       hits.push([e, h]);
     }
@@ -353,7 +360,7 @@ export class BattleSpells {
       if (segIntersect(A, B, p1, p2)) { c.alive = false; floatText(p1.clone().lerp(p2, 0.5), 'CHAIN SEVERED', 'green big'); SFX.clink(); ring(p1.clone().lerp(p2, 0.5), 0x9dffb0, 3, 0.4, false); }
     }
     if (tier >= 2 && !free) setTimeout(() => { if (!this.result) this.castSever(a.clone().add(V(0, -0.5, 0)), b.clone().add(V(0, -0.5, 0)), true); }, 220);
-    if (tier >= 3 && !free) this.burnLines.push({ A, B, dir, t: 1.4, hit: new Set() });
+    if (tier >= 3 && !free) this.burnLines.push({ A, B, a: a.clone(), b: b.clone(), dir, t: 1.4, hit: new Set() });
     this.hitstop = 0.08;
     this.game.ui.tutorialDone('sever');
   }
@@ -369,12 +376,14 @@ export class BattleSpells {
     if (Math.abs(dx) < 14 || !dir) return;
     P.sawLastX = sx;
     if (dir === P.sawDir) return;
-    const first = P.sawDir === 0 || Math.abs(sy - P.sawRevY) > 45; // circles and spirals are not sawing
+    const wide = LOOK25 && Math.abs(sx - dx - worldToScreen(e.center).x) > 46 * Math.max(1, e.scale); // turns well outside the body: a zigzag for Smite
+    const first = P.sawDir === 0 || wide || Math.abs(sy - P.sawRevY) > 45; // circles and spirals are not sawing
     P.sawRevY = sy;
     P.sawDir = dir;
     if (first) return;
     // one stroke of the saw
     P.sawN++; P.sawed = true;
+    screenToWorld(sx, sy, P.world, e.pos.z);
     const h = clamp((P.world.y - e.pos.y) / e.scale, 0.3, 2.0);
     const dmg = (7 + P.sawN * 3) * (e.weight === 'heavy' ? 0.8 : 1) * this.spellMul();
     const cut = V(dir, 0, 0);
@@ -427,9 +436,8 @@ export class BattleSpells {
       if (Math.random() < 0.6) line(l.A, l.B, 0x9dffb0, 0.08, 0.12);
       for (const e of this.enemies) {
         if (e.dead || e.grabbed || l.hit.has(e.id)) continue;
-        const yAt = Math.abs(l.dir.x) < 0.05 ? 0 : l.A.y + (e.pos.x - l.A.x) * l.dir.y / l.dir.x;
-        const h = (yAt - e.pos.y) / e.scale;
-        if (h > 0 && h < 2.2 && (Math.abs(l.dir.x) >= 0.05 || Math.abs(e.pos.x - l.A.x) < 0.6)) { l.hit.add(e.id); this.severActor(e, h, l.dir); }
+        const h = this.cutHeight(e, l.a, l.b);
+        if (h > 0 && h < 2.2) { l.hit.add(e.id); this.severActor(e, h, l.dir); }
       }
       if (l.t <= 0) this.burnLines.splice(i, 1);
     }
@@ -474,7 +482,7 @@ export class BattleSpells {
     this.startCd('puppet');
     const tier = this.spellTier('puppet') || 1;
     const targets = [e];
-    if (tier >= 2) targets.push(...this.enemies.filter(o => o !== e && !o.dead && !o.boss && !(o.ally > 0) && Math.abs(o.pos.x - e.pos.x) < 4).slice(0, 2));
+    if (tier >= 2) targets.push(...this.enemies.filter(o => o !== e && !o.dead && !o.boss && !(o.ally > 0) && flat(o.pos, e.pos) < 4).slice(0, 2));
     for (const t of targets) {
       t.ally = 10 * (this.mods.puppetDur || 1);
       t.attackT = -1;
@@ -493,10 +501,10 @@ export class BattleSpells {
     this.steerTarget = null;
     if (!P.down || P.mode === 'grab' || P.mode === 'stir') return;
     if (!this.enemies.some(o => o.ally > 0 && !o.dead)) return;
-    let best = 6;
+    let best = 6 * pxPerUnit(); const sc = { x: 0, y: 0 };
     for (const o of this.enemies) {
       if (o.dead || o.ally > 0 || o.grabbed) continue;
-      const d = Math.hypot(o.center.x - P.world.x, o.center.y - P.world.y);
+      worldToScreen(o.center, sc); const d = Math.hypot(sc.x - P.x, sc.y - P.y);
       if (d < best) { best = d; this.steerTarget = o; }
     }
     const t = this.steerTarget;

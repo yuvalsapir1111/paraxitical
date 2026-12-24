@@ -3,6 +3,7 @@
 import { RULES, PARASITES, DECREES } from '../game/data.js';
 import { eyeSVG, parasiteSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
+import { ART } from '../art/art.js';
 import { esc, TAP } from './common.js';
 
 export class UIResults {
@@ -27,12 +28,9 @@ export class UIResults {
     strip.push(won ? (broken ? '×0' : fmtM(tier ? tier.mult : 1)) : '☠');
     const chips = Math.min(12, Math.max(stake ? 2 : 0, Math.round(Math.sqrt(stake) / 1.6)));
     const btnTxt = rep.runEnd ? 'The end' : rep.hostDied ? '✚ New body' : '⌂ Home';
-    // the first run teaches one reward at a time, each when the place to use it opens, and says where it goes
-    const r0 = this.game.run, n = r0?.missionsDone || 0, tut = !!r0?.tutorial;
-    const INTRO = { xp: 1, ess: 2, fav: 4 };
-    const WHERE = { xp: 'Spend it in the Cathedral: learn a new gift', ess: 'Your life, and your money: spend it at the sellers', fav: 'Please the Lord: fill this to face the next Great One' };
-    const shows = (k) => !tut || n >= INTRO[k];
-    const cell = (k, html) => !shows(k) ? '' : tut && n === INTRO[k] ? html.replace('class="rcell', 'class="rcell new') + `<div class="rnew">NEW · ${WHERE[k]}</div></div>` : html + '</div>';
+    // the opening's first ordinary fight shows all three; favour is the one the player has not met (js/tutorial/opening.js)
+    const r0 = this.game.run, tut = !!r0?.tutorial;
+    const cell = (k, html) => (tut && k === 'fav' ? html.replace('class="rcell', 'class="rcell new') : html) + '</div>';
     this.act('cont', () => { stop(); cont(); });
     // the favour bar (December 18): fills from before to after, then names what comes next
     const g0 = this.game, D0 = g0.decree, sameStep = (rep.stepBefore ?? r0?.decreeStep) === r0?.decreeStep;
@@ -40,10 +38,10 @@ export class UIResults {
     const favFrom = sameStep ? Math.max(0, rep.satBefore ?? r0?.sat ?? 0) : 0, favTo = Math.max(0, r0?.sat ?? 0), goal = st0?.sat || 1;
     const bossName = st0 ? st0.name : '';
     const favNext = !st0 || (r0.decreeStep >= D0.steps.length) ? '' : favTo >= goal
-      ? `<b>GREAT ONE UNLOCKED:</b> ${esc(bossName)}${g0.gate('decree') ? '. Its mission is on the board.' : `. Its mission comes after mission ${5}.`}`
+      ? `<b>GREAT ONE UNLOCKED:</b> ${esc(bossName)}. Its mission is on the board.`
       : `Next unlock: <b>${esc(bossName)}</b> at ${goal} favour (${Math.ceil(goal - favTo)} more)`;
     const favBar = !st0 || !r0 ? '' : `<div class="po-fav ${favTo >= goal ? 'full' : ''}"><div class="pf-h"><span>${eyeSVG(1)} FAVOUR</span><b class="pf-n">${Math.round(favFrom)} / ${goal}</b></div>
-      <div class="pf-bar"><i class="pf-new" style="width:${Math.min(100, favFrom / goal * 100)}%"></i><i class="pf-old" style="width:${Math.min(100, favFrom / goal * 100)}%"></i></div>
+      <div class="pf-row"><div class="pf-bar"><i class="pf-new" style="width:${Math.min(100, favFrom / goal * 100)}%"></i><i class="pf-old" style="width:${Math.min(100, favFrom / goal * 100)}%"></i></div>${ART.has('boss_' + st0.boss) ? `<img class="pf-boss" src="${ART.get('boss_' + st0.boss)}" alt="">` : ''}</div>
       <div class="pf-next">${favNext}</div></div>`;
     this.root.innerHTML = `<div class="panel-wrap payout-wrap ${won ? 'won' : 'lost'}"><div class="coinrain"></div>
       <div class="results simple payout parchment ${won ? 'won' : 'lost'} tier-${tier ? rep.contract.kind : 'none'}">
@@ -62,9 +60,9 @@ export class UIResults {
         ${cell('fav', `<div class="rcell fav"><div class="rv" data-to="${fav}">0</div><div class="rk">Favour${won && tier ? ` <b>${fmtM(tier.mult)}</b>` : ''}</div>`)}
       </div>
       ${favBar}
-      ${shows('ess') ? `<div class="po-total">Life essence <b class="po-le">${Math.round(rep.leBefore ?? 0)}</b></div>` : '<b class="po-le" hidden></b>'}
+      <div class="po-total">Life essence <b class="po-le">${Math.round(rep.leBefore ?? 0)}</b></div>
       <div class="po-stamp">${won ? (tier ? 'PAID' : broken ? 'BROKEN' : 'SPARED') : 'TAKEN'}</div>
-      <div class="acts"><button class="btn big ${won ? 'green' : ''} ${this.game.run?.tutorial ? 'nudge' : ''}" data-act="cont">${btnTxt}</button></div>
+      <div class="acts"><button class="btn big ${won ? 'green' : ''} " data-act="cont">${btnTxt}</button></div>
       <div class="po-skip">${TAP}</div>
     </div></div>`;
     const el = this.root.querySelector('.payout'), wrap = this.root.querySelector('.payout-wrap');
@@ -171,14 +169,18 @@ export class UIResults {
     const win = result.win;
     const why = { decree: 'The Decree is fulfilled. The Lord is sated, for now. You are permitted to sleep in its gut.', starved: 'Your life essence ran dry. The Lord reels you back, and you will feel every year of eternity.', time: 'Two hundred and fifty years have passed. The Decree is unfulfilled. The Lord opens its mouth.', host: 'No body would have you. The Lord reels you home to burn.' }[result.cause];
     this.act('again', () => again());
+    const bodies = summary.bodies || [];
+    this.bindPicture(summary);
     this.root.innerHTML = `<div class="runend ${win ? 'win' : ''}">
-      <div class="lord-eye" style="width:300px;height:140px">${eyeSVG(1, win ? '#7fbf8a' : '#c43a3a')}</div>
+      <div class="lord-eye" style="width:200px;height:94px">${eyeSVG(1, win ? '#7fbf8a' : '#c43a3a')}</div>
       <h1>${win ? 'THE LORD IS PLEASED' : 'ETERNAL TORMENT'}</h1>
       <div class="rsub">${why}</div>
-      <div class="rsub" style="font-size:16px">Year ${Math.min(RULES.runYears, Math.floor(run.year))} · ${run.hostsUsed} ${run.hostsUsed === 1 ? "host" : "hosts"} · ${run.stats.kills} slain · satisfaction ${Math.round(run.satPeak)} at its peak</div>
-      ${unlocks.length ? `<div class="section-h" style="width:600px">New parasites</div><div class="unlock-list">${unlocks.map(u => `<div class="unlock frame">${parasiteSVG(u)}<div class="un">${PARASITES[u].name}</div><div class="ud">${PARASITES[u].style}</div></div>`).join('')}</div>` : '<div class="rsub" style="font-size:15px">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
-      ${decrees.length ? `<div class="rsub" style="color:var(--gold)">A new Decree is unsealed: ${decrees.map(d => DECREES.find(x => x.id === d).name).join(', ')}</div>` : ''}
-      <button class="btn big green" data-act="again">Return to the dark</button>
+      ${this.galleryHTML(bodies)}
+      <div class="rsub rstat">Year ${Math.min(RULES.runYears, Math.floor(run.year))} · ${run.stats.kills} slain · favour ${Math.round(run.satPeak)} at its peak</div>
+      ${unlocks.length ? `<div class="rsub rnews">New parasite: ${unlocks.map(u => esc(PARASITES[u].name)).join(', ')}</div>` : '<div class="rsub rtry">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
+      ${decrees.length ? `<div class="rsub rnews">A new Decree is unsealed: ${decrees.map(d => DECREES.find(x => x.id === d).name).join(', ')}</div>` : ''}
+      <div class="rbtns"><button class="btn big green" data-act="again">Return to the dark</button>${bodies.length ? this.pictureButtons() : ''}</div>
     </div>`;
+    this.playGallery();
   }
 }

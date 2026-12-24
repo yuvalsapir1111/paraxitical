@@ -117,12 +117,3 @@ body.portrait .cards { top: 180px; }
 @keyframes pp-glow { 0%, 34% { opacity: 0; } 38% { opacity: 1; } 55% { opacity: 0.35; } 100% { opacity: 0.2; } }
 
 /* the tutorial's body pick (December 22): one strong body glows and is marked, the other two sink into the dark */
-.vcard.dimmed { filter: brightness(0.38) grayscale(0.7); opacity: 0.75; transform: scale(0.94); transition: filter 0.3s, opacity 0.3s, transform 0.3s; }
-.vcard.dimmed:hover { filter: brightness(0.55) grayscale(0.5); }
-.vcard.guided { position: relative; box-shadow: 0 0 0 2px var(--glow), 0 0 40px rgba(157, 255, 176, 0.45); animation: guidedPulse 1.8s ease-in-out infinite; }
-.vcard .v-pick { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; font-size: 15px; color: #0b1a0f; background: var(--glow); }
-@keyframes guidedPulse { 50% { box-shadow: 0 0 0 2px var(--glow), 0 0 64px rgba(157, 255, 176, 0.7); } }
-.vcard.dimmed.sel { filter: brightness(0.85); opacity: 1; transform: none; }
-.vcard.dimmed::after { content: ''; position: absolute; inset: 0; background: rgba(4, 6, 6, 0.55); border-radius: 18px; pointer-events: none; z-index: 4; transition: background 0.3s; }
-.vcard.dimmed:hover::after { background: rgba(4, 6, 6, 0.35); }
-.vcard.dimmed.sel::after { background: rgba(4, 6, 6, 0.1); }

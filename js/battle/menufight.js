@@ -3,8 +3,8 @@
 // (real strokes through the real gesture reader, so the trails are the ones a player draws). No sound, no HUD,
 // gentle camera, and every few minutes a fresh arena in another land so the blood never piles up.
 import * as THREE from 'three';
-import { R, worldToScreen, screenToWorld } from '../engine/render.js';
-import { BATTLE_ZOOM } from '../sculpt/flag.js';
+import { R, setView, worldToScreen, screenToWorld } from '../engine/render.js';
+import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { BAKED, loadBaked } from '../sculpt/dress25.js';
 import { buildArena } from '../world/scenes.js';
 import { clearFX } from '../engine/fx.js';
@@ -64,7 +64,7 @@ export class MenuFight {
     mission.waves = [[]]; mission.title = 'The Worm Feeds'; mission.boss = null; mission.elite = null;
     clearFX(); buildArena(world);
     if (!this.cam0) this.cam0 = { zoom: R.camZoom, y: R.camY };
-    R.camX = R.camTargetX = 0; R.camZoom = this.zoom = BATTLE_ZOOM * 0.92; R.camY = -0.3;
+    setView('box'); R.camZoom = this.zoom = LOOK25 ? 0.92 : BATTLE_ZOOM * 0.92; R.camY = 0;
     const b = this.battle = new Battle(g, mission);
     b.stake = 0;
     b.hurtHost = () => {}; // the worm's body never falls here

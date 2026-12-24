@@ -37,11 +37,13 @@ export const GFX = {
   autoLow: false,
   // Auto: watch the frame rate in fights and drop to Low after ~6 s below 30 fps
   // (December 22 polish: first it renders fewer pixels, in steps, and only then gives up shadows, bloom and the grade)
-  slowT: 0, res: 1, onRes: null,
+  // The goal is 60 fps: anything under 52 already trims the picture; the effects go only below 30
+  slowT: 0, softT: 0, res: 1, onRes: null,
   watch(dt, inFight) {
     if (this.pref !== 'auto' || this.low || !inFight || dt <= 0 || dt > 0.5) return false;
+    this.softT = dt > 1 / 52 ? this.softT + dt : Math.max(0, this.softT - dt * 0.5);
     this.slowT = dt > 1 / 30 ? this.slowT + dt : Math.max(0, this.slowT - dt * 0.5);
-    if (this.slowT >= 2.5 && this.res > 0.7) { this.res = Math.max(0.7, this.res - 0.15); this.slowT = 0; this.onRes?.(); return false; }
+    if (this.softT >= 2 && this.res > 0.6) { this.res = Math.max(0.6, this.res - 0.13); this.softT = this.slowT = 0; this.onRes?.(); return false; }
     if (this.slowT < 6) return false;
     this.autoLow = true; this.apply(true);
     return true;

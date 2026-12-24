@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { R, toon, getOutlineMat } from './render.js';
 import { GFX } from './gfx.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { inkMat, depthMat } from '../sculpt/fuse.js';
+import { depthMat } from '../sculpt/fuse.js';
 import { sculptMat } from '../sculpt/look.js';
 import { grunge } from './textures.js';
 
@@ -20,7 +20,7 @@ export async function readyScene(ms = 5000) {
 }
 
 const KEEP = []; // a program lives as long as a material that uses it
-const LIGHTS = GFX.low ? [2, 1, 3, 4] : [4, 5, 3, 1]; // lamps, the spell light included: hamlet, arenas, menus
+const LIGHTS = [1]; // lamps: only the spell light, the sets carry their own light in their colours
 let started = false;
 export async function warmShaders() {
   if (started || !LOOK25) return;
@@ -36,7 +36,7 @@ export async function warmShaders() {
   const flat = [basic({}), basic({ map }), basic({ map, fog: false }), basic({ map, ...T }), basic({ map, ...T, fog: false }), basic({ ...T }), basic({ ...T, fog: false }),
     basic({ ...T, side: THREE.DoubleSide }), basic({ ...T, fog: false, side: THREE.DoubleSide }), basic({ map, ...T, side: THREE.DoubleSide }), basic({ map, ...T, fog: false, side: THREE.DoubleSide })];
   // the shaders with no lamps in them are rebuilt per number of lamps all the same
-  const drawn = [getOutlineMat(0.03), inkMat({ value: [] }), depthMat({ value: [] }), new THREE.PointsMaterial({ map, ...T }), new THREE.PointsMaterial({ ...T }), new THREE.SpriteMaterial({ map, ...T }), new THREE.SpriteMaterial({ map, ...T, fog: false }),
+  const drawn = [getOutlineMat(0.03), depthMat({ value: [] }), new THREE.PointsMaterial({ map, ...T }), new THREE.PointsMaterial({ ...T }), new THREE.SpriteMaterial({ map, ...T }), new THREE.SpriteMaterial({ map, ...T, fog: false }),
     ...[THREE.BackSide, THREE.DoubleSide].map(side => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side }))];
   R.world.traverse(o => { if (o.material?.isShaderMaterial && !o.material.userData.isInkOutline) drawn.push(o.material.clone()); }); // the sky
   KEEP.push(...lit, ...bodies, ...flat, ...drawn);
@@ -49,13 +49,13 @@ export async function warmShaders() {
   for (const n of LIGHTS) {
     const s = new THREE.Scene(); s.fog = R.scene.fog;
     s.add(new THREE.HemisphereLight());
-    const key = new THREE.DirectionalLight(); key.castShadow = R.keyLight.castShadow; s.add(key);
+    const key = new THREE.DirectionalLight(); key.castShadow = R.keyLight.castShadow; s.add(key); s.add(new THREE.DirectionalLight()); // candle and moon
     for (let i = 0; i < n; i++) s.add(new THREE.PointLight());
     const swarms = R.scene.children.filter(o => o.isSwarm).map(o => new THREE.Mesh(o.geometry, o.material));
     // one at a time, each finished before the next: a click never waits behind a queue of them
     for (const o of [...lit, ...bodies, ...drawn, ...flat].map(thing).concat(swarms, R.fx)) {
       await idle();
-      while (window.HB?.state === 'battle') await new Promise(r => setTimeout(r, 1000)); // never during a fight
+      while (['battle', 'crawl', 'aging'].includes(window.HB?.state)) await new Promise(r => setTimeout(r, 1000)); // never during a fight
       await build(o, s);
     }
   }

@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { defOf, anatomy, sculptWeapon, stumpCap, addCap, capGeo, glowSprite, PROP_SCULPTS } from './models.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { partMesh } from './look.js';
+import { partMesh, loadSurfaces } from './look.js';
 import { FusedBody } from './fuse.js';
 import { unpack } from './pack.js';
 import { GEAR_IDS, WEAPON_OF, sculptPiece } from './gear25.js';
@@ -72,6 +72,7 @@ export function loadBaked(base = 'assets/models/') {
   BAKED.promise = (async () => {
     try {
       const idx = await (await fetch(base + 'index.json', { cache: 'no-cache' })).json();
+      BAKED.v = idx.v;
       const one = async ({ file, kind, weapons }) => {
         const res = await fetch(base + file + '?v=' + idx.v[file]); // gzip inside, unzipped here (servers may not)
         const { meta, parts } = await unpack(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -80,7 +81,7 @@ export function loadBaked(base = 'assets/models/') {
         else if (kind === 'props') for (const [k, g] of Object.entries(parts)) k.startsWith('cap:') ? addCap(k.slice(4), g) : PCACHE.set(k, g);
         else CACHE.set(kind, { sp: meta.sp, opts: meta.opts, geo: parts });
       };
-      await Promise.all(idx.models.filter(m => !m.lazy).map(one));
+      await Promise.all([loadSurfaces(base + 'surfaces.webp?v=' + idx.v['surfaces.webp']), ...idx.models.filter(m => !m.lazy).map(one)]);
       // the class bodies, then the bosses, three at a time in the background; a boss fight waits for them (App.embark)
       BAKED.lazy = (async () => {
         const Q = idx.models.filter(m => m.lazy).sort((a, b) => b.kind.startsWith('host_') - a.kind.startsWith('host_'));
@@ -121,7 +122,7 @@ const RESKIN = new Map();
 function reskin(geo, from, to) {
   const key = from + ':' + to;
   if (RESKIN.has(key)) return RESKIN.get(key);
-  const a = new THREE.Color(from), b = new THREE.Color(to), k = [b.r / a.r, b.g / a.g, b.b / a.b], out = {};
+  const a = new THREE.Color(from), b = new THREE.Color(to), k = [b.r / a.r, b.g / a.g, b.b / a.b].map(v => Math.pow(v, 1 / 2.2)), out = {}; // the paint is stored as seen, not as light
   for (const [name, g] of Object.entries(geo)) {
     const pat = g.attributes.aPat.array;
     if (!pat.some(p => p === 5)) { out[name] = g; continue; }
@@ -142,7 +143,7 @@ function eyePair() {
 }
 function eyeMat(glows, color) {
   const k = glows ? color : 'pale';
-  if (!EYE_MATS.has(k)) EYE_MATS.set(k, glows ? new THREE.MeshBasicMaterial({ color, fog: true }) : new THREE.MeshToonMaterial({ color: 0xcfc6ac }));
+  if (!EYE_MATS.has(k)) EYE_MATS.set(k, glows ? new THREE.MeshBasicMaterial({ color, fog: true }) : new THREE.MeshStandardMaterial({ color: 0xb8ab90, roughness: 0.25 }));
   return EYE_MATS.get(k);
 }
 
@@ -173,6 +174,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   body.torso.position.copy(B(0, 0.06, 0));
   holder(body.torso, geo.torso, 'torso');
   body.head.position.copy(B(0.03, 0.55, 0));
+  body.head.scale.setScalar(sp.head ?? 1); // puppets have big heads
   holder(body.head, geo.head, 'head', 0.009);
   // arms: shoulder group = the Body's arm, an elbow group under it carries the forearm and the hand
   const arm = (g, side, ua, fa) => {
@@ -210,7 +212,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   // both in one mesh, with materials shared by every body (they are only ever swapped, never changed)
   const e = new THREE.Mesh(eyePair(), eyeMat(sp.eyeGlow, sp.eyes));
   body.head.add(e); body.eyes = [e];
-  if (sp.eyeGlow) for (const z of [0.042, -0.042]) { const s = glowSprite(sp.eyes, 0.09); s.position.copy(B(0.106, 0.124, z)); e.add(s); }
+  if (sp.eyeGlow) for (const z of [0.042, -0.042]) { const s = glowSprite(sp.eyes, 0.045); s.position.copy(B(0.106, 0.124, z)); e.add(s); }
   if (sp.eyes === 0x000000) e.visible = false;
   body.eyeGlow25 = !!sp.eyeGlow;
 
@@ -251,7 +253,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   return true;
 }
 
-const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) } });
+const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 } });
 // a part of the body (with everything below it) is about to be cut off: it takes its share of the sculpt along
 export function release25(body, piece) {
   for (const f of [...body.fused || []]) { const g = f.release(piece); if (g) body.fused.push(g); }

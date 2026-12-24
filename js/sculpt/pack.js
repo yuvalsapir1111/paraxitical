@@ -32,6 +32,11 @@ export function pack(parts, meta, E) {
   const push = (arr) => { const o = off; chunks.push(arr); off += arr.byteLength; return [o, arr.byteLength]; };
   for (const [name, q] of Object.entries(parts)) {
     const index = q.index.slice(), [remap, n] = E.reorderMesh(index, true, true); // the order the graphics card (and the coder) likes
+    if (q.front) { // a film set is only ever seen from the front: its near parts are drawn first, so what they hide costs nothing
+      const T = 96, runs = []; const zAt = (i) => q.zOf[i], old = new Uint32Array(n); remap.forEach((j, i) => { if (j !== 0xffffffff) old[j] = i; });
+      for (let s = 0; s < index.length; s += T) { const t = index.slice(s, s + T); let z = 0; for (const j of t) z += zAt(old[j]); runs.push([z / t.length, t]); }
+      runs.sort((a, b) => b[0] - a[0]); let o = 0; for (const [, t] of runs) { index.set(t, o); o += t.length; }
+    }
     const verts = new Uint8Array(n * STRIDE);
     for (let i = 0; i < q.n; i++) if (remap[i] !== 0xffffffff) verts.set(q.verts.subarray(i * STRIDE, (i + 1) * STRIDE), remap[i] * STRIDE);
     const low = q.low?.map(i => remap[i]); // the same vertices, fewer triangles, put in a good drawing order too

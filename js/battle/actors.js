@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { R, toon, inked } from '../engine/render.js';
 import { addGib, blood, organs, guts, decal } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
+import { LOOK25 } from '../sculpt/flag.js';
 import { emblem, rag } from '../engine/textures.js';
 import { dressBody, PUPPET } from '../art/puppet.js';
 import { dressBug, BUG_TINT } from './bugs.js';
@@ -28,14 +29,32 @@ function geos() {
     new THREE.Vector2(0.4, 0.35), new THREE.Vector2(0.52, 0.08), new THREE.Vector2(0.56, 0.0), new THREE.Vector2(0.48, 0.0),
   ], 14);
   G.bell = bell;
-  G.meat = toon(0x8e1b1b, { rimStr: 0.2 });
+  G.meat = toon(0x6e1414, { rimStr: 0.2, rough: 0.22 });
   G.bone = toon(0xd8cfba, { rimStr: 0.4 });
   G.eye = new THREE.MeshBasicMaterial({ color: 0xffe9a8, fog: true });
   G.eyeGreen = new THREE.MeshBasicMaterial({ color: 0x9dff9d, fog: true });
   G.eyeRed = new THREE.MeshBasicMaterial({ color: 0xff3030, fog: true });
   G.worm = toon(0x9ed99a, { emissive: 0x2c5a2c, emissiveIntensity: 0.8, rim: 0xc8ffc8, rimStr: 0.8 });
+  if (LOOK25) { G.worm = wormMat(0xd9dcc0, 0x4dff5e); G.wormRed = wormMat(0xd8b0a0, 0xff3a22); return G; }
   G.wormRed = toon(0xc84040, { emissive: 0x5a0a0a, emissiveIntensity: 0.8, rim: 0xff9090, rimStr: 0.8 });
   return G;
+}
+
+// the worm: wet, pale, almost see-through, with a light beating inside it
+const PULSE = { value: 0 };
+function wormMat(skin, light) {
+  const m = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.16, transparent: true, opacity: 0.93 });
+  m.userData.u = { uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, m.userData.u, { uPulse: PULSE, uIn: { value: new THREE.Color(light) } });
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPulse; uniform vec3 uIn; uniform float uFlash; uniform vec3 uFlashColor;')
+      .replace('#include <opaque_fragment>', `float core = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+        outgoingLight += uIn * pow(core, 1.6) * (0.5 + 0.45 * uPulse); diffuseColor.a = mix(0.98, 0.72, core); // the light sits deep, the skin is a film over it
+        #include <opaque_fragment>
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uFlashColor, uFlash);`);
+  };
+  m.customProgramCacheKey = () => 'reliquary-worm';
+  return m;
 }
 
 function mesh(geo, mat, sx, sy, sz, x = 0, y = 0, z = 0, outline = true, thick = 0.03) {
@@ -386,12 +405,14 @@ export class Body {
   // ---------- Animation ----------
   // st: { mode: 'idle'|'walk'|'attack'|'flail'|'stun'|'down'|'dead'|'cast'|'shoot', t, speed, facing }
   animate(dt, st) {
-    this.phase += dt * (st.speed ?? 1) * 8;
+    this.phase += dt * (st.speed ?? 1) * 8; PULSE.value = 0.5 + 0.5 * Math.sin(performance.now() * 0.0042);
     const ph = this.phase;
     const face = st.facing ?? 1;
     const yo = this.sprite ? 0.12 : 0.5; // painted puppets turn almost flat to the camera
-    const targetYaw = face > 0 ? Math.PI / 2 - yo : -Math.PI / 2 + yo;
-    this.yaw.rotation.y += (targetYaw - this.yaw.rotation.y) * Math.min(1, dt * 14);
+    // turns the short way round, to any direction on the floor (st.hx, st.hz), a touch toward the camera so faces show
+    const targetYaw = st.hx != null && !this.sprite ? Math.atan2(st.hx, st.hz + 0.3) : face > 0 ? Math.PI / 2 - yo : -Math.PI / 2 + yo;
+    let turn = (targetYaw - this.yaw.rotation.y) % (Math.PI * 2); if (turn > Math.PI) turn -= Math.PI * 2; else if (turn < -Math.PI) turn += Math.PI * 2;
+    this.yaw.rotation.y += turn * Math.min(1, dt * 14);
     const L = this.legL, Rr = this.legR, aL = this.armL, aR = this.armR, T = this.torso;
     const hunch = this.o.hunch ? 0.45 : 0;
     let lift = 0;
@@ -525,7 +546,7 @@ export class Body {
       this._swelled = this.swell > 0;
       const sw = 1 + this.swell * 0.6 + Math.sin(ph * 4) * 0.04 * this.swell;
       this.torso.scale.set(sw, 1 + this.swell * 0.3, sw);
-      this.head.scale.setScalar(1 + this.swell * 0.4);
+      this.head.scale.setScalar((this.sp25?.head ?? 1) * (1 + this.swell * 0.4));
     }
     if (this.wormTail && this.parasiteKind === 'vermis') this.wormTail.rotation.z = Math.sin(ph * 0.6) * 0.3;
     // bleeding stumps
@@ -580,7 +601,7 @@ export function makeHostBody(host, world, parasite) {
   });
   // frame-by-frame painting when the art exists (docs/host-art-spec.md), otherwise the cut-out puppet
   // every bought piece shows; a class body (js/sculpt/hosts.js) keeps the skin of its portrait
-  if (has25('host')) { const k = hostKind(host); dress25(b, k, { weapon: host.weapon, gear: host.gear, skin: k === 'host' ? b.o.skin : undefined, bulk: b.o.bulk }); }
+  if (has25('host')) { const k = hostKind(host); dress25(b, k, { weapon: host.weapon, gear: host.gear, skin: k === 'host' ? b.o.skin : undefined, bulk: b.o.bulk }); if (b.u25) b.u25.uAge.value = Math.max(0, Math.min(1, ((host.age || 0) / (host.lifespan || 60) - 0.4) / 0.55)); } // the years show on it
   else if (dressHostFrames(b, host)) { const an = b.animate.bind(b); b.animate = (dt, st) => { an(dt, st); animateFrames(b, dt, st); }; }
   else { dressBody(b, 'host'); dressPuppetGear(b, host); }
   return b;

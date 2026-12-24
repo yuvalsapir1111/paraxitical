@@ -5,4 +5,8 @@ export default [{
   files: ['js/**/*.js'],
   languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.browser } },
   rules: { 'no-undef': 'error', 'no-dupe-class-members': 'error', 'no-unused-vars': 'off' },
+}, {
+  // three.js looks for its optional browser extension by this name (behind a typeof check)
+  files: ['js/lib/**/*.js'],
+  languageOptions: { globals: { __THREE_DEVTOOLS__: 'readonly' } },
 }];

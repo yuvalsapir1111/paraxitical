@@ -1,6 +1,5 @@
 // PARAXITICAL — UI, the battle HUD: health, waves, boss bar, banners, combo, fight-time tutorial hints and practice prompts.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { Game } from "../game/game.js";
 import { RULES, SPELLS, SPELL_ORDER, LORD, BOSSES } from '../game/data.js';
 import { SPELL_ICON, eyeSVG, posterPic } from './icons.js';
 import { portrait } from './portraits.js';
@@ -8,21 +7,22 @@ import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { ENEMIES, TRAINING } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { $, esc, TAP, pick } from './common.js';
+import { LOOK25 } from '../sculpt/flag.js';
+import { $, esc, BRAND, TAP, pick } from './common.js';
 
 export class UIHud {
   // ---------- battle HUD ----------
   battleHUD(battle) {
     this.clear();
     const g = this.game;
-    const img = portrait(g.host, g.world, g.run.parasite);
+    const img = portrait(g.host, g.world, g.run.parasite, 'face');
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
     const stake = battle.stake;
-    this.root.innerHTML = `<div class="screen pass" id="hud">
+    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op-${g.run.missionsDone + 1}` : ''}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
-      <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord ends the run.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))} YEARS LEFT<small>to kill the 3 great ones</small></div><div class="hud-le"><span class="flame"></span><b id="h-le">0</b></div></div>
+      <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord ends the run.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))}${this.bellPips()}</div><div class="hud-le" title="Life essence is the worm's own life, and its only money. At 0 the run is over."><span class="flame"></span><b id="h-le">0</b><small>YOUR LIFE</small></div></div>
       <div class="hud-sat"><div class="eye-icon">${eyeSVG(1)}</div><div class="sat-wrap"><div class="sat-label"><span>FAVOUR</span><small id="h-satn"></small></div><div class="segbar" id="h-seg">${'<i></i>'.repeat(12)}</div></div></div>
       <div class="boss-bar hidden" id="bossbar"><img class="bb-img" id="bb-img" alt=""><div class="bn" id="bb-n"></div><div class="bt" id="bb-t"></div><div class="bar"><i id="bb-b" style="width:100%"></i></div></div>
       <div class="wave-text" id="wave"></div>
@@ -30,7 +30,8 @@ export class UIHud {
       <div class="combo" id="combo"><div class="n" id="combo-n">3</div><div class="w">CARNAGE</div></div>
       <div class="hint frame" id="hint"></div>
       <div class="spellbar">${spells}</div>
-      <div class="hud-brand">PARAXITICAL</div>
+      ${LOOK25 && !battle.hostPassive ? '<div class="hud-keys"><div><span class="kc"><i>W</i><i>A</i><i>S</i><i>D</i></span>Move</div><div><span class="kc" id="h-dodge"><i class="wide">Space</i></span>Dodge</div></div>' : ''}
+      <div class="hud-brand">${BRAND}</div>
       <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : 'No contract'}</span></div>
     </div>`;
     this.hudEl = { hp: $('#h-hp'), hpb: $('#h-hpb'), lag: $('#h-lag'), le: $('#h-le'), seg: $('#h-seg'), satn: $('#h-satn') };
@@ -55,6 +56,7 @@ export class UIHud {
       H.hp.textContent = `${Math.ceil(hp)} / ${h.hpMax}`;
       H.hpb.style.width = H.lag.style.width = `calc(${hp / h.hpMax * 100}% - 2px)`;
     }
+    if (this._dg !== (b.dodgeCd > 0)) { this._dg = b.dodgeCd > 0; document.getElementById('h-dodge')?.classList.toggle('off', this._dg); }
     const le = Math.round(g.run.le); if (H.lastLe !== le) H.le.textContent = H.lastLe = le;
     const d = g.decree, step = d.steps[Math.min(g.run.decreeStep, d.steps.length - 1)];
     const frac = Math.min(1, g.run.sat / step.sat);
@@ -90,7 +92,7 @@ export class UIHud {
   }
   waveText(t) { const el = $('#wave'); if (!el) return; el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   wavePips(i, n, boss) { const el = $('#wpips'); if (!el) return; el.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''} ${boss && k === n - 1 ? 'boss' : ''}">${boss && k === n - 1 ? GLYPH.skull : ''}</i>`).join(''); }
-  bossBar(name, title, frac) {
+  bossBar(name, title, frac, card = true) { // card: the painted card slides in too (not for a great one met before that made a staged entrance)
     const el = $('#bossbar'); if (!el) return;
     el.classList.remove('hidden');
     if (name) {
@@ -98,7 +100,8 @@ export class UIHud {
       const id = Object.keys(BOSSES).find(k => BOSSES[k].name === name);
       const img = $('#bb-img');
       if (id && ART.has('boss_' + id)) { img.src = ART.get('boss_' + id); img.style.display = ''; } else img.style.display = 'none';
-      if (id) this.bossIntro(id);
+      if (id && card) this.bossIntro(id);
+      el.classList.remove('fill'); void el.offsetWidth; el.classList.add('fill'); // its health fills up as the fight begins
     }
     $('#bb-b').style.width = `calc(${Math.max(0, frac) * 100}% - 2px)`;
     if (frac <= 0) setTimeout(() => el.classList.add('hidden'), 1500);
@@ -106,8 +109,7 @@ export class UIHud {
   // A painted card slides in from the side when a great one arrives.
   bossIntro(id) {
     const B = BOSSES[id], hud = $('#hud'); if (!hud) return;
-    const m = this.game.meta;
-    if (!m.bossesSeen.includes(id)) { m.bossesSeen.push(id); this.game.saveMeta(); }
+    this.bossMet(id);
     hud.querySelector('.boss-intro')?.remove();
     const card = document.createElement('div');
     card.className = 'boss-intro';
@@ -116,6 +118,24 @@ export class UIHud {
     hud.appendChild(card);
     requestAnimationFrame(() => card.classList.add('show'));
     setTimeout(() => { card.classList.remove('show'); setTimeout(() => card.remove(), 700); }, 4200);
+  }
+  bossMet(id) { const m = this.game.meta; if (!m.bossesSeen.includes(id)) { m.bossesSeen.push(id); this.game.saveMeta(); } }
+  // A staged entrance (js/battle/entrance.js): the HUD steps aside, black bars close in, then the name lands with the roar.
+  bossStage(id) {
+    const hud = $('#hud'); if (!hud) return;
+    this.bossMet(id);
+    const B = BOSSES[id];
+    hud.querySelector('.boss-stage')?.remove();
+    hud.insertAdjacentHTML('beforeend', `<div class="boss-stage"><i class="bs-bar top"></i><i class="bs-bar bot"></i>
+      <div class="bs-name"><div class="bs-k">A GREAT ONE STIRS</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div></div>`);
+    void hud.offsetWidth;
+    hud.classList.add('staged');
+  }
+  bossNamed() { document.querySelector('#hud .boss-stage')?.classList.add('named'); }
+  bossStageEnd() {
+    const hud = $('#hud'), s = hud?.querySelector('.boss-stage'); if (!s) return;
+    hud.classList.remove('staged'); s.classList.remove('named');
+    setTimeout(() => s.remove(), 600);
   }
   // Poster picture: the boss (shadowed if never met) or the mission's most common foe.
   posterArt(m) {
@@ -147,7 +167,7 @@ export class UIHud {
   // Battle teaching: a few words, the gesture drawn as a ghost over a real enemy, and the spell icon pulsing.
   tutorialHint(id) {
     // one or two words; the hand over the enemy shows the rest
-    const H = { watch: 'WATCH', grasp: 'HOLD', hurl: 'HOLD, FLICK, LET GO', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
+    const H = { watch: 'WATCH', grasp: 'HOLD · LIFT · LET GO', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
     if (!H) return;
     if (id === 'watch') { this.hint(`<b>${H}</b>`, 5, `<div class="hwatch">${GLYPH.might}</div>`); this.hintFor = id; return; }
     // the shape to trace, drawn in gold on the foe itself (js/tutorial/teach.js); nothing slows here
@@ -223,19 +243,15 @@ export class UIHud {
     document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('cd-red'); void sp.offsetWidth; sp.classList.add('cd-red'); setTimeout(() => sp.classList.remove('cd-red'), 3200); }
   }
-  // the tutorial badge: in a corner for the whole tutorial run, one pip per mission, and a way out
+  // a way out of the opening, small and in a corner until it is over
   tutBadge(on) {
     const r = this.game.run, want = on && !!r?.tutorial;
     let el = document.getElementById('tut-badge');
     if (!want) { el?.remove(); return; }
-    const N = Game.TUT_END, key = String(r.missionsDone);
-    if (el && el.dataset.k === key) return;
-    if (!el) {
-      el = document.createElement('div'); el.id = 'tut-badge'; document.body.appendChild(el);
-      el.addEventListener('click', (e) => { if (e.target.closest('.tb-skip')) this.confirmSkipTutorial(); });
-    }
-    el.dataset.k = key;
-    el.innerHTML = `<b>TUTORIAL</b><span class="tbp">${Array.from({ length: N }, (_, i) => `<i class="${i < r.missionsDone ? 'on' : ''}"></i>`).join('')}</span><button class="tb-skip">Skip ▸</button>`;
+    if (el) return;
+    el = document.createElement('div'); el.id = 'tut-badge'; document.body.appendChild(el);
+    el.innerHTML = '<button class="tb-skip">Skip ▸▸</button>';
+    el.addEventListener('click', () => this.confirmSkipTutorial());
   }
   // after a new gift: practise it now in the safe yard, or not. "Not now" is fine: the Cathedral has a Practice button
   // spell: one gift, or a list of gifts practised together, one yard after another
@@ -262,15 +278,9 @@ export class UIHud {
   confirmSkipTutorial() {
     if (document.querySelector('.tut-skip-ask')) return;
     const el = document.createElement('div'); el.className = 'tut-skip-ask';
-    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Skip the tutorial?</div><div class="tc-btns"><button class="btn green" data-k="y">Skip</button><button class="btn" data-k="n">Keep learning</button></div></div>`;
-    document.body.appendChild(el);
-    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); if (k === 'y') this.app.skipTutorial(); });
-  }
-  // the tutorial is over: a full-screen beat, then the run simply goes on
-  tutorialComplete(done) {
-    SFX.lord();
-    this.over.innerHTML = `<div class="lord your-turn tut-done" data-act="tdNext"><div class="yt-k">Tutorial</div><div class="yt-t">COMPLETE</div><div class="yt-s">Everything is open. Your run goes on.</div><div class="lord-hint">${TAP}</div></div>`;
-    this.act('tdNext', () => { this.over.innerHTML = ''; done && done(); });
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Skip the opening?</div><div class="tc-btns"><button class="btn green" data-k="y">Skip</button><button class="btn" data-k="n">Keep playing</button></div></div>`;
+    document.body.appendChild(el); this.app.held = true;
+    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); this.app.held = false; if (k === 'y') this.app.skipTutorial(); });
   }
   // the practice yard's progress: the gift, one pip per clean cast, and (after a while) a quiet way out
   trainingBar(spell, n, goal, later = false, pos = '') {

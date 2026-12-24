@@ -19,11 +19,11 @@ function setup() {
   renderer.setPixelRatio(GFX.low ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(W, H, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x000000, 0);
+  renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xb8c8bc, 0x1a1014, 1.5));
-  const key = new THREE.DirectionalLight(0xe8efe8, 2.4); key.position.set(-2, 3, 4); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x9dffb0, 1.8); rim.position.set(3, 2, -2); scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0x7f95ba, 0x57432f, 2.1));
+  const key = new THREE.DirectionalLight(0xffc68c, 4); key.position.set(-2, 3, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x86a8e0, 2.6); rim.position.set(3, 2, -2); scene.add(rim);
   // a worn patch of ground to stand on
   const ground = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 }));
   ground.rotation.x = -Math.PI / 2; ground.scale.set(1, 0.35, 1); ground.position.y = 0.01; scene.add(ground);

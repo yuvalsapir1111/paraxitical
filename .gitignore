@@ -6,3 +6,4 @@ assets/generated/
 
 # tool dependencies (npm install in tools/art3d)
 node_modules/
+__pycache__/
