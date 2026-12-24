@@ -146,7 +146,7 @@ export class AppOpening {
     }
     if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); return; }
     this.heavyMarks(b);
-    if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has('hurl') || !b.ready('grasp', true)) return;
+    if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has('hurl') || !b.ready('hurl', true)) return;
     const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
     if (k) b.liftAsked = T.lesson('hurl', { words: 'NOW GRAB · THROW', target: k, again: false });
   }

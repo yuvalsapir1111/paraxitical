@@ -131,7 +131,7 @@ export class MenuFight {
     if (!all.length) return;
     const ok = (id) => b.has(id) && b.ready(id, true);
     const opts = [];
-    if (light.length && ok('grasp')) { opts.push('hurl', 'hurl', 'slam'); if (ok('rend')) opts.push('rend'); }
+    if (light.length) { if (ok('hurl')) opts.push('hurl', 'hurl'); if (ok('grasp')) opts.push('slam'); if (ok('rend')) opts.push('rend'); }
     if (heavy.length && ok('ground')) opts.push('ground');
     if (all.length >= 2 && ok('vortex')) opts.push('vortex');
     if (all.length >= 2 && ok('leech') && !b.tethers.length) opts.push('leech');

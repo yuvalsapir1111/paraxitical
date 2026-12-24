@@ -61,16 +61,14 @@ export class UIHud {
       for (let i = 0; i < n; i++) { const k = frac * n - i; segs[i].className = k >= 1 ? 'on' : k > 0 ? 'part' : ''; if (k > 0 && k < 1) segs[i].style.setProperty('--p', (k * 100) + '%'); }
       H.satn.textContent = `${Math.round(goal.have)} / ${goal.need}`;
     }
-    // each icon carries its own recharge dial; Grasp's dial drains while you hold
+    // each icon carries its own recharge dial; Grasp's dial drains while you hold (unless it is recharging: then its clock stays)
     if (!this._cdEls) this._cdEls = new Map();
     for (const [s, el] of this.hudSpells) {
       let c = this._cdEls.get(el);
       if (!c) { c = { v: el.querySelector('.cdv'), n: el.querySelector('.cdn'), last: '' }; this._cdEls.set(el, c); }
-      const key = s === 'hurl' ? 'grasp' : s;
-      let frac = b.cdFrac(key), left = b.cds[key] || 0, held = false, ready;
-      if (s === 'grasp' && b.grab) { held = true; frac = Math.min(1, b.grab.t / b.holdMax()); left = 0; ready = true; }
-      else if (s === 'hurl' || s === 'rend') ready = !!b.grab && (s === 'hurl' || frac <= 0);
-      else ready = frac <= 0;
+      let frac = b.cdFrac(s), left = b.cds[s] || 0, held = false;
+      const ready = frac <= 0;
+      if (s === 'grasp' && b.grab && ready) { held = true; frac = Math.min(1, b.grab.t / b.holdMax()); }
       const sig = `${ready}|${held}|${Math.round(frac * 60)}|${left > 0 ? Math.ceil(left) : ''}`;
       if (sig === c.last) continue;
       c.last = sig;
@@ -78,11 +76,11 @@ export class UIHud {
       el.classList.toggle('low', !ready);
       el.classList.toggle('held', held);
       const cool = frac > 0 && !held;
-      if (c.cool && !cool && s !== 'rend') { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); if (!b.result) SFX.ready?.(); }
+      if (c.cool && !cool) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); if (!b.result) SFX.ready?.(); }
       c.cool = cool;
       el.classList.toggle('cooling', cool);
       c.v.style.setProperty('--p', (frac * 100).toFixed(1) + '%');
-      c.n.textContent = left > 0.05 && s !== 'rend' ? Math.ceil(left) : '';
+      c.n.textContent = left > 0.05 ? Math.ceil(left) : '';
     }
   }
   waveText(t) { const el = $('#wave'); if (!el) return; el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
