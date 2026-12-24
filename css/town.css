@@ -22,7 +22,7 @@
 /* ---------- panels (town stations) ---------- */
 .panel-wrap { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; animation: fadeIn 0.25s; }
 @keyframes fadeIn { from { opacity: 0; } }
-.panel { width: min(1180px, 94cqw); max-height: 86cqh; overflow: auto; padding: 26px 30px; animation: rise 0.3s; }
+.panel { width: min(1180px, 94cqw); max-height: 86cqh; overflow: hidden auto; padding: 26px 30px; animation: rise 0.3s; }
 @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
 .panel h2 { margin: 0 0 4px; font-family: var(--f-head); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; font-size: 26px; color: #fff; }
 .panel .sub { color: var(--bone2); font-style: italic; margin-bottom: 18px; }
@@ -283,13 +283,25 @@
 .mk-bottle { position: absolute; right: 10px; bottom: 10px; width: 64px; height: 64px; }
 .mk-bottle .gear-pic { width: 100%; height: 100%; }
 .mk-name { font-weight: 700; color: var(--bone); font-size: 1.1em; letter-spacing: 0.04em; }
-.mk-desc { color: var(--bone2); font-style: italic; text-align: center; font-size: 0.92em; }
 .mk-marks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0; }
 .mk-mark { font-size: 0.8em; padding: 2px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: var(--bone2); }
 .mk-mark.up { color: var(--glow); background: rgba(127, 191, 138, 0.14); }
 .mk-mark.down { color: #e07a6a; background: rgba(181, 42, 42, 0.16); }
 .mk-own { color: var(--glow); letter-spacing: 0.08em; padding: 8px; }
 .mk-buy { font-size: 1.05em; padding: 10px 18px; white-space: nowrap; }
+/* ---------- one job from the board, and the Lord's bets on it ---------- */
+.stage { display: grid; grid-template-columns: 290px 1fr; gap: 34px; align-items: center; margin-top: 16px; min-width: min(980px, 88vw); animation: stageIn 0.28s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+@keyframes stageIn { from { opacity: 0; transform: translateX(26px); } }
+.poster.picked { cursor: default; } .poster.picked:hover { transform: none; }
+.st-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; } .st-side .contracts { justify-content: center; align-items: stretch; gap: 16px; margin: 0; } .st-side .contracts:empty { display: none; }
+.st-side .ccard { padding: 14px 12px; } .st-side .ccard.none { width: 150px; } .st-side .cc-ic { height: 44px; margin: 6px auto 10px; display: flex; justify-content: center; } .st-side .cc-ic svg { width: 44px; }
+.go-btn { min-width: 260px; } .panel h2 .back-btn { padding: 4px 16px; margin: -4px 18px -4px 0; font-size: 24px; min-width: 0; vertical-align: middle; }
+.panel h2 .cc-help { margin-left: 12px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(0, 0, 0, 0.5); color: var(--gold2); font-family: var(--f-head); font-size: 17px; cursor: pointer; vertical-align: middle; } .panel h2 .cc-help:hover { background: rgba(201, 162, 74, 0.25); }
+.poster .pgo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(1.5); transition: opacity 0.15s, transform 0.2s cubic-bezier(0.2, 1.5, 0.4, 1); color: #fff; background: rgba(60, 10, 8, 0.45); } .poster .pgo svg { width: 74px; height: 74px; filter: drop-shadow(0 0 10px #000); }
+.poster:hover .pgo { opacity: 1; transform: none; }
+/* ---------- leaving a body: what it pays, and what goes down with it ---------- */
+.leave-row { justify-content: center; margin-top: 18px; } .lv-face { position: relative; width: 150px; height: 168px; overflow: hidden; border: 1px solid var(--line); } .lv-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; } .lv-face i { position: absolute; right: 4px; bottom: 4px; width: 40px; height: 40px; color: #e06a5a; filter: drop-shadow(0 0 6px #000); } .lv-face i svg { width: 100%; height: 100%; }
+.lv-gear { display: flex; gap: 10px; justify-content: center; margin-top: 16px; } .lv-gear > div { position: relative; width: 62px; height: 62px; opacity: 0.75; filter: grayscale(0.6); } .lv-gear > div::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 4px; background: #b52a2a; transform: rotate(-40deg); } .lv-gear svg, .lv-gear .gear-pic { width: 100%; height: 100%; }
 /* ---------- wager contracts ---------- */
 .wager .wt small { font-family: var(--f-body, inherit); font-size: 16px; letter-spacing: 0.02em; color: var(--bone2); font-style: italic; margin-left: 8px; }
 .contracts { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
@@ -324,8 +336,6 @@
 .pready.rd-safe { background: #3e7a3a; }
 .pready.rd-fight { background: #a07a14; }
 .pready.rd-deadly { background: #8a1414; box-shadow: 0 0 10px rgba(200, 30, 30, 0.5); }
-.ready-advice { text-align: center; margin: 2px 0 10px; color: var(--bone2); font-size: 15px; }
-.ready-advice b { color: var(--bone); }
 .posters:has(> .poster:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .posters:has(> .poster:nth-child(4)) .picons { gap: 4px; }
 .posters:has(> .poster:nth-child(4)) .picons > div { flex-wrap: wrap; column-gap: 4px; min-width: 0; }
@@ -386,7 +396,6 @@
 .panel .xp-big svg.gl { width: 40px; height: 40px; color: var(--glow); }
 .panel .xp-big .wxp { font-family: var(--f-head); font-size: 52px; line-height: 1; color: var(--glow); text-shadow: 0 0 16px rgba(157, 255, 176, 0.55); }
 .panel .xp-big .xp-k { font-family: var(--f-head); font-size: 30px; letter-spacing: 0.12em; color: #fff; }
-.panel .xp-big .xp-s { font-size: 18px; color: var(--bone2); font-style: italic; margin-left: 6px; }
 /* a place never opened yet (js/ui/stations.js) */
 .hlabel .hnew { display: inline-block; margin-right: 4px; padding: 0 6px; border-radius: 3px; background: var(--glow); color: #0b1a0f; font-style: normal; font-size: 0.8em; letter-spacing: 0.08em; }
 

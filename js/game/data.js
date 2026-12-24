@@ -14,6 +14,8 @@ export const TUNE = {
   aging: 1,           // years per mission multiplier
   whisperAccuracy: 0.7,
   wagerMult: 1,       // multiplier on wager payouts
+  contractsAt: 3,     // fights finished before the Lord offers contracts (the hard kind 2 fights later, the elite 4)
+  blows: 0.75,        // how hard blows land on the body (the player has no dodge: this is what one gave, a blow in four)
   xpGain: 1,
   gameSpeed: 1,
   gore: 1,            // amount of blood and gibs
@@ -30,6 +32,8 @@ export const TUNE_SPEC = [
   ['aging', 'Aging speed (years per mission)', 0.25, 3, 0.05, 'x'],
   ['whisperAccuracy', 'Whisper accuracy', 0, 1, 0.05, '%'],
   ['wagerMult', 'Wager multipliers', 0.5, 3, 0.05, 'x'],
+  ['contractsAt', 'Fights before contracts', 0, 20, 1, ''],
+  ['blows', 'Damage the body takes', 0.25, 2, 0.05, 'x'],
   ['xpGain', 'Worm XP gain', 0.5, 10, 0.1, 'x'],
   ['gameSpeed', 'Game speed', 0.1, 3, 0.05, 'x'],
   ['gore', 'Gore amount', 0, 3, 0.1, 'x'],
@@ -326,7 +330,7 @@ export const PASSIVES = {
   thrift:    { name: 'Thrift of Rot', max: 3, cost: [50, 150, 300], desc: '-15% upkeep per rank.' },
   deepScry:  { name: 'Deep Scry', max: 3, cost: [40, 120, 240], desc: 'One stat of every body revealed per rank.' },
   embalm:    { name: 'Embalm', max: 3, cost: [60, 180, 360], desc: 'Hosts age 10% slower per rank.' },
-  cocoon:    { name: 'Cocoon', max: 2, cost: [70, 210], desc: 'Press C to save a dying host once per mission (costs LE). Rank 2 halves the cost.' },
+  cocoon:    { name: 'Cocoon', max: 2, cost: [70, 210], desc: 'Saves a dying host by itself, once per mission (80 essence). Rank 2 halves the cost.' },
   fleshward: { name: 'Fleshward', max: 3, cost: [50, 150, 300], desc: 'Hosts gain +10% health per rank.' },
 };
 
