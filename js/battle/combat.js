@@ -6,7 +6,7 @@ import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render
 import { LOOK25 } from '../sculpt/flag.js';
 import { blood, decal, guts, organs, ring, line, spikes, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, boilFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, boilGlowFx, puppetMarkFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
-import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS } from '../game/data.js';
+import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS, ATTRITION } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 // which cry a kind of foe gives (recorded CC0 voices, see assets/sfx)
 const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
@@ -90,7 +90,7 @@ export class Battle {
     const diffF = 0.9 + m.difficulty * 0.15;
     const k = TUNE.difficulty * TUNE.enemyStats * yearF * diffF * (m.wagerK || 1); // a bigger wager brings stronger foes
     const H = d.weight === 'heavy' && this.game.constructor.heavyScale ? this.game.constructor.heavyScale(this.game.heavyK())  : { hp: 1, armor: 1, dmg: 1 };
-    return { hp: d.hp * k * mulHp * (m.hpMul || 1) * H.hp, dmg: d.dmg * (0.8 + 0.35 * k) * H.dmg, speed: d.speed, range: d.range, cd: d.cd, armor: (d.armor || 0) * H.armor };
+    return { hp: d.hp * k * mulHp * (m.hpMul || 1) * H.hp, dmg: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * H.dmg, speed: d.speed, range: d.range, cd: d.cd, armor: (d.armor || 0) * H.armor };
   }
 
   buildWaves() {
@@ -148,7 +148,7 @@ export class Battle {
     body.inner.scale.setScalar(d.scale);
     body.scale = d.scale;
     const k = TUNE.difficulty * TUNE.enemyStats * (1 + this.run.year / RULES.runYears * 0.9) * (0.85 + this.mission.difficulty * 0.08); 
-    const kw = this.mission.wagerK || 1;
+    const kw = (this.mission.wagerK || 1) * (this.mission.bossK || 1); // on a Hard job the Great One comes weaker than at the Decree
     const a = new Actor(body, { x, z: -0.5, facing: x < 0 ? 1 : -1, team: 'enemy', kind: id, def: d, hp: d.hp * k * kw, dmg: d.dmg * (0.6 + 0.4 * k) * Math.sqrt(kw), speed: d.speed, range: d.range, cd: d.cd, weight: 'colossal' });
     a.scale = d.scale;
     a.boss = { id, t: 0, abilityT: 5, summonT: 10, phase2: false, cracks: 0 };
@@ -179,6 +179,7 @@ export class Battle {
     const list = this.waves[this.waveIdx];
     if (this.waveIdx > 0) SFX.wave?.();
     this.game.ui.waveText(`WAVE ${this.waveIdx + 1} / ${this.waves.length + (this.mission.boss ? 1 : 0)}`);
+    if (this.waveIdx === 0 && this.mission.attrition) this.game.ui.hint('<b>LONG FIGHT</b><br>Kill with your gifts to heal', 5);
     let t = 0.6;
     const r = this.run, gentle = r.tutorial && r.missionsDone < 2;
     const bothSides = !gentle && (this.waveIdx > 0 || Math.random() < 0.6) && Math.random() < 0.75;
@@ -228,7 +229,7 @@ export class Battle {
       if (alive === 0 && this.spawnQueue.length === 0) {
         this.waveDelay -= dt;
         if (this.waveDelay <= 0) {
-          if (this.waveIdx >= 0 && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.host.hpMax * 0.1);
+          if (this.waveIdx >= 0 && !this.host.dead && !this.mission.attrition) this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.host.hpMax * 0.1);
           this.nextWave();
           this.waveDelay = 1.6;
         }
@@ -615,6 +616,9 @@ export class Battle {
     if (dmg >= 6) floatText(e.center.add(V(0, 0.7 * e.scale, 0)), Math.round(dmg).toString(), o.crit ? 'crit' : (o.source === 'spell' || o.cause === 'impact' ? 'green' : ''));
     if (o.cause === 'melee' && e.light && !e.airborne && dmg > e.hpMax * 0.25) { e.pos.x += dir.x * 0.4; }
     if (e.boss) this.game.ui.bossBar(null, null, Math.max(0, e.hp / e.hpMax));
+    if (e.boss && this.mission.attrition && o.source === 'spell') { // a Great One has no crowd to feed on: every tenth of its health torn off by gifts mends twice
+      for (e.bled = (e.bled || 0) + dmg; e.bled >= e.hpMax * 0.1; e.bled -= e.hpMax * 0.1) this.mend(2);
+    }
     if (e.hp <= 0) this.kill(e, o.cause || 'melee', dir, dmg, o);
     else if (o.cause === 'melee' && o.crit && e.light && Math.random() < 0.5 * TUNE.gore) {
       const limb = Math.random() < 0.6 ? 'armR' : 'armL';
@@ -684,6 +688,7 @@ export class Battle {
       this.stats.le += RULES.lePerKill + (this.mods.killLE || 0);
       if (creative) { this.stats.creative++; this.stats.style += 1; }
       this.contractKill(e, cause);
+      if (this.mission.attrition && !(e.ally > 0) && (creative || o.source === 'enemy')) this.mend(); // killed by a gift, or by a puppet
       if (this.mods.killHeal && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.mods.killHeal);
       if (this.hostData.traits.includes('glutton') && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + 3);
       this.stats.combo++; this.comboT = 2.2;
@@ -693,6 +698,13 @@ export class Battle {
     }
     addShake(creative ? 0.35 : 0.15);
     if (creative && dmg > 30) { this.hitstop = Math.max(this.hitstop || 0, 0.07); addImpact(0.3); }
+  }
+
+  // a job of attrition: what a gift kills closes some of the body's wounds
+  mend(k = 1) {
+    const h = this.host; if (h.dead || h.hp >= h.hpMax) return;
+    const n = Math.min(h.hpMax - h.hp, h.hpMax * ATTRITION.mend * k); h.hp += n; this.stats.mended = (this.stats.mended || 0) + n;
+    floatText(h.center.add(V(0, 1.1, 0)), '+' + Math.max(1, Math.round(n)), 'green');
   }
 
   bossDeath(e) {

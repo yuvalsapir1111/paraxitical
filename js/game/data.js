@@ -232,9 +232,14 @@ export const BOSSES = {
 export const MISSION_TIERS = {
   easy:   { label: "Easy",   dOff: -0.5, waves: [1, 2], years: [1, 2], mul: 1, size: 0.6 },
   medium: { label: "Medium", dOff: 1,    waves: [2, 3], years: [3, 4], mul: 2.2, size: 0.9 },
-  hard:   { label: "Hard",   dOff: 2.5,  waves: [3, 4], years: [5, 7], mul: 5.5, size: 1.15 }, // earned (see Game.hardOpen), so it pays well
+  // earned (see Game.hardOpen), so it pays well. A job of attrition since December 24: many small waves, see ATTRITION
+  hard:   { label: "Hard",   dOff: 3.5, min: 6, waves: [5, 6], bossWaves: [2, 3], years: [5, 7], mul: 5, size: 0.9, grow: 0.5, hp: 0.7, dmg: 1.2, bossK: 0.55, attrition: true },
   decree: { label: "Decree", dOff: 3,    waves: [3, 4], years: [6, 8], mul: 4.5, size: 1.2 },
+  tower:  { label: "Tower",  dOff: 0,    waves: [3, 4], years: [1, 1], mul: 5.5, size: 1.15 }, // the high floors of the Tower
 };
+// Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
+// mend: the share of full health each foe gives back when a gift (or a puppet) kills it, not the body's own blade
+export const ATTRITION = { mend: 0.03 };
 export const MISSION_TYPES = {
   purge:  { label: 'Purge',  waves: [2, 3], mix: null },
   horde:  { label: 'Horde',  waves: [3, 3], mix: { grunt: 4, zealot: 3, ghoul: 3 }, countMul: 1.5, hpMul: 0.7 },

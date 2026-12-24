@@ -320,6 +320,7 @@
 .cc-p .cc-fav svg.gl, .cc-p .cc-fav svg { display: inline-block; width: 14px; height: 14px; }
 /* ---------- readiness: danger for this host ---------- */
 .pready { align-self: center; margin: 2px 0 4px; padding: 2px 12px; border-radius: 10px; font-family: var(--f-head); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #f4ecd8; }
+.plong { align-self: center; margin: -1px 0 3px; font-family: var(--f-head); font-size: 12px; letter-spacing: 0.06em; color: #7a1414; text-align: center; white-space: nowrap; }
 .pready.rd-safe { background: #3e7a3a; }
 .pready.rd-fight { background: #a07a14; }
 .pready.rd-deadly { background: #8a1414; box-shadow: 0 0 10px rgba(200, 30, 30, 0.5); }
