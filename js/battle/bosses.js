@@ -12,7 +12,6 @@ export class BattleBosses {
     const B = e.boss;
     B.t += dt;
     if (B.vulnerable > 0) B.vulnerable -= dt;
-    const h = this.host;
     if (!B.phase2 && e.hp < e.hpMax * 0.5) { B.phase2 = true; this.bossPhase2(e); }
     // casting windup
     if (e.bossBusy) {
@@ -81,7 +80,6 @@ export class BattleBosses {
       const from = e.center.add(V(e.hx * 0.8, 0.8, e.hz * 0.8));
       const rb = new Ribbon(16, 0.05, 0x5d6a6a, false);
       let t = 0;
-      const startX = h.pos.x;
       timed(null, 0.9, (ev, dt) => {
         t += dt;
         const end = t < 0.35 ? from.clone().lerp(h.center, t / 0.35) : h.center;

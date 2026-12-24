@@ -5,9 +5,9 @@ import { SPELL_ICON, eyeSVG, posterPic } from './icons.js';
 import { portrait } from './portraits.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
-import { ENEMIES, TRAINING } from '../game/data.js';
+import { TRAINING } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { $, esc, BRAND, TAP, pick } from './common.js';
+import { $, esc, BRAND, pick } from './common.js';
 
 export class UIHud {
   // ---------- battle HUD ----------
@@ -16,7 +16,6 @@ export class UIHud {
     const g = this.game;
     const img = portrait(g.host, g.world, g.run.parasite, 'face');
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
-    const stake = battle.stake;
     this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : ''}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
@@ -144,12 +143,6 @@ export class UIHud {
     const main = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
     if (main && ART.has('enemy_' + main)) return `<img src="${ART.get('enemy_' + main)}" alt="">`;
     return posterPic(m.type, !!m.boss);
-  }
-  bestiaryHTML() {
-    const seen = this.game.meta.bossesSeen;
-    const foes = Object.keys(ENEMIES).map(k => { const E = ENEMIES[k]; return `<div class="beast">${ART.has('enemy_' + k) ? `<img src="${ART.get('enemy_' + k)}" alt="">` : ''}<div class="bn">${E.name}</div><div class="bd">${E.lore ? E.lore + ' ' : ''}${E.weight === 'heavy' ? (this.game.run?.spells?.ground ? 'Heavy: ground it before you lift it.' : 'Heavy: too big to lift.') : E.ranged ? 'Shoots from afar.' : 'Light: lift and throw.'} ${E.hp} health.</div></div>`; }).join('');
-    const bosses = Object.keys(BOSSES).map(k => { const B = BOSSES[k], s = seen.includes(k); return `<div class="beast boss">${ART.has('boss_' + k) ? `<img src="${ART.get('boss_' + k)}" class="${s ? '' : 'unknown'}" alt="">` : ''}<div class="bn">${s ? B.name : 'Unknown Great One'}</div><div class="bd">${s ? esc(B.desc) : 'Not yet met.'}</div></div>`; }).join('');
-    return `<div class="section-h">Bestiary</div><div class="bestiary">${foes}</div><div class="bestiary bosses">${bosses}</div>`;
   }
   banner(name, sub) { this.waveText(name.toUpperCase()); }
   hint(html, secs = 5, svg = '') {

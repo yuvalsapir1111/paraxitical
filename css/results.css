@@ -14,7 +14,6 @@
 .runend h1 { font-family: var(--f-deco); font-size: clamp(40px, 6cqw, 80px); letter-spacing: 0.1em; margin: 0; color: #e8d8c0; text-shadow: 0 0 40px rgba(142, 27, 27, 0.7); }
 .runend.win h1 { text-shadow: 0 0 40px rgba(127, 191, 138, 0.6); }
 .runend .rsub { font-style: italic; font-size: 20px; color: var(--bone2); max-width: 700px; text-align: center; }
-.unlock-list { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
 .unlock { padding: 14px 18px; width: 240px; text-align: center; }
 .unlock .un { font-family: var(--f-head); letter-spacing: 0.12em; color: var(--glow); font-size: 18px; }
 .unlock .ud { font-size: 14px; color: var(--bone2); font-style: italic; }

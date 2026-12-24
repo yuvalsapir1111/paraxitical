@@ -198,7 +198,7 @@ function guide(C, W, near, dt) {
 // green light from the sky: a soft shaft on the reliquary's stage, a plain tube in the classic look
 export function beamMesh(r) {
   return new THREE.Mesh(LOOK25 ? new THREE.PlaneGeometry(r * 3.4, 40) : new THREE.CylinderGeometry(r, r, 40, 24, 1, true),
-    new THREE.MeshBasicMaterial({ map: LOOK25 ? shaft() : null, color: 0x7dff9a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    new THREE.MeshBasicMaterial({ map: LOOK25 ? shaft() : null, color: 0x7dff9a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: LOOK25 }));
 }
 // a light from the sky that marks where a body falls
 export function skyBeam(x, z, dur = 0.9) {

@@ -134,40 +134,6 @@ export class UIPanels {
     draw();
   }
 
-  panelSmith() {
-    const g = this.game, h = g.host;
-    // every item shows what it does to this body, in numbers: now → after
-    const ICON = { blade: 'dmg', mail: 'vigor', scar: 'armour', draught: 'speed', splint: 'hourglass', leech: 'skull', thorns: 'shield', cup: 'heartUp', banner: 'glory' };
-    const effect = (id) => {
-      const rank = h.upgrades[id] || 0, U = UPGRADES[id];
-      const a = g.hostEffective();
-      if (rank >= U.max) return { now: '', next: '' };
-      h.upgrades[id] = rank + 1; const b = g.hostEffective(); h.upgrades[id] = rank;
-      if (id === 'blade') return { now: Math.round(a.dmg), next: Math.round(b.dmg), unit: 'damage', pct: '+15%' };
-      if (id === 'mail') return { now: a.hpMax, next: b.hpMax, unit: 'health', pct: '+15%' };
-      if (id === 'scar') return { now: Math.round(a.dmgTaken * 100) + '%', next: Math.round(b.dmgTaken * 100) + '%', unit: 'damage taken', pct: '-10%' };
-      if (id === 'draught') return { now: a.atkSpeed.toFixed(2), next: b.atkSpeed.toFixed(2), unit: 'blows a second', pct: '+15%' };
-      if (id === 'splint') return { now: '', next: '', unit: 'weakness of old age', pct: '-50%' };
-      if (id === 'thorns') return { now: Math.round(a.thorns * 100) + '%', next: Math.round(b.thorns * 100) + '%', unit: 'damage returned', pct: '+25%' };
-      if (id === 'cup') return { now: Math.round(a.lifesteal * 100) + '%', next: Math.round(b.lifesteal * 100) + '%', unit: 'of hits healed', pct: '+5%' };
-      if (id === 'banner') return { now: a.cleave, next: b.cleave, unit: 'foes per swing', pct: '+1' };
-      if (id === 'leech') return { now: '', next: '', unit: 'plague death', pct: h.knowsFate && h.fate.cause === 'plague' ? 'cured' : 'cured (if any)' };
-    };
-    const draw = () => {
-      const items = Object.keys(UPGRADES).filter(id => !(g.run.tutorial && g.run.missionsDone < 5) || id === 'blade' || id === 'mail').map(id => {
-        const u = UPGRADES[id], rank = h.upgrades[id] || 0, cost = g.upgradeCost(id), fx = effect(id);
-        const nums = fx.now !== '' ? `<span class="sm-now">${fx.now}</span><span class="sm-arr">→</span><span class="sm-next">${fx.next}</span>` : '';
-        return `<div class="item smith-item"><div class="sm-ic">${GLYPH[ICON[id]]}</div><div class="in">${u.name}</div>
-          <div class="sm-fx">${cost == null ? '<span class="sm-max">Mastered</span>' : `${nums}<span class="sm-pct">${fx.pct}</span><span class="sm-unit">${fx.unit}</span>`}</div>
-          <div class="ir"><span class="rank">${Array.from({ length: u.max }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('')}</span>
-          ${cost == null ? '' : `<button class="btn" data-act="buy" data-arg="${id}" ${g.run.le < cost ? "disabled" : ""}><span class="flame"></span> ${cost}</button>`}</div></div>`;
-      }).join('');
-      this.panel(`<h2>The Smith</h2><div class="sub">For <b>${esc(h.name)}</b> only: it all rots with this body. ${GLYPH.essence ? `<span class="gcost">${GLYPH.essence}${Math.round(g.run.le)}</span>` : ''}</div><div class="shop">${items}</div>`);
-    };
-    this.act('buy', (id) => { if (g.buyUpgrade(id)) { SFX.coin(); this.app.rebuildHost(); draw(); this.refreshTown(); this.shine(`[data-act=buy][data-arg="${id}"]`); } });
-    draw();
-  }
-
   panelAdvisors() {
     const g = this.game, h = g.host;
     let said = '';

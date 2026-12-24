@@ -73,7 +73,6 @@ export function log(ev, data = {}) {
     localStorage.setItem(LOG_KEY, JSON.stringify(a));
   } catch (e) { /* storage full or blocked: the game goes on */ }
 }
-export function exportLog() { return localStorage.getItem(LOG_KEY) || '[]'; }
 
 // which spells' gestures are taught in what order (simplest first)
 export const TEACH_ORDER = ['grasp', 'hurl', 'ground', 'leech', 'boil', 'sever', 'rend', 'vortex', 'smite', 'puppet'];

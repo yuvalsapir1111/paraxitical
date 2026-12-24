@@ -107,3 +107,5 @@ export function claimGlows(root) {
   });
 }
 export function claimDisc(o, radius) { o.userData.radius = radius; claim(o, swarmFor('disc', () => new Discs())); }
+// one of each, to build their programs ahead of time (js/engine/warm.js)
+export const swarmSamples = () => [new Glows({ map: null, fog: false }), new Discs()];

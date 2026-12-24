@@ -792,6 +792,20 @@ EZduzziteh, Independent.nu, rubberduck) and Freesound; credits are in `assets/sf
 - **Hosts never run.** The Coward trait is gone, and saved hosts lose it on load. With no foe in reach, a host now
   holds its ground facing the nearest foe; before, it walked back to the left of the field, which looked like fleeing.
 
+### Performance pass (December 24): twice the frame rate, the same picture
+
+Measured on a laptop with Intel UHD 620 graphics, High, 1920x1080, a fight with four extra foes: 15 to 27 frames a second;
+the title 12 to 32. Every screen, boss and enemy was visited before and after, on High and Low.
+- **The film** (`js/sculpt/post.js`) took over half of each frame. The glow is now added inside the grade instead of in a pass
+  of its own, and the grade smooths the edges itself (FXAA) instead of drawing everything twice. Low is unchanged.
+- **Preparing the graphics programs** (`js/engine/warm.js`): 17 of them belonged to the old look and were never drawn with, yet
+  stopped the title for seconds. The list now holds only what is drawn, and starts while the models download. A new kind of
+  material needs a sample in that list. To see a shader's errors, open the game with `?shaders`.
+- **No waiting for the graphics card:** the check for a black picture reads the frame when it is ready, and the shop keeps
+  its figure's programs between visits.
+- **Removed:** the first 3D hamlet (`buildTown`), the Smith's panel, the bestiary page, the Tower's old door and the styles
+  nothing used. `?look=classic` still works.
+
 ### Performance pass (December 22): smoother fights, half the download, the same picture
 
 The rule was that nothing may look different. Ten fixed scenes (seven arenas, ten hosts, cut-up bodies, the hamlet) were
@@ -808,7 +822,7 @@ the game's own work per frame 7.0 to 4.4 ms (6.0 to 3.3).
 - **The page:** the film grain layer is no longer four screens big, and the HUD and trail canvas are only written when they change.
 
 **No more freezes:** cutting the first limb sculpted its stump on the spot (up to 157 ms); stumps are now baked in `props.bin`.
-Shaders are prepared behind the title, one at a time and never during a fight (`js/engine/warm.js`).
+Shaders are prepared ahead of time (`js/engine/warm.js`; changed on December 24, below).
 
 **Loading** (what a visitor downloads): 10.3 MB to 5.8 MB, and 2.5 MB of models instead of 6.3 before a first fight.
 - Models are coded with meshoptimizer (`js/sculpt/pack.js`), checked triangle by triangle to be identical. Bosses load last; a boss fight waits for them.
