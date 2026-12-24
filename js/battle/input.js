@@ -13,6 +13,7 @@ export class BattleInput {
   pointerDown(sx, sy, button) {
     if (this.result) return;
     if (this.entrance) return this.skipEntrance();
+    if (this.grab) return; // a second finger, or a release the window never saw: a new grip would leave the first foe hanging in the air for good
     const P = this.pointer;
     P.x = sx; P.y = sy;
     if (this.inputLock) return; // the first fight's opening beat: only watch

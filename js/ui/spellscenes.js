@@ -56,10 +56,21 @@ const SCENES = {
     ${foe([[0, 205, 100], [0.62, 205, 100], [0.75, 225, 100], [1, 225, 100]], spin([[0, 0], [0.62, 0], [0.75, 90], [1, 90]]))}${splat(200, 78, 0.65)}`,
 };
 
-export function spellScene(id) {
+export function spellScene(id, more = '') {
   const s = SCENES[id];
   if (!s) return '';
-  return `<svg class="sscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${ground}${host}${s()}</svg>`;
+  return `<svg class="sscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${ground}${host}${s()}${more}</svg>`;
+}
+
+// how Grasp is done, step by step, in time with its scene: the button goes down on a foe, the hand goes up, the button is let go
+const ARROW = 'M0 0 L0 13 L3.4 9.6 L6 15.6 L8.7 14.4 L6.1 8.7 L10.4 8.7 Z';
+export const graspHand = () => `<g><circle r="8" fill="none" stroke="#fff" stroke-width="1.6" opacity="0">${fade([[0, 0], [0.14, 0], [0.16, 1], [0.84, 1], [0.86, 0], [1, 0]])}</circle><path d="${ARROW}" fill="#fff" stroke="#111" stroke-width="1.1"/>${move([[0, 185, 40], [0.13, 150, 76], [0.25, 150, 76], [0.5, 150, 31], [0.7, 150, 38], [0.85, 150, 31], [1, 185, 40]])}</g>`;
+export function graspSteps() {
+  const lit = (a, b) => fade([[0, 0.3], ...(a > 0 ? [[a - 0.01, 0.3]] : []), [a, 1], [b - 0.01, 1], ...(b < 1 ? [[b, 0.3], [1, 0.3]] : [[1, 0.3]])]);
+  const mouse = (down) => `<rect x="-13" y="-20" width="26" height="40" rx="13" fill="#141a16" stroke="#e8e2cc" stroke-width="2.4"/><path d="M0 -20 V-3 M-13 -3 H13" stroke="#e8e2cc" stroke-width="2"/>${down ? `<path d="M-1.4 -18.6 V-4.4 H-11.6 V-7 A11.6 11.6 0 0 1 -1.4 -18.6 Z" fill="${G}"/>` : ''}`;
+  const step = (inner, word, a, b) => `<div class="gc-s"><svg viewBox="-36 -34 72 60"><g opacity="0.3">${inner}${lit(a, b)}</g></svg><span>${word}</span></div>`;
+  return step(mouse(true), 'Hold', 0.13, 0.27) + step(`<g transform="translate(-8 3)">${mouse(true)}</g><path d="M22 18 V-22 M13 -12 L22 -23 L31 -12" stroke="${G}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`, 'Lift', 0.27, 0.85)
+    + step(`${mouse(false)}<path d="M-14 -26 L-20 -32 M0 -28 V-34 M-22 -14 H-29" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`, 'Let go', 0.85, 1);
 }
 
 // ---------- the rules as little scenes (picture lessons) ----------
@@ -104,6 +115,15 @@ const LESSONS = {
     ${num(70, 30, [[0, '20'], [0.25, '40'], [0.5, '60'], [0.75, '70'], [1, '70']], '#d9bd72')}
     <g opacity="0" transform="translate(160 100)"><path d="M-16 0 V-30 Q-16 -44 0 -44 Q16 -44 16 -30 V0 Z" fill="#5a5a5a"/><path d="M0 -38 V-14 M-8 -30 H8" stroke="#2a2a2a" stroke-width="3"/>${lfade([[0, 0], [0.75, 0], [0.8, 1], [1, 1]])}</g>
     <path d="M100 60 H130 M124 54 L130 60 L124 66" stroke="#d9bd72" stroke-width="3" fill="none" opacity="0">${lfade([[0, 0], [0.7, 0], [0.75, 1], [1, 1]])}</path>`,
+  // the worm slips out of an old body, into the well, and up into a young one; the old one drops, some fire comes back
+  well: () => { const man = (fill) => `<circle cx="0" cy="-44" r="9" fill="${fill}"/><path d="M-12 -32 Q0 -39 12 -32 L11 -11 L8 0 H3 L0 -12 L-3 0 H-8 L-11 -11 Z" fill="${fill}"/>`;
+    return `<g transform="translate(120 100)"><ellipse cx="0" cy="-20" rx="25" ry="7" fill="#0c1a10"/><ellipse cx="0" cy="-20" rx="19" ry="5" fill="${G}"><animate attributeName="opacity" values=".35;.8;.35" dur="1.3s" ${R}/></ellipse><path d="M-25 -20 A25 7 0 0 0 25 -20 V-2 A25 7 0 0 1 -25 -2 Z" fill="#4a4640" stroke="#15120f"/><path d="M-24 -9 Q0 -2 24 -9 M-10 -14 V-6 M9 -14 V-6 M0 -6 V4 M-18 -9 V1 M18 -9 V1" stroke="#262320" fill="none"/></g>
+    <g transform="translate(64 100)"><g>${man('#8a8478')}<path d="M-6 -41 Q0 -37 6 -41 L4 -27 Q0 -22 -4 -27 Z" fill="#e8e4da"/><circle cx="4" cy="-46" r="1.8" fill="${G}">${lfade([[0, 1], [0.2, 1], [0.22, 0], [1, 0]])}</circle><animateTransform attributeName="transform" type="rotate" values="0;0;-86;-86" keyTimes="0;0.24;0.36;1" ${lr}/></g>
+      <g opacity="0" transform="translate(0 -52)"><text fill="#e06a5a" font-size="22" text-anchor="middle">☠</text>${lfade([[0, 0], [0.38, 0], [0.42, 1], [1, 1]])}</g></g>
+    <g transform="translate(196 100)">${man('#5a6a5a')}<circle cx="-4" cy="-46" r="2.2" fill="${G}" opacity="0">${lfade([[0, 0], [0.8, 0], [0.82, 1], [1, 1]])}</circle><circle cx="0" cy="-24" r="8" fill="none" stroke="${G}" stroke-width="2.5" opacity="0"><animate attributeName="r" values="8;8;44;44" keyTimes="0;0.8;0.95;1" ${lr}/>${lfade([[0, 0], [0.79, 0], [0.8, 1], [0.95, 0], [1, 0]])}</circle></g>
+    <path d="M69 52 Q94 10 120 76" fill="none" stroke="${G}" stroke-width="6" stroke-linecap="round" stroke-dasharray="24 200"><animate attributeName="stroke-dashoffset" values="26;26;-110;-110" keyTimes="0;0.2;0.45;1" ${lr}/>${lfade([[0, 0], [0.2, 0], [0.21, 1], [0.43, 1], [0.45, 0], [1, 0]])}</path>
+    <path d="M120 76 Q152 8 190 54" fill="none" stroke="${G}" stroke-width="6" stroke-linecap="round" stroke-dasharray="24 200"><animate attributeName="stroke-dashoffset" values="26;26;-110;-110" keyTimes="0;0.55;0.8;1" ${lr}/>${lfade([[0, 0], [0.55, 0], [0.56, 1], [0.78, 1], [0.8, 0], [1, 0]])}</path>
+    <g opacity="0">${flame()}${lmove([[0, 120, 78], [0.45, 120, 78], [0.7, 120, 32], [1, 120, 32]])}${lfade([[0, 0], [0.45, 0], [0.5, 1], [1, 1]])}</g>`; },
   // put fire on the table: more foes come, but the purple prize grows
   wager: () => `<rect x="40" y="88" width="70" height="10" fill="#4a3424"/>
     ${[0, 1, 2].map(i => `<g opacity="0" transform="translate(${60 + i * 14} 88)">${flame()}${lfade([[0, 0], [0.1 + i * 0.12, 0], [0.14 + i * 0.12, 1], [1, 1]])}</g>`).join('')}

@@ -63,7 +63,7 @@ export class AppPractice {
     this.ui.act('trainLater', () => this.endTraining(false));
     T.foes.forEach((type, i) => b.spawnQueue.push({ t: 0.2 + i * 0.15, type, side: 1 }));
     this.ui.waveText(this.trainSet?.list.length > 1 ? `PRACTICE ${this.trainSet.i + 1} / ${this.trainSet.list.length}` : 'PRACTICE');
-    setTimeout(() => { if (this.training?.spell === spell) this.ui.lordSay(T.say); }, 1200);
+    if (!g.run.tutorial) setTimeout(() => { if (this.training?.spell === spell) this.ui.lordSay(T.say); }, 1200);
   }
   updateTraining(dt) {
     const tr = this.training, b = this.battle; if (!tr || !b || tr.ended) return;
@@ -130,13 +130,13 @@ export class AppPractice {
     document.body.classList.remove('practice');
     this.ui.trainingBarRemove();
     this.ui.clearHint();
+    if (this.game.run?.tutorial && b) { this.trainSet = null; return this.bodyDies(); } // the opening goes on right here (opening.js)
     if (b) { b.dispose(); this.battle = null; }
     document.body.classList.remove('dying', 'victory');
     clearFX();
     const set = this.trainSet;
     if (!passed) { // Skip: the whole session ends here
       this.trainSet = null;
-      this.ui.toast(`Practice skipped. Practise any gift in the Cathedral`, 3500);
       const d = set ? set.done : tr.done; return d ? d() : this.town();
     }
     // a gift that completes a set opens its advanced yard straight away (Ground after Hurl: heavy into heavy)

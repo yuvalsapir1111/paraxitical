@@ -1,9 +1,9 @@
-// PARAXITICAL — the saviour scene, near the end of the opening's third fight (js/tutorial/opening.js), about 15 seconds.
-// The player clears that fight's waves. As the last foe is about to fall, a swarm far beyond the body's strength pours in
-// from both sides; the body is beaten to the ground and sight turns red. A green beam falls from the sky, one of the
-// Lord's great worm-ridden casters descends in it and ends every foe with high gifts (sever, smite, vortex, wrath): what
-// this worm may become. He heals the body, says one line and rises again. The opening's own Skip stays on screen.
-// (December 23: cut from about 40 seconds; he used to cast eight gifts, speak twice and walk the body home.)
+// PARAXITICAL — the saviour scene, at the end of the opening's first fight (js/tutorial/opening.js), about 14 seconds.
+// As the last foe of that fight is about to fall, a swarm far beyond the body's strength pours in from both sides; the body
+// is beaten to death and sight turns red. A green beam falls from the sky, one of the Lord's great worm-ridden casters
+// descends in it and ends every foe with high gifts (sever, smite, vortex, wrath): what this worm may become. He says one
+// line and rises again, and three new bodies fall from where he went (changeBody). The opening's own Skip stays on screen.
+// (December 24: moved here from the third fight. He no longer heals the body: it is dead, and the worm needs another.)
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { ring, magicFx, floatText } from '../engine/fx.js';
@@ -20,7 +20,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const AMBUSH = ['knight', 'locust', 'brute', 'mantis', 'BOSS:choirColossus', 'knight', 'beetle', 'grunt', 'locust', 'BOSS:bellAbbot', 'brute', 'mantis', 'ghoul', 'knight'];
 const LINE = 'ONE DAY, WORM, THIS WILL BE YOU.';
 
-// done: what comes after the scene (the opening goes on with the body's old age)
+// done: what comes after the scene (the opening goes on with the choice of a new body)
 export function startRescue(app, done) {
   const b = app.battle, g = app.game;
   app.firstFight = null;
@@ -88,7 +88,7 @@ export function updateRescue(app, dt) {
       h.hp = Math.min(h.hp, h.hpMax * 0.05);
       S.hostCtl = (a, dt) => { a.fall = Math.min(1, a.fall + dt * 3); a.mode = 'down'; };
       SFX.hostDeath?.();
-      document.body.classList.add('dying');
+      document.body.classList.add('dying', 'saviour');
       app.teach.clear();
     }
     return;
@@ -165,29 +165,21 @@ export function updateRescue(app, dt) {
       try { f(); } catch (e) { console.warn(e); }
     }
     if (S.step >= cast.length && S.pt > 4.2 && !alive(b, S).length) {
-      go('heal');
+      go('word');
       g.devAllSpells = S.prevAll; g.devNoCd = S.prevCd;
-      S.champMode = 'walk';
-      S.side = Math.sign(c.pos.x - h.pos.x) || 1;
+      S.champMode = 'idle';
     }
     if (S.pt > 7) for (const e of alive(b, S)) b.kill(e, 'smite'); // never hang
     return;
   }
-  if (S.phase === 'heal') { // a hand toward the body: it heals and stands; one line; then the beam takes him back
-    const c = S.champ, line = S.pt > 0.9 && S.pt < 3.4;
-    c.facing = Math.sign(h.pos.x - c.pos.x) || 1; S.champMode = S.pt < 0.9 ? 'cast' : 'idle';
-    if (S.pt > 0.35 && !S.healed) {
-      S.healed = true;
-      const p = h.center.clone();
-      magicFx(p.clone().add(V(0, 0.2, 0.6)), 0x9dffb0, 2.2); ring(p, 0x9dffb0, 3, 0.6, false);
-      h.hp = h.hpMax; h.body.setFlash(0.9, 0x9dffb0); SFX.possess?.();
-      S.hostCtl = (a, dt) => { a.fall = Math.max(0, a.fall - dt * 1.4); a.mode = a.fall > 0.05 ? 'stun' : 'idle'; a.facing = Math.sign(c.pos.x - a.pos.x) || 1; };
-    }
-    say(S, c, line ? LINE : null);
-    if (S.pt > 3.5) {
+  if (S.phase === 'word') { // one line to the worm in the dead body; then the beam takes him back
+    const c = S.champ;
+    c.facing = Math.sign(h.pos.x - c.pos.x) || 1; S.champMode = S.pt > 2.4 ? 'cast' : 'idle';
+    say(S, c, S.pt > 0.3 && S.pt < 2.7 ? LINE : null);
+    if (S.pt > 2.8) {
       if (!S.up) { S.up = 0.1; SFX.lord?.(); }
       S.up += dt * 26; c.pos.y += S.up * dt; c.body.setFlash(0.8, 0x9dffb0);
-      if (S.pt > 4.6) finish(app);
+      if (S.pt > 3.8) finish(app);
     }
   }
 }
@@ -202,11 +194,11 @@ function say(S, c, text) {
   el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
 }
 
-// end the scene and hand the fight back, won
+// end the scene
 export function finish(app) {
   const S = app.rescue, b = app.battle; if (!S || !b) return;
   stopRescue(app);
-  b.releaseGrab(true); b.host.fall = 0;
+  b.releaseGrab(true);
   Object.assign(b.stats, S.score);
   S.done?.();
 }
@@ -216,7 +208,7 @@ export function stopRescue(app) {
   for (const el of S.dom) el.remove();
   if (S.beam) { S.beam.m.parent?.remove(S.beam.m); S.beam.core.parent?.remove(S.beam.core); }
   g.devAllSpells = S.prevAll; g.devNoCd = S.prevCd;
-  document.body.classList.remove('dying', 'victory'); delete g.ui.bossBar;
+  document.body.classList.remove('dying', 'victory', 'saviour'); delete g.ui.bossBar;
   if (S.champ) S.champ.body.root.visible = S.champ.body.shadow.visible = false;
   app.rescue = null; app.intro = null;
 }

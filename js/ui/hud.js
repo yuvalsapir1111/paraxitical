@@ -18,7 +18,7 @@ export class UIHud {
     const img = portrait(g.host, g.world, g.run.parasite, 'face');
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
     const stake = battle.stake;
-    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op-${g.run.missionsDone + 1}` : ''}" id="hud">
+    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : ''}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
@@ -32,7 +32,7 @@ export class UIHud {
       <div class="spellbar">${spells}</div>
       ${LOOK25 && !battle.hostPassive ? '<div class="hud-keys"><div><span class="kc"><i>W</i><i>A</i><i>S</i><i>D</i></span>Move</div><div><span class="kc" id="h-dodge"><i class="wide">Space</i></span>Dodge</div></div>' : ''}
       <div class="hud-brand">${BRAND}</div>
-      <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : 'No contract'}</span></div>
+      <div class="hud-wager">${esc(battle.mission.title)}<br><span id="h-contract">${battle.contract ? this.contractLine(battle.contract) : ''}</span></div>
     </div>`;
     this.hudEl = { hp: $('#h-hp'), hpb: $('#h-hpb'), lag: $('#h-lag'), le: $('#h-le'), seg: $('#h-seg'), satn: $('#h-satn') };
     this.hudSpells = SPELL_ORDER.map(s => [s, document.getElementById('sp-' + s)]).filter(x => x[1]);
@@ -263,8 +263,7 @@ export class UIHud {
     const icons = list.map(s => SPELL_ICON[TRAINING[s]?.icon || s]).filter(Boolean).map(ic => `<div class="pa-ic">${ic}</div>`).join('');
     const el = document.createElement('div'); el.className = 'tut-skip-ask practice-ask';
     el.innerHTML = `<div class="tsa frame">${icons ? `<div class="pa-ics">${icons}</div>` : ''}
-      <div class="tsa-t">${esc(title || `Practise ${said}?`)}</div>${list.length > 1 ? `<div class="pa-s">One after another. Skip any time.</div>` : ''}
-      <div class="pa-s">A safe yard: nothing can hurt you, and no years pass.</div>
+      <div class="tsa-t">${esc(title || said)}</div>
       <div class="tc-btns"><button class="btn green" data-k="y">▶ Practise</button><button class="btn" data-k="n">Not now</button></div></div>`;
     document.body.appendChild(el);
     SFX.lord?.();
@@ -272,7 +271,7 @@ export class UIHud {
       const k = e.target.closest('button')?.dataset.k; if (!k) return;
       el.remove();
       if (k === 'y') yes && yes();
-      else { this.toast('Practise it any time in the Cathedral', 3000); no && no(); }
+      else no && no();
     });
   }
   confirmSkipTutorial() {
@@ -288,7 +287,7 @@ export class UIHud {
     if (!el) { el = document.createElement('div'); el.id = 'train-bar'; $('#ui').appendChild(el); }
     const pips = Array.from({ length: goal }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
     el.innerHTML = `<div class="tb-t">${SPELL_ICON[TRAINING[spell]?.icon || spell] || ''}<span>PRACTICE${pos ? ' ' + pos : ''} · ${esc((TRAINING[spell]?.name || SPELLS[spell].name).toUpperCase())}</span></div>
-      <div class="tb-p">${pips}</div>${later ? '<button class="btn tb-later" data-act="trainLater">Skip ▸</button>' : ''}`;
+      <div class="tb-p">${pips}</div>${later && !this.game.run?.tutorial ? '<button class="btn tb-later" data-act="trainLater">Skip ▸</button>' : ''}`;
   }
   trainingBarRemove() { $('#train-bar')?.remove(); }
 }

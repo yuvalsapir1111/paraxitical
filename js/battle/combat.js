@@ -115,7 +115,7 @@ export class Battle {
     }
     if (d.bug && !this.noFoeIntro && this.game.ui.app?.battle === this && !this.game.run?.metBugs?.[type]) { // first meeting in a real fight: name it
       const r = this.game.run; r.metBugs = { ...(r.metBugs || {}), [type]: true };
-      setTimeout(() => { this.game.ui.waveText('NEW FOE: ' + d.name.toUpperCase()); if (d.lore) this.game.ui.toast(d.lore, 4500); }, 900);
+      setTimeout(() => this.game.ui.waveText('NEW FOE: ' + d.name.toUpperCase()), 900);
     }
     this.enemies.push(a);
     return a;
@@ -437,7 +437,12 @@ export class Battle {
     if (e.getup > 0) { e.getup -= dt; e.fall = Math.max(0, e.fall - dt * 3); e.mode = 'stun'; return; }
     e.fall = Math.max(0, e.fall - dt * 4);
     if (e.stun > 0) { e.stun -= dt; e.mode = 'stun'; return; }
-    if (e.dummy && !(e.ally > 0)) { e.mode = 'idle'; e.look(this.host.pos.x - e.pos.x, this.host.pos.z - e.pos.z); return; } // a practice target: it just stands there
+    if (e.dummy && !(e.ally > 0)) { // a practice target: it just stands there, and walks back to its place when thrown out of it
+      const dx = e.slot - e.pos.x, dz = -e.pos.z, d = Math.hypot(dx, dz), off = d > (e.homing ? 0.15 : 2);
+      e.homing = off; e.mode = off ? 'walk' : 'idle';
+      if (off) { const s = Math.min(d, 4.5 * dt) / d; e.pos.x += dx * s; e.pos.z += dz * s; e.look(dx, dz); } else e.look(this.host.pos.x - e.pos.x, this.host.pos.z - e.pos.z);
+      return;
+    }
     if (e.boss) { this.updateBoss(e, dt); if (e.dead || e.bossBusy || e.eating || e.skipAI) { e.skipAI = false; return; } }
 
     // spikes field damages walkers

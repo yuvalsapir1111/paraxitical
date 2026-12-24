@@ -4,6 +4,7 @@ import { RULES, PARASITES, DECREES } from '../game/data.js';
 import { eyeSVG, parasiteSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
+import { GLYPH } from './glyphs.js';
 import { esc, TAP } from './common.js';
 
 export class UIResults {
@@ -28,9 +29,7 @@ export class UIResults {
     strip.push(won ? (broken ? '×0' : fmtM(tier ? tier.mult : 1)) : '☠');
     const chips = Math.min(12, Math.max(stake ? 2 : 0, Math.round(Math.sqrt(stake) / 1.6)));
     const btnTxt = rep.runEnd ? 'The end' : rep.hostDied ? '✚ New body' : '⌂ Home';
-    // the opening's first ordinary fight shows all three; favour is the one the player has not met (js/tutorial/opening.js)
-    const r0 = this.game.run, tut = !!r0?.tutorial;
-    const cell = (k, html) => (tut && k === 'fav' ? html.replace('class="rcell', 'class="rcell new') : html) + '</div>';
+    const r0 = this.game.run, h0 = this.game.host;
     this.act('cont', () => { stop(); cont(); });
     // the favour bar (December 18): fills from before to after, then names what comes next
     const g0 = this.game, D0 = g0.decree, sameStep = (rep.stepBefore ?? r0?.decreeStep) === r0?.decreeStep;
@@ -39,15 +38,15 @@ export class UIResults {
     const bossName = st0 ? st0.name : '';
     const favNext = !st0 || (r0.decreeStep >= D0.steps.length) ? '' : favTo >= goal
       ? `<b>GREAT ONE UNLOCKED:</b> ${esc(bossName)}. Its mission is on the board.`
-      : `Next unlock: <b>${esc(bossName)}</b> at ${goal} favour (${Math.ceil(goal - favTo)} more)`;
+      : ''; // (the bar and the face at its end say the rest)
     const favBar = !st0 || !r0 ? '' : `<div class="po-fav ${favTo >= goal ? 'full' : ''}"><div class="pf-h"><span>${eyeSVG(1)} FAVOUR</span><b class="pf-n">${Math.round(favFrom)} / ${goal}</b></div>
       <div class="pf-row"><div class="pf-bar"><i class="pf-new" style="width:${Math.min(100, favFrom / goal * 100)}%"></i><i class="pf-old" style="width:${Math.min(100, favFrom / goal * 100)}%"></i></div>${ART.has('boss_' + st0.boss) ? `<img class="pf-boss" src="${ART.get('boss_' + st0.boss)}" alt="">` : ''}</div>
-      <div class="pf-next">${favNext}</div></div>`;
+      ${favNext ? `<div class="pf-next">${favNext}</div>` : ''}</div>`;
     this.root.innerHTML = `<div class="panel-wrap payout-wrap ${won ? 'won' : 'lost'}"><div class="coinrain"></div>
       <div class="results simple payout parchment ${won ? 'won' : 'lost'} tier-${tier ? rep.contract.kind : 'none'}">
       <div class="po-eye">${eyeSVG(1, won ? '#7fbf8a' : '#c43a3a')}</div>
       <h1>${head}</h1>
-      <div class="rs">${esc(m.title)} — <i>${sub}</i></div>
+      <div class="rs">${esc(m.title)}${sub ? ` — <i>${sub}</i>` : ''}</div>
       ${rep.hostDied ? `<div class="r-died">☠ ${esc(rep.hostName || 'Your host')} ${{ battle: 'fell in battle', age: 'died of old age', wither: 'withered away', plague: 'died of the plague', heart: 'died: the heart burst' }[rep.cause] || 'died'}</div>` : ''}
       ${stake ? `<div class="po-table">
         <div class="po-stake"><div class="chips">${Array.from({ length: chips }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div class="po-lbl">Staked</div><div class="po-num">${stake}</div></div>
@@ -55,10 +54,11 @@ export class UIResults {
         <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? (rep.wagerReturn ?? stake) : '0'}</div></div>
       </div>` : ''}
       <div class="rgrid">
-        ${cell('xp', `<div class="rcell xp"><div class="rv" data-to="${xp}">0</div><div class="rk">XP</div><div class="rxp-s">learn gifts in the Cathedral</div>`)}
-        ${cell('ess', `<div class="rcell ess ${coin < 0 ? 'neg' : ''}"><div class="rv" data-to="${coin}">0</div><div class="rk">Essence</div>`)}
-        ${cell('fav', `<div class="rcell fav"><div class="rv" data-to="${fav}">0</div><div class="rk">Favour${won && tier ? ` <b>${fmtM(tier.mult)}</b>` : ''}</div>`)}
+        <div class="rcell xp"><div class="rv" data-to="${xp}">0</div><div class="rk">XP</div></div>
+        <div class="rcell ess ${coin < 0 ? 'neg' : ''}"><div class="rv" data-to="${coin}">0</div><div class="rk">Essence</div></div>
+        <div class="rcell fav"><div class="rv" data-to="${fav}">0</div><div class="rk">Favour${won && tier ? ` <b>${fmtM(tier.mult)}</b>` : ''}</div></div>
       </div>
+      ${rep.years && h0 && !rep.hostDied ? `<div class="po-age" title="The body grows older with every job">${GLYPH.hourglass}<b>${h0.age - rep.years}</b><span>➜</span><b>${h0.age}</b><div class="pa-life"><i style="width:${Math.min(100, h0.age / this.lifeOf(h0).age * 100)}%"></i></div>${GLYPH.skull}</div>` : ''}
       ${favBar}
       <div class="po-total">Life essence <b class="po-le">${Math.round(rep.leBefore ?? 0)}</b></div>
       <div class="po-stamp">${won ? (tier ? 'PAID' : broken ? 'BROKEN' : 'SPARED') : 'TAKEN'}</div>

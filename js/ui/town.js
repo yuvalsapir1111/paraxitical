@@ -1,7 +1,6 @@
 // PARAXITICAL — UI, the town screen: places to click, labels over the 3D buildings, coaching nudges, opening a panel.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES } from '../game/data.js';
-import { OPENING_FIGHTS } from '../tutorial/opening.js';
 import { portrait } from './portraits.js';
 import { SCENE, townRects, townHover, townFlash } from '../world/scenes.js';
 import { SFX } from '../engine/audio.js';
@@ -34,9 +33,9 @@ export class UITown {
     const TW = T3?.tower ? { rect: [T3.tower.l, T3.tower.t, T3.tower.w, T3.tower.h], label: [T3.tower.lx, T3.tower.ly], drawn: false } : LAY.tower || DEFAULT_TOWN.tower;
     const crop = (s) => T3 ? '' : `background-image:url('${art}');background-size:${10000 / s.w}% ${10000 / s.h}%;background-position:${s.l / (100 - s.w || 1) * 100}% ${s.t / (100 - s.h || 1) * 100}%`;
     // tutorial: places the worm doesn't need yet stay shut in fog; newly opened ones pulse until used
-    const TAG = { missions: 'Fight', worm: 'Learn', weaponsmith: 'Weapons', armourer: 'Armour', apothecary: 'Potions', advisors: 'Ask', ledger: 'Goal', leave: 'Leave', host: 'Body' };
+    const TAG = { missions: 'Fight', worm: 'Learn', weaponsmith: 'Weapons', armourer: 'Armour', apothecary: 'Potions', advisors: 'Ask', ledger: 'Goal', leave: 'The Well', host: 'Body' };
     // the one place to go next, on the first run: a big bouncing arrow
-    // a place never opened yet glows with NEW until its first visit, which explains it (js/ui/stations.js)
+    // a place never opened yet glows with NEW until its first visit (js/ui/stations.js)
     const open = (id) => g.isOpen(id), fresh = (id) => !g.run.tutorial && !this.stationSeen(id), coach = (id) => g.needsCoach(id) || fresh(id);
     const spots = SPOTS.map(s => open(s.id)
       ? `<div class="hspot ${coach(s.id) ? 'coach' : ''}" data-act="tab" data-arg="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%;${crop(s)}"></div>
@@ -72,7 +71,7 @@ export class UITown {
         ${tOpen && open('tower') ? `<button data-act="towerSpot">▲ Tower</button>` : ""}
         ${navBtn("ledger", "✠ Goal")}
       </div>
-      <button class="leave-btn fight-btn" style="pointer-events:auto" data-act="tab" data-arg="missions">Fight</button>
+      ${open('missions') ? '<button class="leave-btn fight-btn" style="pointer-events:auto" data-act="tab" data-arg="missions">Fight</button>' : ''}
     </div>`;
     this.refreshTown();
     if (T3) { // hovering a place lights its building
@@ -99,7 +98,7 @@ export class UITown {
     H.querySelectorAll('.nudge-arrow').forEach(e => e.remove());
     const fight = this.root.querySelector('.fight-btn'); fight?.classList.remove('lit');
     if (!g.run.tutorial) return;
-    const id = ['weaponsmith', 'armourer'].find(k => g.needsCoach(k)) || (g.xpReady() === 'gift' ? 'worm' : 'missions');
+    const id = ['weaponsmith', 'armourer', 'worm', 'leave'].find(k => g.needsCoach(k)) || 'missions';
     const s = SPOTS.find(x => x.id === id); if (!s) return;
     if (id === 'missions') fight?.classList.add('lit');
     H.insertAdjacentHTML('beforeend', `<div class="nudge-arrow" style="left:${s.lx}%;top:${s.ly}%"></div>`);
@@ -120,8 +119,8 @@ export class UITown {
     if (!el) return;
     const g = this.game, h = g.host, r = g.run, d = g.decree, st = d.steps[Math.min(r.decreeStep, d.steps.length - 1)];
     el.innerHTML = `<div class="sp plaque" title="Life essence"><span class="flame"></span><b>${Math.round(r.le)}</b></div>
-      <div class="sp plaque" title="Years left in the run. Every job spends years (easy few, hard many) and your body ages with them. At 0 the Lord ends the run: kill the 3 great ones first.">${GLYPH.hourglass}<b>${Math.max(0, RULES.runYears - Math.floor(r.year))}</b><span style="color:var(--bone2)">years</span>${this.bellPips()}</div>
-      ${g.isOpen('favour') ? `<div class="sp plaque gp" title="Favour toward the next great one (your goal)" ${g.isOpen('ledger') ? 'data-act="tab" data-arg="ledger"' : ''}>${GLYPH.favour}<b>${Math.round(r.sat)}</b><span style="color:var(--bone2)">/ ${st.sat}</span>${GLYPH.boss}</div>` : ''}`;
+      ${r.tutorial ? '' : `<div class="sp plaque" title="Years left in the run. Every job spends years (easy few, hard many) and your body ages with them. At 0 the Lord ends the run: kill the 3 great ones first.">${GLYPH.hourglass}<b>${Math.max(0, RULES.runYears - Math.floor(r.year))}</b><span style="color:var(--bone2)">years</span>${this.bellPips()}</div>`}
+      ${!r.tutorial ? `<div class="sp plaque gp" title="Favour toward the next great one (your goal)" data-act="tab" data-arg="ledger">${GLYPH.favour}<b>${Math.round(r.sat)}</b><span style="color:var(--bone2)">/ ${st.sat}</span>${GLYPH.boss}</div>` : ''}`;
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
     this.flashCathedral();
   }
@@ -179,14 +178,13 @@ export class UITown {
     });
   }
   openTab(t) {
-    const g = this.game, script = g.run.tutorial && g.run.missionsDone < OPENING_FIGHTS;
+    const g = this.game, script = g.run.tutorial;
     if (!g.isOpen(t)) return;
-    if (!SELLERS[t]) g.touch(t); // the tutorial stops pointing at a place once it has been visited (a shop: once something is bought there)
     document.querySelectorAll(`[data-arg="${t}"].coach, #hl-${t}.coach`).forEach(e => e.classList.remove('coach'));
     document.querySelector(`#hl-${t} .hnew`)?.remove();
-    if (script && t === 'missions') return this.app.startOpening(g.run.missionsDone + 1); // the opening's fights are already chosen
     if (script && t === 'worm') return this.panelFirstGift();
-    if (this.stationIntro(t, () => this.openTab(t))) return; // the first visit: what this place is for, then the place
+    if (script && t === 'leave') return this.wellScene(() => this.app.openingOver());
+    if (this.stationIntro(t, () => this.openTab(t))) return; // the first visit
     if (t === 'missions') this.panelMissions();
     else if (SELLERS[t]) this.panelMarket(t);
     else if (t === 'advisors') this.panelAdvisors();
@@ -196,7 +194,7 @@ export class UITown {
     else if (t === 'leave') this.confirmLeave();
   }
   panel(html, wide = true) {
-    this.act('closeOver', () => { this.over.innerHTML = ''; this.app.panelClosed?.(); this.placeNudge?.(); });
+    this.act('closeOver', () => { this.over.innerHTML = ''; this.app.panelClosed?.(); if (this.game.run?.tutorial && this.app.state === 'town') this.town(); else this.placeNudge?.(); }); // (in the opening the next place may have just opened)
     this.over.innerHTML = `<div class="panel-wrap" data-close="1"><div class="panel frame" ${wide ? '' : 'style="width:760px"'}><button class="btn close" data-act="closeOver">✕</button>${html}</div></div>`;
     this.over.firstChild.addEventListener('mousedown', (e) => { if (e.target.dataset.close) this.actions.closeOver(); });
   }

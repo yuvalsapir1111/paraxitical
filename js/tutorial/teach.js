@@ -195,7 +195,7 @@ export class Teacher {
   // a click on a foe that did nothing: the body attacks, the worm draws (once per profile)
   emptyClick(e) {
     const m = this.game.meta; log('empty_click');
-    if (m.seenTips?.bodySwings || this.clickNoted) return;
+    if (m.seenTips?.bodySwings || this.clickNoted || !this.usable('grasp')) return; // (before the worm's first gift there is nothing to draw)
     this.clickNoted = true; m.seenTips = m.seenTips || {}; m.seenTips.bodySwings = true; this.game.saveMeta();
     floatText(e.center.add({ x: 0, y: 1.8 * e.scale, z: 0 }), 'THE BODY ATTACKS · YOU DRAW', 'grey big');
   }

@@ -16,7 +16,7 @@ import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, SFX } from './engine/audio.js';
-import { WORLDS, LORD, DEV_BUILD, SPELLS, TRAITS, STAT_NAMES, TOWER } from './game/data.js';
+import { WORLDS, LORD, DEV_BUILD, SPELLS, TRAITS, TOWER } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
@@ -26,7 +26,7 @@ import { GFX } from './engine/gfx.js';
 import { warmShaders, readyScene } from './engine/warm.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
-import { AppOpening, OPENING_FIGHTS } from './tutorial/opening.js';
+import { AppOpening } from './tutorial/opening.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { mixin } from './engine/mixin.js';
 
@@ -71,7 +71,7 @@ class App {
     this.ui.clear();
     if (opening) { // the story is about the bells, so it is always that decree
       g.newRun(parasite, 'bells', true);
-      return this.startOpening(1);
+      return this.startOpening();
     }
     g.newRun(parasite, decree, false);
     this.ui.lordSpeech(g.meta.runs ? ['AGAIN, WORM.', 'TWO HUNDRED AND FIFTY YEARS. NOT ONE MORE.'] : ['FIND A BODY, WORM.', 'YOU HAVE TWO HUNDRED AND FIFTY YEARS.'], () => this.chart());
@@ -183,13 +183,13 @@ class App {
   }
   // things that used to crowd the results screen are told in town instead; the tutorial shows its rules as pictures
   showNews() {
-    const g = this.game, r = g.run, news = this.news || [];
+    const news = this.news || [];
     this.news = [];
     const lines = [];
     for (const n of news) if (n.lord) lines.push(n.lord);
     // the town's own places explain themselves the first time each is opened (js/ui/stations.js)
     const toasts = news.filter(n => n.toast).map(n => n.toast);
-    if (toasts.length && !r.tutorial) setTimeout(() => this.ui.toast(toasts.join(' · '), 4200), 600); // the first run shows, it doesn't tell
+    if (toasts.length) setTimeout(() => this.ui.toast(toasts.join(' · '), 4200), 600);
     const boons = () => this.ui.boonChoice(() => this.maybeTrain()); // the Lord's gifts come before any lesson
     const speak = () => { if (lines.length) this.ui.lordSpeech(lines, boons); else boons(); };
     if (this.townOpened) { this.townOpened = false; this.ui.townOpen(); } // the opening is over: every place is open
@@ -237,7 +237,7 @@ class App {
     const place = this.game.world.id; // the film set of this world
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
-    const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's three scripted fights (js/tutorial/opening.js)
+    const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's three fights (js/tutorial/opening.js)
     if (typeof contract === 'number' || (contract && contract.stake > g.run.le)) contract = null;
     const stake = contract?.stake || 0;
     if (contract?.elite) mission = { ...mission, elite: contract.elite };
@@ -280,24 +280,20 @@ class App {
     this.battle = null;
     if (this.mission.tower) return this.finishTower(b);
     const hostName = g.host.name;
-    const hostStats = g.host.stats;
     const before = { age: g.host.age, le: this.leBefore ?? g.run.le, step: g.run.decreeStep };
     const rep = g.finishMission(this.mission, this.contract, b);
-    rep.kills = b.stats.kills; rep.creative = b.stats.creative; rep.hostName = hostName; rep.hostStats = hostStats;
+    rep.kills = b.stats.kills; rep.creative = b.stats.creative; rep.hostName = hostName;
     rep.coin = Math.round(g.run.le - (this.leBefore ?? g.run.le));
     rep.leBefore = this.leBefore; rep.leAfter = g.run.le;
-    // the opening's scripted fights have an ending of their own; its first ordinary fight ends the opening
+    // the opening's fights have an ending of their own
     const lesson = g.run.tutorial ? this.mission.lesson || 0 : 0;
     if (lesson && !rep.hostDied && !rep.runEnd) return this.openingWon(b, rep, before);
-    const opened = g.run.tutorial && g.run.missionsDone > OPENING_FIGHTS;
     if (g.run.decreeStep > before.step && !rep.runEnd && g.run.decreeId === 'bells') this.bellFell = before.step;
-    // everything beyond the three numbers is told in the hamlet instead
+    // (the years are on the results screen; the body's numbers are on its own page)
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
     if (rep.tome) news.push({ lord: `${LORD.teach.tome} ${SPELLS[rep.tome].name.toUpperCase()}.` }, { toast: `${SPELLS[rep.tome].name}: ${SPELLS[rep.tome].gesture}` });
     if (!rep.hostDied) {
-      if (rep.years) news.push({ toast: `${rep.years} year${rep.years === 1 ? " passes" : "s pass"}. ${hostName} is now ${g.host.age}` });
-      if (rep.revealStat) news.push({ toast: `The worm learns its body: ${STAT_NAMES[rep.revealStat]} ${hostStats?.[rep.revealStat] ?? ''}` });
       if (rep.revealTrait) news.push({ toast: `Hidden trait: ${TRAITS[rep.revealTrait].name}` });
     }
     b.dispose();
@@ -305,7 +301,6 @@ class App {
     this.state = 'results';
     if (rep.hostDied) this.setMusic('menu');
     const after = () => {
-      if (opened) this.openingOver();
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE', wither: 'WITHERED AROUND YOU', plague: 'DIED OF THE PLAGUE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED';

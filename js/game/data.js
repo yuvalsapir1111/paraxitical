@@ -14,6 +14,7 @@ export const TUNE = {
   aging: 1,           // years per mission multiplier
   whisperAccuracy: 0.7,
   wagerMult: 1,       // multiplier on wager payouts
+  contractsAt: 3,     // fights finished before the Lord offers contracts (the hard kind 2 fights later, the elite 4)
   xpGain: 1,
   gameSpeed: 1,
   gore: 1,            // amount of blood and gibs
@@ -30,6 +31,7 @@ export const TUNE_SPEC = [
   ['aging', 'Aging speed (years per mission)', 0.25, 3, 0.05, 'x'],
   ['whisperAccuracy', 'Whisper accuracy', 0, 1, 0.05, '%'],
   ['wagerMult', 'Wager multipliers', 0.5, 3, 0.05, 'x'],
+  ['contractsAt', 'Fights before contracts', 0, 20, 1, ''],
   ['xpGain', 'Worm XP gain', 0.5, 10, 0.1, 'x'],
   ['gameSpeed', 'Game speed', 0.1, 3, 0.05, 'x'],
   ['gore', 'Gore amount', 0, 3, 0.1, 'x'],
