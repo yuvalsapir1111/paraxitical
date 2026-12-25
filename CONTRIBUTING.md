@@ -118,8 +118,8 @@ js/
   world/              scenes.js: the arenas and the 3D town; set25.js: the film sets made in Blender, their flames, mist
                       and sky, and the Lord's Eye; hamlet25.js: the clickable places of the hamlet
   ui/                 every screen. ui.js is the core (title, Settings, How to Play); setup.js (run start, the
-                      Lord, boons), lessons.js, chart.js (worlds and bodies), town.js, panels.js (mission board,
-                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: bells, spoils, old age), stations.js (each town place's first-visit intro) add to the
+                      Lord, boons), lessons.js, chart.js (worlds and bodies), town.js, panels.js (jobs and contracts,
+                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, worldmap.js (the map: the road to the great ones and the jobs on it), results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: bells, spoils, old age), stations.js (each town place's first-visit intro) add to the
                       same UI class; common.js has shared helpers; icons, glyphs, portraits, doll, shopview and
                       spellscenes draw pictures
   tutorial/           opening.js (the first five minutes, step by step), crawl.js (the worm on the floor), giant.js (the
@@ -130,7 +130,7 @@ js/
                       site only with ?dev). Give essence, XP, favour and gifts, jump to a boss or a step of the
                       opening, reset the game. Tuning sliders at its end
                       speed.js: the frame counter (F2) and the ?bench test
-css/                  one stylesheet per feature, loaded in this order: base, title, chart, town, tower, battle,
+css/                  one stylesheet per feature, loaded in this order: base, title, chart, town, map, tower, battle,
                       tutorial, results, dev, shared (base first; shared last, because its rules must win)
 assets/               art, models, sounds; ui/ has the game's logo
 docs/                 game-design.md (the GDD) and the art and tutorial specs

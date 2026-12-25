@@ -267,7 +267,7 @@ export class Battle {
     this.updateCorpses(dt);
     this.updateRocks(dt);
     this.updateProps(dt);
-    if (LOOK25) this.holdLine();
+    if (LOOK25) { this.holdLine(); this.pairUp(dt); }
 
     // combo decay
     if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) this.stats.combo = 0; }
@@ -524,7 +524,8 @@ export class Battle {
       e.lungeT = 0.32; e.lungeCd = 3 + Math.random() * 1.5; // it waits, then crosses the gap in one leap
       line(e.center, e.center.add(V(to.x * 3, 0, to.z * 3)), 0xb8a888, 0.06, 0.2);
     }
-    if (LOOK25 && target === this.host && !this.mayStrike(e)) { this.waitTurn(e, dt); return; } // two strike at a time, the rest wait
+    if (e.round) { this.goRound(e, dt); return; } // on its way round the host
+    if (LOOK25 && target === this.host && !this.mayStrike(e)) { this.waitTurn(e, dt); return; } // two strike at a time, the rest wait beside and behind them
     if (ad > reach) {
       const sp = e.speed * (e.ally > 0 ? 1.2 : 1) * (e.lungeT > 0 ? 4 : 1);
       e.go(to.x, to.z, sp * dt);

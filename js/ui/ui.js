@@ -19,6 +19,7 @@ import { UITrail } from './trail.js';
 import { UIResults } from './results.js';
 import { UIStations } from './stations.js';
 import { UIGallery } from './gallery.js';
+import { UIWorldMap } from './worldmap.js';
 import { UIStory } from './story.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -217,4 +218,4 @@ export class UI {
       ${extra}</div>`;
   }
 }
-mixin(UI, UISetup, UILessons, UITower, UIChart, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIGallery, UIStory);
+mixin(UI, UISetup, UILessons, UITower, UIChart, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIGallery, UIStory, UIWorldMap);
