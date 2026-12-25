@@ -78,18 +78,16 @@ export class UIChart {
         const C = CLASSES[h.archetype];
         // every stat, average ones too, so bodies can be compared at a glance: an icon, arrows and the number
         const stats = STAT_KEYS.map(k => tile(GLYPH[k], level(h.stats[k]), { good: k !== 'will', num: h.stats[k], cls: 'k-' + k, key: k })).join('');
-        const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
-        const lifeEst = h.knowsFate ? fateAge : lifeMid;
-        const life = tile(beard(lifeEst), lifeLevel(lifeEst), { guess: !h.knowsFate, num: h.knowsFate ? '†' + fateAge : '', tip: h.knowsFate ? `dies at ${fateAge}` : 'lifespan unknown', cls: 'k-life', key: 'life' });
+        const L = h.lifespan, life = tile(beard(L), lifeLevel(L), { num: '†' + L, tip: `dies of old age at ${L}`, cls: 'k-life', key: 'life' });
         // the life line: how much of their life is already spent
-        const spent = Math.min(100, h.age / lifeEst * 100);
-        const chips = h.traits.map(t => `<span class="chip ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
+        const spent = Math.min(100, h.age / L * 100);
+        const chips = h.traits.map(t => `<span class="chip ${TRAITS[t].good ? 'good' : 'bad'}" data-tip="${esc(TRAITS[t].desc)}">${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
         return `<div class="vcard ${sel === i ? 'sel' : ''}" data-act="selc" data-arg="${i}">
           <div class="vportrait"><div class="halo"></div><div class="spires">${spiresSVG()}</div><img src="${img}" alt=""><div class="vclass" title="${C.name}: ${C.desc}">${GLYPH[C.icon]}<span>${C.name}</span></div></div>
           <div class="vinfo parchment">
             <div class="vhead"><div class="vt" title="${esc(h.title)}">${esc(h.name)}</div><div class="vcost" title="Essence to possess this body">${GLYPH.essence}${h.cost}</div></div>
             <div class="gtiles">${stats + life}</div>
-            <div class="lifeline ${h.knowsFate ? '' : 'est'}" title="Age ${h.age}${h.knowsFate ? `, dies at ${fateAge}` : ''}"><span class="la">${GLYPH.hourglass}${h.age}</span><div class="lb"><i style="width:${spent}%"></i></div><span class="ld">${h.knowsFate ? '†' + fateAge : '†?'}</span></div>
+            <div class="lifeline" title="Age ${h.age}, dies of old age at ${L}"><span class="la">${GLYPH.hourglass}${h.age}</span><div class="lb"><i style="width:${spent}%"></i></div><span class="ld">†${L}</span></div>
             ${chips ? `<div class="vtraits">${chips}</div>` : ''}
             <div class="vadv">${advBtns(i)}</div>
           </div>
@@ -132,16 +130,10 @@ export class UIChart {
   }
 
   // ---------- age, drawn ----------
-  // the life the host has (always known since December 18; older saves may still hold a guess from its world)
-  lifeOf(h) {
-    const w = WORLDS.find(x => x.id === h.worldId) || this.game.world;
-    if (h.knowsFate) return { age: h.fate.cause === 'age' ? h.lifespan : h.fate.age, known: true };
-    return { age: Math.round((w.life[0] + w.life[1]) / 2), known: false };
-  }
   // a body greys and yellows as it nears its end
-  ageFilter(h) { const k = Math.min(1, Math.max(0, (h.age / this.lifeOf(h).age - 0.45) / 0.55)); return `grayscale(${(k * 0.85).toFixed(2)}) sepia(${(k * 0.45).toFixed(2)}) brightness(${(1 - k * 0.15).toFixed(2)})`; }
+  ageFilter(h) { const k = Math.min(1, Math.max(0, (h.age / h.lifespan - 0.45) / 0.55)); return `grayscale(${(k * 0.85).toFixed(2)}) sepia(${(k * 0.45).toFixed(2)}) brightness(${(1 - k * 0.15).toFixed(2)})`; }
   ageBar(h) {
-    const L = this.lifeOf(h), spent = Math.min(100, h.age / L.age * 100);
-    return `<div class="lifeline dark ${L.known ? '' : 'est'} ${spent > 80 ? 'late' : ''}" title="${L.known ? `Age ${h.age}. Dies at ${L.age}.` : `Age ${h.age}. A guess from their world.`}"><span class="la">${beard(L.age)}${h.age}</span><div class="lb"><i style="width:${spent}%"></i></div><span class="ld">${L.known ? '†' + L.age : '†?'}</span></div>`;
+    const L = h.lifespan, spent = Math.min(100, h.age / L * 100);
+    return `<div class="lifeline dark ${spent > 80 ? 'late' : ''}" title="Age ${h.age}. Dies of old age at ${L}."><span class="la">${beard(L)}${h.age}</span><div class="lb"><i style="width:${spent}%"></i></div><span class="ld">†${L}</span></div>`;
   }
 }
