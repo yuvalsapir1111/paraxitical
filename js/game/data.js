@@ -255,7 +255,7 @@ export const MISSION_TEXTS = {
   purge: [
     'The tithe-collectors have not returned from the lower wards.',
     'Burn the heretic miller and anyone who defends him.',
-    'A village refused the lord\'s name. Remind them.',
+    'A village refused the Lord\'s name. Remind them.',
     'Clear the pilgrim road of those who walk it.',
     'Someone has been lighting candles in the wrong order.',
   ],
@@ -285,11 +285,12 @@ export const MISSION_TEXTS = {
   ],
 };
 
+// a great one met on a Hard job is only its shade: the real one dies once, on its Decree's own mission
 export const BOSS_MISSION_TEXTS = {
-  bellAbbot: 'The great bell tolls for you. Something keeps it.',
-  motherHooks: 'Fishermen pull up bodies with hooks in them. Many hooks.',
-  choirColossus: 'The choir has grown tall. It is still growing.',
-  rivalParasite: 'Another thing wears a champion here. It knows you are coming.',
+  bellAbbot: 'The great bell tolls for you. A shade of its keeper walks here.',
+  motherHooks: 'Fishermen pull up bodies with hooks in them. Her shade is near.',
+  choirColossus: 'A shade of the great choir walks here, still singing.',
+  rivalParasite: 'A shade of the Rival wears a champion here. It knows you are coming.',
 };
 
 // ---------- Spells ----------
@@ -392,34 +393,39 @@ export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 's
 // sat: the favour to earn for each great one, counted from the death of the one before (see Game.bossGoal). hp, dmg: how much
 // stronger it is than its own numbers below; set so that the second and third of a Decree are
 // each a clear step up from the last (the Abbot and the Colossus are harder by themselves than the Rival)
+// name: the great one's own name, the same everywhere the player meets it. speech: the Lord says it when the run starts.
+// won, lost: how the end of the run tells it (js/ui/results.js)
 export const DECREES = [
   {
     id: 'bells', name: 'Silence the Bells',
-    speech: 'THE BELLS OF THE LESSER GODS ANNOY ME. SILENCE THEM. ALL OF THEM.',
+    speech: 'THREE BELLS BURN ME. KILL THE THREE WHO RING THEM.',
+    won: 'The three bells are silent. The Lord can rest, and no mage is stronger than you.', lost: 'the bells still ring',
     steps: [
-      { sat: 90,  boss: 'motherHooks',   name: 'The Hook-Choir', text: 'Cut the chains that ring the marsh-bells.' },
-      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Singing Flesh', text: 'Silence the choir that sings for the bells.' },
-      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Last Bell', text: 'Break the great bell and its keeper.' },
+      { sat: 90,  boss: 'motherHooks',   name: 'Mother of Hooks', text: 'Cut the chains that ring the marsh-bells.' },
+      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Choir Colossus', text: 'Silence the choir that sings for the bells.' },
+      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Bell Abbot', text: 'Break the great bell and its keeper.' },
     ],
   },
   {
-    id: 'skulls', name: 'Seven Crowned Skulls',
-    speech: 'BRING ME THE CROWNED SKULLS OF THOSE WHO THINK THEMSELVES KINGS.',
+    id: 'skulls', name: 'Three Crowned Skulls',
+    speech: 'THREE ENEMIES WEAR CROWNS. BRING ME THEIR SKULLS.',
+    won: 'The Lord has all three crowned skulls, and nobody else dares to wear a crown.', lost: 'they still wear their crowns',
     unlock: 'Win one run.',
     steps: [
-      { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Abbot-King', text: 'Take the skull of the bell-crowned abbot.' },
-      { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Worm-King', text: 'Another of my children grew proud. Unmake it.' },
-      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Thousand Crowns', text: 'Tear the crowns from the fused choir.' },
+      { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Bell Abbot', text: 'Take the skull of the bell-crowned abbot.' },
+      { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Rival', text: 'Another master\'s worm wears a crown. Take its skull.' },
+      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Choir Colossus', text: 'Tear the crowns from the fused choir.' },
     ],
   },
   {
     id: 'saints', name: 'Drown the Saints',
-    speech: 'THEIR SAINTS LOOK UPWARD. TEACH THEM TO LOOK DOWN, INTO THE WATER.',
+    speech: 'THREE FALSE SAINTS PRAY AGAINST ME. DROWN THEM ALL.',
+    won: 'The three false saints are drowned. Nobody is left to pray against the Lord.', lost: 'the false saints still pray',
     unlock: 'Finish three runs.',
     steps: [
-      { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The False Saint', text: 'A rival wears a saint. Peel it off.' },
-      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'Mother of the Deep', text: 'She drags the faithful under. Drag her up.' },
-      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Drowned Choir', text: 'End the choir that sings beneath the sea.' },
+      { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The Rival', text: 'A rival wears a saint. Peel it off.' },
+      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'Mother of Hooks', text: 'She drags the faithful under. Drag her up.' },
+      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Choir Colossus', text: 'End the choir that sings beneath the sea.' },
     ],
   },
 ];

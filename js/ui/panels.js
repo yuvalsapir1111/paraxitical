@@ -1,6 +1,6 @@
 // PARAXITICAL — UI, the town panels: the jobs and their contracts, the shops, the host and worm sheets, the goal track, leaving.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, STAT_KEYS, STAT_NAMES, STAT_DESC, TRAITS, SPELLS, PASSIVES, UPGRADES, ADVISORS, MISSION_TYPES, BOSSES, SKILL_TREE } from '../game/data.js';
+import { RULES, STAT_KEYS, STAT_NAMES, STAT_DESC, TRAITS, SPELLS, PASSIVES, UPGRADES, ADVISORS, MISSION_TYPES, SKILL_TREE } from '../game/data.js';
 import { spellScene } from './spellscenes.js';
 import { SPELL_ICON, advisorFace } from './icons.js';
 import { portrait } from './portraits.js';
@@ -34,7 +34,7 @@ export class UIPanels {
         ${m.decree ? '<div class="seal gold top">✠</div>' : ''}
         <div class="ptier">${m.tierLabel || 'Medium'} ${fit(m)}</div>
         <div class="pt">${esc(m.title)}</div>
-        <div class="pic">${this.posterArt(m)}${m.boss ? `<div class="pboss">${GLYPH.boss}${m.decree ? esc(BOSSES[m.boss].name) : '?'}</div>` : ''}</div>
+        <div class="pic">${this.posterArt(m)}${m.boss ? `<div class="pboss">${GLYPH.boss}${m.decree ? '' : '?'}</div>` : ''}</div>
         <div class="pskulls" title="Danger">${skulls(m)}</div>${rdHtml(sel)}
         ${m.attrition ? '<div class="plong" title="Many small waves. The body does not heal between them: only foes killed by your gifts, not by its own blade, give health back.">Long fight · gift kills heal</div>' : ''}
         <div class="picons">${pay(m)}</div>

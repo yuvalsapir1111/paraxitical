@@ -24,8 +24,10 @@ export class UIStory {
     this.stopStory();
     const g = this.game, r = g.run, steps = g.decree.steps, fell = o.fell ?? -1;
     const el = document.createElement('div'); el.className = 'bells-scene' + (fell >= 0 ? ' short' : '');
+    // the same bodies as in the fights and in BEAT ALL 3; the paintings stand in until the models are here
+    const pic = (id) => { const body = bossPortrait(id, g.world), src = body || (ART.has('boss_' + id) ? ART.get('boss_' + id) : ''); return src ? `<img ${body ? 'class="body" ' : ''}src="${src}" alt="">` : GLYPH.boss; };
     const bells = steps.map((s, i) => `<div class="ob-bell ${i < fell ? 'dead' : ''}" style="--i:${i}"><div class="ob-swing">${BELL}</div><i class="ob-wave"></i>
-      <div class="ob-boss">${ART.has('boss_' + s.boss) ? `<img src="${ART.get('boss_' + s.boss)}" alt="">` : GLYPH.boss}</div><div class="ob-name">${esc(BOSSES[s.boss]?.name || s.name)}</div></div>`).join('');
+      <div class="ob-boss">${pic(s.boss)}</div><div class="ob-name">${esc(BOSSES[s.boss]?.name || s.name)}</div></div>`).join('');
     el.innerHTML = `<div class="ob-eye">${eyeSVG(1)}</div><div class="ob-line"></div><div class="ob-bells">${bells}</div><div class="ob-tap">${TAP}</div>`;
     document.body.appendChild(el);
     const S = this._story = { el, timers: [] }, bell = [...el.querySelectorAll('.ob-bell')], line = el.querySelector('.ob-line'), eye = el.querySelector('.ob-eye');
@@ -46,12 +48,15 @@ export class UIStory {
       at(1.5, () => { const n = steps.length - fell - 1; eye.innerHTML = eyeSVG(1); SFX.lord(); say(n > 1 ? `${['', 'ONE', 'TWO', 'THREE', 'FOUR'][n] || n} MORE.` : n === 1 ? 'ONE MORE.' : 'SILENCE.'); });
       at(4, leave);
     } else {
-      at(0.7, () => { toll(0); say('WORM. THE BELLS BURN ME.'); });
-      at(1.8, () => toll(1));
-      at(2.8, () => toll(2, 1.15));
-      at(4, () => { bell.forEach((b, i) => S.timers.push(setTimeout(() => { b.classList.add('who'); SFX.thunk(); }, i * 260))); say('KILL THE THREE WHO RING THEM.'); eye.innerHTML = eyeSVG(1, '#c46a4a'); });
-      at(6.6, () => { eye.innerHTML = eyeSVG(1); SFX.lord(); el.classList.add('time'); say(`<span class="ob-years">${GLYPH.hourglass}<b>${RULES.runYears - Math.floor(r.year)}</b></span> YEARS. NO MORE.`); });
-      at(9.2, leave);
+      // who speaks, and whose the mage was that woke the player's body (js/tutorial/giant.js); then what it wants
+      at(0.4, () => { SFX.lord(); say('WORM. I AM YOUR LORD.'); });
+      at(2.5, () => say('MY MAGE SAVED YOU. NOW SERVE ME.'));
+      at(5.2, () => { toll(0); say('THE BELLS BURN ME.'); });
+      at(6.3, () => toll(1));
+      at(7.3, () => toll(2, 1.15));
+      at(8.5, () => { bell.forEach((b, i) => S.timers.push(setTimeout(() => { b.classList.add('who'); SFX.thunk(); }, i * 260))); say('KILL THE THREE WHO RING THEM.'); eye.innerHTML = eyeSVG(1, '#c46a4a'); });
+      at(11.1, () => { eye.innerHTML = eyeSVG(1); SFX.lord(); el.classList.add('time'); say(`<span class="ob-years">${GLYPH.hourglass}<b>${RULES.runYears - Math.floor(r.year)}</b></span> YEARS. NO MORE.`); });
+      at(13.7, leave);
     }
     const born = performance.now();
     el.addEventListener('click', () => { if (performance.now() - born > 500) leave(); });

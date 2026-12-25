@@ -171,7 +171,7 @@ export class Battle {
     { const n = this.waves.length + (this.mission.boss ? 1 : 0); if (!this.game.ui.app?.intro) this.game.ui.wavePips(Math.min(this.waveIdx, n), n, !!this.mission.boss); }
     if (this.waveIdx >= this.waves.length + (this.mission.boss ? 1 : 0)) { this.win(); return; }
     if (isBossWave) {
-      this.game.ui.waveText('THE ' + (this.mission.decree ? 'DECREE' : 'GREAT ONE'));
+      this.game.ui.waveText(this.mission.decree ? 'THE GREAT ONE' : 'A SHADE');
       SFX.wave?.();
       this.spawnQueue.push({ t: 1.2, boss: this.mission.boss });
       return;

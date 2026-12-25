@@ -613,7 +613,7 @@ export class Game {
       }
       if (mission.decree) {
         r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
-        this.log(`Decree fulfilled: ${mission.title}.`);
+        this.log(`An enemy of the Lord is dead: ${mission.title}.`);
         if (r.decreeStep >= this.decree.steps.length) rep.runWon = true;
       }
       if (!mission.decree && r.jobsSinceBoss != null) r.jobsSinceBoss++;

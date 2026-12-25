@@ -29,8 +29,23 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
   - Two of these: Green Fire (90 + 30 per boon taken, plus a little per year of essence), Stolen Years (the host gets 8 years
     younger), Forbidden Lore (25 + 15 per boon taken of worm XP).
 
-The opening cutscene and the Lord's lines should make all three clear and exciting. Today they're a few
-shouted lines ("I AM HUNGRY.", "YOU ARE MY MOUTH.") and the Decree's opening speech.
+### The story the game tells (December 25)
+Yuval: "the story must be made precise". One thread from the first minute to the last, a few words at a time:
+
+1. **You are a worm.** A giant breaks your first body. A mage saves you: "You are the chosen one. You will surpass my powers."
+2. **The Lord** (the Eye) speaks after three fights: "WORM. I AM YOUR LORD." "MY MAGE SAVED YOU. NOW SERVE ME." "THE BELLS BURN ME."
+   "KILL THE THREE WHO RING THEM." "250 YEARS. NO MORE." (`bellsScene`, about 14 seconds; a click skips it). The three are shown as their
+   3D bodies, so the first is plainly the giant that broke the player's body.
+3. **Each one that dies** breaks its bell: "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "SILENCE."
+4. **The end** answers the start. Won: "The three bells are silent. The Lord can rest, and no mage is stronger than you." Out of time: the
+   bells still ring, and the Lord takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
+
+Rules that keep it straight:
+- **One name per great one, everywhere:** Mother of Hooks, The Choir Colossus, The Bell Abbot, The Rival. The Decrees used to call
+  them something else on the board and the Goal page ("The Hook-Choir").
+- **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it, because killing them breaks no bell.
+- **Every run says its goal.** A run without the opening starts with who speaks, that Decree's goal (`speech`) and the years.
+- **The second Decree is Three Crowned Skulls**, because three are taken (it was "Seven"). The Rival is another master's worm in every Decree.
 
 ## Player experience
 
@@ -561,7 +576,7 @@ missions, each with a picture card.)*
 A player beat the whole decree in under 50 of the 250 years, so the run was made longer and growth dearer. The basic
 tier of everything stays cheap; everything past it costs much more.
 
-- **Favour for the great ones** is about 1.75× what it was: Silence the Bells 90 / 250 / 460, Seven Crowned Skulls
+- **Favour for the great ones** is about 1.75× what it was: Silence the Bells 90 / 250 / 460, Three Crowned Skulls
   100 / 280 / 500, Drown the Saints 110 / 310 / 550. Favour fades 1.0 a year (was 0.6). A boon comes every 90 favour
   (was 60).
 - **Spells:** learning a gift costs the same as before. Deepening it is priced from the gift's own cost:
@@ -1056,7 +1071,7 @@ to each boss by a simulated player who cannot die and knows none of the boss tri
 | Decree | First | Second | Third |
 |---|---|---|---|
 | Silence the Bells | Mother 1.6 | Colossus 2.8 | Abbot 3.8 |
-| Seven Crowned Skulls | Abbot 1.8 | Rival 2.5 | Colossus 3.6 |
+| Three Crowned Skulls | Abbot 1.8 | Rival 2.5 | Colossus 3.6 |
 | Drown the Saints | Rival 0.8 | Mother 2.6 | Colossus 3.7 |
 
 The numbers compare the bosses with each other. They do not say how often a person wins, so the third ones need a playtest.
