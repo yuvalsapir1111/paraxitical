@@ -95,11 +95,13 @@ share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other 
 | Done in the hold | Spends |
 |---|---|
 | Only lifted and let go, slammed, or the grip slipped | Grasp |
-| Thrown (or a held stone swept into a foe) | Hurl |
+| Thrown with Hurl (or a held stone swept into a foe) | Hurl and Grasp |
 | Torn, any number of times | Rend |
-| Two of them (torn, then thrown) | Both |
+| Torn, then thrown with Hurl | All three |
 | A bare tap | Nothing |
 
+- **A Hurl throw also spends Grasp (December 25, Omer).** Before, it spent only Hurl, so the next foe could be picked up at once. Rend
+  still spends only itself.
 - **Picking up is Grasp's (December 25, Omer).** While Grasp recharges nothing can be lifted, even with Hurl or Rend ready; the
   click shows Grasp's clock. Before, any one of the three was enough, which looked like a bug: Grasp was dark and still worked.
 - **The other way around:** while Hurl recharges and Grasp is ready, a foe can be lifted, and a flick is only a Grasp throw: 65% of

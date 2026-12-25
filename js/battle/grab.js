@@ -31,7 +31,7 @@ export class BattleGrab {
   // Grasp (slam, or only lift and let go), Hurl (throw) and Rend (tear) all begin by lifting a foe, and each has its own
   // recharge. The lift itself is Grasp's: while Grasp recharges nothing can be picked up, whatever else is ready (December 25,
   // Omer; it used to need any one of the three). Nothing is spent while the body is held: when the grip ends, only the
-  // gifts that were really used in that hold (grab.did) start to recharge. One that is still recharging does nothing.
+  // gifts that were really used in that hold (grab.did) start to recharge, and a Hurl throw also spends Grasp. One that is still recharging does nothing.
   canLift() { return this.ready('grasp', true); }
   liftDenied() { this.ready('grasp'); } // no lift now: show Grasp's clock
   // could the player use this gift right now? Hurl and Rend begin with a lift, so they need Grasp ready too
@@ -43,6 +43,7 @@ export class BattleGrab {
     for (const t of g.tendrils) t.dispose();
     this.grab = null;
     if (!g.did.size && !free) g.did.add('grasp');
+    if (g.did.has('hurl')) g.did.add('grasp'); // a Hurl throw uses up the lift too (December 25, Omer): no second foe right after it
     for (const id of g.did) this.startCd(id);
     this.dropRocks(v);
   }
