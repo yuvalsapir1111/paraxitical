@@ -1101,12 +1101,15 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 ### Bodies die of age, and nothing about them is hidden (December 25)
 
 - **No time limit on a body.** A body used to wither after 15 real minutes of play, in town too, whatever its age. That rule is gone: a
-  body dies in battle, of old age, or at the age its heart gives out. The clock on the wall no longer matters.
+  body dies in battle or of old age, at the lifespan on its card. The clock on the wall no longer matters.
 - **Traits are always shown**, on the body's card before it is bought and on its own page, with what each does on hover. They were hidden for
   the advisors to tell, and the advisors are gone. The body's past and its favoured kind of job (+10% favour, marked ▲ on the board) are known too.
 - The "ill-suited" kind of job is no longer mentioned: nothing in the rules used it.
+- **No secret early deaths.** About one body in seven used to have a heart that burst before its time. That is gone.
 - **The plague never kills.** Plague-Touched used to give a body a secret early death. It is now a plain weakness, written on the body's card
   before it is bought: -20% health, until the Leech-Doctor's Tonic (200 essence) takes it away.
+  The game says where the cure is: a line on arrival in town after taking a plagued body, a red "Cure your plague" on the Potions sign until it is
+  cured, and the trait's own description (on the card, and written out on the body's page).
 - **Every stat is shown**, on every body card and on the body's page: Power, Health, Luck, Speed, Will and the lifespan, each with its number,
   average ones included (this replaces the cards that showed only what stood out, and the faded guesses).
 - With nothing left to reveal, the two things that revealed stats now find stronger bodies at no extra price: **Deep Scry** gives each new body

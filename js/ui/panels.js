@@ -122,6 +122,7 @@ export class UIPanels {
     this.act('mbuy', (id) => {
       if (!g.buyGear(id)) return SFX.deny();
       const lit = demo; demo = false; g.touch(seller);
+      if (GEAR[id].stats.cure) this.toast('Cured: the body has its full health back', 2600);
       SFX.coin(); SFX.thunk?.(); this.app.rebuildHost(); draw(); this.refreshTown(); this.shine(`[data-act=mpick][data-arg="${id}"]`);
       // the opening: a moment to see it on the body, then out, where the next place is lit
       if (lit) { document.querySelector('.mk-counter')?.classList.add('armed'); const at = this.over.firstChild; setTimeout(() => { if (this.over.firstChild === at) this.actions.closeOver(); }, 1500); }
@@ -145,21 +146,20 @@ export class UIPanels {
   }
 
   panelHost() {
+    const line = document.getElementById('toast'); if (line) line.style.opacity = 0; // a line still up would lie over the traits
     const g = this.game, h = g.host, w = g.world;
     const eff = g.hostEffective();
     const img = portrait(h, w, g.run.parasite, true);
     const stats = STAT_KEYS.map(k => {
       return `<div class="stat-line" title="${STAT_DESC[k]}"><span class="sn">${STAT_NAMES[k]}</span><span class="meter"><i style="width:${Math.min(100, h.stats[k] / 20 * 100)}%"></i></span><span class="sv">${h.stats[k]}</span></div>`;
     }).join('');
-    const traits = h.traits.map(t => `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
-    const lifeKnown = h.knowsFate;
-    const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
-    const ageFrac = Math.min(1, h.age / (lifeKnown ? fateAge : Math.max(h.age + 10, 80)));
+    const traits = h.traits.map(t => `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" data-tip="${esc(TRAITS[t].desc)}">${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
+    const ageFrac = Math.min(1, h.age / h.lifespan);
     const ups = [...Object.values(g.gearOf(h)).filter(id => GEAR[id] && !GEAR[id].starter).map(id => GEAR[id].name), ...Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`)].join(', ') || 'None';
     this.panel(`<div class="cols"><div><div class="big-portrait"><img src="${img}" style="filter:${this.ageFilter(h)}"></div></div><div>
       <h2>${esc(h.name)}</h2><div class="sub">${h.title} of ${w.name} · ridden since year ${Math.floor(h.possessedYear)}</div>
       <div class="kv">
-        <div class="k">Age</div><div>${h.age} · ${g.agePhase()} ${lifeKnown ? `· dies of ${h.fate.cause === 'age' ? 'old age' : h.fate.cause} near ${fateAge}` : '· lifespan unknown'}<div class="age-bar"><i style="width:${ageFrac * 100}%"></i></div></div>
+        <div class="k">Age</div><div>${h.age} · ${g.agePhase()} · dies of old age at ${h.lifespan}<div class="age-bar"><i style="width:${ageFrac * 100}%"></i></div></div>
         <div class="k">In battle</div><div>${Math.round(eff.hpMax)} health · ${Math.round(eff.dmg)} damage · ${eff.atkSpeed.toFixed(2)} blows a second · ${Math.round(eff.crit * 100)}% critical</div>
         <div class="k">Upkeep</div><div>${g.upkeepPerYear().toFixed(1)} LE a year</div>
         <div class="k">Past</div><div>${esc(h.past)}</div>
@@ -170,6 +170,7 @@ export class UIPanels {
       </div>
       <div class="section-h">Body</div>${stats}
       <div class="section-h">Traits</div><div>${traits || '<i style="color:var(--dim)">None</i>'}</div>
+      ${h.traits.includes('plague') ? `<div class="trait-note">Plague-Touched: ${esc(TRAITS.plague.desc)}</div>` : ''}
     </div></div>`);
   }
 

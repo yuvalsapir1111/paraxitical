@@ -125,6 +125,16 @@ export class UITown {
       ${count ? `<div class="sp plaque gp" title="${wait ? `The next great one hides. Win ${goal.jobs} more ${goal.jobs > 1 ? 'jobs' : 'job'} to find it` : 'Favour toward the next great one (your goal)'}" data-act="tab" data-arg="ledger">${GLYPH.favour}${wait ? `<b>${goal.jobs}</b><span style="color:var(--bone2)">more ${goal.jobs > 1 ? 'jobs' : 'job'}</span>` : `<b>${Math.round(goal.have)}</b><span style="color:var(--bone2)">/ ${goal.need}</span>`}${GLYPH.boss}</div>` : ''}`;
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
     this.flashCathedral();
+    this.plagueSign();
+  }
+  // while the body has the plague, the sign over the potions says the cure is there; once it is cured the usual words are back
+  plagueSign() {
+    const hv = document.querySelector('#hl-apothecary .hv'), sick = !!this.game.host?.traits.includes('plague');
+    if (!hv || hv.classList.contains('cure') === sick) return;
+    hv.classList.toggle('cure', sick);
+    if (sick) hv.dataset.usual = hv.innerHTML;
+    hv.innerHTML = sick ? 'Cure your plague' : hv.dataset.usual;
+    this.fitLabels();
   }
 
   // the 3D hamlet after a resize: its buildings moved on screen, so move the places and labels with them

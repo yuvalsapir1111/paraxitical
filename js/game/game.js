@@ -62,8 +62,9 @@ export class Game {
       this.run = s.run; this.host = s.host; this.world = WORLDS.find(w => w.id === s.worldId) || WORLDS[0];
       // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
       for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
-      // saved while the plague still killed (until December 25): it is a weakness now, and gone where it was already cured
-      if (this.host?.fate?.cause === 'plague') this.host.fate = { cause: 'age', age: this.host.lifespan };
+      // until December 25 the plague or a burst heart gave some bodies a secret early death (host.fate): only the lifespan counts now.
+      // The plague is a weakness, gone where it was already cured
+      if (this.host) delete this.host.fate;
       if (this.host && (this.host.cured || this.host.upgrades?.leech)) this.curePlague(this.host);
       // saved while the advisors' secrets were still kept: they are known now
       if (this.host) Object.assign(this.host, { revealedTraits: [...(this.host.traits || [])], knowsFate: true, knowsPast: true, knowsAffinity: true });
@@ -161,9 +162,6 @@ export class Game {
       const n = R() < 0.25 ? 1 : R() < 0.75 ? 2 : 3;
       while (traits.length < n) { const t = pick(pool); if (!traits.includes(t)) traits.push(t); }
       if (w.attrs.includes('devout') && R() < 0.5 && !traits.includes('devoutR')) traits.push('devoutR');
-      // fate
-      let fate = { cause: 'age', age: lifespan };
-      if (R() < 0.15) fate = { cause: 'heart', age: Math.max(age + 8, Math.floor(lifespan * (0.65 + R() * 0.2))) };
       const cost = Math.max(60, offer.cost + randi(-40, 60) + (age < 24 ? 30 : 0) + Math.round((stats.might + stats.vigor - 20) * 4));
       const types = Object.keys(MISSION_TYPES);
       const best = pick(types); let worst = pick(types); while (worst === best) worst = pick(types);
@@ -172,7 +170,7 @@ export class Game {
         name: pick(NAMES_FIRST) + ' ' + pick(NAMES_LAST),
         title: { guard: 'The Guard', pilgrim: 'The Pilgrim', ringer: 'The Bell-Ringer', butcher: 'The Butcher', monk: 'The Monk', hunter: 'The Hunter', widow: 'The Widow', squire: 'The Squire', gravedigger: 'The Gravedigger', witch: 'The Hedge-Witch' }[arche],
         archetype: arche,
-        worldId: w.id, age, startAge: age, lifespan, stats, traits, fate, cost,
+        worldId: w.id, age, startAge: age, lifespan, stats, traits, cost,
         omen: pick(OMENS),
         revealedTraits: traits.slice(), knowsFate: true, knowsPast: true, knowsAffinity: true, // what only the advisors could tell is known from the start: they are gone
         affinity: { best, worst },
@@ -201,7 +199,7 @@ export class Game {
   scriptedBody(archetype, o) {
     const c = this.makeCandidates({ id: Game.OPENING.world, cost: 100 })[0], w = WORLDS.find(x => x.id === c.worldId);
     const title = { guard: 'The Guard', butcher: 'The Butcher', squire: 'The Squire', gravedigger: 'The Gravedigger' }[archetype];
-    Object.assign(c, { archetype, title, past: makePast(archetype, w), startAge: o.age, traits: [], revealedTraits: [], fate: { cause: 'age', age: o.lifespan }, knowsFate: true }, o);
+    Object.assign(c, { archetype, title, past: makePast(archetype, w), startAge: o.age, traits: [], revealedTraits: [], knowsFate: true }, o);
     c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats };
     return c;
   }
@@ -225,9 +223,7 @@ export class Game {
       text = `"${host.past}${hidden.length ? ' They are ' + TRAITS[hidden[0]].name.toLowerCase() + '.' : ' There is nothing more hidden.'}"`;
     } else if (id === 'mourner') {
       host.knowsFate = true;
-      const f = host.fate;
-      text = f.cause === 'heart' ? `"Their heart bursts at ${f.age}. Quietly, in the night."`
-        : `"They grow old. Death comes gently, near ${f.age}."`;
+      text = `"They grow old. Death comes gently, near ${host.lifespan}."`;
       if (host.traits.includes('brittle')) text += ' "Their bones will betray them in battle."';
     } else if (id === 'augur') {
       host.knowsAffinity = true;
@@ -507,8 +503,7 @@ export class Game {
       t.floor = mission.tower;
       t.hpFrac = Math.min(1, battle.host.hp / battle.host.hpMax + 0.2); // a breath between floors
       this.passYears(1);
-      const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
-      if (h.age >= Math.min(fateAge, h.lifespan)) { rep.hostDied = true; rep.cause = h.fate.cause; }
+      if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
     } else { rep.hostDied = true; rep.cause = 'battle'; }
     if (rep.hostDied) { rep.lost = { ...t }; r.tower = null; this.endHost(rep.cause); r.towerShutUntil = r.year + Game.TOWER_SHUT; rep.shut = Game.TOWER_SHUT; }
     rep.runEnd = this.checkRunEnd(rep);
@@ -634,14 +629,8 @@ export class Game {
     if (won) this.passYears(years, rep);
     else { rep.lines.push(['The worm crawls free', '']); }
     rep.years = years;
-    // fate check
-    if (won && !rep.hostDied) {
-      const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
-      if (h.age >= fateAge) {
-        rep.hostDied = true; rep.cause = h.fate.cause;
-      } else if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
-      if (rep.hostDied && rep.cause === 'age') r.stats.oldAge++;
-    }
+    // a body that has lived its whole life dies of old age, and of nothing else outside a fight
+    if (won && !rep.hostDied && h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; r.stats.oldAge++; }
     if (rep.hostDied) this.endHost(rep.cause);
     rep.runEnd = this.checkRunEnd(rep);
     this.saveRun();
@@ -708,7 +697,7 @@ export class Game {
     const h = this.host;
     if (!h) return;
     this.run.stats.hosts.push(this.bodyRecord(h, cause));
-    const causeText = { battle: 'died in battle', age: 'died of old age', heart: 'died when their heart burst', left: 'was abandoned' }[cause] || 'died';
+    const causeText = { battle: 'died in battle', age: 'died of old age', left: 'was abandoned' }[cause] || 'died';
     this.log(`${h.name} ${causeText} at ${h.age}.`);
     this.host = null;
   }

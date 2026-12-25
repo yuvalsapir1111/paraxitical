@@ -159,7 +159,7 @@ export const TRAITS = {
   devoutR:   { name: 'Devout and Resisting', good: false, desc: 'Fights the worm: upkeep +40%.' },
   drunkard:  { name: 'Drunkard', good: false, desc: '-15% damage, +10% health.' },
   cursed:    { name: 'Cursed Blood', good: false, desc: 'Ages 30% faster.' },
-  plague:    { name: 'Plague-Touched', chip: 'Plague-Touched: -20% health', good: false, desc: '-20% health until cured. The Leech-Doctor\'s Tonic, sold with the potions, cures it.' },
+  plague:    { name: 'Plague-Touched', chip: 'Plague-Touched: -20% health', good: false, desc: '-20% health until cured. You can buy the cure, the Leech-Doctor\'s Tonic, in the Potions shop.' },
 };
 
 
