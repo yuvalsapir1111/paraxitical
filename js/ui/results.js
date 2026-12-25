@@ -20,8 +20,8 @@ export class UIResults {
     const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v));
     const fmtM = (v) => '×' + (Math.round(v * 10) / 10);
     const broken = won && !!rep.broken;
-    const head = won ? (tier ? 'The Contract Pays' : broken ? 'Contract Broken' : 'Victory') : (stake ? 'The House Takes All' : 'Body Lost');
-    const sub = won ? (tier ? `"${rep.contract.text}": honoured.` : broken ? `"${rep.contract.text}": not done. ${stake} essence kept by the Lord.` : '') : (stake ? `${stake} essence, swallowed by the dark.` : '');
+    const head = won ? (tier ? 'The Contract Pays' : broken ? 'Contract Broken' : 'Victory') : (stake ? 'The Lord Takes All' : 'Body Lost');
+    const sub = won ? (tier ? `"${rep.contract.text}": honoured.` : broken ? `"${rep.contract.text}": not done. ${stake} essence kept by the Lord.` : '') : (stake ? `${stake} essence, gone.` : '');
     // the reel: a strip of tempting multipliers that settles on the true one
     const pool = ['×0', '×1.5', '×2', '×2.5', '☠', '×1.5', '×2', '×0', '☠', '×2.5'];
     const strip = [];
@@ -167,7 +167,8 @@ export class UIResults {
       return;
     }
     const win = result.win;
-    const why = { decree: 'The Decree is fulfilled. The Lord is sated, for now. You are permitted to sleep in its gut.', starved: 'Your life essence ran dry. The Lord reels you back, and you will feel every year of eternity.', time: 'Two hundred and fifty years have passed. The Decree is unfulfilled. The Lord opens its mouth.', host: 'No body would have you. The Lord reels you home to burn.' }[result.cause];
+    const D = DECREES.find(d => d.id === run.decreeId) || DECREES[0], burn = 'The Lord takes you back, to burn forever.';
+    const why = { decree: D.won, starved: `Your life essence ran out. ${burn}`, time: `Your ${RULES.runYears} years are over, and ${D.lost}. ${burn}`, host: `No body would have you. ${burn}` }[result.cause];
     this.act('again', () => again());
     const bodies = summary.bodies || [];
     this.bindPicture(summary);

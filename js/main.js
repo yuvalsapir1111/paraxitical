@@ -16,7 +16,7 @@ import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, preloadMusic, SFX } from './engine/audio.js';
-import { WORLDS, LORD, DEV_BUILD, SPELLS, TOWER, GEAR } from './game/data.js';
+import { RULES, WORLDS, LORD, DEV_BUILD, SPELLS, TOWER, GEAR } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
@@ -77,7 +77,8 @@ class App {
       return this.startOpening();
     }
     g.newRun(parasite, decree, false);
-    this.ui.lordSpeech(g.meta.runs ? ['AGAIN, WORM.', 'TWO HUNDRED AND FIFTY YEARS. NOT ONE MORE.'] : ['FIND A BODY, WORM.', 'YOU HAVE TWO HUNDRED AND FIFTY YEARS.'], () => this.chart());
+    // who speaks, what the run is for, how long there is
+    this.ui.lordSpeech([g.meta.runs ? 'AGAIN, WORM.' : 'WORM. I AM YOUR LORD.', g.decree.speech, `FIND A BODY. YOU HAVE ${RULES.runYears} YEARS.`], () => this.chart());
   }
 
   // ---------- run flow: continuing a run, the chart, possession, the town, setting out ----------
@@ -302,7 +303,8 @@ class App {
     // the opening's fights have an ending of their own
     const lesson = g.run.tutorial ? this.mission.lesson || 0 : 0;
     if (lesson && !rep.hostDied && !rep.runEnd) return this.openingWon(b);
-    if (g.run.decreeStep > before.step && !rep.runEnd && g.run.decreeId === 'bells') this.bellFell = before.step;
+    const fell = g.run.decreeStep > before.step && g.run.decreeId === 'bells';
+    if (fell && !rep.runEnd) this.bellFell = before.step;
     // (the years are on the results screen; the body's numbers are on its own page)
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
@@ -312,6 +314,7 @@ class App {
     this.state = 'results';
     if (rep.hostDied) this.setMusic('menu');
     const after = () => {
+      if (rep.runEnd && fell) { this.ui.clear(); return this.ui.bellsScene({ fell: before.step }, () => this.endRun(rep.runEnd)); } // the bell that ends the run falls silent too
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';

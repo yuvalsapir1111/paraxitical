@@ -107,11 +107,13 @@ export class UIHud {
     const card = document.createElement('div');
     card.className = 'boss-intro';
     card.innerHTML = `${ART.has('boss_' + id) ? `<div class="bi-art"><img src="${ART.get('boss_' + id)}" alt=""></div>` : ''}
-      <div class="bi-text"><div class="bi-kicker">A GREAT ONE STIRS</div><div class="bi-name">${esc(B.name)}</div><div class="bi-title">${esc(B.title)}</div><div class="bi-desc">${esc(B.desc)}</div></div>`;
+      <div class="bi-text"><div class="bi-kicker">${this.bossKicker()}</div><div class="bi-name">${esc(B.name)}</div><div class="bi-title">${esc(B.title)}</div><div class="bi-desc">${esc(B.desc)}</div></div>`;
     hud.appendChild(card);
     requestAnimationFrame(() => card.classList.add('show'));
     setTimeout(() => { card.classList.remove('show'); setTimeout(() => card.remove(), 700); }, 4200);
   }
+  // the real one, or the shade of it that walks in Hard jobs and in the Tower (killing that breaks no bell)
+  bossKicker() { return this.app.battle?.mission.decree ? 'A GREAT ONE STIRS' : 'THE SHADE OF'; }
   bossMet(id) { const m = this.game.meta; if (!m.bossesSeen.includes(id)) { m.bossesSeen.push(id); this.game.saveMeta(); } }
   // A staged entrance (js/battle/entrance.js): the HUD steps aside, black bars close in, then the name lands with the roar.
   bossStage(id) {
@@ -120,7 +122,7 @@ export class UIHud {
     const B = BOSSES[id];
     hud.querySelector('.boss-stage')?.remove();
     hud.insertAdjacentHTML('beforeend', `<div class="boss-stage"><i class="bs-bar top"></i><i class="bs-bar bot"></i>
-      <div class="bs-name"><div class="bs-k">A GREAT ONE STIRS</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div></div>`);
+      <div class="bs-name"><div class="bs-k">${this.bossKicker()}</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div></div>`);
     void hud.offsetWidth;
     hud.classList.add('staged');
   }
