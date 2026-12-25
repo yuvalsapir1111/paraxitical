@@ -7,7 +7,6 @@ import { ART } from '../art/art.js';
 import { SFX } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
 import { portrait } from './portraits.js';
-import { BOSSES } from '../game/data.js';
 import { esc } from './common.js';
 
 const W = 1360, H = 700;
@@ -113,7 +112,7 @@ export class UIWorldMap {
         : `<div class="jm-need" title="The Lord's favour. Every job won brings you closer">${GLYPH.favour}<b>${Math.min(Math.round(G.have), G.need)}</b> / ${G.need}</div>`) : '';
       return `<div class="jm-lair ${st} ${i === at.s - 1 && felled ? 'falling' : ''}" ${m ? `data-act="msel" data-arg="${boss}"` : ''} style="left:${LAIR[i][0]}px;top:${LAIR[i][1]}px" title="${esc(st === 'far' ? 'Another great one, further on' : `${s.name}: ${s.text}`)}">
         <div class="jm-face">${pic}${m ? `<div class="jm-go">${GLYPH.might}</div>` : ''}</div>${st === 'done' ? '<svg class="jm-x" viewBox="0 0 100 100"><path d="M14 18 Q48 46 88 84"/><path d="M86 14 Q54 50 12 88"/></svg>' : ''}
-        ${st === 'far' ? '' : `<div class="jm-name">${esc(m ? BOSSES[m.boss].name : s.name)}</div>`}${line}</div>`;
+        ${st === 'far' ? '' : `<div class="jm-name">${esc(s.name)}</div>`}${line}</div>`;
     }).join('');
 
     // the jobs lie on side paths around the body, wherever it stands
