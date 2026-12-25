@@ -320,7 +320,8 @@ export class Battle {
       const glory = this.cls === "squire" ? 1 + Math.min(0.4, this.stats.combo * 0.04) : 1;
       h.attackT += dt * glory / Math.max(0.25, h.cd * 0.8);
       h.mode = 'attack';
-      if (target && flat(target.pos, h.pos) < 4) h.look(target.pos.x - h.pos.x, target.pos.z - h.pos.z);
+      const aim = this.backingOff() || target;
+      if (aim && flat(aim.pos, h.pos) < 4) h.look(aim.pos.x - h.pos.x, aim.pos.z - h.pos.z);
       if (!h.hitDone && h.attackT > 0.55) {
         h.hitDone = true;
         this.hostStrike();
@@ -347,7 +348,7 @@ export class Battle {
       h.go(to.x, to.z, h.speed * dt);
       h.mode = 'walk';
     } else if (h.attackCd <= 0) {
-      h.attackT = 0; h.hitDone = false;
+      h.attackT = 0; h.hitDone = false; h.aim = target;
       at(h.pos.x); SFX.swing(clamp(h.cd / 0.9, 0.7, 1.4));
     } else h.mode = (this.grab || this.hostCast > 0) ? 'grip' : 'idle';
   }
@@ -359,14 +360,22 @@ export class Battle {
     if (!e.def?.flying && e.pos.y > 0.05 && !e.airborne) { e.airborne = true; e.vel.set(0, 0, 0); }
   }
 
+  // the shooter this swing was started on. It walks backwards the whole time, and used to step out of the blow: a swing that
+  // has begun at one always lands (December 25). Not when it was lifted, thrown or carried far off in the meantime
+  backingOff() {
+    const h = this.host, e = h.aim;
+    return e?.def?.ranged && !e.dead && !(e.ally > 0) && !e.grabbed && !e.airborne && e.pos.y < 2.5 && flat(e.pos, h.pos) < this.hostReach(e) + 2.5 ? e : null;
+  }
+
   hostStrike() {
-    const h = this.host, eff = this.eff;
+    const h = this.host, eff = this.eff, aim = this.backingOff();
     // whoever stands in the arc of the swing
     const targets = this.enemies.filter(e => {
       if (e.dead || e.ally > 0 || e.grabbed || e.pos.y >= 2.5) return false;
+      if (e === aim) return true;
       const to = toward(h.pos, e.pos); return to.d < this.hostReach(e) + 0.6 && (to.d < 0.9 || to.x * h.hx + to.z * h.hz > 0.3);
     });
-    targets.sort((a, b) => flat(a.pos, h.pos) - flat(b.pos, h.pos));
+    targets.sort((a, b) => (b === aim) - (a === aim) || flat(a.pos, h.pos) - flat(b.pos, h.pos));
     const cleave = targets.slice(0, eff.cleave);
     for (let i = 0; i < cleave.length; i++) {
       const e = cleave[i];

@@ -765,6 +765,8 @@ From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait
 - **Thrown stones.** Tested: a stone hurts on every throw, however often it is reused. What failed was a slow throw: with Hurl
   learned, a stone moving under 7 units/s landed on a foe for 0. Now any stone that lands on a foe hurts it, as it already did
   without Hurl. So no "spent" stones: they never stop working.
+- **A swing that has begun at an archer always lands (December 25, Omer).** Shooters still walk backwards the whole time, but they used to step
+  out of a blow that was already on its way (`backingOff` in `js/battle/combat.js`). Not when the archer is lifted or thrown away meanwhile.
 - **Stuck fighters.** A long simulated fight found two: a Bowman backed against the wall walked into it forever and never shot,
   and a *coward* host at low health walked into the wall instead of fighting. Both now turn and fight. Fighters walking into
   another's back step onto another lane and go round it; the host walks round foes it isn't fighting and under flyers.
