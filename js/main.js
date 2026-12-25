@@ -16,7 +16,7 @@ import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, preloadMusic, SFX } from './engine/audio.js';
-import { WORLDS, LORD, DEV_BUILD, SPELLS, TRAITS, TOWER } from './game/data.js';
+import { WORLDS, LORD, DEV_BUILD, SPELLS, TOWER } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
@@ -213,7 +213,6 @@ class App {
     // had not settled yet and sat over the wrong buildings (December 18 playtest)
     if ((this.labelT = (this.labelT || 0) - dt) <= 0) { this.labelT = 0.1; this.ui.relayoutTown3D?.(); }
     if (!g.host) return;
-    g.host.realTime += dt; // the body wears out in town too
     this.refreshT = (this.refreshT || 0) + dt;
     if (this.refreshT > 0.5) { this.refreshT = 0; this.ui.refreshTown(); }
   }
@@ -306,9 +305,6 @@ class App {
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
     if (rep.tome) news.push({ lord: `${LORD.teach.tome} ${SPELLS[rep.tome].name.toUpperCase()}.` }, { toast: `${SPELLS[rep.tome].name}: ${SPELLS[rep.tome].gesture}` });
-    if (!rep.hostDied) {
-      if (rep.revealTrait) news.push({ toast: `Hidden trait: ${TRAITS[rep.revealTrait].name}` });
-    }
     b.dispose();
     this.ui.missions = null;
     this.state = 'results';
@@ -316,7 +312,7 @@ class App {
     const after = () => {
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
-        const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE', wither: 'WITHERED AROUND YOU', plague: 'DIED OF THE PLAGUE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED';
+        const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE', plague: 'DIED OF THE PLAGUE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED';
         this.ui.clear(); this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
       }
       else this.town();

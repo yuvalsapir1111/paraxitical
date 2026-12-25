@@ -66,7 +66,7 @@
 .lifeline .lb i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(20, 14, 10, 0.78); }
 .lifeline.est .lb { border-style: dashed; opacity: 0.75; }
 .lifeline .ld { color: #6a1a1a; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.vtraits { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
 .chip { font-family: var(--f-head); font-size: 11px; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 10px; color: #f4ecd8; }
 .chip.good { background: #3e6a3a; } .chip.bad { background: #7a1414; }
 .vadv .advb { display: flex; align-items: center; gap: 4px; justify-content: center; padding: 3px 6px; font-size: 13px; min-width: 0; }

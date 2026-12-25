@@ -41,7 +41,6 @@ export const TUNE_SPEC = [
 
 export const RULES = {
   runYears: 250,
-  hostRealCapSec: 15 * 60,     // a host withers after 15 minutes of play
   refundRate: 0.4,             // LE back when leaving a host in town
   satDecayPerYear: 1.0,
   titheEvery: 40,              // (old) every N satisfaction gained → tithe; replaced by boons
@@ -147,7 +146,7 @@ export const OMENS = [
   'Speaks in their sleep in a tongue no one knows.',
 ];
 
-// ---------- Host traits (hidden until revealed) ----------
+// ---------- Host traits (always shown, on the body's card and its own page) ----------
 export const TRAITS = {
   berserker: { name: 'Berserker', good: true,  desc: 'Never retreats. +25% damage, takes +10% damage.' },
   ironHide:  { name: 'Iron Hide', good: true,  desc: 'Takes 20% less damage.' },

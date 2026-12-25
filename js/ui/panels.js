@@ -23,7 +23,7 @@ export class UIPanels {
     let sel = -1, pick = -1; // the job, and which of its contract cards (−1 = none)
     const offers = ms.map(m => g.makeContracts(m)); // fixed per mission while the board is up
     const skulls = (m) => { const top = Math.max(...ms.filter(x => !x.decree).map(x => Math.round(x.difficulty))), n = Math.max(1, m.decree ? top + 1 : 0, Math.round(m.difficulty)); /* the great one is the hardest thing on the board */ return Array.from({ length: Math.max(6, n) }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
-    const fit = (m) => g.host.knowsAffinity ? (g.host.affinity.best === m.type ? '<span class="chip good">▲</span>' : g.host.affinity.worst === m.type ? '<span class="chip bad">▼</span>' : '') : '';
+    const fit = (m) => g.host.affinity.best === m.type ? '<span class="chip good" title="This body is made for this kind of job: +10% favour">▲</span>' : '';
     // danger for THIS host: green / amber / red, recomputed when an elite contract adds a foe
     const RD = { safe: ['You\'ll manage', 'rd-safe'], fight: ['A real fight', 'rd-fight'], deadly: ['Likely death', 'rd-deadly'] };
     const rdHtml = (i) => { const c = i === sel ? offers[i][pick] : null, k = g.readiness(c?.elite ? { ...ms[i], elite: c.elite } : ms[i]); return `<div class="pready ${RD[k.level][1]}" title="How dangerous this is for you: the worm\'s gifts, then the body and its gear">${RD[k.level][0]}</div>`; };
@@ -159,22 +159,20 @@ export class UIPanels {
       const kn = h.revealed[k];
       return `<div class="stat-line" title="${STAT_DESC[k]}"><span class="sn">${STAT_NAMES[k]}</span><span class="meter"><i class="${kn ? '' : 'unk'}" style="width:${kn ? Math.min(100, h.stats[k] / 20 * 100) : 100}%"></i></span><span class="sv">${kn ? h.stats[k] : '?'}</span></div>`;
     }).join('');
-    const traits = h.traits.map(t => h.revealedTraits.includes(t) ? `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>` : `<span class="trait unk">hidden</span>`).join('');
+    const traits = h.traits.map(t => `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>`).join('');
     const lifeKnown = h.knowsFate;
     const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
     const ageFrac = Math.min(1, h.age / (lifeKnown ? fateAge : Math.max(h.age + 10, 80)));
     const ups = [...Object.values(g.gearOf(h)).filter(id => GEAR[id] && !GEAR[id].starter).map(id => GEAR[id].name), ...Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`)].join(', ') || 'None';
-    const mins = Math.floor(h.realTime / 60);
     this.panel(`<div class="cols"><div><div class="big-portrait"><img src="${img}" style="filter:${this.ageFilter(h)}"></div></div><div>
       <h2>${esc(h.name)}</h2><div class="sub">${h.title} of ${w.name} · ridden since year ${Math.floor(h.possessedYear)}</div>
       <div class="kv">
         <div class="k">Age</div><div>${h.age} · ${g.agePhase()} ${lifeKnown ? `· dies of ${h.fate.cause === 'age' ? 'old age' : h.fate.cause} near ${fateAge}` : '· lifespan unknown'}<div class="age-bar"><i style="width:${ageFrac * 100}%"></i></div></div>
-        <div class="k">Body time</div><div>${mins} of 15 minutes before the body withers</div>
         <div class="k">In battle</div><div>${Math.round(eff.hpMax)} health · ${Math.round(eff.dmg)} damage · ${eff.atkSpeed.toFixed(2)} blows a second · ${Math.round(eff.crit * 100)}% critical</div>
         <div class="k">Upkeep</div><div>${g.upkeepPerYear().toFixed(1)} LE a year</div>
-        <div class="k">Past</div><div>${h.knowsPast ? esc(h.past) : '<i style="color:var(--dim)">Unknown (ask the Chronicler)</i>'}</div>
+        <div class="k">Past</div><div>${esc(h.past)}</div>
         <div class="k">Omen</div><div><i>“${esc(h.omen)}”</i></div>
-        <div class="k">Missions</div><div>${h.knowsAffinity ? `Favoured: ${MISSION_TYPES[h.affinity.best].label} · Ill-suited: ${MISSION_TYPES[h.affinity.worst].label}` : '<i style="color:var(--dim)">Unknown (ask the Augur)</i>'}</div>
+        <div class="k">Missions</div><div>Favoured: ${MISSION_TYPES[h.affinity.best].label} (+10% favour)</div>
         <div class="k">Upgrades</div><div>${ups}</div>
         <div class="k">Slain</div><div>${h.kills} across ${h.missions} missions</div>
       </div>

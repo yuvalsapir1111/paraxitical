@@ -69,9 +69,10 @@ export class Game {
       if (!s || !s.run || !s.run.spells) return false; // missing or from a much older version
       if (!s.host && !(s.run.missionsDone > 0 || s.run.hostsUsed > 0)) return false; // between two bodies is fine: the run goes on at the choice of the next
       this.run = s.run; this.host = s.host; this.world = WORLDS.find(w => w.id === s.worldId) || WORLDS[0];
-      if (this.host) this.host.knowsFate = true; // saved before December 18: the lifespan is shown now
       // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
       for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
+      // saved while the advisors' secrets were still kept: they are known now
+      if (this.host) Object.assign(this.host, { revealedTraits: [...(this.host.traits || [])], knowsFate: true, knowsPast: true, knowsAffinity: true });
       if (this.run.tutorial && this.run.op !== 3) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
       if (this.run.decreeStep > 0 && this.run.jobsSinceBoss == null) { // saved before the jobs between great ones were counted: count them in the chronicle
@@ -180,10 +181,10 @@ export class Game {
         archetype: arche,
         worldId: w.id, age, startAge: age, lifespan, stats, traits, fate, cost,
         omen: pick(OMENS),
-        revealed: { [tend.show || 'might']: true }, revealedTraits: [], knowsFate: true, /* December 18: the Mourner is gone, so the lifespan is always shown */ knowsPast: false, knowsAffinity: false,
+        revealed: { [tend.show || 'might']: true }, revealedTraits: traits.slice(), knowsFate: true, knowsPast: true, knowsAffinity: true, // what only the advisors could tell is known from the start: they are gone
         affinity: { best, worst },
         plunder: 0, upgrades: {}, look: randi(0, 63), weapon: pick(['sword', 'axe', 'sword', 'spear']),
-        realTime: 0, missions: 0, kills: 0, possessedYear: 0,
+        missions: 0, kills: 0, possessedYear: 0,
         past: makePast(arche, w),
       });
     }
@@ -202,7 +203,7 @@ export class Game {
     const r = this.run, h = this.host;
     Object.assign(r, { year: 0, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0, xp: 0, xpTotal: 0,
       missionsDone: 0, hostsUsed: 1, mediumWins: 0, upgradesBought: 0, hardOpen: false, stats: Game.freshStats(), log: [], tomesFound: 0 });
-    if (h) { Object.assign(h, { age: h.startAge, possessedYear: 0, realTime: 0, missions: 0, kills: 0 }); this.log(`Possessed ${h.name}, ${h.title.toLowerCase()} of ${this.world.name}, aged ${h.age}.`); }
+    if (h) { Object.assign(h, { age: h.startAge, possessedYear: 0, missions: 0, kills: 0 }); this.log(`Possessed ${h.name}, ${h.title.toLowerCase()} of ${this.world.name}, aged ${h.age}.`); }
   }
   scriptedBody(archetype, o) {
     const c = this.makeCandidates({ id: Game.OPENING.world, cost: 100 })[0], w = WORLDS.find(x => x.id === c.worldId);
@@ -505,7 +506,7 @@ export class Game {
     const r = this.run, h = this.host, t = r.tower, st = battle.stats;
     const won = battle.result?.win;
     const rep = { tower: true, won, floor: mission.tower, hostDied: false };
-    r.stats.kills += st.kills; h.kills += st.kills; h.realTime += battle.t;
+    r.stats.kills += st.kills; h.kills += st.kills;
     if (won) {
       const p = this.towerPrize(mission.tower);
       t.le += p.le + st.le; t.xp += p.xp + Math.round(st.xp * TUNE.xpGain);
@@ -582,7 +583,6 @@ export class Game {
     r.stats.kills += st.kills; r.stats.rends += st.rends || 0; r.stats.puppets += st.puppets || 0;
     h.kills += st.kills;
     h.missions++;
-    h.realTime += battle.t;
     // XP (half on defeat)
     const xp = Math.round(st.xp * TUNE.xpGain * (won ? 1 : 0.5));
     r.xp += xp; r.xpTotal += xp;
@@ -650,14 +650,11 @@ export class Game {
       if (h.age >= fateAge && !(h.fate.cause === 'plague' && (h.upgrades.leech || h.cured))) {
         rep.hostDied = true; rep.cause = h.fate.cause;
       } else if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
-      else if (h.realTime >= RULES.hostRealCapSec) { rep.hostDied = true; rep.cause = 'wither'; }
-      if (rep.hostDied && (rep.cause === 'age' || rep.cause === 'wither')) r.stats.oldAge++;
+      if (rep.hostDied && rep.cause === 'age') r.stats.oldAge++;
     }
     // reveal a stat per mission (the worm learns its body)
     const hidden = STAT_KEYS.filter(k => !h.revealed[k]);
     if (hidden.length) { const k = pick(hidden); h.revealed[k] = true; rep.revealStat = k; }
-    const hiddenT = h.traits.filter(t => !h.revealedTraits.includes(t));
-    if (hiddenT.length && R() < 0.5) { h.revealedTraits.push(hiddenT[0]); rep.revealTrait = hiddenT[0]; }
     if (rep.hostDied) this.endHost(rep.cause);
     rep.runEnd = this.checkRunEnd(rep);
     this.saveRun();
@@ -724,7 +721,7 @@ export class Game {
     const h = this.host;
     if (!h) return;
     this.run.stats.hosts.push(this.bodyRecord(h, cause));
-    const causeText = { battle: 'died in battle', age: 'died of old age', wither: 'withered away', plague: 'died of plague', heart: 'died when their heart burst', left: 'was abandoned' }[cause] || 'died';
+    const causeText = { battle: 'died in battle', age: 'died of old age', plague: 'died of plague', heart: 'died when their heart burst', left: 'was abandoned' }[cause] || 'died';
     this.log(`${h.name} ${causeText} at ${h.age}.`);
     this.host = null;
   }

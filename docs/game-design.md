@@ -1085,6 +1085,15 @@ The drone, choir and war drums that the code used to play are gone. Six finished
   fetched while a world is chosen; coming from the menu it starts from the top, and it never resumes past its end or in its near-silent stretch.
 - **Mix:** a fight's song sits about 6 LUFS under the sounds of a busy fight, a great one's about 3.
 
+### Bodies die of age, and nothing about them is hidden (December 25)
+
+- **No time limit on a body.** A body used to wither after 15 real minutes of play, in town too, whatever its age. That rule is gone: a
+  body dies in battle, of old age, or at the age its sickness or heart gives it. The clock on the wall no longer matters.
+- **Traits are always shown**, on the body's card before it is bought and on its own page, with what each does on hover. They were hidden for
+  the advisors to tell, and the advisors are gone. The body's past and its favoured kind of job (+10% favour, marked ▲ on the board) are known too.
+- The "ill-suited" kind of job is no longer mentioned: nothing in the rules used it.
+- Stats keep their own way of being learned: one at first sight, one when the body is taken, one per job, and more with Deep Scry or the Eye Swarm.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
