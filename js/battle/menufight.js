@@ -129,7 +129,7 @@ export class MenuFight {
     this.nextAct = rnd(1.6, 3.2);
     const light = this.foes(e => e.grabbable()), heavy = this.foes(e => e.weight === 'heavy'), all = this.foes();
     if (!all.length) return;
-    const ok = (id) => b.has(id) && b.ready(id, true);
+    const ok = (id) => b.has(id) && b.canUse(id);
     const opts = [];
     if (light.length) { if (ok('hurl')) opts.push('hurl', 'hurl'); if (ok('grasp')) opts.push('slam'); if (ok('rend')) opts.push('rend'); }
     if (heavy.length && ok('ground')) opts.push('ground');

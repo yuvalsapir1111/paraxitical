@@ -7,7 +7,7 @@ import { SPELL_ICON } from './icons.js';
 import { SFX, AUDIO, setVolumes } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
 import { GFX } from '../engine/gfx.js';
-import { $ } from './common.js';
+import { $, SHOP_SIGN } from './common.js';
 import { UISetup } from './setup.js';
 import { UILessons } from './lessons.js';
 import { UITower } from './tower.js';
@@ -150,13 +150,14 @@ export class UI {
     document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync); window.addEventListener('resize', sync);
     document.body.appendChild(b); sync();
   }
+  replayOpening(el) {
+    if (this.game.hasSavedRun() && !el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Your saved run ends. Sure?'; return; }
+    this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true);
+  }
   settings() {
     this.act('closeOver', () => this.over.innerHTML = '');
     // the first run's opening, for anyone who wants to see it (again): it is a new run, so a saved one is asked about first
-    this.act('replayOpening', (_, el) => {
-      if (this.game.hasSavedRun() && !el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Your saved run ends. Sure?'; return; }
-      this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true);
-    });
+    this.act('replayOpening', (_, el) => this.replayOpening(el));
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame" style="width:520px">
       <button class="btn close" data-act="closeOver">✕</button>
       <h2>Settings</h2><div class="sub">Sound, screen and gore</div>
@@ -184,23 +185,27 @@ export class UI {
     gx.addEventListener('change', (e) => { GFX.set(e.target.value); note(); });
   }
 
+  // the opening's own pictures on one page, and the way to play it again. Nothing here has to be read
   howToPlay() {
     this.act('closeOver', () => this.over.innerHTML = '');
-    const sp = SPELL_ORDER.map(s => `<div class="tnode"><div class="tn">${SPELL_ICON[s]}${SPELLS[s].name}</div><div class="tg">${SPELLS[s].gesture}</div><div class="tt">${SPELLS[s].desc}</div></div>`).join('');
-    this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame">
-      <button class="btn close" data-act="closeOver">✕</button>
-      <h2>The Worm's Catechism</h2><div class="sub">You are a parasite in service of a god. You have 250 years.</div>
-      <div class="kv">
-        <div class="k">The gamble</div><div>Pick a world by its whispers, then a body by its omen. You only see faint truths.</div>
-        <div class="k">Life essence</div><div>Your life and your only money. Possessing costs essence, riding a host costs essence every year, and you can wager essence on missions. At zero, you are dragged to eternal torment.</div>
-        <div class="k">Missions</div><div>The body walks and fights by itself. You fight with your mind: the mouse is telekinesis, and the only thing you need. Win, and the Lord's favour grows.</div>
-        <div class="k">Contracts</div><div>Optional bets on the Mission Board. Pay a card's stake, then win the way it asks (for example "Slam 3 foes to death"): you get the stake back with profit, and more favour. Fail, and the stake is lost.</div>
-        <div class="k">Aging</div><div>Every mission costs years. Hosts grow, peak and decline, then die of age. No host lasts more than about 15 minutes of play. Leave a host in town, at the Black Well, for a partial refund.</div>
-        <div class="k">The Decree</div><div>Reach the Lord's satisfaction thresholds to unlock Decree missions. Fulfil all three before year 250.</div>
-        <div class="k">Growth</div><div>Gear from the Weaponsmith and Armourer dies with the host; the Apothecary's draughts last one mission. Worm XP buys spell tiers and passives that last the whole run. Finished runs unlock new parasites.</div>
-      </div>
-      <div class="section-h">Spells</div><div class="tree">${sp}</div>
-    </div></div>`;
+    this.act('replayOpening', (_, el) => this.replayOpening(el));
+    const G = '#9dffb0', B = '#c9beaa', worm = (x, y) => `<path d="M${x} ${y} q5 -9 10 0 t10 0 t10 0" fill="none" stroke="${G}" stroke-width="6" stroke-linecap="round"/>`;
+    const man = (x, y, c, k = 1, r = 0) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${k})" d="M0 -26 a8 8 0 1 1 0.1 0 M-10 -6 L10 -6 L8 16 L12 34 L4 34 L0 20 L-4 34 L-12 34 L-8 16 Z" fill="${c}"/>`;
+    const mouse = (x, y, on) => `<g transform="translate(${x} ${y})"><rect x="-11" y="-17" width="22" height="34" rx="11" fill="#10160f" stroke="#f2ecd8" stroke-width="2.4"/>${on ? `<path d="M-1 -15 V-4 H-10 V-6 A10 10 0 0 1 -1 -15 Z" fill="${G}"/>` : ''}<path d="M0 -17 V-3 M-11 -3 H11" stroke="#f2ecd8" stroke-width="1.8"/></g>`;
+    const tiles = [
+      ['YOU', `${man(80, 62, '#54665a')}${worm(66, 30)}<path d="M80 4 V16 M74 11 L80 18 L86 11" stroke="${G}" stroke-width="4" fill="none"/>`],
+      ['HOLD', `${man(66, 58, '#d8a24a')}<circle cx="66" cy="54" r="38" fill="none" stroke="${G}" stroke-width="4"/>${mouse(126, 58, true)}`],
+      ['THROW!', `${man(40, 66, '#d8a24a', 0.9, -30)}${man(130, 64, '#d8a24a')}<path d="M48 40 Q84 4 118 34 M106 34 L119 36 L118 22" stroke="${G}" stroke-width="4" fill="none"/>${mouse(78, 78, false)}`],
+      ['FIGHT', `${man(56, 62, '#54665a')}<path d="M70 58 L96 34" stroke="#f2ecd8" stroke-width="5"/><text x="124" y="76" font-size="34" text-anchor="middle" fill="${G}">♦</text>`],
+      ['WEAPONS', `<g transform="translate(53 26) scale(1.05)">${SHOP_SIGN.weaponsmith}</g>`],
+      ['BEAT ALL 3', [[38, 0.95], [80, 1.25], [124, 0.95]].map(([x, k], i) => man(x, 62, i === 1 ? '#b5503a' : '#2a2f2b', k)).join('')],
+    ].map(([w, svg]) => `<div class="how-t"><svg viewBox="0 0 160 110" aria-hidden="true">${svg}</svg><b>${w}</b></div>`).join('');
+    const gifts = SPELL_ORDER.map(s => `<div class="how-g"><i>${SPELL_ICON[s]}</i><b>${SPELLS[s].name}</b><span>${SPELLS[s].gesture}</span></div>`).join('');
+    this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame how">
+      <button class="btn close" data-act="closeOver">✕</button><h2>How to play</h2>
+      <div class="how-row">${tiles}</div>
+      <button class="btn green big" data-act="replayOpening">▶ Play the tutorial</button>
+      <div class="section-h">Powers</div><div class="how-gs">${gifts}</div></div></div>`;
   }
 
   // ---------- top plaques ----------

@@ -29,12 +29,13 @@ export class BattleGrab {
 
   // ---------- three gifts share one hold ----------
   // Grasp (slam, or only lift and let go), Hurl (throw) and Rend (tear) all begin by lifting a foe, and each has its own
-  // recharge. A lift needs any one of them ready. Nothing is spent while the body is held: when the grip ends, only the
-  // gifts that were really used in that hold (grab.did) start to recharge. One that is still recharging does nothing.
-  liftGifts() { return ['grasp', 'hurl', 'rend'].filter(id => this.has(id)); }
-  canLift() { return this.liftGifts().some(id => this.ready(id, true)); }
-  // no lift now: show the clock of the gift that is back first
-  liftDenied() { const id = this.liftGifts().sort((a, b) => (this.cds[a] || 0) - (this.cds[b] || 0))[0]; if (id) this.ready(id); }
+  // recharge. The lift itself is Grasp's: while Grasp recharges nothing can be picked up, whatever else is ready (December 25,
+  // Omer; it used to need any one of the three). Nothing is spent while the body is held: when the grip ends, only the
+  // gifts that were really used in that hold (grab.did) start to recharge, and a Hurl throw also spends Grasp. One that is still recharging does nothing.
+  canLift() { return this.ready('grasp', true); }
+  liftDenied() { this.ready('grasp'); } // no lift now: show Grasp's clock
+  // could the player use this gift right now? Hurl and Rend begin with a lift, so they need Grasp ready too
+  canUse(id) { return this.ready(id, true) && (!['hurl', 'rend'].includes(id) || this.canLift()); }
   // the hold is over. `free`: a bare tap, which costs nothing
   endGrip(v = V(), free = false) {
     const g = this.grab;
@@ -42,6 +43,7 @@ export class BattleGrab {
     for (const t of g.tendrils) t.dispose();
     this.grab = null;
     if (!g.did.size && !free) g.did.add('grasp');
+    if (g.did.has('hurl')) g.did.add('grasp'); // a Hurl throw uses up the lift too (December 25, Omer): no second foe right after it
     for (const id of g.did) this.startCd(id);
     this.dropRocks(v);
   }
@@ -56,7 +58,7 @@ export class BattleGrab {
       actors.push(...near);
     }
     const offsets = actors.map(a => V(a.pos.x - e.pos.x, 0, a.pos.z - e.pos.z).multiplyScalar(0.6));
-    for (const a of actors) { a.grabbed = true; a.weakToss = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
+    for (const a of actors) { a.grabbed = true; a.weakToss = false; a.plainThrow = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
     const tendrils = actors.map(() => [new Ribbon(22, 0.07), new Ribbon(22, 0.04), new Ribbon(22, 0.03)]).flat();
     this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z, did: new Set() };
     this.replane();
@@ -199,7 +201,7 @@ export class BattleGrab {
     a.grabbed = false;
     a.pos.x -= Math.sign(v.x) * 0.25; // a step back, so the flight's own crash test meets the foe next frame
     this.launch(a, v);
-    a.thrownT = this.t; a.weakToss = false; a.spent = false; a.heavyScored = false;
+    a.thrownT = this.t; a.weakToss = false; a.plainThrow = gift === 'grasp'; a.spent = false; a.heavyScored = false;
     hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
     SFX.hurl();
     if (!g.actors.length) { this.endGrip(v); this.pointer.mode = 'none'; }
@@ -219,33 +221,41 @@ export class BattleGrab {
     const g = this.grab;
     if (!g) return;
     const v = drop ? V(0, 0, 0) : this.pointerVelocity();
-    // without Hurl, or while it recharges, the worm can only let go: the body tumbles out with a weak toss that knocks no one down
-    const flick = v.length() > 6, weak = !drop && !(this.has('hurl') && this.ready('hurl', !flick));
-    if (weak) v.multiplyScalar(0.25);
-    const speed = v.length(), thrown = flick && !drop && !weak;
-    if (thrown) g.did.add('hurl');
+    // every worm can throw (December 25): with Grasp alone, about two thirds as hard; Hurl is the strong throw, on its own clock.
+    // While Hurl recharges a throw is Grasp's, and carries none of Hurl's upgrades (plainThrow, read by hurlTier in combat.js).
+    // With neither ready the worm can only let go: the body tumbles out with a weak toss that knocks no one down.
+    // easyThrow (the opening): a small flick counts too, it finds a foe from further off its line, and it always lands hard
+    const easy = this.easyThrow, flick = v.length() > (easy ? 2.5 : 6), hard = !drop && this.has('hurl') && this.ready('hurl', true);
+    const plain = !drop && !hard && this.ready('grasp', true), weak = !drop && !hard && !plain;
+    if (weak) { v.multiplyScalar(0.25); if (flick) this.ready(this.has('hurl') ? 'hurl' : 'grasp'); } // (and its clock says why)
+    else if (plain && flick && !easy) v.multiplyScalar(0.65);
+    const speed = v.length(), thrown = flick && !drop && !weak, least = easy ? 18 : hard ? 14 : 10;
+    if (thrown) { g.did.add(hard ? 'hurl' : 'grasp'); this.throwN = (this.throwN || 0) + 1; }
     const maxS = 48;
     if (speed > maxS) v.multiplyScalar(maxS / speed);
-    if (LOOK25 && thrown) this.aimThrow(g.actors[0], v);
+    if (thrown && speed < least) v.setLength(least);
+    if (LOOK25 && thrown) this.aimThrow(g.actors[0], v, least);
     for (const a of g.actors) {
       if (!a.grabbed) continue;
-      a.grabbed = false;
+      a.grabbed = false; a.doomed = thrown && easy;
       this.launch(a, v.clone().add(V((Math.random() - 0.5) * 2, 0, 0)));
       if (!weak && !drop) hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
-      a.thrownT = this.t; a.weakToss = weak; a.heavyScored = false;
+      a.thrownT = this.t; a.weakToss = weak; a.plainThrow = !hard; a.heavyScored = false;
     }
-    this.endGrip(v, !(drop || g.t > 0.22 || speed > 8));
-    if (thrown) { SFX.hurl(); this.game.ui.tutorialDone('hurl'); }
+    const tap = !(drop || thrown || g.t > 0.22 || speed > 8);
+    this.endGrip(v, tap);
+    if (thrown) { SFX.hurl(); if (hard) this.game.ui.tutorialDone('hurl'); }
+    else if (!drop) this.game.ui.app?.teach?.noThrow(tap);
   }
 
   // the pointer moves on an upright pane that stands where the held body is
   replane() { if (this.grab) screenToWorld(this.pointer.x, this.pointer.y, this.pointer.world, this.grab.z); }
   // a throw goes where it looks like it goes: the foe nearest the line drawn on the screen is hit, near or far.
   // With nobody on that line, a flick up goes up, and comes down on the line of the fight
-  aimThrow(a, v) {
+  aimThrow(a, v, least = 14) {
     const s0 = worldToScreen(a.center), s1 = worldToScreen(a.center.add(v.clone().multiplyScalar(0.1))), dx = s1.x - s0.x, dy = s1.y - s0.y, l = Math.hypot(dx, dy) || 1;
     let best = null, bs = 1e9; const s = { x: 0, y: 0 };
-    const up = v.y > Math.abs(v.x) * 1.2, cone = up ? 0.22 : 0.6; // a flick straight up means the air, unless a foe is right on its line
+    const up = v.y > Math.abs(v.x) * 1.2, cone = this.easyThrow ? 1.2 : up ? 0.22 : 0.6; // a flick straight up means the air, unless a foe is right on its line
     for (const o of this.enemies) {
       if (o.dead || o.grabbed || o.ally > 0 || o === a) continue;
       worldToScreen(o.center, s); const ex = s.x - s0.x, ey = s.y - s0.y, d = Math.hypot(ex, ey), off = Math.acos(clamp((ex * dx + ey * dy) / (d * l || 1), -1, 1));
@@ -256,7 +266,7 @@ export class BattleGrab {
       if (v.y > Math.abs(v.x) * 0.5) { v.y = Math.min(clamp(v.y * 0.6, 12, 17), Math.sqrt(52 * Math.max(1.6, 6.6 - a.pos.y))); v.x = clamp(v.x, -16, 16); }
       return;
     }
-    const c = best.center, from = a.center, D = c.distanceTo(from), t = clamp(D / Math.max(v.length(), 14), 0.1, 0.8);
+    const c = best.center, from = a.center, D = c.distanceTo(from), t = clamp(D / Math.max(v.length(), least), 0.1, 0.8);
     v.set((c.x - from.x) / t, (c.y - from.y) / t + 13 * t, 0);
   }
 

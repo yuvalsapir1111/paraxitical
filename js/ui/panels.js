@@ -17,8 +17,8 @@ export class UIPanels {
   // The board: pick a job. The first few are plain, a click on the poster sets out. Once the Lord offers contracts (Game.gate)
   // the click opens the job's own page, where one can be picked, or none (December 24: they used to stand under the posters)
   panelMissions() {
-    const g = this.game, tut = g.run.tutorial;
-    if (!this.missions) this.missions = tut ? [this.app.openingMission()] : g.makeMissions();
+    const g = this.game;
+    if (!this.missions) this.missions = g.makeMissions();
     const ms = this.missions;
     let sel = -1, pick = -1; // the job, and which of its contract cards (−1 = none)
     const offers = ms.map(m => g.makeContracts(m)); // fixed per mission while the board is up
@@ -33,7 +33,7 @@ export class UIPanels {
         <div class="ptier">${m.tierLabel || 'Medium'} ${fit(m)}</div>
         <div class="pt">${esc(m.title)}</div>
         <div class="pic">${this.posterArt(m)}${m.boss ? `<div class="pboss">${GLYPH.boss}${m.decree ? esc(BOSSES[m.boss].name) : '?'}</div>` : ''}${act ? `<div class="pgo">${GLYPH.might}</div>` : ''}</div>
-        <div class="pskulls" title="Danger">${skulls(m)}</div>${tut ? '' : rdHtml(i)}
+        <div class="pskulls" title="Danger">${skulls(m)}</div>${rdHtml(i)}
         ${m.attrition ? '<div class="plong" title="Many small waves. The body does not heal between them: only foes killed by your gifts, not by its own blade, give health back.">Long fight · gift kills heal</div>' : ''}
         <div class="picons">
           ${pay('age', GLYPH.hourglass, m.years, 'Years this job takes: the body ages')}
@@ -41,11 +41,11 @@ export class UIPanels {
           ${pay('fav', GLYPH.favour, m.satBase, 'The Lord\'s favour: enough of it calls out the next Great One')}
           ${pay('xp', GLYPH.xp, m.xpBonus, 'Worm XP, more for every kill')}
         </div>
-        ${m.boss ? '<div class="seal">☠</div>' : ''}${tut ? `<div class="hand">${TAP}</div>` : ''}
+        ${m.boss ? '<div class="seal">☠</div>' : ''}
       </div>`;
     // hard jobs are not open yet: their place on the board, and what is still missing
     const locked = () => {
-      if (tut || g.hardOpen() || !(g.run.mediumWins > 0 || g.run.missionsDone >= 3)) return '';
+      if (g.hardOpen() || !(g.run.mediumWins > 0 || g.run.missionsDone >= 3)) return '';
       const N = g.constructor.HARD_NEEDS, row = (icon, have, need, tip) => `<div class="pl-row" title="${tip}">${icon}<span class="rank">${Array.from({ length: need }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</span></div>`;
       return `<div class="poster parchment tier-hard plocked"><div class="ptier">Hard</div><div class="pl-lock">${GLYPH.lock}</div>
         ${row('<span class="pl-w">Medium</span>', g.run.mediumWins || 0, N.medium, 'Medium jobs won')}${row('<span class="pl-w">Upgrades</span>', g.run.upgradesBought || 0, N.upgrades, 'Upgrades bought: gear or passives')}</div>`;
@@ -91,31 +91,33 @@ export class UIPanels {
     let slot = slots.some(([s]) => s === this.marketSlot[seller]) ? this.marketSlot[seller] : slots[0][0];
     const goods = (s) => Object.keys(GEAR).filter(id => GEAR[id].slot === s && (!GEAR[id].starter || g.gearOf(h)[s] === id));
     let sel = null;
-    // the opening's two shops: a hand shows the way, one click on the piece and one on the price. What it points at is what
-    // the fight before it paid for (Game.OPENING); a shop counts as done once something is bought, or nothing can be
-    const tut = r.tutorial, O = g.constructor.OPENING, rec = seller === 'weaponsmith' ? O.weapon : O.armour;
-    let demo = tut && g.needsCoach(seller) && r.le >= GEAR[rec].cost;
-    if (tut && !demo) g.touch(seller);
-    if (demo) slot = GEAR[rec].slot;
-    const HAND = `<div class="hand">${TAP}</div>`;
-    const marks = (it) => Object.entries(it.stats).map(([k, v]) => `<span class="mk-mark ${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="mk-mark">1 fight</span>' : '');
     const state = (id) => {
       const it = GEAR[id], worn = g.gearOf(h)[it.slot] === id;
       if (it.slot === 'potion') return it.stats.cure && h.cured ? 'cured' : h.potion === id ? 'drunk' : null;
       return worn ? 'worn' : null;
     };
+    // the opening's one shop, and each shop's first visit in a first run: a hand shows the way, one click on the piece and one
+    // on the price. It points at the shop's own simple piece (Game.OPENING), and never at one the body already has or can't
+    // pay for: then at the first that can be bought. The shop counts as done once something is bought, or nothing can be
+    const tut = r.tutorial, O = g.constructor.OPENING, can = (id) => !state(id) && GEAR[id].cost <= r.le;
+    const own = slots.flatMap(([s]) => goods(s)), rec = [{ weaponsmith: O.weapon, armourer: O.armour, apothecary: O.potion }[seller], ...own].find(id => own.includes(id) && can(id));
+    let demo = !!rec && (tut || r.fresh === seller) && g.needsCoach(seller);
+    if (!demo) g.touch(seller);
+    if (demo) slot = GEAR[rec].slot;
+    const HAND = `<div class="hand">${TAP}</div>`;
+    const marks = (it) => Object.entries(it.stats).map(([k, v]) => `<span class="mk-mark ${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="mk-mark">1 fight</span>' : '');
     const draw = () => {
-      const list = goods(slot);
+      const list = goods(slot), lost = demo && (!sel || !can(sel)); // lost: nothing to buy is picked, so the hand is on the piece
       if (!(demo && !sel) && (!sel || GEAR[sel].slot !== slot)) sel = list.find(id => state(id)) || list[0];
       const it = GEAR[sel];
       const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
       const st = it && state(sel);
       const btn = !it ? '' : st === 'worn' ? '<div class="mk-own">Worn</div>' : st === 'drunk' ? '<div class="mk-own">Drunk</div>' : st === 'cured' ? '<div class="mk-own">Cured</div>'
-        : `<button class="btn green mk-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}>${it.slot === 'potion' ? 'Buy & drink' : 'Buy & wear'} · <span class="flame"></span> ${it.cost}${demo ? HAND : ''}</button>`;
+        : `<button class="btn green mk-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}>${it.slot === 'potion' ? 'Buy & drink' : 'Buy & wear'} · <span class="flame"></span> ${it.cost}${demo && !lost ? HAND : ''}</button>`;
       const tabs = slots.length < 2 || demo ? '' : slots.map(([s, name]) => `<button class="mk-tab ${s === slot ? 'on' : ''}" data-act="mslot" data-arg="${s}">${name}</button>`).join('');
-      const cards = list.map(id => { const x = GEAR[id], s2 = state(id); return `<div class="mk-card ${id === sel ? 'sel' : ''} ${s2 ? 'own' : x.cost > r.le ? 'dear' : ''}" data-act="mpick" data-arg="${id}">${itemSVG(id)}<div class="mk-n">${esc(x.name)}</div><div class="mk-c">${s2 ? (s2 === 'worn' ? 'worn' : s2) : x.cost ? `<span class="flame"></span> ${x.cost}` : 'free'}</div>${demo && !sel && id === rec ? HAND : ''}</div>`; }).join('');
-      this.panel(`<h2>${S.name}</h2><div class="sub"><span class="gcost"><span class="flame"></span> ${Math.round(r.le)}</span></div>
-        <div class="market ${tabs ? '' : 'one'} ${demo && !sel ? 'demo' : ''}">${tabs ? `<div class="mk-tabs">${tabs}</div>` : ''}
+      const cards = list.map(id => { const x = GEAR[id], s2 = state(id); return `<div class="mk-card ${id === sel ? 'sel' : ''} ${s2 ? 'own' : x.cost > r.le ? 'dear' : ''}" data-act="mpick" data-arg="${id}">${itemSVG(id)}<div class="mk-n">${esc(x.name)}</div><div class="mk-c">${s2 ? (s2 === 'worn' ? 'worn' : s2) : x.cost ? `<span class="flame"></span> ${x.cost}` : 'free'}</div>${lost && id === rec ? HAND : ''}</div>`; }).join('');
+      this.panel(`<h2>${S.short}</h2><div class="sub"><span class="gcost"><span class="flame"></span> ${Math.round(r.le)}</span></div>
+        <div class="market ${tabs ? '' : 'one'} ${lost ? 'demo' : ''}">${tabs ? `<div class="mk-tabs">${tabs}</div>` : ''}
           <div class="mk-goods">${cards}</div>
           <div class="mk-counter frame"><div class="mk-doll">${it?.slot === 'potion' ? `<div class="mk-bottle">${itemSVG(sel)}</div>` : ''}</div>
             ${it ? `<div class="mk-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="mk-marks">${marks(it)}</div>${btn}` : ''}</div></div>`);
@@ -183,22 +185,6 @@ export class UIPanels {
 
   // too heavy to lift: smash it down first, and then it can be thrown (in Ground's place in the Cathedral, instead of words, until it is learned)
   groundRow() { const A = '<div class="tc-arrow">➜</div>'; return `<div class="fg-row"><div class="fg-i heavy">${this.weightSVG()}</div>${A}<div class="fg-i gift">${SPELL_ICON.ground}</div>${A}<div class="fg-i">${SPELL_ICON.hurl}</div></div>`; }
-  // The opening's visit to the Cathedral: one gift, Hurl. It plays in a loop; one click learns it, for the XP the last fight
-  // paid, and it goes straight to its practice yard. The whole tree waits behind it (panelWorm).
-  panelFirstGift() {
-    const g = this.game, s = 'hurl', own = g.run.spells[s] > 0, cost = SKILL_TREE[s].cost, A = '<div class="tc-arrow">➜</div>';
-    this.panel(`<h2>The Cathedral</h2><div class="first-gift ${own ? 'own' : ''}">
-      <div class="fg-row"><div class="fg-i">${SPELL_ICON.grasp}</div>${A}<div class="fg-i gift">${SPELL_ICON[s]}</div></div>
-      <div class="fg-scene">${spellScene(s)}</div><div class="fg-n">${SPELLS[s].name}</div>
-      ${own ? '<div class="fg-own">✓</div>' : `<button class="btn green big" data-act="fgLearn">Learn · ${GLYPH.xp} ${cost}<div class="hand">${TAP}</div></button>`}</div>`, false);
-    this.act('fgLearn', () => {
-      if (!g.learnSpell(s)) return SFX.deny();
-      SFX.tithe(); SFX.jackpot(1); this.refreshTown();
-      const box = this.over.querySelector('.first-gift'), at = this.over.firstChild; box.classList.add('own', 'got'); box.querySelector('button').outerHTML = '<div class="fg-own">✓</div>';
-      setTimeout(() => { if (this.over.firstChild === at || !this.panelOpen) this.app.openingYard(); }, 1500);
-    });
-  }
-
   // The Cathedral: the worm's skill tree. Every gift is bought with XP, each needs the gifts above it.
   panelWorm() {
     const g = this.game, r = g.run;

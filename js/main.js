@@ -20,7 +20,8 @@ import { WORLDS, LORD, DEV_BUILD, SPELLS, TRAITS, TOWER } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
-import { updateRescue } from './tutorial/rescue.js';
+import { updateGiant } from './tutorial/giant.js';
+import { Coach, youMark } from './tutorial/coach.js';
 import { MenuFight } from './battle/menufight.js';
 import { GFX } from './engine/gfx.js';
 import { warmFights, warmRest, warmLow, readyScene } from './engine/warm.js';
@@ -41,6 +42,7 @@ class App {
     this.game.ui = this.ui;
     this.battle = null;
     this.teach = new Teacher(this); // gesture lessons, struggle hints, the playtest log (js/tutorial/teach.js)
+    this.coach = new Coach(); // the opening's pictures (js/tutorial/coach.js)
 
     this.t = 0;
     this.keys = {};
@@ -164,6 +166,7 @@ class App {
   // The hamlet is a single painted screen: no walking, click a building to enter it.
   town() {
     const g = this.game;
+    this.opened = g.host ? g.openNext() : null; // on a first run one more place may open today
     this.state = 'town';
     this.teardownTown();
     clearFX();
@@ -179,6 +182,7 @@ class App {
     }
     this.setMusic('town');
     this.ui.town();
+    if (g.run.tutorial) SFX.say('weapon', 0.4); // the opening's one visit: WEAPONS is lit
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
   }
@@ -193,7 +197,10 @@ class App {
     if (toasts.length) setTimeout(() => this.ui.toast(toasts.join(' · '), 4200), 600);
     const boons = () => this.ui.boonChoice(() => this.maybeTrain()); // the Lord's gifts come before any lesson
     const speak = () => { if (lines.length) this.ui.lordSpeech(lines, boons); else boons(); };
-    if (this.townOpened) { this.townOpened = false; this.ui.townOpen(); } // the opening is over: every place is open
+    const opened = this.opened; this.opened = null;
+    if (opened === 'all') this.ui.townOpen(); // the last place has opened: the town is the player's
+    else if (opened) { SFX.good?.(); SFX.lord?.(); }
+    if (opened === 'ledger' && this.bellFell == null) return this.ui.bellsScene({}, speak); // the Lord says what the bells and the years are
     // a great one is dead: its bell falls silent (the same three bells the opening began with)
     if (this.bellFell != null) { const fell = this.bellFell; this.bellFell = null; this.ui.bellsScene({ fell }, speak); } else speak();
   }
@@ -218,6 +225,9 @@ class App {
     this.chart();
   }
 
+  // a first run's FIGHT button before the Mission Board has opened: the easiest job, straight away
+  quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; SFX.say('fight'); this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
+
   // contract: a wager card from the mission board (or null). It costs its stake up front; the fight itself is not made harder,
   // except that an elite contract adds one elite foe to the last wave.
   // fights wait for the painted enemies: a fight that starts before they load builds the 3D bodies for good
@@ -238,7 +248,7 @@ class App {
     const place = this.game.world.id; // the film set of this world
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
-    const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's three fights (js/tutorial/opening.js)
+    const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's two fights (js/tutorial/opening.js)
     if (typeof contract === 'number' || (contract && contract.stake > g.run.le)) contract = null;
     const stake = contract?.stake || 0;
     if (contract?.elite) mission = { ...mission, elite: contract.elite };
@@ -273,7 +283,7 @@ class App {
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
     this.ui.updateGhost(b);
-    if (this.rescue) updateRescue(this, dt);
+    if (this.giant) updateGiant(this, dt);
     else if (this.training) this.updateTraining(dt);
     else if (b.finished) this.finishBattle();
   }
@@ -289,7 +299,7 @@ class App {
     rep.leBefore = this.leBefore; rep.leAfter = g.run.le;
     // the opening's fights have an ending of their own
     const lesson = g.run.tutorial ? this.mission.lesson || 0 : 0;
-    if (lesson && !rep.hostDied && !rep.runEnd) return this.openingWon(b, rep, before);
+    if (lesson && !rep.hostDied && !rep.runEnd) return this.openingWon(b);
     if (g.run.decreeStep > before.step && !rep.runEnd && g.run.decreeId === 'bells') this.bellFell = before.step;
     // (the years are on the results screen; the body's numbers are on its own page)
     const news = this.news = this.news || [];
@@ -364,7 +374,6 @@ class App {
     if (this.held) { /* "Skip the opening?" is asked: the fight waits for the answer */ }
     else if (this.state === 'battle' && this.battle) this.updateBattle(dt);
     else if (this.state === 'crawl') updateCrawl(this, dt);
-    else if (this.state === 'aging') this.updateAging(dt);
     else if (this.state === 'town') this.updateTown(dt);
     else if (this.state === 'possess') this.updatePossess(dt);
     else if (this.state === 'title' && this.menuFight?.battle) this.menuFight.update(dt);
@@ -374,6 +383,7 @@ class App {
     updateCamera(dt);
     render();
     this.ui.drawTrails(dt);
+    this.coach.update(dt); youMark(this);
     this.ui.tutBadge(this.state !== 'title');
   }
 

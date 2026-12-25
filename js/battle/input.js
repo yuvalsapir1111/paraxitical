@@ -115,7 +115,6 @@ export class BattleInput {
     const T = this.game.ui.app?.teach;
     if (stroke.length < 4 && Math.hypot(sx - stroke[0].x, sy - stroke[0].y) < 45) { // (a very fast flick has few points but goes far)
       if (P.graspDenied) this.liftDenied();
-      else if (P.downOn && !(this.clicks?.length > 1)) T?.emptyClick(P.downOn); // a click on a foe: the body attacks, not you
       P.graspDenied = false; return;
     }
     P.graspDenied = false;

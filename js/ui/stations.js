@@ -1,6 +1,6 @@
 // PARAXITICAL — UI, the town's places: which of them the player has never opened. Those glow NEW until the first visit.
-// There used to be a card on every door that said what the place is for (December 19). Since December 24 only the Black
-// Well has one, a little scene without text: the opening leads through the other places by using them.
+// There used to be a card on every door that said what the place is for (December 19). Now only the Black
+// Well has one, a little scene without text: a first run's town opens one place at a time instead (Game.openNext).
 // Shown once per profile (meta.seenTips.station_<id>). The opening's own places count as seen (js/tutorial/opening.js).
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { GLYPH } from './glyphs.js';
