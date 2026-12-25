@@ -3,12 +3,12 @@
 // On this computer the button is always there, on the live site only with ?dev in the address (js/main.js).
 import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, STAT_KEYS, GEAR, RULES } from '../game/data.js';
 import { startRescue } from '../tutorial/rescue.js';
+import { startGiant } from '../tutorial/giant.js';
 import { crawlTo } from '../tutorial/crawl.js';
 
 const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
 // the opening's steps, in order: [name, label, fights behind it] (js/tutorial/opening.js)
-const OPENING_STEPS = [['crawl', 'Crawl', 0], ['grasp', 'Grasp', 0], ['saviour', 'Saviour', 0], ['body1', 'Old bodies', 1], ['job', 'Board', 1], ['fight2', 'Fight 2', 1], ['shops', 'Shops', 2], ['fight3', 'Fight 3', 2],
-  ['gift', 'First gift', 3], ['yard', 'Practice', 3], ['oldAge', 'Old age', 3], ['body2', 'Real bodies', 3], ['well', 'Well', 3], ['bells', 'Bells', 3]];
+const OPENING_STEPS = [['crawl', 'Crawl', 0], ['hold', 'Hold + throw', 0], ['giant', 'Giant', 0], ['body', 'Pick one', 1], ['fight2', 'Fight 2', 1], ['weapon', 'Weapons', 2], ['goal', 'Beat all 3', 2], ['slow', 'First town', 2], ['saviour', 'Old saviour', 0]];
 
 export function initDev(app) {
   const el = document.getElementById('dev');
@@ -67,33 +67,26 @@ export function initDev(app) {
     G.newRun('vermis', 'bells', false); takeBody(); G.saveRun();
     if (show) { app.town(); toast('A new run, already in a body'); }
   };
-  const freeRun = () => { if (G.run?.tutorial) { G.endTutorial(true); app.basicsTrained(); } };
+  const freeRun = () => { if (G.run?.tutorial) { G.endTutorial(true); app.basicsTrained(); } if (G.run) G.run.slow = false; };
   const toOpening = (where) => {
     leave(); G.resetTutorial(); G.clearRun(); app.news = []; app.ui.missions = null;
     G.newRun('vermis', 'bells', true);
     const r = G.run, n = OPENING_STEPS.find(o => o[0] === where)[2], O = G.constructor.OPENING;
-    const wear = (id) => { G.gearOf(G.host)[GEAR[id].slot] = id; };
-    const inFight = (f) => { const w = setInterval(() => { if (app.battle && ['battle', 'training'].includes(app.state) && !app.intro) { clearInterval(w); f(); } }, 100); };
-    r.missionsDone = r.year = n;
-    if (n) { const c = G.oldBodies(); G.possess(c[1], c); G.host.age += n - 1; }
-    if (n > 1) r.le += O.pay[2].le;
-    if (n > 2) { r.le -= GEAR[O.weapon].cost + GEAR[O.armour].cost; wear(O.weapon); wear(O.armour); r.xp = O.pay[3].xp; }
-    if (['yard', 'oldAge', 'body2', 'well', 'bells'].includes(where)) { r.xp = 0; r.spells.hurl = 1; }
-    if (['body2', 'well', 'bells'].includes(where)) { G.endHost('age'); G.openingPurse(); }
-    if (['well', 'bells'].includes(where)) { const c = G.openingBodies(); G.possess(c[1], c); r.reborn = true; }
-    if (where === 'body1') G.endHost('battle');
-    app.basicsTrained(); G.saveRun(); // (the opening's fights do this: no practice yard is offered in the middle of it)
-    if (where === 'crawl') app.startOpening();
-    else if (where === 'grasp' || where === 'saviour') { // straight into the body, and on
-      app.startOpening();
-      const w = setInterval(() => { if (app.state === 'crawl') return crawlTo(app, 0); if (!app.battle || app.state !== 'battle' || app.intro) return; clearInterval(w); if (where === 'grasp') app.openingBeat('gift'); else startRescue(app, () => app.bodyFell()); }, 100);
-    }
-    else if (where === 'fight2' || where === 'fight3') app.embark(app.openingMission(), null);
-    else if (where === 'body1' || where === 'body2') app.changeBody(null);
-    else if (where === 'yard') app.openingYard();
-    else if (where === 'oldAge') { app.openingYard(); inFight(() => app.endTraining(true)); }
-    else if (where === 'bells') app.openingOver();
-    else app.town();
+    r.missionsDone = n;
+    if (where === 'body') G.endHost('battle');
+    else if (n) { const c = G.openingBodies(); G.possess(c[0], c); }
+    if (n > 1) r.le = O.le + O.pay;
+    if (['goal', 'slow'].includes(where)) { r.le -= GEAR[O.weapon].cost; G.gearOf(G.host)[GEAR[O.weapon].slot] = O.weapon; r.tut = { weaponsmith: true }; }
+    app.basicsTrained(); G.saveRun();
+    if (n === 0) app.startOpening();
+    if (['hold', 'giant', 'saviour'].includes(where)) { // straight into the body, and on
+      const w = setInterval(() => {
+        if (app.state === 'crawl') return crawlTo(app, 0); if (!app.battle || app.state !== 'battle' || app.intro) return;
+        clearInterval(w);
+        if (where === 'giant') startGiant(app, () => app.bodyFell()); else if (where === 'saviour') startRescue(app, () => app.bodyFell()); // (the scene of December 23, kept here)
+      }, 100);
+    } else if (where === 'slow') app.openingOver();
+    else if (n) app.resumeOpening();
   };
   const hudAgain = () => { const b = B(); if (b && app.state === 'battle' && !app.intro) app.ui.battleHUD(b); }; // the row of gifts is made when a fight starts
 

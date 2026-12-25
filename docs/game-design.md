@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-24 (the opening in Ofek's order: one thing at a time, pay that is just enough, Grasp explained, contracts after three fights and picked after the job, far less text)
+**Last meaningful update:** 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -891,7 +891,43 @@ second time, red 19 times in 20.
 Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
 - *Decided December 24:* Hard jobs were always red. They are jobs of attrition now, see "Hard jobs are won by lasting".
 
+### The opening for everyone (Dec 25)
+Omer, December 25: "the tutorial should be clear for anyone, even a 5 year old kid", about three minutes, little text. It replaces
+the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js/tutorial/coach.js` (the pictures and the YOU arrow),
+`js/tutorial/giant.js`, `js/tutorial/crawl.js`, the town in `Game.SLOW` / `Game.openNext`.
+
+**It teaches three things and nothing else:** you are the worm, HOLD and THROW, beat all three giants.
+
+| Step | What the player does | Words on screen |
+|---|---|---|
+| Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
+| Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
+| The giant | The run's first great one walks in, breaks the body with one blow and leaves | none |
+| Choice | Two free, young bodies: one big, one small. The player keeps the one they crawl into (or click) | PICK ONE |
+| Fight 2 | At once, in the new body: four foes and a keg. Their fire flies into the purse | none |
+| Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
+| The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
+| The town | One button is lit and it starts the first real fight | FIGHT |
+
+- **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
+  can't fall below half. The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
+- **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
+- **A friendly voice** says each word once, for whoever can't read (`SFX.say`).
+- **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
+  Armour after 1 fight, the Mission Board's choices after 2 (before that FIGHT starts the easiest job), the bells and the counters after 3,
+  Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
+- **Moved out of the opening** and shown when it comes: the Cathedral, armour, old age, The Black Well, contracts. The saviour's scene is only in
+  the Dev Tool now (The opening).
+- **Short names in town, for every run:** Fight, Learn, Weapons, Armour, Potions, Body, Goal, The Well, Tower.
+- **Throwing belongs to Grasp from the first second, in every run.** Hurl is the stronger throw (see [below](#throwing-works-before-hurl-is-learned)).
+- **Skip and reload:** Skip before fight 2 starts a normal run with the usual body choice; after it, the player keeps the body and the whole town
+  is open. A reload goes on from the last step.
+- **How to play** is six pictures and a button that plays the opening again.
+- **Measured** with a script that plays fast: under a minute and a half. A person is expected to need two to three; not yet tested with new players.
+
 ### The opening (Dec 24)
+*(Replaced on December 25 by [the opening for everyone](#the-opening-for-everyone-dec-25). Still true: how the run starts from the top, contracts, heavy foes, New Game and Reset Memory, the bells.)*
+
 First built on December 23 on the model of Swords and Sandals: you play from the first second, and the town opens as you go.
 Ofek's playtest of that version: far too much XP, too many text boxes, contracts too early; "a new player should not be swallowed
 by text and lose interest". This is the order he asked for. Code: `js/tutorial/opening.js` (the script; the fights in `FIGHT`, the
@@ -1024,7 +1060,7 @@ at least one skull more than the hardest job beside it.
   coming back run after run). The green hand floats small, just above the foe's head, so it never hides the foe.
 
 ### Throwing works before Hurl is learned
-- **Intended:** throwing belongs to Hurl.
+- **Changed on December 25:** throwing is Grasp's from the start, so the first lesson is true for the whole game. A Grasp throw has 65% of the force; Hurl throws hard and far.
 - **Intended:** Grasp tosses weakly. Hurl launches a foe that knocks down everyone it hits. Only heavies drop heavies.
 - **Status:** built and checked in a headless browser. A weak toss knocked down nobody. A hurled Militia knocked down a
   whole row of light foes. A hurled Militia hit a Templar, which staggered and stopped it. A hurled Templar knocked down a
@@ -1042,7 +1078,7 @@ name, how it ended and at what age, foes slain and years ridden. The body still 
 year and the game's address) to send to a friend. It is made in the browser and nothing is uploaded.
 
 ## Open questions and playtests
-- **The 3-minute tutorial (planned, not built)** - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
+- **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
 
 - **The 3D update (the 2.5D remake of the in-game graphics)** - every body, weapon, prop and boss is rebuilt as a sculpted 3D model with dismemberment, in front of the painted backdrops, and this is now the game's look (December 16). Every enemy kind (militia, archer, zealot, ghoul, Templar, brute, the four bug-men) and all four bosses are sculpted; kegs and boulders too. The town painting is rebuilt as a 3D hamlet whose buildings are the click targets. Shadows, bloom, a colour grade and a closer battle camera. Painted portraits stay on cards and menus; every bought weapon and armour piece shows on the 3D host. `?look=classic` brings back the old look. See [25d-remake-plan.md](25d-remake-plan.md).
 

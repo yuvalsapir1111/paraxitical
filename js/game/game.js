@@ -72,7 +72,7 @@ export class Game {
       if (this.host) this.host.knowsFate = true; // saved before December 18: the lifespan is shown now
       // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
       for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
-      if (this.run.tutorial && this.run.op !== 2) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
+      if (this.run.tutorial && this.run.op !== 3) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
       if (this.run.decreeStep > 0 && this.run.jobsSinceBoss == null) { // saved before the jobs between great ones were counted: count them in the chronicle
         const L = this.run.log || [], i = L.findIndex(l => l.text.startsWith('Decree fulfilled'));
@@ -100,7 +100,7 @@ export class Game {
       xp: first ? 0 : 15, xpTotal: 0, // a returning worm remembers enough for its first gift
       spells: { grasp: 1 }, // the worm wakes able to grab; every other gift is learned in the Cathedral with XP
       passives: {},
-      missionsDone: 0, hostsUsed: 0, tutorial: first, op: first ? 2 : 0, mediumWins: 0, upgradesBought: 0, hardOpen: false,
+      missionsDone: 0, hostsUsed: 0, tutorial: first, op: first ? 3 : 0, mediumWins: 0, upgradesBought: 0, hardOpen: false,
       stats: Game.freshStats(),
       log: [],
       tomesFound: 0,
@@ -194,18 +194,15 @@ export class Game {
   }
 
   // ---------- the opening's bodies and its pay (js/tutorial/opening.js) ----------
-  // The opening is a prologue: it shows the game and does not speed it up. Its fights pay what its next step costs and not
-  // a coin more: the second buys one weapon and one piece of armour, the third the first gift, Hurl. Both bodies it lends
-  // die in it, and then the run starts as every run does: beginRun.
-  static OPENING = { le: 60, world: 'gallow', weapon: 'cleaver', armour: 'gambeson',
-    pay: { 2: { le: GEAR.cleaver.cost + GEAR.gambeson.cost - 40 }, 3: { xp: SKILL_TREE.hurl.cost } } };
-  openingPurse() { this.run.le = TUNE.startLE; this.saveRun(); }
-  // the prologue is over: year 0, no favour, nothing counted, the full purse less one body. What stays is that body and Hurl
+  // The purse starts almost empty. The fire of the second fight fills it with just enough for one weapon and the run after it:
+  // what is left then is what a run has left after its first body (startLE less a good body's price)
+  static OPENING = { le: 60, world: 'gallow', weapon: 'cleaver', armour: 'gambeson', pay: TUNE.startLE - 250 + GEAR.cleaver.cost - 60 };
+  // the opening is over: year 0, no favour, nothing counted. What stays is the body, its weapon and what is left in the purse
   beginRun() {
     const r = this.run, h = this.host;
     Object.assign(r, { year: 0, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0, xp: 0, xpTotal: 0,
       missionsDone: 0, hostsUsed: 1, mediumWins: 0, upgradesBought: 0, hardOpen: false, stats: Game.freshStats(), log: [], tomesFound: 0 });
-    if (h) { Object.assign(h, { possessedYear: 0, realTime: 0, missions: 0, kills: 0 }); this.log(`Possessed ${h.name}, ${h.title.toLowerCase()} of ${this.world.name}, aged ${h.age}.`); }
+    if (h) { Object.assign(h, { age: h.startAge, possessedYear: 0, realTime: 0, missions: 0, kills: 0 }); this.log(`Possessed ${h.name}, ${h.title.toLowerCase()} of ${this.world.name}, aged ${h.age}.`); }
   }
   scriptedBody(archetype, o) {
     const c = this.makeCandidates({ id: Game.OPENING.world, cost: 100 })[0], w = WORLDS.find(x => x.id === c.worldId);
@@ -214,25 +211,13 @@ export class Game {
     c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats }; c.revealed = Object.fromEntries(STAT_KEYS.map(k => [k, true]));
     return c;
   }
-  // the first body: an old soldier the worm finds on the floor. (Old age takes nearly half of a body's strength: with these
-  // numbers it fights like the young guard below.)
-  openingBody() { return this.scriptedBody('guard', { age: 58, lifespan: 61, cost: 0, stats: { might: 27, vigor: 29 } }); }
-  // the saviour's three: free, and all of them old. Strong, tough, or a little of both, with five years left
-  oldBodies() {
-    return [
-      this.scriptedBody('butcher', { age: 57, lifespan: 62, cost: 0, stats: { might: 31, vigor: 21 } }),
-      this.scriptedBody('guard', { age: 60, lifespan: 65, cost: 0, stats: { might: 26, vigor: 27 } }),
-      this.scriptedBody('gravedigger', { age: 59, lifespan: 64, cost: 0, stats: { might: 20, vigor: 32 } }),
-    ];
-  }
-  // the first real choice: strong but old, young but weak, and in the middle the one that is good at everything and costs the
-  // most: the guard every tutorial run was led to before (December 22, Yuval), at the price it cost then
+  // the first body, the one the giant breaks. No foe of the opening wears anything like its wide hat
+  openingBody() { return this.scriptedBody('gravedigger', { age: 30, lifespan: 60, cost: 0, stats: { might: 15, vigor: 16 } }); }
+  // the choice: a big one that hits hard, a small one that is quick. Both young, both free, both good enough for the real run
   openingBodies() {
-    const life = WORLDS.find(w => w.id === Game.OPENING.world).life[1];
     return [
-      this.scriptedBody('butcher', { age: 41, lifespan: 54, cost: 160, stats: { might: 19, vigor: 13 } }),
-      this.scriptedBody('guard', { age: 19, lifespan: life + 12, cost: 250, stats: { might: 16, vigor: 17, will: 8 }, traits: ['ironHide'], revealedTraits: ['ironHide'] }),
-      this.scriptedBody('squire', { age: 17, lifespan: 66, cost: 130, stats: { might: 9, vigor: 9, grace: 14 } }),
+      this.scriptedBody('butcher', { age: 22, lifespan: 66, cost: 0, stats: { might: 17, vigor: 18, grace: 8 } }),
+      this.scriptedBody('squire', { age: 18, lifespan: 70, cost: 0, stats: { might: 13, vigor: 14, grace: 15 } }),
     ];
   }
 
@@ -641,7 +626,7 @@ export class Game {
       if (R() < mission.tomeChance) {
         const locked = TOME_SPELLS.filter(s => !r.spells[s]);
         if (locked.length) {
-          const s = r.tutorial && !r.spells.vortex ? 'vortex' : pick(locked);
+          const s = pick(locked);
           r.spells[s] = 1; r.tomesFound++;
           rep.tome = s;
           this.log(`Found a forbidden tome: ${SPELLS[s].name}.`);
@@ -770,20 +755,37 @@ export class Game {
   canAffordAny(offers) { return offers.some(o => this.run.le >= Math.ceil(o.cost * 0.5)); } // half a body's price buys a last chance
 
   // ---------- the opening: the hamlet opens one place at a time ----------
-  // the opening's next step, and the only places it needs. null = the opening is over and everything is open
+  // the opening's next step, and the only places it needs. null = the opening is over
   openStep() {
     const r = this.run; if (!r?.tutorial) return null;
     const n = r.missionsDone || 0;
-    if (n < 3) return ['crawl', 'job', 'shops'][n];
-    return !(r.spells.hurl > 0) ? 'gift' : r.reborn ? 'well' : 'yard';
+    return n < 2 ? ['crawl', 'fight2'][n] : r.tut?.weaponsmith ? 'goal' : 'weapon';
   }
-  static OPEN_AT = { job: ['missions'], shops: ['weaponsmith', 'armourer', 'missions'], gift: ['worm'], well: ['leave'] };
+  static OPEN_AT = { weapon: ['weaponsmith'] };
+  // After the opening the first run's town opens slowly: at most one new place each time the player comes home, and only when
+  // there is a reason to go there. In this order, the first one whose time has come. `board`: the Mission Board with its
+  // choices (before it, FIGHT starts the easiest job at once); `ledger`: the bells, the years and the counters.
+  static SLOW = [
+    ['worm', (g) => Object.keys(SKILL_TREE).some(s => g.skillState(s) === 'ready')], // the first gift can be paid for
+    ['leave', (g) => g.host.age / g.host.lifespan > 0.62 || g.run.missionsDone >= 7],  // the body is getting old
+    ['armourer', (g) => g.run.missionsDone >= 1], ['board', (g) => g.run.missionsDone >= 2], ['ledger', (g) => g.run.missionsDone >= 3],
+    ['apothecary', (g) => g.run.missionsDone >= 4], ['host', (g) => g.run.missionsDone >= 5], ['tower', (g) => g.run.missionsDone >= 6 && g.towerWait() === 0 || g.run.missionsDone >= 9],
+  ];
+  // called on the way home. Returns what has just opened, 'all' when that was the last of it, or null
+  openNext() {
+    const r = this.run; if (!r?.slow || r.openedAt === r.missionsDone) return null;
+    const left = Game.SLOW.filter(([id]) => !r.open.includes(id)), next = left.find(([, when]) => when(this));
+    if (!left.length) { r.slow = false; r.fresh = null; this.saveRun(); return 'all'; }
+    if (!next) return null;
+    r.openedAt = r.missionsDone; r.open.push(next[0]); r.fresh = next[0]; this.saveRun();
+    return next[0];
+  }
   // places taken out of the game for now (the advisors may return at the body choice)
   static HIDDEN = new Set(['advisors']);
   isOpen(id) {
     if (Game.HIDDEN.has(id)) return false;
+    if (this.run.slow) return this.run.open.includes(id);
     const step = this.openStep(); if (!step) return true;
-    if (id === 'armourer' && !this.run.tut?.weaponsmith) return false; // the weapon first, then the armour
     return !!Game.OPEN_AT[step]?.includes(id);
   }
   // missions done before each bug-man kind starts to trickle in (it also comes once its year, ENEMIES[k].from, is reached)
@@ -792,13 +794,15 @@ export class Game {
     const r = this.run; if (!r) return;
     this.beginRun();
     r.tutorial = false; r.tutSkipped = skipped;
+    if (!skipped) Object.assign(r, { slow: true, open: ['missions', 'weaponsmith'], fresh: null, openedAt: 0 }); // the town opens one place at a time
     this.meta.tutorialDone = true; if (skipped) this.meta.skipLessons = true;
     this.saveMeta(); this.saveRun();
   }
   // newly opened things are pointed at until the player has used them once
-  needsCoach(id) { const r = this.run; return !!r?.tutorial && this.isOpen(id) && !(r.tut && r.tut[id]); }
+  needsCoach(id) { const r = this.run; if (r?.slow) return r.fresh === id; return !!r?.tutorial && this.isOpen(id) && !(r.tut && r.tut[id]); }
   touch(id) {
-    const r = this.run; if (!r?.tutorial) return;
+    const r = this.run; if (r?.slow && r.fresh === id) { r.fresh = null; this.saveRun(); }
+    if (!r?.tutorial) return;
     r.tut = r.tut || {};
     if (!r.tut[id]) { r.tut[id] = true; this.saveRun(); }
   }
@@ -837,7 +841,6 @@ export class Game {
   // what the worm's XP can buy in the Cathedral right now: 'gift' (a new spell), 'upgrade' (a tier or a passive) or null
   xpReady() {
     const r = this.run; if (!r || !this.isOpen('worm')) return null;
-    if (r.tutorial) return this.skillState('hurl') === 'ready' ? 'gift' : null;
     const spells = Object.keys(SKILL_TREE);
     if (spells.some(s => this.skillState(s) === 'ready')) return 'gift';
     const can = (c) => c != null && r.xp >= c;

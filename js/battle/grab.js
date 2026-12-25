@@ -219,33 +219,40 @@ export class BattleGrab {
     const g = this.grab;
     if (!g) return;
     const v = drop ? V(0, 0, 0) : this.pointerVelocity();
-    // without Hurl, or while it recharges, the worm can only let go: the body tumbles out with a weak toss that knocks no one down
-    const flick = v.length() > 6, weak = !drop && !(this.has('hurl') && this.ready('hurl', !flick));
-    if (weak) v.multiplyScalar(0.25);
-    const speed = v.length(), thrown = flick && !drop && !weak;
-    if (thrown) g.did.add('hurl');
+    // every worm can throw (December 25): with Grasp alone, about two thirds as hard; Hurl is the strong throw, on its own clock.
+    // With neither ready the worm can only let go: the body tumbles out with a weak toss that knocks no one down.
+    // easyThrow (the opening): a small flick counts too, it finds a foe from further off its line, and it always lands hard
+    const easy = this.easyThrow, flick = v.length() > (easy ? 2.5 : 6), hard = !drop && this.has('hurl') && this.ready('hurl', true);
+    const plain = !drop && !hard && this.ready('grasp', true), weak = !drop && !hard && !plain;
+    if (weak) { v.multiplyScalar(0.25); if (flick) this.ready(this.has('hurl') ? 'hurl' : 'grasp'); } // (and its clock says why)
+    else if (plain && flick && !easy) v.multiplyScalar(0.65);
+    const speed = v.length(), thrown = flick && !drop && !weak, least = easy ? 18 : hard ? 14 : 10;
+    if (thrown) { g.did.add(hard ? 'hurl' : 'grasp'); this.throwN = (this.throwN || 0) + 1; }
     const maxS = 48;
     if (speed > maxS) v.multiplyScalar(maxS / speed);
-    if (LOOK25 && thrown) this.aimThrow(g.actors[0], v);
+    if (thrown && speed < least) v.setLength(least);
+    if (LOOK25 && thrown) this.aimThrow(g.actors[0], v, least);
     for (const a of g.actors) {
       if (!a.grabbed) continue;
-      a.grabbed = false;
+      a.grabbed = false; a.doomed = thrown && easy;
       this.launch(a, v.clone().add(V((Math.random() - 0.5) * 2, 0, 0)));
       if (!weak && !drop) hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
       a.thrownT = this.t; a.weakToss = weak; a.heavyScored = false;
     }
-    this.endGrip(v, !(drop || g.t > 0.22 || speed > 8));
-    if (thrown) { SFX.hurl(); this.game.ui.tutorialDone('hurl'); }
+    const tap = !(drop || thrown || g.t > 0.22 || speed > 8);
+    this.endGrip(v, tap);
+    if (thrown) { SFX.hurl(); if (hard) this.game.ui.tutorialDone('hurl'); }
+    else if (!drop) this.game.ui.app?.teach?.noThrow(tap);
   }
 
   // the pointer moves on an upright pane that stands where the held body is
   replane() { if (this.grab) screenToWorld(this.pointer.x, this.pointer.y, this.pointer.world, this.grab.z); }
   // a throw goes where it looks like it goes: the foe nearest the line drawn on the screen is hit, near or far.
   // With nobody on that line, a flick up goes up, and comes down on the line of the fight
-  aimThrow(a, v) {
+  aimThrow(a, v, least = 14) {
     const s0 = worldToScreen(a.center), s1 = worldToScreen(a.center.add(v.clone().multiplyScalar(0.1))), dx = s1.x - s0.x, dy = s1.y - s0.y, l = Math.hypot(dx, dy) || 1;
     let best = null, bs = 1e9; const s = { x: 0, y: 0 };
-    const up = v.y > Math.abs(v.x) * 1.2, cone = up ? 0.22 : 0.6; // a flick straight up means the air, unless a foe is right on its line
+    const up = v.y > Math.abs(v.x) * 1.2, cone = this.easyThrow ? 1.2 : up ? 0.22 : 0.6; // a flick straight up means the air, unless a foe is right on its line
     for (const o of this.enemies) {
       if (o.dead || o.grabbed || o.ally > 0 || o === a) continue;
       worldToScreen(o.center, s); const ex = s.x - s0.x, ey = s.y - s0.y, d = Math.hypot(ex, ey), off = Math.acos(clamp((ex * dx + ey * dy) / (d * l || 1), -1, 1));
@@ -256,7 +263,7 @@ export class BattleGrab {
       if (v.y > Math.abs(v.x) * 0.5) { v.y = Math.min(clamp(v.y * 0.6, 12, 17), Math.sqrt(52 * Math.max(1.6, 6.6 - a.pos.y))); v.x = clamp(v.x, -16, 16); }
       return;
     }
-    const c = best.center, from = a.center, D = c.distanceTo(from), t = clamp(D / Math.max(v.length(), 14), 0.1, 0.8);
+    const c = best.center, from = a.center, D = c.distanceTo(from), t = clamp(D / Math.max(v.length(), least), 0.1, 0.8);
     v.set((c.x - from.x) / t, (c.y - from.y) / t + 13 * t, 0);
   }
 

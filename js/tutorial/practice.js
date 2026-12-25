@@ -61,8 +61,7 @@ export class AppPractice {
     this.ui.trainingBar(spell, 0, T.goal, true, this.setPos());
     this.ui.act('trainLater', () => this.endTraining(false));
     T.foes.forEach((type, i) => b.spawnQueue.push({ t: 0.2 + i * 0.15, type, side: 1 }));
-    this.ui.waveText(this.trainSet?.list.length > 1 ? `PRACTICE ${this.trainSet.i + 1} / ${this.trainSet.list.length}` : 'PRACTICE');
-    if (!g.run.tutorial) setTimeout(() => { if (this.training?.spell === spell) this.ui.lordSay(T.say); }, 1200);
+    setTimeout(() => { if (this.training?.spell === spell) this.ui.lordSay(T.say); }, 1200);
   }
   updateTraining(dt) {
     const tr = this.training, b = this.battle; if (!tr || !b || tr.ended) return;
@@ -120,7 +119,6 @@ export class AppPractice {
     document.body.classList.remove('practice');
     this.ui.trainingBarRemove();
     this.ui.clearHint();
-    if (this.game.run?.tutorial && b) { this.trainSet = null; return this.bodyDies(); } // the opening goes on right here (opening.js)
     if (b) { b.dispose(); this.battle = null; }
     document.body.classList.remove('dying', 'victory');
     clearFX();

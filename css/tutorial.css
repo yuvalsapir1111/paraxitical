@@ -223,40 +223,39 @@ body.crawl-hot #gl { cursor: pointer; }
 /* the opening's fights show only what the player has met: the body, its gift and the waves. Purse, years and bells wait for the real run */
 #hud.op :is(.hud-year, .hud-le, .hud-sat, .hud-wager), #hud.op-1 :is(.hud-center, .hud-brand, .wave-text) { display: none; }
 
-/* what a fight paid, and the years it took */
-.spoils { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(4, 10, 6, 0.72), rgba(0, 0, 0, 0.94)); cursor: pointer; animation: osIn 0.25s both; }
-.spoils.out { opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-.sp-card { zoom: var(--z, 1); display: flex; align-items: center; gap: 70px; padding: 44px 74px; background: rgba(8, 12, 10, 0.96); animation: osLine 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-.sp-side { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.sp-face { width: 210px; height: 230px; overflow: hidden; border: 2px solid var(--line); } .sp-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; transition: filter 1.4s; }
-.sp-age { display: flex; align-items: center; gap: 12px; font-family: var(--f-head); } .sp-age b { font-size: 46px; color: #fff; min-width: 1.3em; } .sp-age b.beat, .age-count.beat b { animation: osBeat 0.3s; }
-@keyframes osBeat { 30% { transform: scale(1.35); color: #ff8a6a; } }
-.sp-glass svg { width: 44px; height: 44px; color: var(--gold2); display: block; } .spoils.turn .sp-glass svg { animation: osTurn 0.8s cubic-bezier(0.5, 0, 0.3, 1.3); }
-.sp-life { position: relative; width: 230px; height: 12px; background: #181c19; border: 1px solid var(--line); margin-right: 34px; } .sp-life i { display: block; height: 100%; background: linear-gradient(90deg, #6f8f74, #c9803f 70%, #c43a3a); transition: width 1.1s; } .sp-life em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; }
-.sp-life span { position: absolute; right: -36px; top: 50%; transform: translateY(-50%); color: #c46a5a; } .sp-life svg { width: 26px; height: 26px; display: block; }
-.sp-side.pay { min-width: 220px; } .sp-ic { height: 130px; display: flex; align-items: center; } .sp-ic svg { width: 116px; height: 116px; color: var(--gold2); filter: drop-shadow(0 0 16px rgba(217, 189, 114, 0.6)); }
-.k-essence .sp-ic svg { color: var(--glow); filter: drop-shadow(0 0 16px rgba(157, 255, 176, 0.6)); }
-.sp-n { font-family: var(--f-head); font-size: 66px; color: var(--glow); } .k-xp .sp-n { color: var(--gold2); } .spoils.paid .sp-n { animation: osPop 0.35s; }
-@keyframes osPop { 40% { transform: scale(1.28); } }
+/* the opening's pay: the green fire of the dead flies into the purse */
+.fire-pay { position: fixed; inset: 0; z-index: 30; pointer-events: none; } .fire-pay.out { opacity: 0; transition: opacity 0.3s; }
+.fp-purse { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 14px 40px; font-family: var(--f-head); font-size: 54px; } .fp-purse b { color: #fff; min-width: 2.2em; text-align: center; } .fp-purse .flame { zoom: 2.6; }
+.fire-pay > i { position: absolute; left: -7px; top: -9px; }
+.fp-purse.hit { animation: fpHit 0.18s; } @keyframes fpHit { 50% { transform: translateX(-50%) scale(1.08); } } .fp-purse.full { box-shadow: 0 0 60px rgba(157, 255, 176, 0.7); transition: box-shadow 0.4s; }
 
-/* the body's last years */
-.age-count { position: fixed; z-index: 7; translate: -50% -100%; pointer-events: none; display: flex; align-items: center; gap: 0.2em; font-family: var(--f-head); font-weight: 700; font-size: calc(74px * var(--z, 1)); color: #fff; text-shadow: 0 0 20px #000, 0 0 5px #000; transition: opacity 0.4s; }
-.age-count.gone { opacity: 0; } .age-count svg { width: 0.95em; height: 0.95em; display: block; } .ac-glass { color: var(--gold2); animation: acSpin 0.7s linear infinite; } @keyframes acSpin { to { transform: rotate(360deg); } }
-.ac-skull { color: #d8d2c2; animation: osLine 0.5s both; filter: drop-shadow(0 0 12px #000); }
+/* the goal: the giant that broke the first body, and two dark shapes */
+.goal-scene { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; cursor: pointer; background: radial-gradient(ellipse at 50% 60%, #16231a, #000 75%); animation: osIn 0.4s both; } .goal-scene.out { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.gs-t { font-family: var(--f-head); font-size: calc(96px * var(--z, 1)); letter-spacing: 0.08em; color: #fff; text-shadow: 0 0 40px rgba(157, 255, 176, 0.6); opacity: 0; transform: scale(0.7); transition: opacity 0.25s, transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); } .goal-scene.say .gs-t { opacity: 1; transform: none; }
+.gs-row { display: flex; align-items: flex-end; justify-content: center; gap: 3vw; height: 56vh; }
+.gs-boss { position: relative; height: 100%; width: 26vw; display: flex; align-items: flex-end; justify-content: center; opacity: 0; transform: translateY(8%); transition: opacity 0.3s, transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); } .gs-boss.in { opacity: 1; transform: none; }
+.gs-boss img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; } .gs-boss.met img { filter: drop-shadow(0 0 26px rgba(255, 90, 60, 0.75)); } .gs-boss.dark img { filter: brightness(0) drop-shadow(0 0 3px #6d8a74) drop-shadow(0 0 16px rgba(120, 170, 135, 0.55)); }
+.gs-boss i { position: absolute; bottom: -8px; left: 50%; translate: -50% 0; font: 700 calc(54px * var(--z, 1)) var(--f-head); color: #ffb49a; text-shadow: 0 0 10px #000, 0 0 4px #000; } .gs-boss.dark i { color: #8fa596; }
 
-/* choosing a body on the field */
-.ob-tags { position: absolute; inset: 0; pointer-events: none; }
-.ob-tag { position: absolute; translate: -50% -100%; margin-top: -26px; width: 186px; padding: 10px 14px 9px; background: rgba(8, 11, 9, 0.93); pointer-events: auto; cursor: pointer; opacity: 0; transform: translateY(-30px); transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1), box-shadow 0.15s; }
-.ob-tag.on { opacity: 1; transform: none; } .ob-tag.on.hot { transform: scale(1.09); box-shadow: 0 0 0 2px var(--glow), 0 0 30px rgba(157, 255, 176, 0.5); } .ob-tag.on.off { opacity: 0; pointer-events: none; }
-.ob-tag::after { content: ''; position: absolute; left: 50%; bottom: -13px; margin-left: -11px; border: 11px solid transparent; border-bottom: 0; border-top: 13px solid rgba(8, 11, 9, 0.93); }
-.ot-n { font-family: var(--f-head); font-size: 18px; letter-spacing: 0.08em; color: #fff; text-align: center; margin-bottom: 6px; }
-.ot-r { display: flex; align-items: center; gap: 9px; height: 27px; color: var(--bone); } .ot-r > svg { width: 21px; height: 21px; flex: none; } .ot-r b { font-family: var(--f-head); font-size: 17px; margin-left: auto; }
-.ot-p { display: flex; gap: 4px; } .ot-p i { width: 19px; height: 10px; background: #252b27; border: 1px solid #3b423d; } .ot-p i.on { background: var(--green); border-color: var(--glow); }
-.ot-life { flex: 1; height: 10px; background: #252b27; border: 1px solid #3b423d; } .ot-life i { display: block; height: 100%; background: var(--gold2); } .ot-r.late { color: #ff8a6a; } .ot-r.late .ot-life i { background: #c43a3a; }
-.ot-c { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(107, 101, 80, 0.6); text-align: center; font-family: var(--f-head); font-size: 21px; color: var(--glow); }
-.ob-purse { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); font-size: 30px; padding: 8px 26px; display: flex; align-items: center; gap: 10px; } .ob-purse b { color: #fff; } .ob-tags.paid .ob-purse { animation: osPop2 0.5s; }
-.ob-purse.full { animation: osPop3 0.6s; } @keyframes osPop3 { 30% { transform: translateX(-50%) scale(1.3); color: var(--glow); } }
-@keyframes osPop2 { 30% { transform: translateX(-50%) scale(1.25); color: #ff8a6a; } }
+/* YOU: the arrow over the player's worm or body, all through the opening (js/tutorial/coach.js) */
+.you-mark { position: fixed; z-index: 7; translate: -50% -100%; pointer-events: none; display: flex; flex-direction: column; align-items: center; font-family: var(--f-head); animation: youBob 0.8s ease-in-out infinite alternate; }
+.you-mark b { font-size: clamp(26px, 2.4vw, 42px); line-height: 1; letter-spacing: 0.08em; color: var(--glow); text-shadow: 0 0 12px #000, 0 0 3px #000, 0 2px 0 #000; } .you-mark i { width: 34px; height: 22px; margin-top: 4px; background: var(--glow); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 0 6px #000); }
+@keyframes youBob { to { transform: translateY(-9px); } }
+/* the pictures of the hand's part: HOLD, THROW! */
+.coach-pic { position: fixed; inset: 0; z-index: 8; pointer-events: none; } .coach-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 5px #000); }
+.coach-pic b { position: absolute; translate: -50% -100%; font-family: var(--f-head); font-size: clamp(46px, 5vw, 92px); line-height: 1; letter-spacing: 0.06em; color: #ffe08a; text-shadow: 0 0 22px #000, 0 0 6px #000, 0 3px 0 #000; white-space: nowrap; }
+.cp-ring { fill: none; stroke: rgba(255, 224, 138, 0.4); stroke-width: 6; } .cp-fill { fill: none; stroke: var(--glow); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); }
+.coach-pic .cm-l { opacity: 0.12; } .coach-pic.down .cm-l { opacity: 1; }
+.cp-back { fill: none; stroke: rgba(0, 0, 0, 0.6); stroke-width: 16; stroke-linecap: round; } .cp-way { fill: none; stroke: #ffe08a; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 4 20; animation: cpWay 0.5s linear infinite; } @keyframes cpWay { to { stroke-dashoffset: -24; } }
+.cp-goal circle { fill: none; stroke: #ff6a4a; stroke-width: 7; }
+.coach-pic.shake svg { animation: cpShake 0.45s; } @keyframes cpShake { 20%, 60% { transform: translateX(-14px); } 40%, 80% { transform: translateX(14px); } }
+.big-word, .pick-one b { font-family: var(--f-head); font-size: clamp(60px, 7vw, 130px); letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 30px #000, 0 0 8px #000, 0 0 60px rgba(157, 255, 176, 0.5); white-space: nowrap; }
+.big-word { position: fixed; z-index: 8; left: 50%; top: 24%; translate: -50% -50%; pointer-events: none; animation: bigWord 1.5s both; } @keyframes bigWord { 0% { opacity: 0; transform: scale(0.5); } 15% { opacity: 1; transform: scale(1.12); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.pick-one { position: fixed; z-index: 8; left: 0; right: 0; top: 13%; text-align: center; pointer-events: none; opacity: 0; transform: scale(0.7); transition: opacity 0.25s, transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); } .pick-one.on { opacity: 1; transform: none; }
+
+/* How to play: the opening's pictures */
+.panel.how { width: 1000px; text-align: center; } .how-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 14px 0 22px; } .how-t { background: rgba(8, 12, 10, 0.7); border: 1px solid var(--line); padding: 10px 10px 14px; } .how-t svg { width: 100%; height: 150px; } .how-t b { font-family: var(--f-head); font-size: 28px; letter-spacing: 0.1em; color: #fff; }
+.how-gs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 26px; text-align: left; } .how-g { display: grid; grid-template-columns: 38px 100px 1fr; align-items: center; gap: 12px; } .how-g i { width: 34px; height: 34px; color: var(--glow); } .how-g svg { width: 100%; height: 100%; } .how-g b { font-family: var(--f-head); font-size: 18px; color: #fff; } .how-g span { color: var(--bone2); font-size: 17px; }
 .op-fade { position: fixed; inset: 0; z-index: 19; background: #000; pointer-events: none; animation: osIn 0.7s both; } .op-fade.out { opacity: 0; transition: opacity 0.8s; }
 
 /* every place in town lights up */
@@ -266,39 +265,20 @@ body.crawl-hot #gl { cursor: pointer; }
 @keyframes toLab { from { opacity: 0; scale: 0.3; } }
 
 /* the Cathedral's first gift, Hurl; and over Ground in the tree: too heavy, press it down, throw it */
-.first-gift { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 0 18px; }
 .fg-row { display: flex; align-items: center; gap: 26px; } .fg-i { width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; color: var(--glow); } .fg-i svg { width: 74px; height: 74px; }
 .fg-i.heavy { color: #c9beaa; } .fg-i .hm-down { opacity: 0; } .fg-i.gift { width: 112px; height: 112px; border: 2px solid var(--gold2); border-radius: 50%; color: var(--gold2); box-shadow: 0 0 26px rgba(217, 189, 114, 0.35); }
-.fg-scene .sscene { width: 520px; height: 260px; border: 1px solid var(--line); display: block; }
-.fg-n { font-family: var(--f-head); font-size: 34px; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; } .first-gift .btn.big { font-size: 26px; padding: 14px 40px; } .first-gift .btn svg { width: 26px; height: 26px; vertical-align: -5px; color: var(--gold2); }
-.fg-own { font-size: 44px; line-height: 1.2; color: var(--glow); } .first-gift.own .fg-i.gift { border-color: var(--glow); color: var(--glow); } .first-gift.got .fg-i.gift { animation: fgGot 1.2s cubic-bezier(0.2, 1.4, 0.4, 1); }
-@keyframes fgGot { 0% { box-shadow: 0 0 0 0 rgba(157, 255, 176, 0.9); transform: scale(1); } 30% { transform: scale(1.5); } 100% { box-shadow: 0 0 0 130px rgba(157, 255, 176, 0); transform: none; } }
 .sdetail .fg-row { justify-content: center; gap: 12px; } .sdetail .fg-i { width: 44px; height: 44px; } .sdetail .fg-i svg { width: 38px; height: 38px; } .sdetail .fg-i.gift { width: 58px; height: 58px; }
 /* the body is dead and the kills are his: its bars, gifts and combo step aside while the saviour is at work (js/tutorial/rescue.js) */
 body.saviour #hud > :is(.hud-host, .spellbar, .combo) { opacity: 0 !important; transition: opacity 0.5s; }
-/* the worm's own gift, explained in the first fight (js/ui/lessons.js graspCard); until then its place on the bar is empty */
-#hud.op-1:not(.gifted) .spellbar { visibility: hidden; } #hud.op-1.gifted #sp-grasp { animation: giftLand 0.7s cubic-bezier(0.3, 0, 0.3, 1.2) both; }
-@keyframes giftLand { from { transform: translateY(-46vh) scale(2.6); filter: brightness(2.2) drop-shadow(0 0 30px var(--glow)); } 80% { transform: none; filter: brightness(2) drop-shadow(0 0 22px var(--glow)); } to { transform: none; filter: none; } }
-.lord.gift-card { background: radial-gradient(ellipse at center, rgba(4, 10, 6, 0.55), rgba(0, 0, 0, 0.82)); cursor: pointer; }
-.gc { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 46px 24px; background: rgba(8, 12, 10, 0.97); animation: osLine 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-.gc-h { display: flex; align-items: center; gap: 18px; } .gc-h b { font-family: var(--f-head); font-size: 50px; letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
-.gc-ic { width: 78px; height: 78px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--glow); border-radius: 50%; color: var(--glow); animation: giftBirth 1s cubic-bezier(0.2, 1.4, 0.4, 1) both; } .gc-ic svg { width: 50px; height: 50px; }
-@keyframes giftBirth { 0% { transform: scale(0.2); box-shadow: 0 0 0 0 rgba(157, 255, 176, 0.9); } 45% { transform: scale(1.45); } 100% { transform: none; box-shadow: 0 0 0 110px rgba(157, 255, 176, 0); } }
-.gc-w { font-family: var(--f-head); font-size: 26px; letter-spacing: 0.06em; color: var(--glow); } .gc .sscene { width: 560px; height: 280px; border: 1px solid var(--line); display: block; }
-.gc-steps { display: flex; gap: 54px; } .gc-s { display: flex; flex-direction: column; align-items: center; gap: 2px; } .gc-s svg { width: 104px; height: 88px; overflow: visible; } .gc-s span { font-family: var(--f-head); font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
-/* the hand: click here (the opening's shops, its board, the first gift). It sits on the thing and says nothing */
+/* the bar of gifts is empty until the player's part has been shown (js/tutorial/opening.js) */
+#hud.op-1:not(.gifted) .spellbar { visibility: hidden; } #hud:is(.op-1, .op-2) .lifeline, #hud:is(.op-1, .op-2) .combo { display: none; }
+/* the hand: click here (the opening's shop). It sits on the thing and says nothing */
 .hand { position: absolute; right: -22px; bottom: -34px; width: 74px; height: 74px; z-index: 5; pointer-events: none; filter: drop-shadow(0 3px 8px #000); animation: handTap 1.1s ease-in-out infinite; } .hand svg { width: 100% !important; height: 100% !important; display: block; margin: 0 !important; }
 @keyframes handTap { 0%, 100% { transform: none; } 45% { transform: translate(-7px, -9px) scale(0.94); } }
 .btn:has(> .hand) { position: relative; overflow: visible; } .btn:has(> .hand)::after { display: none; } .btn > .hand { right: -50px; bottom: -34px; } /* (clear of the price) */
 .posters:has(> .poster:only-child) { grid-template-columns: 300px; justify-content: center; } .posters:has(> .poster:nth-child(2):last-child) { grid-template-columns: repeat(2, 300px); justify-content: center; }
 /* the opening's shop: only the piece the hand is on is lit */
 .market.demo .mk-card:not(:has(.hand)) { opacity: 0.35; } .market .mk-card:has(.hand) { border-color: var(--glow); box-shadow: 0 0 0 2px var(--glow), 0 0 26px rgba(157, 255, 176, 0.45); }
-/* the fight that pays for the first gift: its bar fills with the pay, and the gift lights up */
-.sp-gift { display: flex; align-items: center; gap: 14px; } .sp-gift > i { position: relative; display: block; height: 14px; width: 0; background: linear-gradient(180deg, #ffe2a0, var(--gold2)); box-shadow: 0 0 14px rgba(255, 210, 122, 0.7); }
-.sp-gift { position: relative; width: 230px; padding-right: 74px; } .sp-gift::before { content: ''; position: absolute; left: 0; right: 74px; top: 50%; height: 14px; margin-top: -8px; background: #181c19; border: 1px solid var(--line); }
-.sp-gift span { position: absolute; right: 0; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--line); border-radius: 50%; color: var(--dim); transition: color 0.3s, border-color 0.3s; } .sp-gift span svg { width: 38px; height: 38px; }
-.spoils.paid .sp-gift span { color: #ffe2a0; border-color: #ffe2a0; animation: spGift 0.9s cubic-bezier(0.2, 1.4, 0.4, 1); }
-@keyframes spGift { 0% { box-shadow: 0 0 0 0 rgba(255, 226, 160, 0.9); transform: scale(1); } 30% { transform: scale(1.6); } 100% { box-shadow: 0 0 0 90px rgba(255, 226, 160, 0); transform: none; } }
 /* the Black Well, shown (js/ui/stations.js) */
 .well-row .tc-i { flex-direction: row; gap: 10px; } .well-row .tc-i b { font-size: 40px; color: var(--glow); }
 /* contracts, as a bet */

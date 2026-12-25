@@ -296,8 +296,8 @@ export const BOSS_MISSION_TEXTS = {
 // ---------- Spells ----------
 export const SPELLS = {
   // Grasp, Hurl and Rend share one hold, and each has its own recharge (js/battle/grab.js)
-  grasp:  { name: 'Grasp',  gesture: 'Hold on a foe',       cd: 5, hold: 6, icon: '✋', desc: 'Grab a foe and lift it.',        tiers: ['Grab 1', 'Grab 3', 'Grab 6'] },
-  hurl:   { name: 'Hurl',   gesture: 'Hold, flick, let go', cd: 5,  icon: '➶', desc: 'Throw what you hold.',           tiers: ['Throw', 'Harder hits', 'Hits explode'] },
+  grasp:  { name: 'Grasp',  gesture: 'Hold, flick, let go', cd: 5, hold: 6, icon: '✋', desc: 'Grab a foe and throw it.',       tiers: ['Grab 1', 'Grab 3', 'Grab 6'] },
+  hurl:   { name: 'Hurl',   gesture: 'Hold, flick, let go', cd: 5,  icon: '➶', desc: 'A much stronger throw.',         tiers: ['Strong throw', 'Harder hits', 'Hits explode'] },
   ground: { name: 'Ground', gesture: 'Swipe down on a foe', cd: 6,  icon: '⤓', desc: 'Smash a foe into the ground. Now you can lift heavy enemies: ground one, then grab it while it is down.',   tiers: ['Smash', 'Bone spikes', 'Spike field'] },
   vortex: { name: 'Vortex', gesture: 'Draw a circle',       cd: 16, icon: '◎', desc: 'A whirl that lifts foes and holds them helpless. They drop out stunned.', tiers: ['Whirl', 'Bigger, longer whirl', 'Whirl bursts, stunning all'] },
   rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 5,  icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },

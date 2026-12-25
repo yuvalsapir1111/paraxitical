@@ -1,4 +1,4 @@
-Sound effects in this folder: all CC0 (public domain), trimmed, made mono and loudness-matched for PARAXITICAL.
+Sound effects in this folder: all CC0 except say_*.ogg (see the end) (public domain), trimmed, made mono and loudness-matched for PARAXITICAL.
 
 - Kenney (www.kenney.nl): Impact Sounds, RPG Audio, Interface Sounds. CC0.
   punch*, soft*, plate*, metal*, bell*, wood*, rock*, step*, slice*, draw*, chop*, cloth*, leather*, coins* (part), book*, creak*,
@@ -36,3 +36,6 @@ Sound effects in this folder: all CC0 (public domain), trimmed, made mono and lo
   bodyfall_2.ogg: "BodyFall.wav" by 000600 - https://freesound.org/people/000600/sounds/187136/
   gooey_0.ogg: "Tomato Squish.wav" by kaydinhamby - https://freesound.org/people/kaydinhamby/sounds/382637/
   gooey_1.ogg: "Gooey Squish" by editor_adp - https://freesound.org/people/editor_adp/sounds/269482/
+
+- say_*.ogg (the voice of the opening): NOT CC0. Generated with ElevenLabs, voice "Libby - Animated", model eleven_v4, for PARAXITICAL.
+  Its use follows the terms of the ElevenLabs plan it was made with.

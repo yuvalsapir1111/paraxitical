@@ -1,21 +1,21 @@
-// PARAXITICAL — the App, the opening: about five minutes of play that show the whole game without explaining it
-// (December 23, modelled on Swords and Sandals; the order below is Ofek's of December 24: one thing at a time, hardly any text).
-//   Fight 1   you are a worm on the floor. A body lies there: crawl in, it gets up. It walks and strikes by itself:
-//             the player has only the mouse, here and in the whole game. Then the world stops and the worm's own gift, Grasp, is shown: what it is and
-//             how it is done; and you do it: pick a foe up and let go. Then a swarm no body could beat, and one of the
-//             Lord's own comes down and ends it (rescue.js). The body is dead.
-//   Choice    three bodies fall from the sky, free and all of them old. Crawl into one.
-//   Fight 2   the Mission Board, with one job on it. It pays the essence for the two shops.
-//   Town      one weapon, then one piece of armour: two clicks each, shown by a hand.
-//   Fight 3   with both on. It pays the XP for the first gift, Hurl, and nothing more.
-//   Town      only the Cathedral is lit: learn it, and straight into the practice yard with it.
-//   Old age   the body dies of its years, there in the yard. Three real bodies fall, each with its price.
-//   Town      the Black Well shows how to leave a body before that happens. Then the Lord says what the run is for (three
-//             bells, 250 years), the whole town opens, and the run starts at year 0 like any other (Game.beginRun).
-// It plays on a profile's first run, and again from Settings.
-// It shows the game and does not speed it up: every fight in it pays what the next step costs (Game.OPENING.pay), and all of
-// it but Hurl is gone at the end. The rest is shown when it comes: contracts after a few fights (Game.gate), and the first
-// heavy foe a worm with Ground meets is where Ground and the lift are taught (heavyTeach).
+// PARAXITICAL — the App, the opening: about three minutes of play that a child can follow without reading
+// (December 25, Omer: "clear for anyone, even a 5 year old kid"; it replaces the longer one of December 24).
+//   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: crawl in, it gets up.
+//   Fight 1   the body hits and hits, and nobody dies: it can only push. The world stops and a picture of a mouse shows the
+//             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in,
+//             breaks the body with one blow and leaves (giant.js).
+//   Choice    PICK ONE: two bodies fall from the sky, one big, one small. Free, young, and the player keeps the one they pick.
+//   Fight 2   straight away, in the new body: four foes and a powder keg. Their green fire flies into the player's purse.
+//   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
+//   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
+//   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
+//             (Game.beginRun); its town opens one place at a time (Game.openNext).
+// The most words ever on the screen: YOU, HOLD, THROW!, AGAIN!, PICK ONE, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
+// each of them once, for whoever can't read.
+// The player does all of the killing: whoever only watches never wins, and never loses either.
+// It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
+// armour, the Cathedral, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
+// meets is where Ground and the lift are taught (heavyTeach).
 // These methods are part of the App class (js/main.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, setView, worldToScreen, addShake } from '../engine/render.js';
@@ -25,23 +25,22 @@ import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { buildArena } from '../world/scenes.js';
 import { loadSet, setNow } from '../world/set25.js';
 import { makeHostBody } from '../battle/actors.js';
-import { Actor, flat } from '../battle/parts.js';
+import { Actor, PropBody, flat, LANE } from '../battle/parts.js';
 import { BAKED } from '../sculpt/dress25.js';
 import { TRAINING } from '../game/data.js';
-import { SPELL_ICON } from '../ui/icons.js';
 import { log } from './teach.js';
-import { startRescue, stopRescue } from './rescue.js';
-import { startCrawl, endCrawl, newWorm, wormShown, skyBeam, crawlTo } from './crawl.js';
+import { youGone } from './coach.js';
+import { startGiant, stopGiant } from './giant.js';
+import { stopRescue } from './rescue.js';
+import { startCrawl, endCrawl, newWorm, wormShown, skyBeam } from './crawl.js';
 
-export const OPENING_FIGHTS = 3;
-// what each fight sends once its script lets the waves go (the knight of the third is what the new weapon is for)
-const FIGHT = {
-  1: [['grunt', 'ghoul', 'grunt']],
-  2: [['grunt', 'ghoul'], ['grunt', 'ghoul', 'grunt']],
-  3: [['grunt', 'ghoul', 'grunt'], ['knight', 'grunt', 'ghoul']],
-};
-// how near the lens comes: over the crawling worm, to the dying body, and back for the three new ones
-const NEAR = LOOK25 ? { start: 1.6, crawl: 1.3, age: 1.45, pick: 0.78 } : { start: BATTLE_ZOOM * 1.9, crawl: BATTLE_ZOOM * 1.55, age: BATTLE_ZOOM * 1.75, pick: BATTLE_ZOOM * 1.02 };
+// the foes of the two fights, two at a time: one is thrown into the other (light ones only, nothing here is too heavy)
+const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul'], ['ghoul', 'grunt']] };
+const SOFT = 16;        // their health: one good throw ends both
+const WATCH = 4.5;      // seconds the body fights alone before the player's part is shown
+const STUCK = 4;        // seconds of nothing before the picture comes back
+// how near the lens comes: over the crawling worm, and back for the new bodies
+const NEAR = LOOK25 ? { start: 1.6, crawl: 1.3, pick: 0.95 } : { start: BATTLE_ZOOM * 1.9, crawl: BATTLE_ZOOM * 1.55, pick: BATTLE_ZOOM * 1.02 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 export class AppOpening {
@@ -50,24 +49,29 @@ export class AppOpening {
     const g = this.game, step = g.openStep();
     if (!g.host) return this.changeBody(null);
     if (step === 'crawl') return this.startOpening();
-    if (step === 'yard') return this.openingYard();
+    this.openingNext();
+  }
+  // the next step, from any screen between two of them
+  openingNext() {
+    const step = this.game.openStep();
+    if (step === 'fight2') return this.embark(this.openingMission(), null);
+    if (step === 'goal') return this.openingGoal();
     this.town();
   }
-  // the next scripted fight, as the Mission Board shows it: what it pays is what the step after it costs
   openingMission() {
-    const g = this.game, n = (g.run.missionsDone || 0) + 1, pay = g.constructor.OPENING.pay[n] || {};
+    const g = this.game, n = (g.run.missionsDone || 0) + 1;
     const m = g.makeMission({ type: 'purge', tier: 'easy', difficulty: 1, small: true });
-    return Object.assign(m, { waves: FIGHT[n].map(w => w.slice()), lesson: n, boss: null, elite: null, tomeChance: 0, years: 1, reward: pay.le || 0, xpBonus: pay.xp || 0, satBase: 0 });
+    return Object.assign(m, { waves: [[]], lesson: n, title: '', boss: null, elite: null, tomeChance: 0, years: 0, reward: 0, xpBonus: 0, satBase: 0 }); // (the script sends the foes)
   }
   // the first fight: no board before it, the player is put straight on the floor
   startOpening() {
     const g = this.game;
     this.basicsTrained();
     // the places the opening leads through are learned by using them: they don't glow NEW afterwards (js/ui/stations.js)
-    for (const id of ['missions', 'weaponsmith', 'worm', 'armourer', 'leave']) g.meta.seenTips['station_' + id] = true;
+    for (const id of ['missions', 'weaponsmith']) g.meta.seenTips['station_' + id] = true;
     g.saveMeta();
     this.ui.clear();
-    this.embark(Object.assign(this.openingMission(), { title: '' }), null);
+    this.embark(this.openingMission(), null);
   }
   // Grasp, Hurl and Ground are taught in real fights: no practice yard for them on the way into town
   basicsTrained() {
@@ -79,60 +83,81 @@ export class AppOpening {
   }
 
   // ---------- inside a scripted fight ----------
-  // The script waits for the player at each beat. The host can't fall below 30%.
   startOpeningFight(n) {
-    const b = this.battle, F = this.firstFight = { n, beat: '', t: 0, hostDmg: b.host.dmg };
-    const next = F.next = b.nextWave.bind(b);
-    // (the first fight never runs out of waves: the swarm comes instead of a win)
-    b.nextWave = () => { if (F.beat === 'use' && !(n === 1 && b.waveIdx >= b.waves.length - 1)) next(); };
-    const hurt = b.hurtHost.bind(b);
-    b.hurtHost = (dmg, src) => hurt(Math.min(dmg, Math.max(0, b.host.hp - b.host.hpMax * 0.3)), src);
-    if (n > 1) return this.openingBeat('use');
-    // Grasp is not there until it has been explained: no icon on the bar, and a click on a foe does nothing
-    const has = b.has.bind(b); b.has = (id) => (F.gifted || id !== 'grasp') && has(id);
-    for (const p of b.props) p.remove(); b.props = []; this.openingCrawl(); // a bare floor: nothing between the worm and the body
+    const b = this.battle, F = this.firstFight = { n, beat: '', t: 0, idle: 0, left: PAIRS[n].map(p => p.slice()), throws: 0 };
+    b.nextWave = () => {}; b.noFoeIntro = true;
+    b.easyThrow = true; b.throwN = 0;          // a small flick is a throw here, and it finds a foe (js/battle/grab.js)
+    b.cdMul = () => (n === 1 ? 0.12 : 0.3);    // hardly any wait between two throws: 0.6 s, then 1.5 s
+    // the body only pushes: every kill is the player's. And it can't fall: nobody loses by watching
+    const hurt = b.hurtHost.bind(b), damage = b.damage.bind(b);
+    b.hurtHost = (dmg, src) => hurt(Math.min(dmg, b.host.hpMax * 0.04, Math.max(0, b.host.hp - b.host.hpMax * 0.5)), src);
+    b.damage = (e, dmg, o = {}) => {
+      if (o.source === 'host' && !e.dead) { dmg = Math.min(dmg, 5, Math.max(0, e.hp - 6)); e.pos.x += (o.dir?.x || 0) * 0.9; e.attackCd = Math.max(e.attackCd, 0.8); }
+      return damage(e, dmg, o);
+    };
+    const spawn = b.spawnEnemy.bind(b);
+    b.spawnEnemy = (type, side, x) => { const e = spawn(type, side, x); e.hp = e.hpMax = SOFT; e.speed *= 1.25; return e; };
+    for (const p of b.props) p.remove(); b.props = [];
+    if (n === 1) return this.openingCrawl(); // a bare floor: nothing between the worm and the body
+    const keg = new Actor(new PropBody('keg'), { x: b.host.pos.x + 4.5, z: LANE, team: 'prop', kind: 'keg', hp: 1, weight: 'light' }); keg.prop = 'keg'; keg.mode = 'idle'; b.props.push(keg);
+    this.openingBeat('free'); this.nextPair();
   }
   openingBeat(beat) {
     const F = this.firstFight, b = this.battle; if (!F || !b) return;
-    F.beat = beat; F.t = 0;
+    F.beat = beat; F.t = F.idle = 0; F.help = false;
     log('opening', { fight: F.n, beat });
-    const lesson = beat === 'gift' || beat === 'lift';
-    b.host.dmg = F.hostDmg * (lesson ? 0.04 : 1); // the body holds back while a foe is meant for the worm
-    if (beat === 'alone') { const e = F.first = b.spawnEnemy('grunt', 1); e.hp = e.hpMax = 16; e.pos.x = Math.min(e.pos.x, b.host.pos.x + 11); }
-    if (beat === 'gift') for (let i = 0; i < 2; i++) b.spawnQueue.push({ t: 0.1 + i * 0.7, type: 'grunt', side: 1 });
-    if (beat === 'use') { this.teach.words(null); F.next(); }
+    if (beat === 'watch') { // one foe to hit, and soon a second one behind it
+      b.spawnQueue.push({ t: 0.1, type: 'grunt', side: 1 }, { t: 1.6, type: 'ghoul', side: 1 });
+    }
+  }
+  nextPair() {
+    const F = this.firstFight, b = this.battle, p = F.left.shift(); if (!p) return;
+    p.forEach((type, i) => b.spawnQueue.push({ t: 0.5 + i * 0.7, type, side: 1 }));
   }
   updateOpeningFight(dt) {
-    const F = this.firstFight, b = this.battle, T = this.teach; if (!F || !b) return;
-    if (b.result) { this.firstFight = null; return; }
+    const F = this.firstFight, b = this.battle, C = this.coach; if (!F || !b) return;
+    if (b.result) { C.clear(); this.firstFight = null; return; }
     F.t += dt;
-    const foes = b.enemies.filter(e => !e.dead && !(e.ally > 0));
-    const near = (e, d) => flat(e.pos, b.host.pos) < d;
-    if (F.beat === 'alone') { // it fights by itself: seen, not said
-      if (F.first.dead && (F.done = (F.done || 0) + dt) > 0.9) this.openingBeat('gift');
+    const near = (e) => flat(e.pos, b.host.pos), foes = b.enemies.filter(e => !e.dead && !(e.entering > 0.3)).sort((a, c) => near(a) - near(c));
+    const held = b.grab?.actors[0] || null, other = foes.find(e => e !== held && !e.grabbed);
+    // a real throw, not a click and not a drop: that is what counts
+    if (b.throwN > F.throws) {
+      F.throws = b.throwN; F.idle = 0; F.help = false; C.clear(); SFX.good?.();
+      if (F.beat === 'teach') { SFX.say('yes'); b.lessonSlow = 0; this.openingBeat('free'); F.first = true; }
       return;
     }
-    // the worm's own gift: two foes come, the world stops, and a card shows what Grasp is and how it is done
-    if (F.beat === 'gift') {
-      if (F.card || !(foes.some(e => e.grabbable() && near(e, 6)) || F.t > 5 && foes.length)) return;
-      F.card = true; this.freezeT = 1e9;
-      this.ui.graspCard(() => {
-        this.freezeT = 0; if (this.firstFight !== F) return;
-        F.gifted = true; document.getElementById('hud')?.classList.add('gifted'); this.openingBeat('lift');
-      });
+    // while the player's part is shown the second foe keeps its distance: there has to be somebody to throw at
+    if (F.beat !== 'free' && other && foes.length > 1 && !other.airborne) { const o = held ? other : foes[1], x = b.host.pos.x + 4.2; if (o.pos.x > b.host.pos.x) o.pos.x = Math.max(o.pos.x, x); }
+    // and the body stands still while a foe hangs in the hand: the way to throw it doesn't run off
+    if (F.beat === 'teach' && held) b.host.pos.x = F.at ??= b.host.pos.x; else F.at = null;
+    if (F.beat === 'watch') { // it fights by itself: seen, not said
+      if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); SFX.say('hold'); document.getElementById('hud')?.classList.add('gifted'); }
       return;
     }
-    if (F.beat === 'lift') {
-      if (b.grab && !F.held) { F.held = true; T.words('<b>LIFT · LET GO</b>'); } // the path is gone once a foe is held
-      if (!T.lessonNow && F.held && !b.grab) return this.openingBeat('use'); // (also when found out alone)
-      const free = foes.filter(e => e.grabbable() && !e.grabbed);
-      if (free.length + b.spawnQueue.length < (b.grab ? 1 : 2)) b.spawnQueue.push({ t: 0.3, type: 'grunt', side: 1 });
-      if (!T.lessonNow && !b.grab && b.ready('grasp', true) && free.some(e => near(e, 7))) T.lesson('grasp', { again: false });
+    if (F.beat === 'teach') { // the world all but stops until the player has thrown one
+      if (held && !F.held) { F.held = true; SFX.good?.(); SFX.say('throw'); }
+      if (!held) F.held = false;
+      const lying = foes.some(e => e.airborne || e.down > 0 || e.getup > 0);
+      b.lessonSlow = held ? 0.45 : lying ? 0.7 : 0.04;
+      if (held) C.show('throw', held, other); else if (foes[0]) C.show('hold', b.ready('grasp', true) ? F.on = foes.includes(F.on) ? F.on : foes[0] : foes[0]);
+      if (foes.length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.2, type: 'grunt', side: 1 });
       return;
     }
-    // the first fight: its wave is nearly down, so the swarm comes, and then the saviour
-    if (F.n === 1 && b.waveIdx >= b.waves.length - 1 && !b.spawnQueue.length && foes.length <= 1) startRescue(this, () => this.bodyFell());
+    // the rest of the fight is the player's. The picture comes back after a while of nothing, or when a foe hangs in the hand
+    const waiting = !held && foes.length > 0 && near(foes[0]) < 8 && b.ready('grasp', true);
+    F.idle = waiting || held ? F.idle + dt : 0;
+    if (F.idle > (held ? 1.5 : STUCK)) F.help = true;
+    if (F.help && held && other) C.show('throw', held, other); else if (F.help && foes[0] && !held) C.show('hold', foes[0]); else C.clear();
+    b.lessonSlow = F.help && !held ? 0.3 : 0;
+    const dead = !foes.length && !b.spawnQueue.length && !b.enemies.some(e => !e.dead);
+    if (!dead) { F.clear = 0; return; }
+    if ((F.clear = (F.clear || 0) + dt) < (F.left.length ? 0.5 : 1.1)) return;
+    F.clear = 0;
+    if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); SFX.say('again'); } return; }
+    if (F.n === 1) startGiant(this, () => this.bodyFell()); else { this.firstFight = null; C.clear(); b.win(); }
   }
+  // a foe was clicked and let go at once: show again that the button STAYS down (js/battle/grab.js)
+  tapped() { const F = this.firstFight; if (!F) return; F.help = true; F.idle = STUCK; this.coach.again(); log('tap', { fight: F.n, beat: F.beat }); }
 
   // ---------- too heavy: a weight hangs over every foe the worm can't lift ----------
   // In every fight, not only the opening's, until the player has once lifted one. A worm that has learned Ground sees an
@@ -146,9 +171,10 @@ export class AppOpening {
     }
     if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); return; }
     this.heavyMarks(b);
-    if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has('hurl') || !b.ready('hurl', true)) return;
+    const id = b.has('hurl') ? 'hurl' : 'grasp'; // (a worm without Hurl throws with Grasp alone)
+    if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has(id) || !b.ready(id, true)) return;
     const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
-    if (k) b.liftAsked = T.lesson('hurl', { words: 'NOW GRAB · THROW', target: k, again: false });
+    if (k) b.liftAsked = T.lesson(id, { words: 'NOW THROW IT', target: k, again: false });
   }
   heavyMarks(b) {
     const seen = new Set(), ground = b.has('ground'), M = this.marks = this.marks || new Map();
@@ -177,69 +203,45 @@ export class AppOpening {
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
     R.camX = R.camTargetX = -1.5; R.lift = R.liftNow = -1; R.camZoom = NEAR.start; R.camY = -2.6; R.camLook = 2;
     log('opening', { fight: 1, beat: 'crawl' });
+    SFX.say('you', 0.5);
     startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -5.2, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl,
-      onEnter: () => { this.intro = null; this.state = 'battle'; h.mode = 'idle'; h.fall = 0; this.openingBeat('alone'); } });
+      onEnter: () => { this.intro = null; this.state = 'battle'; h.mode = 'idle'; h.fall = 0; SFX.good?.(); this.openingBeat('watch'); } });
   }
 
-  // ---------- after a scripted fight ----------
-  // what it paid and the years it took, in one picture; then home, where the place that takes that pay is lit
-  openingWon(b, rep, before) {
-    const g = this.game, n = this.mission.lesson, r = g.run, h = g.host, pay = g.constructor.OPENING.pay[n] || {};
+  // ---------- after fight 2 ----------
+  // the green fire of the dead flies into the purse, and the purse is just enough for a weapon and the run after it
+  openingWon(b) {
+    const g = this.game, r = g.run, O = g.constructor.OPENING;
     this.state = 'results'; this.news = []; this.ui.missions = null;
-    // the pay on the poster, and nothing else: no essence or XP from the kills, no upkeep, no favour
-    r.le = before.le + (pay.le || 0); r.xp += (pay.xp || 0) - rep.xp; r.sat = r.satPeak = 0; r.boonsPending = 0;
-    g.saveRun();
-    this.ui.spoils({ host: h, from: before.age, to: h.age, icon: pay.xp ? 'xp' : 'essence', n: pay.xp || pay.le || 0, gift: pay.xp ? SPELL_ICON.hurl : null }, () => { b.dispose(); this.town(); });
+    r.sat = r.satPeak = 0; r.boonsPending = 0; r.xp = 0; // nothing but the fire: no favour, no XP
+    const from = O.le, to = r.le = O.le + O.pay; g.saveRun();
+    const at = [...b.corpses, ...b.enemies].slice(0, 6).map(e => worldToScreen(e.center)); if (!at.length) at.push(worldToScreen(b.host.center));
+    this.ui.fireToPurse(at.map(p => ({ x: p.x, y: p.y })), from, to, () => { b.dispose(); document.body.classList.remove('victory'); this.openingNext(); });
   }
-  // what the whole run is for, told once in pictures: three bells burn the Lord, three great ones ring them
-  bells() { this.state = 'results'; this.ui.clear(); this.ui.bellsScene({}, () => this.town()); }
+  // what the whole run is for, in one picture: the giant that broke the first body, and two more
+  openingGoal() {
+    this.state = 'results'; this.teardownTown(); this.ui.clear();
+    log('opening', { beat: 'goal' });
+    this.ui.goalScene(() => this.openingOver());
+  }
 
-  // ---------- the body dies, and the worm needs another ----------
+  // ---------- the body is broken, and the worm needs another ----------
   // the fight is over and its field stays: the dead body, and room for the new ones
   clearField() {
     const b = this.battle; b.result = { win: true };
     this.oldBattle = b; this.battle = null; this.news = []; this.ui.missions = null;
-    this.teach.clear(); this.ui.clearHint(); this.ui.root.innerHTML = ''; this.ui.hudEl = null;
+    this.teach.clear(); this.coach.clear(); this.ui.clearHint(); this.ui.root.innerHTML = ''; this.ui.hudEl = null;
     document.body.classList.remove('dying', 'victory');
     for (const e of b.enemies) e.remove(); b.enemies = []; b.corpses = [];
     for (const p of b.props) p.remove(); b.props = [];
   }
-  // the swarm killed it (the saviour has just gone)
   bodyFell() {
     const g = this.game, h = this.battle.host;
-    log('opening', { fight: 1, beat: 'saved' });
-    this.clearField();
+    log('opening', { fight: 1, beat: 'broken' });
+    this.clearField(); R.hurtTarget = 0;
     g.run.missionsDone = 1; g.endHost('battle'); g.saveRun();
-    h.body.setEyes(null); wormShown(h.body, false);
+    h.body.setEyes(null); wormShown(h.body, false); if (h.youLight) h.youLight.visible = false;
     this.changeBody(h);
-  }
-  // the first gift is learned: its yard, straight away
-  openingYard() { this.withSet(() => { this.ui.clear(); this.startTraining('hurl', null); }); }
-  // and there the body's last years run out (js/tutorial/practice.js endTraining)
-  bodyDies() {
-    const g = this.game, r = g.run, h = this.battle.host, hd = g.host, from = hd.age;
-    this.clearField();
-    log('opening', { beat: 'old_age' });
-    hd.age = hd.lifespan; g.endHost('age');
-    this.purseFrom = r.le; g.openingPurse(); // the last borrowed body is gone: from here the run is like any other
-    const el = document.createElement('div'); el.className = 'age-count'; el.innerHTML = this.ui.ageCount(from); document.body.appendChild(el);
-    this.state = 'aging';
-    this.aging = { t: 0, h, el, from, to: hd.age, shown: from };
-  }
-  updateAging(dt) {
-    const A = this.aging, h = A.h; A.t += dt;
-    const dead = A.t > 3.3, k = Math.min(1, Math.max(0, (A.t - 0.7) / 2.2)), ease = Math.min(1, dt * 2.5);
-    R.camTargetX = h.pos.x; R.camTargetZ = h.pos.z; R.spread = 1; R.lift = dead ? -0.9 : -0.2; R.camZoom += (NEAR.age - R.camZoom) * ease; R.camY += (-1.6 - R.camY) * ease; R.camLook += (3 - R.camLook) * ease;
-    h.fall = dead ? Math.min(1, h.fall + dt * 1.5) : 0;
-    h.body.animate(dt * (dead ? 1 : 1 - k * 0.75), { mode: dead ? 'dead' : k > 0.35 ? 'stun' : 'idle', facing: h.facing, speed: 1, t: 0 });
-    if (!dead && h.body.torso) h.body.torso.rotation.x += k * 0.35; // it stoops
-    h.body.setFlash(k * 0.5, 0x9a9a92); h.sync(); // it greys
-    const age = Math.round(A.from + (A.to - A.from) * k);
-    if (age !== A.shown) { A.shown = age; SFX.tick(); A.el.innerHTML = this.ui.ageCount(age); A.el.classList.remove('beat'); void A.el.offsetWidth; A.el.classList.add('beat'); }
-    if (dead && !A.down) { A.down = true; h.body.setEyes(null); wormShown(h.body, false); A.el.innerHTML = this.ui.ageCount(A.to, true); SFX.bell?.(0.5); }
-    if (dead && h.fall >= 1 && !A.thud) { A.thud = true; dustFx(h.pos, LOOK25 ? 4 : 7, LOOK25 ? 1.1 : 1.8); addShake(0.35); SFX.fall?.() ?? SFX.thud(); }
-    const p = worldToScreen(V(h.pos.x, 3.1 - h.fall * 1.3, h.pos.z)); A.el.style.left = p.x + 'px'; A.el.style.top = p.y + 'px';
-    if (A.t > 5) { A.el.classList.add('gone'); setTimeout(() => A.el.remove(), 500); this.aging = null; this.changeBody(h); }
   }
   // the bodies and the film set of this world are loaded first (after a reload in the middle of the opening)
   withSet(fn) {
@@ -248,97 +250,76 @@ export class AppOpening {
     this.ui.loading(true, 'Lighting the candles');
     const go = () => { this.ui.loading(false); if (this.game.run) this.withSet(fn); }; wait.then(go, go);
   }
-  // three bodies fall from the sky; each shows how strong it is, how tough, and how long it has left. A click: crawl in.
-  // The first three are the saviour's gift, old and free. The next three have a price, and one of them starts the real run
+  // two bodies fall from the sky, a big one and a small one: a click, and the worm crawls in. Nothing to read, nothing to
+  // pay, and no wrong choice. It is the body the real run begins with
   changeBody(old) {
-    const g = this.game, r = g.run, first = (r.missionsDone || 0) < OPENING_FIGHTS;
+    const g = this.game;
     if (!old && !this._fieldSet) { this._fieldSet = true; return this.withSet(() => { this.changeBody(null); this._fieldSet = false; }); }
     if (!old) { // a reload brought the player back here: the same field, without the old body
-      this.teardownTown(); clearFX(); buildArena(g.world); setView('box'); R.camZoom = NEAR.pick;
-      this.ui.clear(); if (!first) g.openingPurse(); this.purseFrom = null;
+      this.teardownTown(); clearFX(); buildArena(g.world); setView('box'); R.camZoom = NEAR.pick; this.ui.clear();
     }
     const cx = old ? Math.max(-6, Math.min(6, old.pos.x)) : 0;
     for (const m of R.world.children) if (m.position.z > 8) m.visible = false; // the stones in front of the camera would hide a body here
-    for (const x of FX.gibs) x.life = Math.max(x.life, 24); // the pieces of the swarm sink away: only bodies to choose from lie here
-    const cands = this.cands = first ? g.oldBodies() : g.openingBodies();
-    // all on one line, so none may land on the old body or on each other: a body lies to the left of its x, or to the right when it faced left
-    const taken = old ? [old.facing > 0 ? [old.pos.x - 2, old.pos.x] : [old.pos.x, old.pos.x + 2]] : [], free = (x) => taken.every(([a, b]) => x < a - 0.2 || x - 2 > b + 0.2);
-    const spots = [-5.4, 2.2, 8].map(d => {
-      let x = cx + d; for (let k = 1; k < 20 && !free(x); k++) x = cx + d + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
-      taken.push([x - 2, x]); return x;
-    });
+    for (const x of FX.gibs) x.life = Math.max(x.life, 24); // the pieces of the fight sink away: only bodies to choose from lie here
+    const cands = this.cands = g.openingBodies();
+    // all on one line, so neither may land on the old body: one falls on each side of it
+    const dx = old ? (old.facing > 0 ? 0 : 2) : 0, spots = [cx + dx - 3.4, cx + dx + 4.4];
     const bodies = cands.map((c, i) => {
       const a = new Actor(makeHostBody(c, g.world, null), { x: spots[i], z: 0, facing: 1, team: 'host', kind: 'host', hp: 1, weight: 'heavy' });
       a.pos.y = 16; a.fall = 1; a.mode = 'down'; a.body.setEyes(null); a.sync();
-      return { a, data: c, falling: true, at: 1.1 + i * 0.45, v: 0 };
+      return { a, data: c, falling: true, at: 0.7 + i * 0.45, v: 0 };
     });
-    const box = document.createElement('div'); box.className = 'ob-tags'; box.innerHTML = (first ? '' : this.ui.purseTag(r.le)) + cands.map((c, i) => this.ui.bodyTag(c, i)).join('');
-    document.getElementById('ui').appendChild(box);
-    this.ui.act('obPick', (i) => crawlTo(this, +i));
-    const purse = box.querySelector('.ob-purse b'); let from = first ? null : this.purseFrom, tick = 0; if (from != null) purse.textContent = Math.round(from);
-    const tags = [...box.querySelectorAll('.ob-tag')], s = { x: 0, y: 0 }, z = this.ui.zoom || 1;
+    const box = document.createElement('div'); box.className = 'pick-one'; box.innerHTML = '<b>PICK ONE</b>'; document.body.appendChild(box);
     const worm = newWorm(old ? old.pos.x - old.facing * 1.3 : cx - 1, 0, -1); worm.eaten = old ? worm.length : 0;
     if (old) { SFX.squelch(0.9); worm.path = worm.path.map((_, i) => V(old.pos.x - old.facing * 1.3 + i * 0.05, 0.35, old.pos.z)); }
-    const C = startCrawl(this, { bodies, worm, shed: old, pick: true, cx: cx + (LOOK25 ? 0.1 : 0.6), zoom: NEAR.pick, wide: NEAR.pick, lift: -0.3, locked: true,
+    const C = startCrawl(this, { bodies, worm, shed: old, pick: true, cx, zoom: NEAR.pick, wide: NEAR.pick, lift: -0.3, locked: true,
       old: old && ((dt) => { old.fall = 1; old.body.setFlash(0.5, 0x9a9a92); old.sync(); }),
       onFrame: (dt, C) => {
-        if (from != null) { // the purse fills up: what every worm starts a run with
-          const k = Math.min(1, Math.max(0, (C.t - 0.3) / 0.9)); purse.textContent = Math.round(from + (g.run.le - from) * k);
-          if (C.t - tick > 0.09) { tick = C.t; SFX.tick(); }
-          if (k >= 1) { from = null; SFX.coin(); purse.parentNode.classList.add('full'); }
-        }
-        if (worm.eaten > 0 && C.phase === 'free') { worm.eaten = Math.max(0, worm.eaten - dt * 2.4); worm.pos.x -= dt * 1.3; worm.pos.y = 0.14; worm.track(); } // out of the old one
-        bodies.forEach((b, i) => {
-          if (b.falling && C.t > b.at) {
-            if (!b.beam) { b.beam = true; skyBeam(b.a.pos.x - 1, b.a.pos.z, 0.95); SFX.whisper?.(); }
-            b.v += 46 * dt; b.a.pos.y = Math.max(0, b.a.pos.y - b.v * dt);
-            if (b.a.pos.y <= 0) { b.falling = false; dustFx(b.a.pos, LOOK25 ? 5 : 9, LOOK25 ? 1.3 : 2.2); ring(V(b.a.pos.x - 1, 0.1, b.a.pos.z), 0x9dffb0, LOOK25 ? 2.2 : 3.6, 0.5); addShake(0.5); SFX.slam?.(0.8); tags[i].classList.add('on'); }
-          }
-          worldToScreen(V(b.a.pos.x - 1, 1.35, b.a.pos.z), s); tags[i].style.left = s.x / z + 'px'; tags[i].style.top = s.y / z + 'px';
-          tags[i].classList.toggle('hot', C.hot === b || C.target === b); tags[i].classList.toggle('off', C.phase !== 'free' && C.into !== b);
+        if (worm.eaten > 0 && C.phase === 'free') { worm.eaten = Math.max(0, worm.eaten - dt * 2.4); worm.pos.y = 0.14 + Math.min(0.5, worm.eaten); worm.pos.x -= dt * 0.8; worm.track(); } // out of the old one
+        bodies.forEach((b) => {
+          if (!b.falling || C.t <= b.at) return;
+          if (!b.beam) { b.beam = true; skyBeam(b.a.pos.x - 1, b.a.pos.z, 0.95); SFX.whisper?.(); }
+          b.v += 46 * dt; b.a.pos.y = Math.max(0, b.a.pos.y - b.v * dt);
+          if (b.a.pos.y <= 0) { b.falling = false; dustFx(b.a.pos, LOOK25 ? 5 : 9, LOOK25 ? 1.3 : 2.2); ring(V(b.a.pos.x - 1, 0.1, b.a.pos.z), 0x9dffb0, LOOK25 ? 2.2 : 3.6, 0.5); addShake(0.5); SFX.slam?.(0.8); }
         });
-        if (C.locked && C.t > 1.2 && worm.eaten <= 0 && bodies.every(b => !b.falling)) C.locked = false;
+        if (C.locked && C.t > 1 && worm.eaten <= 0 && bodies.every(b => !b.falling)) { C.locked = false; box.classList.add('on'); SFX.say('pick'); }
+        if (C.phase !== 'free') box.classList.remove('on');
       },
-      onLeap: (b) => {
-        log('opening', { beat: 'chose', body: b.data.archetype, first });
-        if (!first) r.reborn = true; // (saved with the body: the Black Well is next)
-        g.possess(b.data, cands); from = null;
-        if (purse) { purse.textContent = Math.round(r.le); box.classList.add('paid'); SFX.coin(); }
-      },
-      onEnter: (b) => {
-        box.remove(); this.state = 'results';
+      onLeap: (b) => { log('opening', { beat: 'chose', body: b.data.archetype }); g.possess(b.data, cands); SFX.good?.(); },
+      onEnter: () => {
+        this.state = 'results'; // straight into the next fight
         const veil = document.createElement('div'); veil.className = 'op-fade'; document.body.appendChild(veil);
-        setTimeout(() => { for (const x of bodies) x.a.remove(); this.dropOldBattle(); this.town(); veil.classList.add('out'); setTimeout(() => veil.remove(), 900); }, 750);
+        setTimeout(() => { if (this.changing !== bodies) return veil.remove(); for (const x of bodies) x.a.remove(); this.dropOldBattle(); this.openingNext(); veil.classList.add('out'); setTimeout(() => veil.remove(), 900); }, 750);
       } });
     C.dom.push(box); this.changing = bodies;
   }
   dropOldBattle() { this.oldBattle?.dispose(); this.oldBattle = null; this.changing = null; }
 
-  // the last step is behind: the Lord says what the run is for, the whole town opens, and the real run begins
-  openingOver() { log('opening', { beat: 'over' }); this.game.endTutorial(); this.basicsTrained(); this.townOpened = true; this.bells(); }
+  // the last picture is behind: the real run begins, in a town that opens slowly (Game.openNext)
+  openingOver() { log('opening', { beat: 'over' }); this.game.endTutorial(); this.basicsTrained(); this.town(); }
 
   // ---------- Skip ----------
-  // anywhere before the last body: a plain run starts from the top. After it: the run begins with everything open.
+  // before the purse is full: a plain run starts from the top. After it: the run goes on with everything open.
   skipTutorial() {
     const g = this.game, r = g.run; if (!r) return;
     const { parasite, decreeId } = r;
     log('opening_skip', { step: g.openStep(), state: this.state });
-    if (r.reborn && g.host) {
+    if (r.missionsDone > 1 && g.host) {
+      this.ui.stopStory?.(); this.battle?.dispose(); this.battle = null; document.body.classList.remove('victory');
       g.endTutorial(true); this.basicsTrained();
-      if (this.state === 'town') this.ui.town();
-      return;
+      return this.town();
     }
     this.stopOpening();
     this.startRun(parasite, decreeId, false);
   }
   stopOpening() {
-    this.clearMarks(); this.teach.clear(); this.firstFight = null; this.freezeT = 0; this.aging?.el.remove(); this.aging = null;
-    stopRescue(this); endCrawl(this); this.intro = null; this._fieldSet = this._setAsked = false;
-    this.training = this.trainSet = null; document.body.classList.remove('practice'); this.ui.trainingBarRemove();
+    this.clearMarks(); this.teach.clear(); this.coach.clear(); youGone(this); this.firstFight = null; this.freezeT = 0;
+    stopRescue(this); stopGiant(this); endCrawl(this); this.intro = null; this._fieldSet = this._setAsked = false;
+    this.training = this.trainSet = null; document.body.classList.remove('practice', 'victory'); this.ui.trainingBarRemove();
     this.state = 'results'; // nothing of the opening runs on behind the next screen
     for (const x of this.changing || []) x.a.remove();
     this.battle?.dispose(); this.battle = null; this.dropOldBattle();
-    document.querySelectorAll('.op-fade, .crawl-ghost, .age-count').forEach(e => e.remove());
+    document.querySelectorAll('.op-fade, .crawl-ghost, .big-word').forEach(e => e.remove());
     this.ui.stopStory?.(); clearFX(); R.camLook = 4;
   }
 }

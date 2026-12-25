@@ -181,7 +181,7 @@ export class Battle {
     this.game.ui.waveText(`WAVE ${this.waveIdx + 1} / ${this.waves.length + (this.mission.boss ? 1 : 0)}`);
     if (this.waveIdx === 0 && this.mission.attrition) this.game.ui.hint('<b>LONG FIGHT</b><br>Kill with your gifts to heal', 5);
     let t = 0.6;
-    const r = this.run, gentle = r.tutorial && r.missionsDone < 2;
+    const gentle = !!this.run.slow && this.run.missionsDone < 1; // the first real fight: from one side, one after another
     const bothSides = !gentle && (this.waveIdx > 0 || Math.random() < 0.6) && Math.random() < 0.75;
     list.forEach((type, i) => {
       const side = bothSides && i % 2 === 1 ? -1 : 1;
@@ -699,7 +699,7 @@ export class Battle {
       this.stats.combo++; this.comboT = 2.2;
       this.stats.maxCombo = Math.max(this.stats.maxCombo, this.stats.combo);
       if (this.stats.combo >= 3) this.game.ui.combo(this.stats.combo);
-      if (this.stats.combo === 6 || this.stats.combo === 12) this.game.ui.lordSay('pleased');
+      if (!this.game.run?.tutorial && (this.stats.combo === 6 || this.stats.combo === 12)) this.game.ui.lordSay('pleased');
     }
     addShake(creative ? 0.35 : 0.15);
     if (creative && dmg > 30) { this.hitstop = Math.max(this.hitstop || 0, 0.07); addImpact(0.3); }
@@ -801,7 +801,7 @@ export class Battle {
     this.props = this.props.filter(p => !p.gone);
     // until the worm has blown one up, the kegs call out to it
     const meta = this.game.meta;
-    if (!meta.seenTips?.prop && this.has('hurl') && !this.grab && !this.game.devAllSpells && (this.propCueT = (this.propCueT ?? 2) - dt) <= 0) {
+    if (!meta.seenTips?.prop && !this.mission.lesson && !this.grab && !this.game.devAllSpells && (this.propCueT = (this.propCueT ?? 2) - dt) <= 0) {
       this.propCueT = 4;
       for (const p of this.props) if (p.prop === 'keg' && !p.airborne) { floatText(p.center.add(V(0, 1.1, 0)), 'GRAB · THROW', 'green'); ring(V(p.pos.x, 0.1, p.pos.z + p.body.zOff), 0xff7a2a, 1.4, 0.5); }
     }
@@ -933,7 +933,7 @@ export class Battle {
       if (Math.abs(e.vel.y) > 5) { e.vel.y = -e.vel.y * 0.22; e.vel.x *= 0.5; e.vel.z *= 0.5; }
       else {
         e.airborne = false; e.weakToss = false; e.spent = false; e.vel.set(0, 0, 0); e.spin = 0; e.knockN = 0; e.airT = 0;
-        if (!e.dead && !e.prop) { e.down = 0.9; e.fall = 1; }
+        if (!e.dead && !e.prop) { e.down = 0.9; e.fall = 1; if (e.doomed) this.damage(e, 9999, { cause: 'impact', source: 'spell' }); }
       }
     }
   }
@@ -1089,8 +1089,7 @@ export class Battle {
   cdMul(id) {
     const m = this.mods;
     const own = id === 'grasp' || id === 'hurl' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
-    const lesson = this.mission?.lesson && this.run?.tutorial ? 0.5 : 1; // the opening's three fights: gifts recharge twice as fast
-    return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1) * lesson;
+    return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1);
   }
   startCd(id, sec = SPELLS[id].cd) {
     if (this.game.devNoCd) return;

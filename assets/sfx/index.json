@@ -370,5 +370,32 @@
 "gooey": [
 "gooey_0.ogg",
 "gooey_1.ogg"
+],
+"say_you": [
+"say_you.ogg"
+],
+"say_hold": [
+"say_hold.ogg"
+],
+"say_throw": [
+"say_throw.ogg"
+],
+"say_again": [
+"say_again.ogg"
+],
+"say_pick": [
+"say_pick.ogg"
+],
+"say_weapon": [
+"say_weapon.ogg"
+],
+"say_beat": [
+"say_beat.ogg"
+],
+"say_fight": [
+"say_fight.ogg"
+],
+"say_yes": [
+"say_yes.ogg"
 ]
 }

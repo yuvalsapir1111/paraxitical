@@ -71,7 +71,7 @@ const lineAt = (sx, sy, cx) => { const p = screenToWorld(sx, sy, V(), LANE); ret
 const chest = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.15 * a.scale, 0.35, a.pos.z); // of a body lying on its back
 const headOf = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.8 * a.scale, 0.35, a.pos.z);
 
-// o: { bodies: [{ a: Actor, data }], from: {x, z}, dir, cx: the middle of the view, pick: a click chooses (else touching is enough),
+// o: { bodies: [{ a: Actor, data }], from: {x, z}, dir, cx: the middle of the view, pick: more than one lies there: a click chooses, or crawling into the one the mouse is on,
 //      worm: one that is already out, shed: the dead body it came out of, zoom, onLeap(body), onEnter(body) }
 export function startCrawl(app, o) {
   const C = app.crawl = { pick: false, zoom: BATTLE_ZOOM * 1.5, phase: 'free', t: 0, pt: 0, idle: 0, best: 1e9, dom: [], ...o };
@@ -106,7 +106,7 @@ const climb = (C, x) => Math.max(0, ...[...C.bodies, ...(C.shed && !C.worm.eaten
 export function crawlTo(app, i) { const C = app.crawl; if (C?.phase === 'free' && C.bodies[i]) C.target = C.bodies[i]; }
 function bodyUnder(C, sx, sy) {
   let best = null, bd = 1e9; const s = { x: 0, y: 0 };
-  for (const b of C.bodies) { worldToScreen(chest(b.a), s); const d = Math.hypot((sx - s.x) * 0.7, sy - s.y); if (d < bd) { bd = d; best = b; } }
+  for (const b of C.bodies) for (const p of [chest(b.a), b.a.pos]) { worldToScreen(p, s); const d = Math.hypot((sx - s.x) * 0.7, sy - s.y); if (d < bd) { bd = d; best = b; } } // (the chest and the feet)
   return bd < Math.min(innerWidth, 1600) * 0.075 ? best : null;
 }
 
@@ -134,12 +134,13 @@ export function updateCrawl(app, dt) {
     const hot = C.pick ? C.target || bodyUnder(C, M.x, M.y) : null;
     if (hot !== C.hot) { C.hot = hot; document.body.classList.toggle('crawl-hot', !!hot); if (hot) SFX.hover?.(); }
     // a pointer on the body means the body: read as a spot on the line it can lie past the chest, and the worm would crawl past
-    const over = C.target || (C.pick ? null : bodyUnder(C, M.x, M.y));
+    const over = C.target || C.hot || (C.pick ? null : bodyUnder(C, M.x, M.y));
+    if (C.pick && !C.locked) { C.m0 ??= { x: M.x, y: M.y }; C.moved = C.moved || Math.hypot(M.x - C.m0.x, M.y - C.m0.y) > 12; } // a mouse nobody touches chooses nothing
     const to = over ? chest(over.a) : lineAt(M.x, M.y, C.cx);
-    if (!C.locked) W.crawl(to, dt, C.target ? 9 : 5.2, climb(C, W.pos.x));
+    if (!C.locked) W.crawl(to, dt, C.target ? 9 : C.pick && !C.moved ? 0 : 5.2, climb(C, W.pos.x));
     if (!C.pick && (C.callT = (C.callT ?? 0.8) - dt) <= 0) { C.callT = 1.85; ring(chest(near.a).setY(0.08), 0x7dff9a, 2.2, 0.9); SFX.heartbeat?.(0.55); }
     // close enough: it leaps
-    const hit = C.locked ? null : C.bodies.find(b => (b === C.target || !C.pick) && touches(b.a, W.pos));
+    const hit = C.locked ? null : C.bodies.find(b => (b === C.target || !C.pick || C.moved && b === C.hot) && touches(b.a, W.pos));
     if (hit) {
       C.into = hit; go('leap'); C.from = W.pos.clone(); C.hot = null;
       SFX.squelch(0.9); SFX.whisper?.(); C.ghost?.remove(); C.ghost = null;
@@ -185,7 +186,7 @@ function guide(C, W, near, dt) {
   if (C.idle < (C.ghosted ? 3.4 : 1.8) || C.target || C.locked) return;
   C.idle = 0; C.ghosted = true;
   const a = worldToScreen(W.pos.clone()), b = worldToScreen(chest(near.a)), el = document.createElement('div');
-  el.className = 'crawl-ghost'; el.innerHTML = `<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg>${C.pick ? '<i></i>' : ''}`;
+  el.className = 'crawl-ghost'; el.innerHTML = `<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg>`;
   document.body.appendChild(el); C.dom.push(el); C.ghost?.remove(); C.ghost = el;
   const at = (p) => `translate(${p.x}px, ${p.y}px)`;
   el.animate([{ transform: at(a), opacity: 0 }, { transform: at(a), opacity: 1, offset: 0.15 }, { transform: at(b), opacity: 1, offset: 0.75 }, { transform: at(b), opacity: 0 }], { duration: 1700, iterations: 2, easing: 'ease-in-out' }).onfinish = () => el.remove();
