@@ -211,15 +211,9 @@ export class Game {
     c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats }; c.revealed = Object.fromEntries(STAT_KEYS.map(k => [k, true]));
     return c;
   }
-  // the first body, the one the giant breaks. No foe of the opening wears anything like its wide hat
-  openingBody() { return this.scriptedBody('gravedigger', { age: 30, lifespan: 60, cost: 0, stats: { might: 15, vigor: 16 } }); }
-  // the choice: a big one that hits hard, a small one that is quick. Both young, both free, both good enough for the real run
-  openingBodies() {
-    return [
-      this.scriptedBody('butcher', { age: 22, lifespan: 66, cost: 0, stats: { might: 17, vigor: 18, grace: 8 } }),
-      this.scriptedBody('squire', { age: 18, lifespan: 70, cost: 0, stats: { might: 13, vigor: 14, grace: 15 } }),
-    ];
-  }
+  // the opening's body: the swarm breaks it, the mage wakes it, and the real run begins with it. Young, and good enough for that.
+  // No foe of the opening wears anything like its wide hat
+  openingBody() { return this.scriptedBody('gravedigger', { age: 20, lifespan: 64, cost: 0, stats: { might: 15, vigor: 16 } }); }
 
   advisorCost(id) { return Math.round(ADVISORS[id].cost * (this.parasiteMods().advisorCost || 1)); }
   consult(host, id) {

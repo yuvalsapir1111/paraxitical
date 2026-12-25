@@ -893,7 +893,7 @@ export class Battle {
             else if (!o.dead && (!oHeavy || eHeavy)) { o.knockN = (o.knockN || 0) + 1; this.launch(o, V(e.vel.x * 0.6, Math.abs(e.vel.y) * 0.4 + 5, e.vel.z * 0.6)); if (oHeavy) { floatText(o.center.add(V(0, o.scale * 1.2, 0)), 'HEAVY DOWN', 'green big'); if (e.heavyScored === false) { e.heavyScored = true; this.game.ui.app?.trainingCast?.('heavyHurl'); } } } // knocked down
             else if (!o.dead) { // only a heavy can drop a heavy: this one staggers and stands
               o.pos.x += dir.x * 0.5; o.pos.z += dir.z * 0.5; o.body.setFlash?.(0.6, 0xffffff);
-              floatText(o.center.add(V(0, o.scale * 1.2, 0)), 'TOO HEAVY', 'grey');
+              if (!this.staged) floatText(o.center.add(V(0, o.scale * 1.2, 0)), 'TOO HEAVY', 'grey');
               stop = true;
             }
             else if (o.dead && o.corpse && reLaunch) { o.knockN = (o.knockN || 0) + 1; this.launch(o, V(e.vel.x * 0.6, 5, e.vel.z * 0.6)); }

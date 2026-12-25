@@ -7,7 +7,7 @@ import { crawlTo } from '../tutorial/crawl.js';
 
 const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
 // the opening's steps, in order: [name, label, fights behind it] (js/tutorial/opening.js)
-const OPENING_STEPS = [['crawl', 'Crawl', 0], ['hold', 'Hold + throw', 0], ['giant', 'Giant + mage', 0], ['body', 'Pick one', 1], ['fight2', 'Fight 2', 1], ['weapon', 'Weapons', 2], ['goal', 'Beat all 3', 2], ['slow', 'First town', 2]];
+const OPENING_STEPS = [['crawl', 'Crawl', 0], ['hold', 'Hold + throw', 0], ['giant', 'Giant + mage', 0], ['fight2', 'Fight 2', 1], ['weapon', 'Weapons', 2], ['goal', 'Beat all 3', 2], ['slow', 'First town', 2]];
 
 export function initDev(app) {
   const el = document.getElementById('dev');
@@ -72,8 +72,6 @@ export function initDev(app) {
     G.newRun('vermis', 'bells', true);
     const r = G.run, n = OPENING_STEPS.find(o => o[0] === where)[2], O = G.constructor.OPENING;
     r.missionsDone = n;
-    if (where === 'body') G.endHost('battle');
-    else if (n) { const c = G.openingBodies(); G.possess(c[0], c); }
     if (n > 1) r.le = O.le + O.pay;
     if (['goal', 'slow'].includes(where)) { r.le -= GEAR[O.weapon].cost; G.gearOf(G.host)[GEAR[O.weapon].slot] = O.weapon; r.tut = { weaponsmith: true }; }
     app.basicsTrained(); G.saveRun();
@@ -82,7 +80,7 @@ export function initDev(app) {
       const w = setInterval(() => {
         if (app.state === 'crawl') return crawlTo(app, 0); if (!app.battle || app.state !== 'battle' || app.intro) return;
         clearInterval(w);
-        if (where === 'giant') startGiant(app, (w) => app.bodyFell(w));
+        if (where === 'giant') startGiant(app, () => app.bodyRose());
       }, 100);
     } else if (where === 'slow') app.openingOver();
     else if (n) app.resumeOpening();

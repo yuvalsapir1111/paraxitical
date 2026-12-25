@@ -39,4 +39,4 @@ Sound effects in this folder: all CC0 except say_*.ogg (see the end) (public dom
 
 - say_*.ogg (the voice of the opening): NOT CC0. Generated with ElevenLabs, voice "Libby - Animated", model eleven_v4, for PARAXITICAL.
   Its use follows the terms of the ElevenLabs plan it was made with.
-  say_oneday.ogg (the mage): the same, with the voice "Myrrdin - Wise and Magical Narrator".
+  say_chosen.ogg (the mage): the same, with the voice "Myrrdin - Wise and Magical Narrator".

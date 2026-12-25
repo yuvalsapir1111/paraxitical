@@ -389,6 +389,9 @@
 "say_weapon": [
 "say_weapon.ogg"
 ],
+"say_chosen": [
+"say_chosen.ogg"
+],
 "say_beat": [
 "say_beat.ogg"
 ],

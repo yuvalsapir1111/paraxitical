@@ -139,7 +139,7 @@ export class Teacher {
   }
   // a struggling player: the path again, without slowing anything
   hint(id) {
-    if (this.lessonNow || this.hintId || this.app.firstFight || !this.usable(id)) return; // (the opening has its own pictures: coach.js)
+    if (this.lessonNow || this.hintId || this.app.giant || this.app.firstFight || !this.usable(id)) return; // (the opening has its own pictures: coach.js)
     const target = this.targetFor(id); if (!target) return;
     this.hintId = id; this.show(id, target);
     this.words(`<b>${GESTURE[id]?.words || ''}</b>`);
@@ -232,7 +232,7 @@ export class Teacher {
       return;
     }
     // the yards, the story and the first fight's early beats run their own teaching
-    if (this.app.intro || this.app.training || this.app.firstFight) return;
+    if (this.app.intro || this.app.giant || this.app.training || this.app.firstFight) return;
     // a gift owned but never cast: the first time a fitting foe is close, one slowed lesson (at most one per fight)
     if (this.lessonsThisFight === 0 && !this.game.meta.skipLessons) {
       const r = this.game.run;

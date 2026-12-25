@@ -61,7 +61,7 @@ export function youMark(app) {
   if (r?.tutorial && !app.held) {
     if (app.state === 'crawl' && C && !C.old) p = C.phase === 'free' || C.phase === 'leap' && !C.into ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'crawl' && C) p = C.phase === 'free' && !C.locked ? C.worm.pos.clone().setY(1.0) : null;
-    else if (app.state === 'battle' && b && !b.result && !(b.host.fall > 0.3) && !S?.hit) { host = b.host; p = host.pos.clone(); p.y += 2.75 * host.scale; }
+    else if (app.state === 'battle' && b && !b.result && !(b.host.fall > 0.3)) { host = b.host; p = host.pos.clone(); p.y += 2.75 * host.scale; }
     else if (S?.worm && S.worm.eaten < 1.5) p = S.worm.pos.clone().setY(1.0); // out of its broken body (giant.js)
   }
   litBody(app, host);

@@ -3,14 +3,13 @@
 //   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: crawl in, it gets up.
 //   Fight 1   the body hits and hits, and nobody dies: it can only push. The world stops and a picture of a mouse shows the
 //             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in
-//             and breaks the body with one blow; a mage falls from the sky, HOLDs the giant and THROWs it away: YOU, ONE DAY! (giant.js).
-//   Choice    PICK ONE: two bodies fall from the sky, one big, one small. Free, young, and the player keeps the one they pick.
-//   Fight 2   straight away, in the new body: four foes and a powder keg. Their green fire flies into the player's purse.
+//             and calls up a swarm the body can't hold; a mage ends it, wakes the body again and says who the worm will be (giant.js).
+//   Fight 2   straight away: four foes and a powder keg. Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
 //   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, HOLD, THROW!, AGAIN!, YOU, ONE DAY!, PICK ONE, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
+// The most words ever on the screen: YOU, HOLD, THROW!, AGAIN!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
 // each of them once, for whoever can't read.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
@@ -18,20 +17,16 @@
 // meets is where Ground and the lift are taught (heavyTeach).
 // These methods are part of the App class (js/main.js joins them in with mixin).
 import * as THREE from 'three';
-import { R, setView, worldToScreen, addShake } from '../engine/render.js';
-import { FX, clearFX, ring, dustFx } from '../engine/fx.js';
+import { R, worldToScreen, addShake } from '../engine/render.js';
+import { clearFX } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
-import { buildArena } from '../world/scenes.js';
-import { loadSet, setNow } from '../world/set25.js';
-import { makeHostBody } from '../battle/actors.js';
 import { Actor, PropBody, flat, LANE } from '../battle/parts.js';
-import { BAKED } from '../sculpt/dress25.js';
 import { TRAINING } from '../game/data.js';
 import { log } from './teach.js';
 import { youGone } from './coach.js';
 import { startGiant, stopGiant } from './giant.js';
-import { startCrawl, endCrawl, newWorm, wormShown, skyBeam } from './crawl.js';
+import { startCrawl, endCrawl, wormShown } from './crawl.js';
 
 // the foes of the two fights, two at a time: one is thrown into the other (light ones only, nothing here is too heavy)
 const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul'], ['ghoul', 'grunt']] };
@@ -46,7 +41,7 @@ export class AppOpening {
   // where a saved opening goes on from
   resumeOpening() {
     const g = this.game, step = g.openStep();
-    if (!g.host) return this.changeBody(null);
+    if (!g.host) g.possess(g.openingBody());
     if (step === 'crawl') return this.startOpening();
     this.openingNext();
   }
@@ -153,7 +148,7 @@ export class AppOpening {
     if ((F.clear = (F.clear || 0) + dt) < (F.left.length ? 0.5 : 1.1)) return;
     F.clear = 0;
     if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); SFX.say('again'); } return; }
-    if (F.n === 1) startGiant(this, (worm) => this.bodyFell(worm)); else { this.firstFight = null; C.clear(); b.win(); }
+    if (F.n === 1) startGiant(this, () => this.bodyRose()); else { this.firstFight = null; C.clear(); b.win(); }
   }
   // a foe was clicked and let go at once: show again that the button STAYS down (js/battle/grab.js)
   tapped() { const F = this.firstFight; if (!F) return; F.help = true; F.idle = STUCK; this.coach.again(); log('tap', { fight: F.n, beat: F.beat }); }
@@ -163,7 +158,7 @@ export class AppOpening {
   // arrow under the weight; the first heavy it knocks down is held up as a lesson: now it can be thrown like the rest.
   heavyTeach() {
     const b = this.battle, g = this.game, tips = g.meta.seenTips, T = this.teach;
-    if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.intro) return this.clearMarks();
+    if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.intro || this.giant) return this.clearMarks();
     if (!b.heavyWatch) { // reaching for one: its weight shakes, so "not this one" needs no reading
       b.heavyWatch = true; const down = b.pointerDown.bind(b);
       b.pointerDown = (x, y, btn) => { down(x, y, btn); const e = b.pointer.downOn; if (b.pointer.down && e && !e.dead && e.weight === 'heavy' && !e.grabbable()) this.tooHeavy(e); };
@@ -224,75 +219,23 @@ export class AppOpening {
     this.ui.goalScene(() => this.openingOver());
   }
 
-  // ---------- the body is broken, and the worm needs another ----------
-  // the fight is over and its field stays: the dead body, and room for the new ones
-  clearField() {
-    const b = this.battle; b.result = { win: true };
-    this.oldBattle = b; this.battle = null; this.news = []; this.ui.missions = null;
-    this.teach.clear(); this.coach.clear(); this.ui.clearHint(); this.ui.root.innerHTML = ''; this.ui.hudEl = null;
-    document.body.classList.remove('dying', 'victory');
-    for (const e of b.enemies) e.remove(); b.enemies = []; b.corpses = [];
-    for (const p of b.props) p.remove(); b.props = [];
+  // ---------- after the mage (giant.js) ----------
+  // the mage has given the broken body back to the worm: it is the body the real run begins with, and the next fight comes at once
+  bodyRose() {
+    const g = this.game, h = g.host, b = this.battle;
+    log('opening', { fight: 1, beat: 'risen' });
+    h.hp = null;
+    g.run.missionsDone = 1; g.saveRun();
+    b.result = { win: true }; this.oldBattle = b; this.battle = null; this.news = []; this.ui.missions = null; this.state = 'results';
+    this.teach.clear(); this.coach.clear(); this.ui.clearHint();
+    this.veil(() => { this.dropOldBattle(); this.openingNext(); }, () => this.oldBattle === b);
   }
-  bodyFell(out) { // out: the worm, already beside its broken body (giant.js)
-    const g = this.game, h = this.battle.host;
-    log('opening', { fight: 1, beat: 'broken' });
-    this.clearField(); R.hurtTarget = 0;
-    g.run.missionsDone = 1; g.endHost('battle'); g.saveRun();
-    h.body.setEyes(null); wormShown(h.body, false);
-    this.changeBody(h, out);
+  // a short dark between two fields
+  veil(then, still) {
+    const veil = document.createElement('div'); veil.className = 'op-fade'; document.body.appendChild(veil);
+    setTimeout(() => { if (!still()) return veil.remove(); then(); veil.classList.add('out'); setTimeout(() => veil.remove(), 900); }, 750);
   }
-  // the bodies and the film set of this world are loaded first (after a reload in the middle of the opening)
-  withSet(fn) {
-    const id = this.game.world.id, wait = !BAKED.ready ? BAKED.promise : LOOK25 && !setNow(id) && !this._setAsked ? (this._setAsked = true, loadSet(id)) : null;
-    if (!wait) { this._setAsked = false; return fn(); }
-    this.ui.loading(true, 'Lighting the candles');
-    const go = () => { this.ui.loading(false); if (this.game.run) this.withSet(fn); }; wait.then(go, go);
-  }
-  // two bodies fall from the sky, a big one and a small one: a click, and the worm crawls in. Nothing to read, nothing to
-  // pay, and no wrong choice. It is the body the real run begins with
-  changeBody(old, out = null) {
-    const g = this.game;
-    if (!old && !this._fieldSet) { this._fieldSet = true; return this.withSet(() => { this.changeBody(null); this._fieldSet = false; }); }
-    if (!old) { // a reload brought the player back here: the same field, without the old body
-      this.teardownTown(); clearFX(); buildArena(g.world); setView('box'); R.camZoom = NEAR.pick; this.ui.clear();
-    }
-    const cx = old ? Math.max(-6, Math.min(6, old.pos.x)) : 0;
-    for (const m of R.world.children) if (m.position.z > 8) m.visible = false; // the stones in front of the camera would hide a body here
-    for (const x of FX.gibs) x.life = Math.max(x.life, 24); // the pieces of the fight sink away: only bodies to choose from lie here
-    const cands = this.cands = g.openingBodies();
-    // all on one line, so neither may land on the old body: one falls on each side of it
-    const dx = old ? (old.facing > 0 ? 0 : 2) : 0, spots = [cx + dx - 3.4, cx + dx + 4.4];
-    const bodies = cands.map((c, i) => {
-      const a = new Actor(makeHostBody(c, g.world, null), { x: spots[i], z: 0, facing: 1, team: 'host', kind: 'host', hp: 1, weight: 'heavy' });
-      a.pos.y = 16; a.fall = 1; a.mode = 'down'; a.body.setEyes(null); a.sync();
-      return { a, data: c, falling: true, at: 0.7 + i * 0.45, v: 0 };
-    });
-    const box = document.createElement('div'); box.className = 'pick-one'; box.innerHTML = '<b>PICK ONE</b>'; document.body.appendChild(box);
-    const worm = out || newWorm(old ? old.pos.x - old.facing * 1.3 : cx - 1, 0, -1); if (!out) worm.eaten = old ? worm.length : 0;
-    if (old && !out) { SFX.squelch(0.9); worm.path = worm.path.map((_, i) => V(old.pos.x - old.facing * 1.3 + i * 0.05, 0.35, old.pos.z)); }
-    const C = startCrawl(this, { bodies, worm, shed: old, pick: true, cx, zoom: NEAR.pick, wide: NEAR.pick, lift: -0.3, locked: true,
-      old: old && ((dt) => { old.fall = 1; old.body.setFlash(0.5, 0x9a9a92); old.sync(); }),
-      onFrame: (dt, C) => {
-        if (worm.eaten > 0 && C.phase === 'free') { worm.eaten = Math.max(0, worm.eaten - dt * 2.4); worm.pos.y = 0.14 + Math.min(0.5, worm.eaten); worm.pos.x -= dt * 0.8; worm.track(); } // out of the old one
-        bodies.forEach((b) => {
-          if (!b.falling || C.t <= b.at) return;
-          if (!b.beam) { b.beam = true; skyBeam(b.a.pos.x - 1, b.a.pos.z, 0.95); SFX.whisper?.(); }
-          b.v += 46 * dt; b.a.pos.y = Math.max(0, b.a.pos.y - b.v * dt);
-          if (b.a.pos.y <= 0) { b.falling = false; dustFx(b.a.pos, LOOK25 ? 5 : 9, LOOK25 ? 1.3 : 2.2); ring(V(b.a.pos.x - 1, 0.1, b.a.pos.z), 0x9dffb0, LOOK25 ? 2.2 : 3.6, 0.5); addShake(0.5); SFX.slam?.(0.8); }
-        });
-        if (C.locked && C.t > 1 && worm.eaten <= 0 && bodies.every(b => !b.falling)) { C.locked = false; box.classList.add('on'); SFX.say('pick'); }
-        if (C.phase !== 'free') box.classList.remove('on');
-      },
-      onLeap: (b) => { log('opening', { beat: 'chose', body: b.data.archetype }); g.possess(b.data, cands); SFX.good?.(); },
-      onEnter: () => {
-        this.state = 'results'; // straight into the next fight
-        const veil = document.createElement('div'); veil.className = 'op-fade'; document.body.appendChild(veil);
-        setTimeout(() => { if (this.changing !== bodies) return veil.remove(); for (const x of bodies) x.a.remove(); this.dropOldBattle(); this.openingNext(); veil.classList.add('out'); setTimeout(() => veil.remove(), 900); }, 750);
-      } });
-    C.dom.push(box); this.changing = bodies;
-  }
-  dropOldBattle() { this.oldBattle?.dispose(); this.oldBattle = null; this.changing = null; }
+  dropOldBattle() { this.oldBattle?.dispose(); this.oldBattle = null; }
 
   // the last picture is behind: the real run begins, in a town that opens slowly (Game.openNext)
   openingOver() { log('opening', { beat: 'over' }); this.game.endTutorial(); this.basicsTrained(); this.town(); }
@@ -313,10 +256,9 @@ export class AppOpening {
   }
   stopOpening() {
     this.clearMarks(); this.teach.clear(); this.coach.clear(); youGone(this); this.firstFight = null; this.freezeT = 0;
-    stopGiant(this); endCrawl(this); this.intro = null; this._fieldSet = this._setAsked = false;
+    stopGiant(this); endCrawl(this); this.intro = null;
     this.training = this.trainSet = null; document.body.classList.remove('practice', 'victory'); this.ui.trainingBarRemove();
     this.state = 'results'; // nothing of the opening runs on behind the next screen
-    for (const x of this.changing || []) x.a.remove();
     this.battle?.dispose(); this.battle = null; this.dropOldBattle();
     document.querySelectorAll('.op-fade, .crawl-ghost, .big-word').forEach(e => e.remove());
     this.ui.stopStory?.(); clearFX(); R.camLook = 4;

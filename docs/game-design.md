@@ -909,21 +909,24 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 |---|---|---|
 | Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | About 15 seconds to watch, see [below the table](#the-opening-for-everyone-dec-25) | YOU, ONE DAY! |
-| Choice | Two free, young bodies: one big, one small. The player keeps the one they crawl into (or click) | PICK ONE |
-| Fight 2 | At once, in the new body: four foes and a keg. Their fire flies into the purse | none |
+| The giant and the mage | The player fights a swarm that can't be held, falls, and is saved. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. |
+| Fight 2 | At once, in the same body: four foes and a keg. Their fire flies into the purse | none |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
 | The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
-- **The giant and the mage (December 25, Omer: longer, and the strong mage is back).** Five pictures: (1) the giant walks in and the body's
-  blows only spark on it; (2) one blow breaks the body, the little worm crawls out and the giant lifts its weapon over it; (3) a mage
-  falls from the sky in a green light and stops the blow; (4) he beats the giant with **the player's own move**: he HOLDs it in the same
-  green threads, slams it down twice and THROWs it away until it is a star; (5) he has a worm on his neck and the same green edge as
-  the player's body, and a line runs from the worm's YOU to him: YOU, ONE DAY! He says it too (`say_oneday`). The giant is thrown
-  away, not killed: BEAT ALL 3 shows it again, and that time it is the player's. The older scene with the swarm (`rescue.js`) is gone.
+- **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
+  from the left edge of the picture and stops 7.5 units away. (2) It raises the dead out of the ground, a few more each time. The player still
+  plays and every throw kills, but it is never enough: no blow can end the body in the first 6 seconds, after 9 it falls quickly.
+  (3) The worm crawls out, away from the giant; the swarm shrinks back from its light, then closes in. (4) Before they reach it a mage comes
+  down in a beam and throws them back, and ends them all in about four seconds with GROUND, VORTEX, SMITE and SEVER, all at rank 3. The giant
+  runs off to the left. (5) He lights the body, the worm crawls back in and it stands up. (6) "You are the chosen one. You will surpass my
+  powers", written and spoken (`say_chosen`), about six seconds to read, and he is gone in a flash.
+  **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
+  spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
+  keeps the body (20 years old, 64 to live), so the choice of two bodies (PICK ONE) is gone from the opening.
 - **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
-  can't fall below half. The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
+  can't fall below half (the swarm above is the one exception, and it can't be lost for good). The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
 - **A friendly voice** says each word once, for whoever can't read (`SFX.say`).
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
@@ -939,7 +942,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **Skip and reload:** Skip before fight 2 starts a normal run with the usual body choice; after it, the player keeps the body and the whole town
   is open. A reload goes on from the last step.
 - **How to play** is six pictures and a button that plays the opening again.
-- **Measured** with a script that plays fast: under a minute and a half. A person is expected to need two to three; not yet tested with new players.
+- **Measured** with a script that plays fast: under two minutes. A person is expected to need two to three; not yet tested with new players.
 
 ### The opening (Dec 24)
 *(Replaced on December 25 by [the opening for everyone](#the-opening-for-everyone-dec-25). Still true: how the run starts from the top, contracts, heavy foes, New Game and Reset Memory, the bells.)*
