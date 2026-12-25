@@ -17,8 +17,8 @@ export const R = {
   // shot { pos, look } overrides both (a close-up)
   view: 'stage', shot: null, camZ: 0, camTargetZ: 0, spread: 1,
 };
-// the fight camera: a long lens above the front of the box, like a miniature being filmed
-export const BOX = { pitch: 24 * Math.PI / 180, dist: 17, fov: 27, lookY: 1.75, lookZ: -0.5 };
+// the fight camera: a long lens a little above the front of the box, like a miniature being filmed (24 degrees until December 25: too much from above)
+export const BOX = { pitch: 13 * Math.PI / 180, dist: 17, fov: 27, lookY: 1.75, lookZ: -0.5 };
 
 function makeRamp() {
   const data = new Uint8Array([40, 40, 40, 255, 118, 118, 118, 255, 210, 210, 210, 255, 255, 255, 255, 255]);

@@ -8,8 +8,11 @@ import { V, clamp, ARENA, LANE, flat, toward } from './parts.js';
 
 export const MOVE = {
   strikers: 2,                  // melee foes that may strike the host at the same time (a Great One is always free to)
-  waitNear: 2.7, waitGap: 1.4, waitFar: 10, // where the others wait: how far off the first stands, and the room between two
-  crowdBlows: 1.4,              // on one line the body wastes no steps and fewer foes reach it: their blows land this much harder, so a fight costs what it did
+  beside: 2.1, waitNear: 2.7, waitGap: 1.4, waitFar: 10, // where the others wait: beside the one who strikes, or behind it, and the room between two
+  shoulder: 0.5,                // two abreast: one is drawn this far in front of the line, the other as far behind it (only drawn: everybody still stands on the line)
+  goRound: 1.05,                // drawn this far behind the line while it walks round the host to its other side
+  roundMore: 3,                 // so many more foes on one side than on the other, and one of them goes round
+  crowdBlows: 1.15,             // on one line the body wastes no steps: the blows of foes land this much harder, so a fight costs what it did (1.4 before they stood two abreast and went round, December 25)
 };
 
 export class BattleMoves {
@@ -17,27 +20,46 @@ export class BattleMoves {
   hostReach(e) { const h = this.host; return h.range * (this.hostData.traits.includes('longArm') ? 1.35 : 1) + (e?.weight === 'colossal' ? e.scale * 0.45 : 0); }
 
   // ---------- the crowd ----------
-  // The nearest melee foe on each side strikes (two from one side when the other is empty); the rest wait in a row behind it,
-  // so a crowd is a threat you can read instead of a pile that kills in two seconds. A striker keeps its turn until it is stopped or left behind.
+  // The nearest melee foe on each side strikes (two from one side when the other is empty). The rest wait two abreast, beside and
+  // behind it, and when one side is much fuller a foe walks round the host and comes at its back. So a crowd is a threat you can
+  // read instead of a pile that kills in two seconds. A striker keeps its turn until it is stopped or left behind.
   pickAttackers() {
     if (!LOOK25) return;
     const h = this.host.pos, Q = [];
     for (const e of this.enemies) {
       const ok = !e.dead && !(e.ally > 0) && !e.boss && !e.def?.ranged && !e.def?.flying && !e.grabbed && !e.airborne && !(e.stun > 0) && !(e.down > 0) && !(e.rise > 0) && !e.dummy;
-      if (!ok) { e.turn = false; continue; }
+      if (!ok) { e.turn = false; e.round = 0; continue; }
+      if (e.round && ((e.pos.x - h.x) * e.round > 1.5 || this.t > e.roundEnd)) { e.round = 0; e.lane = null; } // it is round (or could not get there)
+      if (e.round) { e.turn = false; continue; }
       const d = flat(e.pos, h); if (d > 6) e.turn = false;
       Q.push([d - (e.turn ? 1.6 : 0), e]);
     }
     Q.sort((a, b) => a[0] - b[0]);
     const side = (e) => (e.pos.x < h.x ? 0 : 1), first = [0, 1].map(s => Q.find(q => side(q[1]) === s)).filter(Boolean);
-    const strike = new Set([...first, ...Q].slice(0, MOVE.strikers + first.length).map(q => q[1])), row = [0, 0]; let n = 0;
+    const strike = new Set([...first, ...Q].slice(0, MOVE.strikers + first.length).map(q => q[1])), row = [{}, {}]; let n = 0;
     for (const e of strike) if (n++ >= MOVE.strikers) strike.delete(e);
-    for (const [, e] of Q) { const was = e.turn; e.turn = strike.has(e); if (e.turn && !was) e.attackCd = Math.max(e.attackCd, 0.25); if (!e.turn) e.row = row[side(e)]++; }
+    for (const e of strike) row[side(e)][e.lane] = 1; // the place in front is taken
+    for (const [, e] of Q) {
+      const was = e.turn; e.turn = strike.has(e); if (e.turn && !was) e.attackCd = Math.max(e.attackCd, 0.25);
+      if (!e.turn) { const r = row[side(e)]; e.row = r[e.lane] || 0; r[e.lane] = e.row + 1; e.behind = [...strike].some(o => side(o) === side(e) && o.lane === e.lane); }
+    }
+    this.sendRound(Q.map(q => q[1]), side);
   }
+  // one side is much fuller than the other: the nearest who waits there walks round the host, one at a time
+  sendRound(Q, side) {
+    if (this.host.dead || this.t < (this.roundT || 0) || this.enemies.some(e => e.round)) return;
+    const near = Q.filter(e => flat(e.pos, this.host.pos) < 6), left = near.filter(e => side(e) === 0).length, right = near.length - left;
+    if (Math.abs(left - right) < MOVE.roundMore) return;
+    const from = left > right ? 0 : 1, e = near.find(e => side(e) === from && !e.turn && e.attackT < 0); if (!e) return;
+    if (Math.abs(this.host.pos.x + (from ? -1.6 : 1.6)) > ARENA - 0.6) return; // no room behind a host that stands at the wall
+    e.round = from ? -1 : 1; e.roundEnd = this.t + 5; this.roundT = this.t + 1.2;
+  }
+  goRound(e, dt) { e.look(e.round, 0); e.go(e.round, 0, Math.max(e.speed, 2.2) * dt); e.mode = 'walk'; }
   mayStrike(e) { return !LOOK25 || e.turn || !!e.boss || e.ally > 0 || e.attackT >= 0; }
-  // wait for a turn: a place in the row behind the one who strikes
+  // wait for a turn: a place beside the one who strikes, or behind it
   waitTurn(e, dt) {
-    const h = this.host.pos, to = toward(h, e.pos), off = Math.min(MOVE.waitFar, MOVE.waitNear + (e.row || 0) * MOVE.waitGap) - to.d;
+    const h = this.host.pos, to = toward(h, e.pos), r = e.row || 0,
+      off = Math.min(MOVE.waitFar, e.behind ? MOVE.waitNear + (r - 1) * MOVE.waitGap : MOVE.beside + r * MOVE.waitGap) - to.d;
     e.mode = Math.abs(off) > (e.mode === 'walk' ? 0.1 : 0.45) ? 'walk' : 'idle';
     if (e.mode === 'walk') e.go(Math.sign(off) * to.x, 0, Math.min(Math.abs(off), e.speed * (off < -1.4 ? 1 : 0.55) * dt));
   }
@@ -78,12 +100,29 @@ export class BattleMoves {
         const b = L[j], bigB = b.weight === 'colossal'; if (!up(b) || flyA !== b.pos.y > 1.6) continue;
         if (bigA !== bigB && past(bigA ? b : a, bigA ? a : b)) continue;
         if (a.ally > 0 !== b.ally > 0 && !bigA && !bigB) { part(a, b, 0.42 * (a.scale + b.scale), 0.2, 0.2); continue; } // a puppet and its prey stand toe to toe
-        part(a, b, 0.6 * (a.scale + b.scale), bigA ? 0 : 0.25, bigB ? 0 : 0.25);
+        if (a.round || b.round) continue; // whoever goes round passes them all
+        part(a, b, (a.lane && b.lane && a.lane !== b.lane ? 0.25 : 0.6) * (a.scale + b.scale), bigA ? 0 : 0.25, bigB ? 0 : 0.25);
       }
-      if (!flyA && !(a.ally > 0) && !h.dead) part(h, a, 0.42 * (1 + a.scale), bigA ? 0.6 : 0.2, bigA ? 0 : 0.3);
+      if (!flyA && !(a.ally > 0) && !a.round && !h.dead) part(h, a, 0.42 * (1 + a.scale), bigA ? 0.6 : 0.2, bigA ? 0 : 0.3);
       if (!(a.entering > 0)) a.keepIn(0.3);
     }
     h.keepIn();
+  }
+  // Two abreast: every foe on foot is drawn a little in front of the line or a little behind it, and foes of the two files stand
+  // shoulder to shoulder. It is only drawn: where a body stands, what hits it and where it flies is on the line, as before.
+  pairUp(dt) {
+    const h = this.host.pos, side = (e) => (e.pos.x < h.x ? -1 : 1), files = (e) => !e.dead && !e.boss && !e.champion && !(e.ally > 0) && !e.def?.flying && !e.dummy && e.weight !== 'colossal';
+    const count = (s, l, not) => this.enemies.filter(o => o !== not && files(o) && o.lane === l && !o.round && side(o) === s).length;
+    for (const e of this.enemies) {
+      if (e.dead) { if (!e.airborne && !e.grabbed) continue; } else if (!files(e)) e.lane = 0;
+      else if (!e.round && !e.grabbed && !e.airborne && e.attackT < 0) {
+        const s = side(e), mine = e.lane ? count(s, e.lane, e) : 0, other = e.lane ? count(s, -e.lane, e) : 0;
+        if (!e.lane) { const fresh = e.lane == null && !e.placed; e.lane = count(s, 1, e) <= count(s, -1, e) ? 1 : -1; if (fresh) { e.placed = true; e.body.zOff = e.lane * MOVE.shoulder; } }
+        else if (!e.turn && mine > other + 1) e.lane = -e.lane; // the other file is shorter
+      }
+      const want = e.grabbed || e.airborne ? 0 : e.round ? -MOVE.goRound : (e.lane || 0) * MOVE.shoulder, z = e.body.zOff || 0; // lifted or flying it is on the line, so what it seems to hit is what it hits
+      e.body.zOff = z + clamp(want - z, -1, 1) * Math.min(1, dt * (e.grabbed || e.airborne ? 8 : 3.5));
+    }
   }
   // whatever pushed them, every body and object is on the line
   holdLine() {
@@ -98,10 +137,11 @@ export class BattleMoves {
     const mx = w ? sx / w : h.x, held = this.grab?.actors[0]?.pos;
     let x = h.x * 0.68 + mx * 0.32;
     if (held) x = x * 0.8 + held.x * 0.2;
+    const up = held || this.enemies.some(e => e.airborne && e.pos.y > 2.5);
     x = clamp(x, -6.5, 6.5);
     for (const e of this.enemies) if (!e.dead && !(e.ally > 0) && !(e.entering > 0)) { const d = Math.abs(e.pos.x - x); if (d < 12) far = Math.max(far, d + 0.6 + (e.boss ? 2 : 0)); }
     R.camTargetX = x; R.camTargetZ = LANE; const giant = this.enemies.some(e => e.boss && !e.dead && e.scale > 1.6);
-    R.spread = clamp(Math.max(far, Math.abs(h.x - x) + 2) / 10.5, giant || held ? 1.08 : 1, 1.15);
-    R.lift = held || this.enemies.some(e => e.airborne && e.pos.y > 2.5) ? 1.5 : giant ? 1.1 : 0.45; // room above for whoever is held up or flying
+    R.spread = clamp(Math.max(far, Math.abs(h.x - x) + 2) / 9, giant ? 1.2 : up ? 1.17 : 1, 1.32); // close while the fight is close, back for a spread one, a giant or a throw
+    R.lift = up ? 2.1 : giant ? 1.7 : 0.75; // room above for whoever is held up or flying
   }
 }
