@@ -15,10 +15,11 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'asse
 #   start   skips the silence before the first note      loop    [back to, from here]
 #   cues    other places a fight may start from, so short fights do not always play the same first minute
 #   turn    a great one at half health: jump to `from` (the song falls quiet, then slams), and at `end` go on from `to`
+#   hush    a stretch so quiet that a song resumed inside it seems not to play: it goes on from the end of it
 #   loop2   the loop after the turn, if it is another one
 SONGS = {
     'menu':     dict(start=1.30, loop=[39.811, 163.262]),
-    'town':     dict(start=1.90, loop=[2.769, 186.509]),
+    'town':     dict(start=1.90, loop=[2.769, 186.509], hush=[167.5, 177.751]),
     'battle':   dict(start=0, loop=[48.343, 212.558], cues=[0, 16.437, 100.446, 155.472]),
     'mother':   dict(start=1.20, loop=[17.189, 161.670], turn=dict({'from': 199.9}, slam=203.970, end=207.9, to=5.245)),
     'colossus': dict(start=0.35, loop=[11.534, 147.970], turn=dict({'from': 152.8}, slam=161.219), loop2=[161.219, 215.998]),

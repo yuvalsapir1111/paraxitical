@@ -104,6 +104,7 @@ class App {
     buildVoid(MENU_PALETTE);
     setView('box', EYE_SHOT); R.camZoom = 1;
     this.setMusic('menu');
+    if (this.audioOn) preloadMusic('town'); // the town comes next: its song is on its way before the door opens
     this.offers = g.offerWorlds();
     if (!g.canAffordAny(this.offers)) return this.endRun({ win: false, cause: 'host' }); // not even half a body's price anywhere
     this.ui.chart(this.offers);
@@ -424,7 +425,7 @@ class App {
     window.addEventListener('blur', () => { this.keys = {}; });
   }
   wakeAudio() {
-    if (this.audioOn) return;
+    if (this.audioOn) { initAudio(); return; } // wakes the sound again if the browser put it to sleep
     this.audioOn = true;
     initAudio();
     playMusic(this.music);

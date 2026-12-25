@@ -9,6 +9,7 @@ const SEAM = 0.012, CUT = 0.08; // the overlap between two pieces of the same mu
 
 let index = null;
 const songs = new Map(); // name -> its mp3, as far as it has come in
+const STALL = 10000;     // a download that brings nothing for this long (ms) is given up and asked for again
 const KEEP = 2;          // songs kept in memory; older ones come from the browser's own store again
 
 function getIndex() {
@@ -23,8 +24,11 @@ function load(name, def) {
   while (songs.size > KEEP) songs.delete(songs.keys().next().value);
   const wake = () => { const w = s.waiting; s.waiting = []; for (const f of w) f(); };
   (async () => {
+    const stop = new AbortController(); let dog = 0;
+    const alive = () => { clearTimeout(dog); dog = setTimeout(() => stop.abort(new Error(def.file + ': stalled')), STALL); };
     try {
-      const res = await fetch(`${DIR}${def.file}?v=${def.v}`);
+      alive();
+      const res = await fetch(`${DIR}${def.file}?v=${def.v}`, { signal: stop.signal });
       if (!res.ok) throw new Error(def.file + ': ' + res.status);
       const add = (chunk) => {
         if (s.have + chunk.length > s.bytes.length) { const b = new Uint8Array(Math.max(s.have + chunk.length, s.bytes.length * 2, 1 << 20)); b.set(s.bytes.subarray(0, s.have)); s.bytes = b; }
@@ -32,11 +36,12 @@ function load(name, def) {
       };
       const total = +res.headers.get('content-length') || 0;
       if (total) s.bytes = new Uint8Array(total);
-      if (res.body?.getReader) { const r = res.body.getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; add(value); } }
+      if (res.body?.getReader) { const r = res.body.getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; alive(); add(value); } }
       else add(new Uint8Array(await res.arrayBuffer()));
+      if (s.have < total) throw new Error(def.file + ': cut off');
       s.done = true;
     } catch (e) { s.failed = true; console.warn('music:', e); }
-    wake();
+    clearTimeout(dog); wake();
   })();
   return s;
 }
@@ -49,17 +54,23 @@ export class Song {
     this.out = ctx.createGain(); this.out.connect(dest);
     this.epoch = 0; this.over = false; this.turned = false; this.marks = [];
     this.group = this.newGroup();
-    this.first = fade; this.next = 0; this.pos = 0; this.cut = true;
+    this.first = fade; this.next = 0; this.pos = 0; this.cut = true; this.fails = 0;
+    this.begin(at, cue);
+  }
+  begin(at, cue) {
     getIndex().then(ix => {
-      const def = this.def = ix[name];
+      const def = this.def = ix[this.name];
       if (!def || this.over) return;
       this.out.gain.value = Math.pow(10, (-18 - def.lufs) / 20); // every song as loud as the next
-      this.data = load(name, def); this.loop = def.loop;
-      this.pos = at ?? (cue != null && def.cues ? def.cues[cue % def.cues.length] : def.start);
+      this.data = load(this.name, def); this.loop = def.loop;
+      this.pos = cue != null && def.cues ? def.cues[cue % def.cues.length] : def.start;
+      // go on from where it was left, but never past its end, nor in a stretch so quiet it seems not to play at all
+      if (at > def.start && at < def.loop[1] - 2) this.pos = def.hush && at > def.hush[0] && at < def.hush[1] ? def.hush[1] : at;
       this.timer = setInterval(() => this.pump(), 700);
       this.pump();
-    }).catch(e => console.warn('music:', e));
+    }).catch(e => { console.warn('music:', e); if (!this.over) setTimeout(() => { if (!this.over) this.begin(at, cue); }, this.backoff()); });
   }
+  backoff() { return Math.min(15000, 1000 * 2 ** this.fails++); }
   newGroup() { const g = this.ctx.createGain(); g.connect(this.out); return g; }
 
   // the sound between two moments of the song, decoded; null when it cannot be had
@@ -67,13 +78,13 @@ export class Song {
     const f0 = Math.max(0, Math.floor((a + DELAY) * SR / FRAME) - 3), f1 = Math.ceil((b + DELAY) * SR / FRAME) + 3;
     const s = this.data;
     while (!s.done && !s.failed && s.have < f1 * BYTES) await new Promise(r => s.waiting.push(r));
-    if (s.have < (f0 + 8) * BYTES) return null;
+    if (s.have < (s.done ? f0 + 8 : f1) * BYTES) return null;
     const buf = await this.ctx.decodeAudioData(s.bytes.slice(f0 * BYTES, Math.min(s.have, f1 * BYTES)).buffer);
     return { buf, t0: f0 * FRAME / SR - DELAY };
   }
 
   async pump() {
-    if (this.busy || this.over || !this.def) return;
+    if (this.busy || this.over || !this.def || performance.now() < (this.waitUntil || 0)) return;
     this.busy = true;
     try {
       while (!this.over && this.next < this.ctx.currentTime + AHEAD) {
@@ -84,13 +95,18 @@ export class Song {
         const got = this.ready && this.ready.from === a && this.ready.to === to ? await this.ready.p : await this.piece(a, to);
         if (this.over) return;
         if (epoch !== this.epoch) continue; // the music turned while this was being decoded
-        if (!got) { clearInterval(this.timer); return; } // lost on the way: silence, the game goes on
+        if (!got) throw new Error(this.name + ': not there yet');
+        this.fails = 0;
         this.place(got, a, to, x, jump);
         this.pos = jump ? (T ? T.to : this.loop[0]) : to;
         this.cut = jump;
         if (jump && T) this.turning = null;
       }
-    } catch (e) { console.warn('music:', e); clearInterval(this.timer); } finally { this.busy = false; }
+    } catch (e) { // lost on the way: the game goes on, and the song is asked for again until it comes
+      console.warn('music:', e);
+      this.waitUntil = performance.now() + this.backoff(); this.ready = null;
+      if (!this.over && this.data.failed) this.data = load(this.name, this.def);
+    } finally { this.busy = false; }
   }
   place({ buf, t0 }, a, to, x, jump) {
     const now = this.ctx.currentTime;
@@ -106,7 +122,7 @@ export class Song {
     src.start(start, Math.max(0, a - t0), to - a + 0.02);
     src.onended = () => g.disconnect();
     this.next = stop;
-    this.marks.push({ when: start, pos: a }); if (this.marks.length > 6) this.marks.shift();
+    this.marks.push({ when: start, pos: a, len: to - a }); if (this.marks.length > 6) this.marks.shift();
     // a great one's turn has to come at once: its first piece waits, decoded
     const T = this.def.turn;
     if (T && !this.turned && !this.ready) { const from = T.from - CUT, end = T.end ?? this.def.loop2[1], to2 = T.from + PIECE > end - 1 ? end : T.from + PIECE; this.ready = { from, to: to2, p: this.piece(from, to2).catch(() => null) }; }
@@ -115,7 +131,7 @@ export class Song {
   where() {
     const now = this.ctx.currentTime; let m = null;
     for (const k of this.marks) if (k.when <= now) m = k;
-    return m ? m.pos + (now - m.when) : null;
+    return m && now - m.when < m.len ? m.pos + (now - m.when) : null;
   }
   // the great one is half dead: the song breaks off, falls quiet, and slams back in heavier
   turn() {

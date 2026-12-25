@@ -420,12 +420,15 @@ const music = { mode: null, song: null, left: {}, fights: 0 };
 export function playMusic(mode) {
   if (!ctx || music.mode === mode) return;
   stopMusic();
+  music.from = music.last; music.last = mode;
   const M = MUSIC[mode] || MUSIC.battle;
   music.mode = mode;
   const g = ctx.createGain(); g.gain.value = M.vol; g.connect(musicBus);
   let to = g;
   if (M.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = M.lp; f.connect(g); to = f; }
-  // menu and town go on from where they were left; each fight starts from another part of its song
+  // menu and town go on from where they were left, but a new life in town starts its song from the top; each fight starts
+  // from another part of its song
+  if (mode === 'town' && music.from === 'menu') music.left.town = null;
   music.song = new Song(ctx, to, M.song, { at: M.resume ? music.left[mode] : null, cue: M.cue ?? (M.cues ? music.fights++ : null), fade: M.fade ?? 0.05 });
 }
 export function stopMusic() {

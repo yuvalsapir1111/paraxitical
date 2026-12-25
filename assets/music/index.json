@@ -17,7 +17,11 @@
   ],
   "file": "town.mp3",
   "v": "0dae1e10e6",
-  "lufs": -16.6
+  "lufs": -16.6,
+  "hush": [
+   167.5,
+   177.751
+  ]
  },
  "battle": {
   "start": 0,

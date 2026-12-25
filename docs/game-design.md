@@ -1081,6 +1081,8 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 - **Files:** `assets/music` (mp3, about 4 MB a song, fetched only when needed), made from the finished songs by `tools/music/build_music.py`,
   which also holds the loop points. `js/engine/music.js` plays them a few seconds at a time; `MUSIC` in `js/engine/audio.js` says which song goes where
   and how loud.
+- **Never silent (December 25):** a download that fails or stalls for 10 seconds is asked for again until it comes; the town's song is
+  fetched while a world is chosen; coming from the menu it starts from the top, and it never resumes past its end or in its near-silent stretch.
 - **Mix:** a fight's song sits about 6 LUFS under the sounds of a busy fight, a great one's about 3.
 
 ## Implementation gaps
