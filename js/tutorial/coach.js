@@ -2,9 +2,7 @@
 // and the arrow that says YOU over the player's worm or body (docs/game-design.md, "The opening").
 // One picture and at most one word at a time: HOLD (the button goes down and stays down), then THROW! (the way to a second
 // foe, and where to let go). Nobody has to read them.
-import * as THREE from 'three';
 import { worldToScreen } from '../engine/render.js';
-import { glow } from '../engine/textures.js';
 
 const GOLD = '#f0c860', GREEN = '#9dffb0', BONE = '#f2ecd8';
 const MOUSE = `<rect x="-19" y="-29" width="38" height="58" rx="19" fill="#10160f" stroke="${BONE}" stroke-width="3.4"/>
@@ -65,17 +63,19 @@ export function youMark(app) {
     else if (app.state === 'crawl' && C) p = C.phase === 'free' && !C.locked ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'battle' && b && !b.result && !(b.host.fall > 0.3) && !S?.hit) { host = b.host; p = host.pos.clone(); p.y += 2.75 * host.scale; }
   }
+  litBody(app, host);
   let el = app.youEl;
   if (!p) { el?.remove(); app.youEl = null; return; }
   if (!el || !el.isConnected) { el = app.youEl = document.createElement('div'); el.className = 'you-mark'; el.innerHTML = '<b>YOU</b><i></i>'; document.body.appendChild(el); }
   const s = worldToScreen(p); el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
-  if (host) wormGlow(host);
 }
-// the worm on the body's neck, big enough to see, in a soft green light that follows the body
-function wormGlow(a) {
-  if (a.youLight) { a.youLight.material.opacity = 0.42 + Math.sin(performance.now() / 260) * 0.1; return; }
-  const s = a.youLight = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x7dff9a, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
-  s.scale.set(3.2, 2.9, 1); s.position.set(0, 1.55, -0.35); a.body.root.add(s);
-  if (a.body.wormTail && a.body.wormTail !== a.body.torso && a.body.wormTail !== a.body.head) a.body.wormTail.scale.multiplyScalar(1.7);
+// the body the player sits in: a soft green edge all over it, no light around it (December 25, Omer), and a worm on its neck big enough to see
+function litBody(app, host) {
+  if (app.youLit && app.youLit !== host) glowOf(app.youLit, 0);
+  app.youLit = host; if (!host) return;
+  glowOf(host, 0.12 + Math.sin(performance.now() / 420) * 0.03);
+  const B = host.body, tail = B.wormTail;
+  if (!host.youWorm) { host.youWorm = true; if (tail && tail !== B.torso && tail !== B.head) tail.scale.multiplyScalar(1.7); }
 }
-export const youGone = (app) => { app.youEl?.remove(); app.youEl = null; };
+function glowOf(a, k) { for (const m of a.body.mats || []) { const u = m.userData.u; if (u?.uGlow) u.uGlow.value = k; } }
+export const youGone = (app) => { app.youEl?.remove(); app.youEl = null; litBody(app, null); };

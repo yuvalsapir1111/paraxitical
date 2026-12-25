@@ -109,7 +109,7 @@ int kPat; vec4 sSurf;`)
 {
   vec3 v = normalize(vViewPosition); float nv = 1.0 - clamp(abs(dot(normal, v)), 0.0, 1.0);
   gl_FragColor.rgb += uCold * (0.25 + diffuseColor.rgb) * pow(nv, 3.0) * smoothstep(-0.35, 0.7, dot(normal, uMoonV)) * uRimStr; // the fog's cold edge, so every fighter stands out
-  gl_FragColor.rgb += uGlowColor * uGlow * (0.3 + pow(nv, 2.0) * 1.6);
+  gl_FragColor.rgb += uGlowColor * uGlow * (0.12 + pow(nv, 2.0) * 1.8);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uFlashColor * 0.42, uFlash * 0.62);
   gl_FragColor.rgb = safeCol(gl_FragColor.rgb); // a sliver with no normal gives an invalid colour
 }`);

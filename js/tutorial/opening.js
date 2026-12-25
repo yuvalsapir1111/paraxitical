@@ -240,7 +240,7 @@ export class AppOpening {
     log('opening', { fight: 1, beat: 'broken' });
     this.clearField(); R.hurtTarget = 0;
     g.run.missionsDone = 1; g.endHost('battle'); g.saveRun();
-    h.body.setEyes(null); wormShown(h.body, false); if (h.youLight) h.youLight.visible = false;
+    h.body.setEyes(null); wormShown(h.body, false);
     this.changeBody(h);
   }
   // the bodies and the film set of this world are loaded first (after a reload in the middle of the opening)
