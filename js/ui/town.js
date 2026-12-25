@@ -23,7 +23,7 @@ export class UITown {
     const art = LAY.image || ART.get('hamlet') || 'assets/bg/hamlet.png';
     // short names, the same ones in every sign, button and shop (December 25)
     const TXT = {
-      leave: ['The Well', 'Leave this body'], missions: ['Fight', 'Pick a job'], worm: ['Learn', 'New powers for the worm'],
+      leave: ['The Well', 'Leave this body'], missions: ['Fight', 'Pick a place'], worm: ['Learn', 'New powers for the worm'],
       weaponsmith: [SELLERS.weaponsmith.short, 'Hit harder'], armourer: [SELLERS.armourer.short, 'Live longer'], apothecary: [SELLERS.apothecary.short, 'For one fight'],
       advisors: ['Ask', 'Pay the dead for truths'], ledger: ['Goal', 'What you are here for'],
     };
@@ -195,8 +195,8 @@ export class UITown {
     this.over.innerHTML = `<div class="panel-wrap" data-close="1"><div class="panel frame" ${wide ? '' : 'style="width:760px"'}><button class="btn close" data-act="closeOver">✕</button>${html}</div></div>`;
     this.over.firstChild.addEventListener('mousedown', (e) => {
       if (!e.target.dataset.close) return;
-      // the FIGHT button shines through behind an open panel: a click on it means FIGHT, and must not close the board (December 25)
-      if (document.elementsFromPoint(e.clientX, e.clientY).some(n => n.classList?.contains('fight-btn'))) { if (!this.over.querySelector('.posters, .stage')) { this.actions.closeOver(); this.openTab('missions'); } return; }
+      // the FIGHT button shines through behind an open panel: a click on it means FIGHT, and must not close the map (December 25)
+      if (document.elementsFromPoint(e.clientX, e.clientY).some(n => n.classList?.contains('fight-btn'))) { if (!this.over.querySelector('.jmap, .stage')) { this.actions.closeOver(); this.openTab('missions'); } return; }
       this.actions.closeOver();
     });
   }

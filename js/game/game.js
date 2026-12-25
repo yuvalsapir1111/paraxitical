@@ -378,9 +378,9 @@ export class Game {
     const r = this.run, w = this.world;
     const out = [];
     const yearD = 1 + r.year / 55;
-    // always one easy, one medium and one hard job; the tutorial shows them one at a time
+    // always three jobs: an easy, a medium and a hard one, or a second medium until the hard ones open (December 25)
     const base = yearD + this.power();
-    const tiers = !this.hardOpen() ? ['easy', 'medium'] : ['easy', 'medium', 'hard'];
+    const tiers = !this.hardOpen() ? ['easy', 'medium', 'medium'] : ['easy', 'medium', 'hard'];
     const types = shuffle(Object.keys(MISSION_TYPES));
     tiers.forEach((tier, i) => {
       const T = MISSION_TIERS[tier];
@@ -389,7 +389,7 @@ export class Game {
       if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: w.boss, text: BOSS_MISSION_TEXTS[w.boss] }));
       else out.push(this.makeMission({ type: types[i], tier, difficulty: d }));
     });
-    // the board reads from the easiest on the left to the hardest on the right, the great one last of all
+    // from the easiest on the left to the hardest on the right; the great one is not among them, it has its own place on the map
     const step = this.decree.steps[r.decreeStep];
     if (step && this.bossGoal().ready && this.gate('decree')) {
       out.push(this.makeMission({ decree: true, step, boss: step.boss, name: step.name, text: step.text, difficulty: 3 + r.decreeStep * 1.5 + yearD * 0.4 }));

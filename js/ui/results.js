@@ -37,7 +37,7 @@ export class UIResults {
     const favFrom = sameStep ? Math.max(0, (rep.satBefore ?? r0?.sat ?? 0) - (r0?.favBase || 0)) : 0, G0 = r0 && D0 ? g0.bossGoal() : null, favTo = G0?.have ?? 0, goal = st0?.sat || 1;
     const bossName = st0 ? st0.name : '';
     const favNext = !st0 || (r0.decreeStep >= D0.steps.length) ? '' : favTo >= goal && G0.jobs ? `<b>${esc(bossName)}</b> still hides: win ${G0.jobs} more ${G0.jobs > 1 ? 'jobs' : 'job'}`
-      : favTo >= goal ? `<b>GREAT ONE UNLOCKED:</b> ${esc(bossName)}. Its mission is on the board.`
+      : favTo >= goal ? `<b>GREAT ONE UNLOCKED:</b> ${esc(bossName)}. Find it on the map.`
       : ''; // (the bar and the face at its end say the rest)
     const favBar = !st0 || !r0 ? '' : `<div class="po-fav ${favTo >= goal ? 'full' : ''}"><div class="pf-h"><span>${eyeSVG(1)} FAVOUR</span><b class="pf-n">${Math.round(favFrom)} / ${goal}</b></div>
       <div class="pf-row"><div class="pf-bar"><i class="pf-new" style="width:${Math.min(100, favFrom / goal * 100)}%"></i><i class="pf-old" style="width:${Math.min(100, favFrom / goal * 100)}%"></i></div>${ART.has('boss_' + st0.boss) ? `<img class="pf-boss" src="${ART.get('boss_' + st0.boss)}" alt="">` : ''}</div>

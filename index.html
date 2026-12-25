@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/title.css?v=59517d9ce3">
 <link rel="stylesheet" href="css/chart.css?v=7e3adfbf68">
 <link rel="stylesheet" href="css/town.css?v=2f3d7255cb">
+<link rel="stylesheet" href="css/map.css?v=ecadabca42">
 <link rel="stylesheet" href="css/tower.css?v=215291b98f">
 <link rel="stylesheet" href="css/battle.css?v=9938f275b9">
 <link rel="stylesheet" href="css/tutorial.css?v=dc34b91031">
@@ -80,7 +81,7 @@
   "./js/engine/textures.js": "./js/engine/textures.js?v=dacb31a7c2",
   "./js/engine/warm.js": "./js/engine/warm.js?v=c9e584efec",
   "./js/game/data.js": "./js/game/data.js?v=444da40776",
-  "./js/game/game.js": "./js/game/game.js?v=7339b74cb1",
+  "./js/game/game.js": "./js/game/game.js?v=d70de0a897",
   "./js/lib/meshopt_decoder.js": "./js/lib/meshopt_decoder.js?v=179b3c9b39",
   "./js/lib/three.js": "./js/lib/three.js?v=7d5e4cfbdb",
   "./js/main.js": "./js/main.js?v=6912b20077",
@@ -109,18 +110,19 @@
   "./js/ui/hud.js": "./js/ui/hud.js?v=54d6de93ed",
   "./js/ui/icons.js": "./js/ui/icons.js?v=8055745498",
   "./js/ui/lessons.js": "./js/ui/lessons.js?v=a7bbc14aff",
-  "./js/ui/panels.js": "./js/ui/panels.js?v=7abd6fd60c",
+  "./js/ui/panels.js": "./js/ui/panels.js?v=9af43a3c5d",
   "./js/ui/portraits.js": "./js/ui/portraits.js?v=ee01978e03",
-  "./js/ui/results.js": "./js/ui/results.js?v=40e7685706",
+  "./js/ui/results.js": "./js/ui/results.js?v=c4b75c2b3b",
   "./js/ui/setup.js": "./js/ui/setup.js?v=5244c7476e",
   "./js/ui/shopview.js": "./js/ui/shopview.js?v=9773fe271f",
   "./js/ui/spellscenes.js": "./js/ui/spellscenes.js?v=a9e9590e0c",
   "./js/ui/stations.js": "./js/ui/stations.js?v=28f1d63f0c",
   "./js/ui/story.js": "./js/ui/story.js?v=ad8971cd14",
   "./js/ui/tower.js": "./js/ui/tower.js?v=a6d291abb8",
-  "./js/ui/town.js": "./js/ui/town.js?v=ba1d9fc79c",
+  "./js/ui/town.js": "./js/ui/town.js?v=d92ca6527a",
   "./js/ui/trail.js": "./js/ui/trail.js?v=50e8570365",
-  "./js/ui/ui.js": "./js/ui/ui.js?v=df7a8b3ad3",
+  "./js/ui/ui.js": "./js/ui/ui.js?v=c612f5d824",
+  "./js/ui/worldmap.js": "./js/ui/worldmap.js?v=4a424c47bc",
   "./js/world/batch.js": "./js/world/batch.js?v=b6ca7efbcb",
   "./js/world/hamlet25.js": "./js/world/hamlet25.js?v=cdff2b9216",
   "./js/world/scenes.js": "./js/world/scenes.js?v=a5632ed95c",
@@ -158,7 +160,7 @@
 <link rel="modulepreload" href="./js/engine/textures.js?v=dacb31a7c2">
 <link rel="modulepreload" href="./js/engine/warm.js?v=c9e584efec">
 <link rel="modulepreload" href="./js/game/data.js?v=444da40776">
-<link rel="modulepreload" href="./js/game/game.js?v=7339b74cb1">
+<link rel="modulepreload" href="./js/game/game.js?v=d70de0a897">
 <link rel="modulepreload" href="./js/lib/meshopt_decoder.js?v=179b3c9b39">
 <link rel="modulepreload" href="./js/main.js?v=6912b20077">
 <link rel="modulepreload" href="./js/sculpt/cast2.js?v=1f456bf624">
@@ -186,18 +188,19 @@
 <link rel="modulepreload" href="./js/ui/hud.js?v=54d6de93ed">
 <link rel="modulepreload" href="./js/ui/icons.js?v=8055745498">
 <link rel="modulepreload" href="./js/ui/lessons.js?v=a7bbc14aff">
-<link rel="modulepreload" href="./js/ui/panels.js?v=7abd6fd60c">
+<link rel="modulepreload" href="./js/ui/panels.js?v=9af43a3c5d">
 <link rel="modulepreload" href="./js/ui/portraits.js?v=ee01978e03">
-<link rel="modulepreload" href="./js/ui/results.js?v=40e7685706">
+<link rel="modulepreload" href="./js/ui/results.js?v=c4b75c2b3b">
 <link rel="modulepreload" href="./js/ui/setup.js?v=5244c7476e">
 <link rel="modulepreload" href="./js/ui/shopview.js?v=9773fe271f">
 <link rel="modulepreload" href="./js/ui/spellscenes.js?v=a9e9590e0c">
 <link rel="modulepreload" href="./js/ui/stations.js?v=28f1d63f0c">
 <link rel="modulepreload" href="./js/ui/story.js?v=ad8971cd14">
 <link rel="modulepreload" href="./js/ui/tower.js?v=a6d291abb8">
-<link rel="modulepreload" href="./js/ui/town.js?v=ba1d9fc79c">
+<link rel="modulepreload" href="./js/ui/town.js?v=d92ca6527a">
 <link rel="modulepreload" href="./js/ui/trail.js?v=50e8570365">
-<link rel="modulepreload" href="./js/ui/ui.js?v=df7a8b3ad3">
+<link rel="modulepreload" href="./js/ui/ui.js?v=c612f5d824">
+<link rel="modulepreload" href="./js/ui/worldmap.js?v=4a424c47bc">
 <link rel="modulepreload" href="./js/world/batch.js?v=b6ca7efbcb">
 <link rel="modulepreload" href="./js/world/hamlet25.js?v=cdff2b9216">
 <link rel="modulepreload" href="./js/world/scenes.js?v=a5632ed95c">
