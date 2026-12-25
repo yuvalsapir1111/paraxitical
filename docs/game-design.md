@@ -336,21 +336,22 @@ colour lie over everything, and fighters keep a bright side and a cold edge so a
 - The live game's look is on `main`. `?look=classic` still opens the older 2D look.
 
 **The camera: looking into the box.** A fight is a small film set seen from the front and a little above. The camera
-follows the host and steps back when the fight spreads.
+follows the host and steps back when the fight spreads. Since December 25 (Yuval: too high, a bit closer) it looks down at 13 degrees
+instead of 24 (`BOX.pitch` in `js/engine/render.js`) and stands nearer (`BATTLE_ZOOM` 0.92, was 0.76). It still steps back and looks up
+while a body is held or thrown, for a great one, and for a crowd that is spread out, so an upward throw stays in the picture.
 
 **One straight line (December 24, asked for by Omer: easier to understand and play).** Nobody steps into or out of the screen any
 more. The host, every foe, the great ones, the saviour, thrown bodies, stones, kegs and spells are all on one line that runs left
 and right (28 m wide: `ARENA` and `LANE` in `js/battle/parts.js`). Things still fly up and fall down. What follows from it:
 - A gift is aimed left and right only: a shape drawn anywhere above or below a foe finds it. A throw along the ground meets
   everyone in its way.
-- Foes wait in a row behind the one who strikes, and on a side of their own when they come from both. Small foes walk on past a
-  great one that stands between them and the host.
+- Foes fight two abreast and go round the host (see Crowds). Small foes walk on past a great one that stands between them and the host.
 - Stones and kegs on the ground are drawn a step behind the line, so fighters walk past them and never through them. Lifted, they
   come onto it.
 - A Vortex carries bodies to and fro through its whirlpool.
 - The worm outside a body crawls left and right too, and climbs over a body that lies in its way.
 - The host wastes no steps walking round a crowd, which made fights about half as costly in simulated runs. The blows of foes (not
-  of great ones) land 1.4 times harder to make up for it (`MOVE.crowdBlows`). Health lost in the same fight, in full bars, before
+  of great ones) landed 1.4 times harder to make up for it (`MOVE.crowdBlows`; 1.15 since December 25, see Crowds). Health lost in the same fight, in full bars, before
   and after: 8 foes, body alone 1.03 and 1.08; 8 foes with gifts 0.36 and 0.33; 16 foes with gifts 1.15 and 0.92.
 
 **The mouse, and nothing else (December 24, Ofek).** The host walks and strikes by itself; the player only uses the worm's gifts.
@@ -359,7 +360,13 @@ the mind and not the body. What a dodge used to save (one blow in four) is now t
 "Damage the body takes" in the Dev Tool), so the fights and the danger colours stay as hard as they were fitted. Cocoon, the one gift
 that had a key, now closes by itself on the blow that would have killed the body.
 
-**Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others wait in a row.
+**Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others wait.
+**Two abreast, and round the back (December 25, Yuval: they stood in one long queue).** Foes on foot stand in two files, shoulder to
+shoulder: one is drawn half a metre in front of the line and the other half a metre behind it (`MOVE.shoulder`). When one side has
+three more foes near the host than the other, one of them walks round behind the host and attacks its back (`MOVE.roundMore`), one at a time.
+It is only drawn that way: every body still stands on the one line, so gifts, throws and hits work exactly as before, and a body that
+is lifted or flying comes back onto the line. With foes on both sides more blows land, so each one is lighter (`MOVE.crowdBlows` 1.15,
+was 1.4): over eight kinds of simulated fight, 20 of each, the health lost stays the same (12.9 bars in all, 12.7 before).
 A foe about to strike flares warm for a blink. Great Ones ignore the limit. Some foes climb out of the ground. This
 answers the tester note about groups that killed the host too fast.
 
@@ -373,8 +380,8 @@ Where the two changed the same thing, the opening's gameplay stays and is filmed
   old body's death and the choice of three (`NEAR` in `js/tutorial/opening.js`). Light from the sky is a soft shaft.
 - A great one's entrance starts and stops nearer the middle (this field is smaller) and the lens steps back and looks up, so a
   giant is seen whole when it roars.
-- **A wider view and real throws (December 24, Omer's playtest: too close to throw anyone into the air).** The fight camera stands
-  about a third further back (`BATTLE_ZOOM` 0.76) and looks higher while a body is held or flying. A flick up now sends the body
+- **A wider view and real throws (December 24, Omer's playtest: too close to throw anyone into the air).** The fight camera stood
+  about a third further back (`BATTLE_ZOOM` 0.76; nearer again since December 25, but it steps back for a throw) and looks higher while a body is held or flying. A flick up now sends the body
   up to about 7 m, straight above, and down again inside the field; before, it hit the back wall. The flick is read as the fastest
   tenth of a second before letting go, so a cursor stopped by the edge of the screen still throws.
 - The end-of-run gallery is shown before the Lord's real Eye, darkened behind the words; the drawn eye is hidden there.

@@ -53,7 +53,7 @@ export function startGiant(app, done) {
   b.frameFight = () => {
     frame(); if (!S.worm && !S.mage) return;
     const at = [S.mage && S.phase !== 'gone' ? S.mage.pos.x : S.at ?? S.out, h.pos.x]; if (!S.flee) at.push(S.boss.pos.x);
-    R.camTargetX = clamp((Math.min(...at) + Math.max(...at)) / 2, -9, 9); R.spread = S.flee ? 1.08 : 1.15; if (S.flee) R.lift = 1.1;
+    R.camTargetX = clamp((Math.min(...at) + Math.max(...at)) / 2, -9, 9); R.spread = S.flee ? 1.31 : 1.39; if (S.flee) R.lift = 1.1;
   };
   g.ui.bossBar = () => {}; // (back in stopGiant)
 }
