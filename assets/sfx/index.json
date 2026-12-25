@@ -400,5 +400,14 @@
 ],
 "say_yes": [
 "say_yes.ogg"
+],
+"abbot_silence": [
+"abbot_silence.ogg"
+],
+"abbot_god": [
+"abbot_god.ogg"
+],
+"abbot_laugh": [
+"abbot_laugh.ogg"
 ]
 }

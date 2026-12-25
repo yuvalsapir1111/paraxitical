@@ -1075,7 +1075,9 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 
 - **A great one at half health turns its song** (`turnMusic`, called from `bossPhase2`): it breaks off, falls quiet for about four
   seconds and slams back in. For the Colossus the shout comes first, then about five seconds of quiet, and the heaviest part loops to the end.
-  The Abbot's quiet part is where his "SILENCE! I AM YOUR GOD NOW" belongs, once it is recorded.
+  The Abbot speaks into his: "SILENCE!" at once, "I AM YOUR GOD NOW" after two seconds (both also as words over him), his bell
+  strikes with the slam, and he laughs over it (`abbotSpeaks` in `js/battle/bosses.js`). He stops if he dies first, and the Lord,
+  who speaks at every other great one's half health, keeps quiet here.
 - **Files:** `assets/music` (mp3, about 4 MB a song, fetched only when needed), made from the finished songs by `tools/music/build_music.py`,
   which also holds the loop points. `js/engine/music.js` plays them a few seconds at a time; `MUSIC` in `js/engine/audio.js` says which song goes where
   and how loud.

@@ -99,6 +99,7 @@ function play(name, o = {}) {
   src.start(t, o.offset || 0);
   return true;
 }
+const ABBOT = { silence: 1.6, god: 1.6, laugh: 1 };
 // per-group trims, set by ear against the classic mix (wet sounds came out far too loud next to the blows)
 const TRIM = { gush: 0.6, gooey: 0.6, stab: 0.7, horn: 0.5, splat: 0.38, squish: 0.5, slime: 0.55, mud: 0.55, bubble: 0.4, unsheathe: 0.45, slice: 0.6, softHeavy: 0.65, coins: 0.6, cloth: 0.8, punch: 1.5, punchHeavy: 1.15, plate: 1.1 };
 // too many of one sound at once is a wall of noise: at most `max` starts of `key` within `ms`
@@ -395,6 +396,8 @@ const NEW = {
   victory() { C.victory(); duck(0.6, 1.5, 2); },
   // the opening's friendly voice: one word or two, once (assets/sfx/say_*.ogg)
   say(id, delay = 0) { if (play('say_' + id, { vol: 1.5, vary: 0, delay })) duck(0.6, delay + 1, 0.8); },
+  // the Bell Abbot speaks into the silence of his song: 'silence', 'god', then 'laugh' (assets/sfx/abbot_*.ogg)
+  abbot(line) { play('abbot_' + line, { vol: ABBOT[line], vary: 0, pan: 0 }); if (line === 'silence') duck(0.7, 4, 0.35); },
   // that was right: the same little sound every time
   good() { play('bell', { vol: 0.5, rate: 1.5, vary: 0 }); play('coins', { vol: 0.4, delay: 0.05, vary: 0 }); },
 };

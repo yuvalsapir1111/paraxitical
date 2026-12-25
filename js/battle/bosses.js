@@ -138,12 +138,23 @@ export class BattleBosses {
   bossPhase2(e) {
     const id = e.boss.id;
     turnMusic(id); // its song breaks off, and slams back in heavier
-    this.game.ui.lordSay('displeased');
-    floatText(e.center.add(V(0, 3, 0)), 'ENRAGED', 'red big');
+    if (id === 'bellAbbot') this.abbotSpeaks(e);
+    else { this.game.ui.lordSay('displeased'); floatText(e.center.add(V(0, 3, 0)), 'ENRAGED', 'red big'); }
     e.speed *= 1.25;
     if (id === 'motherHooks') this.motherBrood(e);
     if (id === 'bellAbbot') for (let i = 0; i < 4; i++) this.spawnEnemy('grunt', i % 2 ? 1 : -1);
     if (id === 'choirColossus') for (let i = 0; i < 3; i++) this.spawnEnemy('zealot', 1);
+  }
+
+  // his song falls silent for four and a half seconds: he speaks into it, and laughs over the slam that ends it.
+  // Real time, like the song: a slowed fight does not pull the two apart. Dead men say no more.
+  abbotSpeaks(e) {
+    for (const [at, line, text] of [[0.1, 'silence', 'SILENCE!'], [2.1, 'god', 'I AM YOUR GOD NOW'], [4.5, 'bell'], [5.2, 'laugh']]) setTimeout(() => {
+      if (e.dead || this.game.ui.app?.battle !== this) return;
+      if (line === 'bell') { SFX.bell(1.4); addShake(1); return; } // the song's slam swells up slowly: his bell gives it the blow
+      SFX.abbot(line);
+      if (text) floatText(e.center.add(V(0, 3, 0)), text, 'red big');
+    }, at * 1000);
   }
 
   motherBrood(boss) {
