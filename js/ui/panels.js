@@ -91,31 +91,33 @@ export class UIPanels {
     let slot = slots.some(([s]) => s === this.marketSlot[seller]) ? this.marketSlot[seller] : slots[0][0];
     const goods = (s) => Object.keys(GEAR).filter(id => GEAR[id].slot === s && (!GEAR[id].starter || g.gearOf(h)[s] === id));
     let sel = null;
-    // the opening's one shop: a hand shows the way, one click on the piece and one on the price. What it points at is in
-    // Game.OPENING; the shop counts as done once something is bought, or nothing can be
-    const tut = r.tutorial, O = g.constructor.OPENING, rec = seller === 'weaponsmith' ? O.weapon : O.armour;
-    let demo = (tut || r.fresh === seller) && g.needsCoach(seller) && r.le >= GEAR[rec].cost;
-    if (!demo) g.touch(seller);
-    if (demo) slot = GEAR[rec].slot;
-    const HAND = `<div class="hand">${TAP}</div>`;
-    const marks = (it) => Object.entries(it.stats).map(([k, v]) => `<span class="mk-mark ${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="mk-mark">1 fight</span>' : '');
     const state = (id) => {
       const it = GEAR[id], worn = g.gearOf(h)[it.slot] === id;
       if (it.slot === 'potion') return it.stats.cure && h.cured ? 'cured' : h.potion === id ? 'drunk' : null;
       return worn ? 'worn' : null;
     };
+    // the opening's one shop, and each shop's first visit in a first run: a hand shows the way, one click on the piece and one
+    // on the price. It points at the shop's own simple piece (Game.OPENING), and never at one the body already has or can't
+    // pay for: then at the first that can be bought. The shop counts as done once something is bought, or nothing can be
+    const tut = r.tutorial, O = g.constructor.OPENING, can = (id) => !state(id) && GEAR[id].cost <= r.le;
+    const own = slots.flatMap(([s]) => goods(s)), rec = [{ weaponsmith: O.weapon, armourer: O.armour, apothecary: O.potion }[seller], ...own].find(id => own.includes(id) && can(id));
+    let demo = !!rec && (tut || r.fresh === seller) && g.needsCoach(seller);
+    if (!demo) g.touch(seller);
+    if (demo) slot = GEAR[rec].slot;
+    const HAND = `<div class="hand">${TAP}</div>`;
+    const marks = (it) => Object.entries(it.stats).map(([k, v]) => `<span class="mk-mark ${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="mk-mark">1 fight</span>' : '');
     const draw = () => {
-      const list = goods(slot);
+      const list = goods(slot), lost = demo && (!sel || !can(sel)); // lost: nothing to buy is picked, so the hand is on the piece
       if (!(demo && !sel) && (!sel || GEAR[sel].slot !== slot)) sel = list.find(id => state(id)) || list[0];
       const it = GEAR[sel];
       const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
       const st = it && state(sel);
       const btn = !it ? '' : st === 'worn' ? '<div class="mk-own">Worn</div>' : st === 'drunk' ? '<div class="mk-own">Drunk</div>' : st === 'cured' ? '<div class="mk-own">Cured</div>'
-        : `<button class="btn green mk-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}>${it.slot === 'potion' ? 'Buy & drink' : 'Buy & wear'} · <span class="flame"></span> ${it.cost}${demo ? HAND : ''}</button>`;
+        : `<button class="btn green mk-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}>${it.slot === 'potion' ? 'Buy & drink' : 'Buy & wear'} · <span class="flame"></span> ${it.cost}${demo && !lost ? HAND : ''}</button>`;
       const tabs = slots.length < 2 || demo ? '' : slots.map(([s, name]) => `<button class="mk-tab ${s === slot ? 'on' : ''}" data-act="mslot" data-arg="${s}">${name}</button>`).join('');
-      const cards = list.map(id => { const x = GEAR[id], s2 = state(id); return `<div class="mk-card ${id === sel ? 'sel' : ''} ${s2 ? 'own' : x.cost > r.le ? 'dear' : ''}" data-act="mpick" data-arg="${id}">${itemSVG(id)}<div class="mk-n">${esc(x.name)}</div><div class="mk-c">${s2 ? (s2 === 'worn' ? 'worn' : s2) : x.cost ? `<span class="flame"></span> ${x.cost}` : 'free'}</div>${demo && !sel && id === rec ? HAND : ''}</div>`; }).join('');
+      const cards = list.map(id => { const x = GEAR[id], s2 = state(id); return `<div class="mk-card ${id === sel ? 'sel' : ''} ${s2 ? 'own' : x.cost > r.le ? 'dear' : ''}" data-act="mpick" data-arg="${id}">${itemSVG(id)}<div class="mk-n">${esc(x.name)}</div><div class="mk-c">${s2 ? (s2 === 'worn' ? 'worn' : s2) : x.cost ? `<span class="flame"></span> ${x.cost}` : 'free'}</div>${lost && id === rec ? HAND : ''}</div>`; }).join('');
       this.panel(`<h2>${S.short}</h2><div class="sub"><span class="gcost"><span class="flame"></span> ${Math.round(r.le)}</span></div>
-        <div class="market ${tabs ? '' : 'one'} ${demo && !sel ? 'demo' : ''}">${tabs ? `<div class="mk-tabs">${tabs}</div>` : ''}
+        <div class="market ${tabs ? '' : 'one'} ${lost ? 'demo' : ''}">${tabs ? `<div class="mk-tabs">${tabs}</div>` : ''}
           <div class="mk-goods">${cards}</div>
           <div class="mk-counter frame"><div class="mk-doll">${it?.slot === 'potion' ? `<div class="mk-bottle">${itemSVG(sel)}</div>` : ''}</div>
             ${it ? `<div class="mk-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="mk-marks">${marks(it)}</div>${btn}` : ''}</div></div>`);

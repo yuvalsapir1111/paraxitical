@@ -196,7 +196,7 @@ export class Game {
   // ---------- the opening's bodies and its pay (js/tutorial/opening.js) ----------
   // The purse starts almost empty. The fire of the second fight fills it with just enough for one weapon and the run after it:
   // what is left then is what a run has left after its first body (startLE less a good body's price)
-  static OPENING = { le: 60, world: 'gallow', weapon: 'cleaver', armour: 'gambeson', pay: TUNE.startLE - 250 + GEAR.cleaver.cost - 60 };
+  static OPENING = { le: 60, world: 'gallow', weapon: 'cleaver', armour: 'gambeson', potion: 'bloodCup', pay: TUNE.startLE - 250 + GEAR.cleaver.cost - 60 };
   // the opening is over: year 0, no favour, nothing counted. What stays is the body, its weapon and what is left in the purse
   beginRun() {
     const r = this.run, h = this.host;

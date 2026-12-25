@@ -918,6 +918,8 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
   Armour after 1 fight, the Mission Board's choices after 2 (before that FIGHT starts the easiest job), the bells and the counters after 3,
   Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
+- **A shop's first visit** in that town has the same hand as the opening's: one click on a simple piece, one on its price (`Game.OPENING`: cleaver,
+  gambeson, Blood Cup). It never points at a piece the body already has or can't pay for, but at the first one that can be bought.
 - **Moved out of the opening** and shown when it comes: the Cathedral, armour, old age, The Black Well, contracts. The saviour's scene is only in
   the Dev Tool now (The opening).
 - **Short names in town, for every run:** Fight, Learn, Weapons, Armour, Potions, Body, Goal, The Well, Tower.
