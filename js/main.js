@@ -20,7 +20,6 @@ import { WORLDS, LORD, DEV_BUILD, SPELLS, TRAITS, TOWER } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
-import { updateRescue } from './tutorial/rescue.js';
 import { updateGiant } from './tutorial/giant.js';
 import { Coach, youMark } from './tutorial/coach.js';
 import { MenuFight } from './battle/menufight.js';
@@ -284,7 +283,6 @@ class App {
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
     this.ui.updateGhost(b);
     if (this.giant) updateGiant(this, dt);
-    else if (this.rescue) updateRescue(this, dt);
     else if (this.training) this.updateTraining(dt);
     else if (b.finished) this.finishBattle();
   }

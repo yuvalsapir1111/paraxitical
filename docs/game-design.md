@@ -287,7 +287,7 @@ the Lord's casters and not an enemy.
 *(Since December 24 this scene ends the opening's **first** fight, see [the opening](#the-opening-dec-24): about 14 seconds, four gifts, one line. He doesn't heal the body: it is dead, and three new ones fall from the sky.)*
 
 **Remade December 16 (your brief)** - The saviour scene now happens at the **end of the first level**, not before it.
-Built in `js/tutorial/rescue.js` (`rescueDue`, `startRescue`, `updateRescue`), triggered from the first fight in `js/main.js`.
+*(Replaced on December 25 by the scene in `js/tutorial/giant.js`, see [the opening for everyone](#the-opening-for-everyone-dec-25).)* Built in `js/tutorial/rescue.js` (`rescueDue`, `startRescue`, `updateRescue`), triggered from the first fight in `js/main.js`.
 - **The first level plays normally**, with its lessons (watch, move, hold, drop, rest, clear them).
 - **The ambush:** when the last wave is out and at most one foe still stands, "AMBUSH". Ten foes far beyond the body
   (Templars and brutes with red eyes, three times the damage) pour in from both sides: "TOO MANY". The host cannot die.
@@ -909,13 +909,19 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 |---|---|---|
 | Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant | The run's first great one walks in, breaks the body with one blow and leaves | none |
+| The giant and the mage | About 15 seconds to watch, see [below the table](#the-opening-for-everyone-dec-25) | YOU, ONE DAY! |
 | Choice | Two free, young bodies: one big, one small. The player keeps the one they crawl into (or click) | PICK ONE |
 | Fight 2 | At once, in the new body: four foes and a keg. Their fire flies into the purse | none |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
 | The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
+- **The giant and the mage (December 25, Omer: longer, and the strong mage is back).** Five pictures: (1) the giant walks in and the body's
+  blows only spark on it; (2) one blow breaks the body, the little worm crawls out and the giant lifts its weapon over it; (3) a mage
+  falls from the sky in a green light and stops the blow; (4) he beats the giant with **the player's own move**: he HOLDs it in the same
+  green threads, slams it down twice and THROWs it away until it is a star; (5) he has a worm on his neck and the same green edge as
+  the player's body, and a line runs from the worm's YOU to him: YOU, ONE DAY! He says it too (`say_oneday`). The giant is thrown
+  away, not killed: BEAT ALL 3 shows it again, and that time it is the player's. The older scene with the swarm (`rescue.js`) is gone.
 - **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
   can't fall below half. The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
@@ -927,8 +933,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **The Lord's gifts** (CHOOSE ONE GIFT) are big cards: about 430 units wide, 38 for the name, 30 for the text.
 - **A shop's first visit** in that town has the same hand as the opening's: one click on a simple piece, one on its price (`Game.OPENING`: cleaver,
   gambeson, Blood Cup). It never points at a piece the body already has or can't pay for, but at the first one that can be bought.
-- **Moved out of the opening** and shown when it comes: the Cathedral, armour, old age, The Black Well, contracts. The saviour's scene is only in
-  the Dev Tool now (The opening).
+- **Moved out of the opening** and shown when it comes: the Cathedral, armour, old age, The Black Well, contracts.
 - **Short names in town, for every run:** Fight, Learn, Weapons, Armour, Potions, Body, Goal, The Well, Tower.
 - **Throwing belongs to Grasp from the first second, in every run.** Hurl is the stronger throw (see [below](#throwing-works-before-hurl-is-learned)).
 - **Skip and reload:** Skip before fight 2 starts a normal run with the usual body choice; after it, the player keeps the body and the whole town

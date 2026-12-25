@@ -56,12 +56,13 @@ export class Coach {
 // ---------- YOU ----------
 // a green arrow with the word over the worm, then over the body it sits in: the player never has to look for themselves
 export function youMark(app) {
-  const r = app.game.run, b = app.battle, C = app.crawl, S = app.rescue || app.giant;
+  const r = app.game.run, b = app.battle, C = app.crawl, S = app.giant;
   let p = null, host = null;
   if (r?.tutorial && !app.held) {
     if (app.state === 'crawl' && C && !C.old) p = C.phase === 'free' || C.phase === 'leap' && !C.into ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'crawl' && C) p = C.phase === 'free' && !C.locked ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'battle' && b && !b.result && !(b.host.fall > 0.3) && !S?.hit) { host = b.host; p = host.pos.clone(); p.y += 2.75 * host.scale; }
+    else if (S?.worm && S.worm.eaten < 1.5) p = S.worm.pos.clone().setY(1.0); // out of its broken body (giant.js)
   }
   litBody(app, host);
   let el = app.youEl;
@@ -77,5 +78,5 @@ function litBody(app, host) {
   const B = host.body, tail = B.wormTail;
   if (!host.youWorm) { host.youWorm = true; if (tail && tail !== B.torso && tail !== B.head) tail.scale.multiplyScalar(1.7); }
 }
-function glowOf(a, k) { for (const m of a.body.mats || []) { const u = m.userData.u; if (u?.uGlow) u.uGlow.value = k; } }
+export function glowOf(a, k) { for (const m of a.body.mats || []) { const u = m.userData.u; if (u?.uGlow) u.uGlow.value = k; } }
 export const youGone = (app) => { app.youEl?.remove(); app.youEl = null; litBody(app, null); };

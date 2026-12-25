@@ -2,13 +2,12 @@
 // It opens only with the DEV TOOL button in the top right corner: no keys, so nothing is set off by accident in a fight.
 // On this computer the button is always there, on the live site only with ?dev in the address (js/main.js).
 import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, STAT_KEYS, GEAR, RULES } from '../game/data.js';
-import { startRescue } from '../tutorial/rescue.js';
 import { startGiant } from '../tutorial/giant.js';
 import { crawlTo } from '../tutorial/crawl.js';
 
 const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
 // the opening's steps, in order: [name, label, fights behind it] (js/tutorial/opening.js)
-const OPENING_STEPS = [['crawl', 'Crawl', 0], ['hold', 'Hold + throw', 0], ['giant', 'Giant', 0], ['body', 'Pick one', 1], ['fight2', 'Fight 2', 1], ['weapon', 'Weapons', 2], ['goal', 'Beat all 3', 2], ['slow', 'First town', 2], ['saviour', 'Old saviour', 0]];
+const OPENING_STEPS = [['crawl', 'Crawl', 0], ['hold', 'Hold + throw', 0], ['giant', 'Giant + mage', 0], ['body', 'Pick one', 1], ['fight2', 'Fight 2', 1], ['weapon', 'Weapons', 2], ['goal', 'Beat all 3', 2], ['slow', 'First town', 2]];
 
 export function initDev(app) {
   const el = document.getElementById('dev');
@@ -79,11 +78,11 @@ export function initDev(app) {
     if (['goal', 'slow'].includes(where)) { r.le -= GEAR[O.weapon].cost; G.gearOf(G.host)[GEAR[O.weapon].slot] = O.weapon; r.tut = { weaponsmith: true }; }
     app.basicsTrained(); G.saveRun();
     if (n === 0) app.startOpening();
-    if (['hold', 'giant', 'saviour'].includes(where)) { // straight into the body, and on
+    if (['hold', 'giant'].includes(where)) { // straight into the body, and on
       const w = setInterval(() => {
         if (app.state === 'crawl') return crawlTo(app, 0); if (!app.battle || app.state !== 'battle' || app.intro) return;
         clearInterval(w);
-        if (where === 'giant') startGiant(app, () => app.bodyFell()); else if (where === 'saviour') startRescue(app, () => app.bodyFell()); // (the scene of December 23, kept here)
+        if (where === 'giant') startGiant(app, (w) => app.bodyFell(w));
       }, 100);
     } else if (where === 'slow') app.openingOver();
     else if (n) app.resumeOpening();

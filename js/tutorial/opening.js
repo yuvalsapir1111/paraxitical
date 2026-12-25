@@ -2,15 +2,15 @@
 // (December 25, Omer: "clear for anyone, even a 5 year old kid"; it replaces the longer one of December 24).
 //   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: crawl in, it gets up.
 //   Fight 1   the body hits and hits, and nobody dies: it can only push. The world stops and a picture of a mouse shows the
-//             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in,
-//             breaks the body with one blow and leaves (giant.js).
+//             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in
+//             and breaks the body with one blow; a mage falls from the sky, HOLDs the giant and THROWs it away: YOU, ONE DAY! (giant.js).
 //   Choice    PICK ONE: two bodies fall from the sky, one big, one small. Free, young, and the player keeps the one they pick.
 //   Fight 2   straight away, in the new body: four foes and a powder keg. Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
 //   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, HOLD, THROW!, AGAIN!, PICK ONE, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
+// The most words ever on the screen: YOU, HOLD, THROW!, AGAIN!, YOU, ONE DAY!, PICK ONE, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
 // each of them once, for whoever can't read.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
@@ -31,7 +31,6 @@ import { TRAINING } from '../game/data.js';
 import { log } from './teach.js';
 import { youGone } from './coach.js';
 import { startGiant, stopGiant } from './giant.js';
-import { stopRescue } from './rescue.js';
 import { startCrawl, endCrawl, newWorm, wormShown, skyBeam } from './crawl.js';
 
 // the foes of the two fights, two at a time: one is thrown into the other (light ones only, nothing here is too heavy)
@@ -154,7 +153,7 @@ export class AppOpening {
     if ((F.clear = (F.clear || 0) + dt) < (F.left.length ? 0.5 : 1.1)) return;
     F.clear = 0;
     if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); SFX.say('again'); } return; }
-    if (F.n === 1) startGiant(this, () => this.bodyFell()); else { this.firstFight = null; C.clear(); b.win(); }
+    if (F.n === 1) startGiant(this, (worm) => this.bodyFell(worm)); else { this.firstFight = null; C.clear(); b.win(); }
   }
   // a foe was clicked and let go at once: show again that the button STAYS down (js/battle/grab.js)
   tapped() { const F = this.firstFight; if (!F) return; F.help = true; F.idle = STUCK; this.coach.again(); log('tap', { fight: F.n, beat: F.beat }); }
@@ -164,7 +163,7 @@ export class AppOpening {
   // arrow under the weight; the first heavy it knocks down is held up as a lesson: now it can be thrown like the rest.
   heavyTeach() {
     const b = this.battle, g = this.game, tips = g.meta.seenTips, T = this.teach;
-    if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.rescue || this.intro) return this.clearMarks();
+    if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.intro) return this.clearMarks();
     if (!b.heavyWatch) { // reaching for one: its weight shakes, so "not this one" needs no reading
       b.heavyWatch = true; const down = b.pointerDown.bind(b);
       b.pointerDown = (x, y, btn) => { down(x, y, btn); const e = b.pointer.downOn; if (b.pointer.down && e && !e.dead && e.weight === 'heavy' && !e.grabbable()) this.tooHeavy(e); };
@@ -235,13 +234,13 @@ export class AppOpening {
     for (const e of b.enemies) e.remove(); b.enemies = []; b.corpses = [];
     for (const p of b.props) p.remove(); b.props = [];
   }
-  bodyFell() {
+  bodyFell(out) { // out: the worm, already beside its broken body (giant.js)
     const g = this.game, h = this.battle.host;
     log('opening', { fight: 1, beat: 'broken' });
     this.clearField(); R.hurtTarget = 0;
     g.run.missionsDone = 1; g.endHost('battle'); g.saveRun();
     h.body.setEyes(null); wormShown(h.body, false);
-    this.changeBody(h);
+    this.changeBody(h, out);
   }
   // the bodies and the film set of this world are loaded first (after a reload in the middle of the opening)
   withSet(fn) {
@@ -252,7 +251,7 @@ export class AppOpening {
   }
   // two bodies fall from the sky, a big one and a small one: a click, and the worm crawls in. Nothing to read, nothing to
   // pay, and no wrong choice. It is the body the real run begins with
-  changeBody(old) {
+  changeBody(old, out = null) {
     const g = this.game;
     if (!old && !this._fieldSet) { this._fieldSet = true; return this.withSet(() => { this.changeBody(null); this._fieldSet = false; }); }
     if (!old) { // a reload brought the player back here: the same field, without the old body
@@ -270,8 +269,8 @@ export class AppOpening {
       return { a, data: c, falling: true, at: 0.7 + i * 0.45, v: 0 };
     });
     const box = document.createElement('div'); box.className = 'pick-one'; box.innerHTML = '<b>PICK ONE</b>'; document.body.appendChild(box);
-    const worm = newWorm(old ? old.pos.x - old.facing * 1.3 : cx - 1, 0, -1); worm.eaten = old ? worm.length : 0;
-    if (old) { SFX.squelch(0.9); worm.path = worm.path.map((_, i) => V(old.pos.x - old.facing * 1.3 + i * 0.05, 0.35, old.pos.z)); }
+    const worm = out || newWorm(old ? old.pos.x - old.facing * 1.3 : cx - 1, 0, -1); if (!out) worm.eaten = old ? worm.length : 0;
+    if (old && !out) { SFX.squelch(0.9); worm.path = worm.path.map((_, i) => V(old.pos.x - old.facing * 1.3 + i * 0.05, 0.35, old.pos.z)); }
     const C = startCrawl(this, { bodies, worm, shed: old, pick: true, cx, zoom: NEAR.pick, wide: NEAR.pick, lift: -0.3, locked: true,
       old: old && ((dt) => { old.fall = 1; old.body.setFlash(0.5, 0x9a9a92); old.sync(); }),
       onFrame: (dt, C) => {
@@ -314,7 +313,7 @@ export class AppOpening {
   }
   stopOpening() {
     this.clearMarks(); this.teach.clear(); this.coach.clear(); youGone(this); this.firstFight = null; this.freezeT = 0;
-    stopRescue(this); stopGiant(this); endCrawl(this); this.intro = null; this._fieldSet = this._setAsked = false;
+    stopGiant(this); endCrawl(this); this.intro = null; this._fieldSet = this._setAsked = false;
     this.training = this.trainSet = null; document.body.classList.remove('practice', 'victory'); this.ui.trainingBarRemove();
     this.state = 'results'; // nothing of the opening runs on behind the next screen
     for (const x of this.changing || []) x.a.remove();
