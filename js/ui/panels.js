@@ -1,4 +1,4 @@
-// PARAXITICAL — UI, the town panels: mission board and contracts, the shops, the host and worm sheets, the goal track, leaving.
+// PARAXITICAL — UI, the town panels: the jobs and their contracts, the shops, the host and worm sheets, the goal track, leaving.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, STAT_KEYS, STAT_NAMES, STAT_DESC, TRAITS, SPELLS, PASSIVES, UPGRADES, ADVISORS, MISSION_TYPES, BOSSES, SKILL_TREE } from '../game/data.js';
 import { spellScene } from './spellscenes.js';
@@ -14,51 +14,43 @@ import { esc, TAP } from './common.js';
 
 export class UIPanels {
   // ---------- town panels: missions, contracts, shops, the host, the worm, leaving ----------
-  // The board: pick a job. The first few are plain, a click on the poster sets out. Once the Lord offers contracts (Game.gate)
+  // The map (js/ui/worldmap.js draws it): pick a job. The first few are plain, a click on the place sets out. Once the Lord offers contracts (Game.gate)
   // the click opens the job's own page, where one can be picked, or none (December 24: they used to stand under the posters)
   panelMissions() {
     const g = this.game;
     if (!this.missions) this.missions = g.makeMissions();
     const ms = this.missions;
     let sel = -1, pick = -1; // the job, and which of its contract cards (−1 = none)
-    const offers = ms.map(m => g.makeContracts(m)); // fixed per mission while the board is up
-    const skulls = (m) => { const top = Math.max(...ms.filter(x => !x.decree).map(x => Math.round(x.difficulty))), n = Math.max(1, m.decree ? top + 1 : 0, Math.round(m.difficulty)); /* the great one is the hardest thing on the board */ return Array.from({ length: Math.max(6, n) }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
+    const offers = ms.map(m => g.makeContracts(m)); // fixed per mission while the map is up
+    const skulls = (m) => { const top = Math.max(...ms.filter(x => !x.decree).map(x => Math.round(x.difficulty))), n = Math.max(1, m.decree ? top + 1 : 0, Math.round(m.difficulty)); /* the great one is the hardest thing on the map */ return Array.from({ length: Math.max(6, n) }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
     const fit = (m) => g.host.affinity.best === m.type ? '<span class="chip good" title="This body is made for this kind of job: +10% favour">▲</span>' : '';
     // danger for THIS host: green / amber / red, recomputed when an elite contract adds a foe
     const RD = { safe: ['You\'ll manage', 'rd-safe'], fight: ['A real fight', 'rd-fight'], deadly: ['Likely death', 'rd-deadly'] };
     const rdHtml = (i) => { const c = i === sel ? offers[i][pick] : null, k = g.readiness(c?.elite ? { ...ms[i], elite: c.elite } : ms[i]); return `<div class="pready ${RD[k.level][1]}" title="How dangerous this is for you: the worm\'s gifts, then the body and its gear">${RD[k.level][0]}</div>`; };
-    const pay = (cls, icon, v, tip) => v ? `<div title="${tip}"><span class="ic ${cls}">${icon}</span><b>${v}</b></div>` : '';
-    const poster = (m, i, act) => `<div class="poster parchment tier-${m.tier || 'medium'} ${act ? '' : 'picked'}" ${act ? `data-act="msel" data-arg="${i}"` : ''} title="${esc(m.text)}">
+    const paid = (cls, icon, v, tip) => v ? `<div title="${tip}"><span class="ic ${cls}">${icon}</span><b>${v}</b></div>` : '';
+    const pay = (m) => paid('age', GLYPH.hourglass, m.years, 'Years this job takes: the body ages') + paid('ess', GLYPH.essence, Math.round(m.reward ?? m.plunder * 1.5), 'Life essence')
+      + paid('fav', GLYPH.favour, m.satBase, 'The Lord\'s favour: enough of it calls out the next Great One') + paid('xp', GLYPH.xp, m.xpBonus, 'Worm XP, more for every kill');
+    const poster = (m) => `<div class="poster parchment tier-${m.tier || 'medium'} picked" title="${esc(m.text)}">
         ${m.decree ? '<div class="seal gold top">✠</div>' : ''}
         <div class="ptier">${m.tierLabel || 'Medium'} ${fit(m)}</div>
         <div class="pt">${esc(m.title)}</div>
-        <div class="pic">${this.posterArt(m)}${m.boss ? `<div class="pboss">${GLYPH.boss}${m.decree ? esc(BOSSES[m.boss].name) : '?'}</div>` : ''}${act ? `<div class="pgo">${GLYPH.might}</div>` : ''}</div>
-        <div class="pskulls" title="Danger">${skulls(m)}</div>${rdHtml(i)}
+        <div class="pic">${this.posterArt(m)}${m.boss ? `<div class="pboss">${GLYPH.boss}${m.decree ? esc(BOSSES[m.boss].name) : '?'}</div>` : ''}</div>
+        <div class="pskulls" title="Danger">${skulls(m)}</div>${rdHtml(sel)}
         ${m.attrition ? '<div class="plong" title="Many small waves. The body does not heal between them: only foes killed by your gifts, not by its own blade, give health back.">Long fight · gift kills heal</div>' : ''}
-        <div class="picons">
-          ${pay('age', GLYPH.hourglass, m.years, 'Years this job takes: the body ages')}
-          ${pay('ess', GLYPH.essence, Math.round(m.reward ?? m.plunder * 1.5), 'Life essence')}
-          ${pay('fav', GLYPH.favour, m.satBase, 'The Lord\'s favour: enough of it calls out the next Great One')}
-          ${pay('xp', GLYPH.xp, m.xpBonus, 'Worm XP, more for every kill')}
-        </div>
+        <div class="picons">${pay(m)}</div>
         ${m.boss ? '<div class="seal">☠</div>' : ''}
       </div>`;
-    // hard jobs are not open yet: their place on the board, and what is still missing
-    const locked = () => {
-      if (g.hardOpen() || !(g.run.mediumWins > 0 || g.run.missionsDone >= 3)) return '';
-      const N = g.constructor.HARD_NEEDS, row = (icon, have, need, tip) => `<div class="pl-row" title="${tip}">${icon}<span class="rank">${Array.from({ length: need }, (_, i) => `<i class="${i < have ? 'on' : ''}"></i>`).join('')}</span></div>`;
-      return `<div class="poster parchment tier-hard plocked"><div class="ptier">Hard</div><div class="pl-lock">${GLYPH.lock}</div>
-        ${row('<span class="pl-w">Medium</span>', g.run.mediumWins || 0, N.medium, 'Medium jobs won')}${row('<span class="pl-w">Upgrades</span>', g.run.upgradesBought || 0, N.upgrades, 'Upgrades bought: gear or passives')}</div>`;
-    };
+    // hard jobs are not open yet: their place on the map, and what is still missing
+    const lock = () => { const r = g.run, N = g.constructor.HARD_NEEDS; return g.hardOpen() || !(r.mediumWins > 0 || r.missionsDone >= 3) ? null : { medium: [r.mediumWins || 0, N.medium], upgrades: [r.upgradesBought || 0, N.upgrades] }; };
     const go = () => { this.over.innerHTML = ''; this.app.embark(ms[sel], offers[sel][pick] || null); };
-    const board = () => { sel = pick = -1; this.panel(`<h2>The Mission Board</h2><div class="posters">${ms.map((m, i) => poster(m, i, true)).join('')}${locked()}</div>`); };
+    const board = () => { sel = pick = -1; this.missionMap({ ms, skulls, fit, pay, rd: rdHtml, lock: lock() }); };
     // one job: its poster, and the Lord's bets on it
     const CICON = { elite: GLYPH.boss, ...SPELL_ICON };
     const cards = () => `<div class="ccard none ${pick < 0 ? 'on' : ''}" data-act="cpick" data-arg="-1"><div class="cc-ic">${GLYPH.might}</div><div class="cc-t">No contract</div></div>` + offers[sel].map((c, i) => `<div class="ccard k-${c.kind} ${pick === i ? 'on' : ''} ${g.run.le < c.stake ? 'poor' : ''}" data-act="cpick" data-arg="${i}">
         <div class="cc-ic">${CICON[c.icon] || GLYPH.stake}</div><div class="cc-t">${esc(c.text)}</div>
         <div class="cc-p"><span class="cc-pay" title="Paid now, lost if you fail"><span class="flame"></span>−${c.stake}</span><span class="cc-arr">➜</span><span class="cc-win" title="Paid back if you do it"><span class="flame"></span>+${c.stake + c.profit}</span><span class="cc-fav" title="Favour">${GLYPH.favour}×${c.fav}</span></div></div>`).join('');
     const stage = () => this.panel(`<h2><button class="btn back-btn" data-act="mback">◂</button>${offers[sel].length ? `Bet on it?<button class="cc-help" data-act="contractHelp" data-tip="What is this?">?</button>` : 'Set out?'}</h2>
-      <div class="stage">${poster(ms[sel], sel, false)}<div class="st-side"><div class="contracts">${offers[sel].length ? cards() : ''}</div><button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
+      <div class="stage">${poster(ms[sel])}<div class="st-side"><div class="contracts">${offers[sel].length ? cards() : ''}</div><button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
     this.act('msel', (i) => { sel = +i; pick = -1; if (!offers[sel].length && !ms[sel].decree) return go(); SFX.thunk(); stage(); });
     this.act('mback', board);
     this.act('cpick', (i) => { i = +i; const c = offers[sel][i]; if (c && g.run.le < c.stake) return SFX.deny(); if (i !== pick) (c ? SFX.coin : SFX.tick)(); pick = i;

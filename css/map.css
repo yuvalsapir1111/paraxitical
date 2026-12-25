@@ -1,0 +1,69 @@
+/* PARAXITICAL — the map (js/ui/worldmap.js): the road to the three great ones, the jobs as places on side paths. Drawn on a sheet of 1360 x 700. */
+.panel.map-panel { width: auto; max-width: none; max-height: none; padding: 0; overflow: visible; background: none; border: 0; box-shadow: none; }
+.map-panel.frame::before, .map-panel.frame::after { content: none; }
+.map-panel > .close { z-index: 9; top: 18px; right: 20px; }
+body.portrait .map-panel { zoom: 0.88; }
+.jmap { position: relative; width: 1360px; height: 700px; background-size: 100% 100%; color: var(--ink); }
+/* candlelight over the sheet */
+.jmap::after { content: ''; position: absolute; inset: 8px; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, rgba(255, 190, 100, 0.1), transparent 45%, rgba(10, 5, 2, 0.42) 100%); animation: jmCandle 3.7s ease-in-out infinite alternate; }
+@keyframes jmCandle { 0% { opacity: 0.75; } 40% { opacity: 1; } 55% { opacity: 0.86; } 100% { opacity: 0.95; } }
+.jm-title { position: absolute; left: 44px; top: 36px; font-family: var(--f-deco); font-weight: 700; font-size: 27px; color: #2c190e; border-bottom: 2px solid rgba(58, 36, 22, 0.6); padding: 0 4px 5px; }
+.jm-road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.jm-road path { fill: none; stroke-linecap: round; }
+.jm-way { stroke: #4a2d1a; stroke-width: 6; stroke-dasharray: 1 14; opacity: 0.8; }
+/* the road behind you: the worm's own green, the only green there is */
+.jm-gone { stroke: #1f6b3a; stroke-width: 7; filter: drop-shadow(0 0 3px #9dffb0) drop-shadow(0 0 7px rgba(60, 200, 110, 0.7)); stroke-linecap: butt !important; }
+.jm-next { stroke: #e9b84a; stroke-width: 7; opacity: 0; stroke-linecap: butt !important; }
+.jm-side { stroke: #5c3a22; stroke-width: 4; stroke-dasharray: 9 9; opacity: 0.75; }
+.jm-side.on { stroke: #8a1414; stroke-width: 5.5; opacity: 1; animation: jmMarch 0.6s linear infinite; }
+@keyframes jmMarch { to { stroke-dashoffset: -18; } }
+.jm-sides { transition: opacity 0.4s; } .walking .jm-sides { opacity: 0; }
+.jm-home { position: absolute; left: 46px; top: 236px; width: 112px; } .jm-home svg { display: block; overflow: visible; }
+.jm-compass { position: absolute; top: 520px; width: 130px; opacity: 0.5; pointer-events: none; }
+.jm-stop { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 2px; border-radius: 50%; background: #c4b186; border: 1.5px solid #3a2416; color: #3a2416; pointer-events: none; } .jm-stop svg { width: 100%; height: 100%; display: block; }
+/* you: the body's own face on a pin */
+.jm-you { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 6; }
+.jm-you::before { content: ''; position: absolute; left: -9px; top: -20px; border: 9px solid transparent; border-top: 18px solid #9dffb0; }
+.jm-you img { position: absolute; left: -33px; top: -82px; width: 66px; height: 66px; border-radius: 50%; border: 4px solid #9dffb0; background: #10140f; object-fit: cover; object-position: 50% 12%; box-shadow: 0 0 18px rgba(157, 255, 176, 0.75), 0 4px 10px #000; }
+.jm-you img { animation: jmBob 1.5s ease-in-out infinite alternate; } .walking .jm-you img { animation-duration: 0.24s; }
+@keyframes jmBob { to { transform: translateY(-5px); } }
+.jm-ghost { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: 5; } .jm-ghost::before { content: ''; position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; background: #e9b84a; border: 3px solid #4a2d1a; box-shadow: 0 0 14px #ffd878; }
+.peek .jm-ghost, .peek .jm-next { opacity: 1; }
+/* the great ones */
+.jm-lair { position: absolute; width: 0; height: 0; z-index: 4; }
+.jm-face { position: absolute; left: -65px; top: -65px; width: 130px; height: 130px; border-radius: 50%; overflow: hidden; background: #110b08; border: 5px solid #3a2416; box-shadow: 0 0 0 3px #a58a55, 0 6px 16px rgba(0, 0, 0, 0.7); color: #a58a55; }
+.jm-face > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; display: block; } .jm-face > svg.gl { width: 60%; height: 60%; margin: 20%; }
+.jm-lair.far .jm-face > img { filter: grayscale(1) brightness(0.5) blur(3px); }
+.jm-lair.next .jm-face { border-color: #8a1414; } .jm-lair.next .jm-face > img { filter: brightness(0.62) saturate(0.8); }
+.jm-lair.done .jm-face > img { filter: grayscale(1) brightness(0.5); }
+.jm-name { position: absolute; top: 58px; left: 0; transform: translateX(-50%); white-space: nowrap; padding: 3px 16px 2px; background: #2a1810; color: #ecdcb4; border: 1px solid #a58a55; font-family: var(--f-head); font-size: 16px; letter-spacing: 0.06em; }
+.jm-lair > .pready { position: absolute; top: 92px; left: 0; transform: translateX(-50%); white-space: nowrap; margin: 0; font-size: 14px; }
+.jm-need { position: absolute; top: 91px; left: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; white-space: nowrap; padding: 1px 10px; border-radius: 10px; background: rgba(20, 10, 6, 0.82); color: #d9c9a2; font-family: var(--f-head); font-size: 15px; } .jm-need b { color: #fff; } .jm-need svg.gl { width: 17px; height: 17px; color: #c88ad8; }
+.jm-need i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #d9c9a2; } .jm-need i.on { background: var(--glow); border-color: var(--glow); }
+.jm-x { position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; overflow: visible; } .jm-x path { fill: none; stroke: #b01818; stroke-width: 11; stroke-linecap: round; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.falling:not(.fell) .jm-x { opacity: 0; } .falling:not(.fell) .jm-face > img { filter: none; } .fell .jm-x { animation: jmStamp 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); } @keyframes jmStamp { from { opacity: 0; transform: scale(2.4); } }
+.jm-lair.ready { cursor: pointer; } .jm-lair.ready .jm-face { border-color: #d42a2a; animation: jmReady 1.1s ease-in-out infinite alternate; }
+@keyframes jmReady { from { box-shadow: 0 0 0 3px #e9b84a, 0 0 14px rgba(230, 40, 30, 0.6); transform: scale(1); } to { box-shadow: 0 0 0 4px #ffd878, 0 0 46px 8px rgba(240, 50, 30, 0.95); transform: scale(1.07); } }
+.jm-lair.wake .jm-name { animation: jmStamp 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.jm-go { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(60, 10, 8, 0.5); opacity: 0; transition: opacity 0.15s; border-radius: 50%; } .jm-go svg { width: 58%; height: 58%; filter: drop-shadow(0 0 8px #000); }
+.jm-lair.ready:hover .jm-go, .jm-job:hover .jm-go { opacity: 1; }
+/* land nobody has walked yet */
+.jm-fog { position: absolute; width: 520px; height: 400px; pointer-events: none; z-index: 3; background: radial-gradient(closest-side at 34% 44%, rgba(28, 19, 13, 0.85), transparent), radial-gradient(closest-side at 62% 56%, rgba(28, 19, 13, 0.88), transparent), radial-gradient(closest-side at 50% 36%, rgba(40, 28, 20, 0.8), transparent); animation: jmFog 9s ease-in-out infinite alternate; } .jm-fog.b { animation-duration: 12s; animation-direction: alternate-reverse; }
+@keyframes jmFog { from { transform: translateX(-14px); } to { transform: translateX(16px); } }
+/* the jobs */
+.jm-job { position: absolute; width: 292px; height: 236px; cursor: pointer; transition: transform 0.15s; z-index: 4; display: grid; grid-template-columns: 146px 1fr; grid-template-rows: 148px auto auto; }
+.jm-job::before { content: ''; position: absolute; inset: 0 -8px -4px 0; background: radial-gradient(closest-side, rgba(211, 194, 154, 0.95) 55%, rgba(211, 194, 154, 0)); z-index: -1; }
+.jm-job:hover { transform: translateY(-5px); }
+.jm-pic { position: relative; width: 132px; height: 132px; margin: 8px 0 0 6px; border-radius: 50%; border: 6px solid #6a5a30; box-shadow: 0 0 0 2px #2a1810, 0 6px 14px rgba(0, 0, 0, 0.55); background: linear-gradient(180deg, #8a8270, #4a463c); }
+.jm-pic > img, .jm-pic > svg:not(.gl) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; display: block; filter: sepia(0.3) contrast(1.05); } .jm-pic > img.unknown { filter: brightness(0.12) contrast(1.4); }
+.tier-easy .jm-pic { border-color: #3e6a3a; } .tier-medium .jm-pic { border-color: #a07a1a; } .tier-hard .jm-pic { border-color: #8a1414; }
+.jm-job:hover .jm-pic { box-shadow: 0 0 0 3px #ffe2a0, 0 0 24px rgba(255, 210, 122, 0.8); }
+.jm-q { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 1px 10px; background: rgba(60, 0, 0, 0.92); color: #f4d8c8; border-radius: 12px; font-family: var(--f-head); } .jm-q svg.gl { width: 18px; height: 18px; color: var(--gold2); }
+.jm-info { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; min-width: 0; }
+.jm-t { font-family: var(--f-head); font-weight: 700; font-size: 17px; line-height: 1.12; } .jm-info .pskulls { justify-content: flex-start; } .jm-info .pskulls i { width: 17px; height: 17px; } .jm-info .pready { align-self: flex-start; margin: 0; padding: 2px 10px; white-space: nowrap; }
+.jm-pay { grid-column: 1 / -1; display: flex; justify-content: center; gap: 12px; padding-top: 6px; } .jm-pay > div { display: flex; align-items: center; gap: 4px; } .jm-pay .ic { width: 25px; height: 25px; display: block; } .jm-pay b { font-family: var(--f-head); font-size: 20px; }
+.jm-pay .ic.age { color: #4a3a2a; } .jm-pay .ic.ess { color: #226a2e; } .jm-pay .ic.fav { color: #6a2a6a; } .jm-pay .ic.xp { color: #7a4a10; }
+.jm-job .plong { grid-column: 1 / -1; justify-self: center; margin: 3px 0 0; font-weight: 700; font-size: 13px; padding: 1px 12px; border-radius: 9px; background: #d3c29a; }
+.jm-job.shut { cursor: default; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: 0.85; } .jm-job.shut:hover { transform: none; }
+.jm-job.shut .jm-pic { width: 88px; height: 88px; margin: 26px 0 0; padding: 18px; background: #2a1810; color: #b9a67d; box-shadow: 0 0 0 2px #2a1810; } .jm-job.shut .jm-pic svg { width: 100%; height: 100%; }
+.jm-job.shut .pl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 132px; font-family: var(--f-head); font-weight: 700; font-size: 15px; } .jm-job.shut .rank i { border-color: #4a2d1a; } .jm-job.shut .rank i.on { background: #1f6b3a; }

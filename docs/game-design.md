@@ -932,7 +932,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
 - **A friendly voice** says each word once, for whoever can't read (`SFX.say`).
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
-  Armour after 1 fight, the Mission Board's choices after 2 (before that FIGHT starts the easiest job), the bells and the counters after 3,
+  Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the bells and the counters after 3,
   Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
 - **Your body** has a soft green edge all over it during the opening, under the YOU arrow. No circle of light around it (December 25, Omer).
 - **The Lord's gifts** (CHOOSE ONE GIFT) are big cards: about 430 units wide, 38 for the name, 30 for the text.
@@ -1057,8 +1057,21 @@ The numbers compare the bosses with each other. They do not say how often a pers
 **Rend.** A foe killed by Rend bursts: every part flies its own way, with its insides, a red cloud and a pool of blood
 (`tornApart` in `js/battle/combat.js`). Nothing is left in the grip.
 
-**The board** runs from the easiest on the left to the hardest on the right, with the great one last. Its poster always shows
-at least one skull more than the hardest job beside it.
+**The jobs** run from the easiest on the left to the hardest on the right. The great one's poster always shows at least one skull
+more than the hardest job.
+
+**The map (December 25, Yuval's request) took the place of the mission board** (`js/ui/worldmap.js`, `css/map.css`). FIGHT opens it.
+- One road leads from home through the three great ones of the decree. Favour is distance on it: the body's face stands where
+  its favour has brought it, and the road behind it glows green. The next time the map is opened after a won job, it walks there.
+- The jobs are places on side paths around the body, with everything the posters told: tier, name, picture, skulls, danger for this
+  body, years, essence, favour and XP. Pointing at one shows in gold how far along the road it would take you.
+- A great one is a place on the road. She is dim until she can be fought, then burns red and is entered there. A dead one is
+  crossed out in red. The ones further on lie in fog, without a name. After the first, the pips under her name are the jobs still
+  to be won before she stops hiding (`Game.BOSS_JOBS`).
+- **There are always three jobs**, also when a great one can be fought: until the Hard ones open, a second Medium takes their place
+  (`Game.makeMissions`). What Hard still needs stands beside them.
+- A click still does what it did: the first few jobs set out at once, later ones open their page with the contracts.
+- In a first run the map opens when the board did (after 2 fights). Favour in numbers waits until the Lord has told of it.
 
 ### Music: six songs in place of the generated track (December 25)
 
