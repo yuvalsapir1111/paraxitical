@@ -1,4 +1,5 @@
-// PARAXITICAL — synthesized sound: wet gore, telekinesis, bells, choir drones. No audio files needed.
+// PARAXITICAL — sound: the mix, the effects (synthesized, with recorded ones layered in) and which song plays where.
+import { Song, preloadSong } from './music.js';
 let ctx = null, master = null, sfxBus = null, musicBus = null, verb = null, noiseBuf = null, muffle = null;
 export const AUDIO = { volume: 0.8, music: 0.55, sfx: 0.9, muted: false };
 // ?sfx=classic plays the old all-synthesized effects (for comparing); otherwise recorded CC0 sounds are layered in
@@ -273,7 +274,7 @@ const NEW = {
   hit(armored, k = 1) {
     if (!gate('hit', 35, 3)) return;
     if (!has('punch')) return C.hit(armored);
-    play(k > 1.25 ? 'punchHeavy' : 'punch', { vol: 0.85 * Math.min(1.3, k), rate: 1.05 - (k - 1) * 0.2 });
+    play(k > 1.25 ? 'punchHeavy' : 'punch', { vol: 0.78 * Math.min(1.3, k), rate: 1.05 - (k - 1) * 0.2 });
     play('squish', { vol: 0.28 * k, delay: 0.008, rate: 1.1 });
     if (Math.random() < 0.5) play('meat', { vol: 0.35 * k, delay: 0.004 });
     if (k > 1.15) play('bone', { vol: 0.4 * (k - 0.9), delay: 0.012, rate: 1.1 }); // a crit cracks bone
@@ -398,76 +399,35 @@ else for (const k of Object.keys(NEW)) if (!SFX[k]) SFX[k] = () => {};
 // the title screen's background fight is silent: while it runs (AUDIO.hush > 0) every effect is skipped
 for (const k of Object.keys(SFX)) { const f = SFX[k]; if (typeof f === 'function') SFX[k] = function (...a) { if (AUDIO.hush > 0) return; return f.apply(this, a); }; }
 
-// ---------- Music: drone + choir + bells; drums in battle ----------
-const music = { mode: null, nodes: [], timer: null };
+// ---------- Music: which song belongs where (they are played by music.js) ----------
+// vol: how loud against the effects. The Rival has no song of its own yet, so it takes the fight's, from its loudest part.
+const MUSIC = {
+  menu: { song: 'menu', vol: 1.25, fade: 1.2, resume: true },
+  town: { song: 'town', vol: 0.8, fade: 1.5, resume: true },
+  battle: { song: 'battle', vol: 0.62, fade: 0.05, cues: true },
+  torment: { song: 'menu', vol: 0.75, fade: 3, lp: 420 }, // the run is lost: the menu's song from under the ground
+  motherHooks: { song: 'mother', vol: 0.78 }, choirColossus: { song: 'colossus', vol: 0.78 }, bellAbbot: { song: 'abbot', vol: 0.78 },
+  rivalParasite: { song: 'battle', vol: 0.78, cue: 3 },
+};
+const music = { mode: null, song: null, left: {}, fights: 0 };
 export function playMusic(mode) {
   if (!ctx || music.mode === mode) return;
   stopMusic();
+  const M = MUSIC[mode] || MUSIC.battle;
   music.mode = mode;
-  const t = now();
-  const out = ctx.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(1, t + 3);
-  out.connect(musicBus); out.connect(verb);
-  music.out = out;
-  const root = { menu: 55, town: 61.7, battle: 55, boss: 49, torment: 46.2 }[mode] || 55;
-  // drone
-  for (const [m, type, g] of [[1, 'sawtooth', 0.06], [1.5, 'sawtooth', 0.035], [2, 'triangle', 0.04], [1.003, 'sawtooth', 0.05]]) {
-    const o = ctx.createOscillator(); o.type = type; o.frequency.value = root * m;
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = mode === 'battle' || mode === 'boss' ? 520 : 340;
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.05 + Math.random() * 0.1; const lg = ctx.createGain(); lg.gain.value = 140; lfo.connect(lg); lg.connect(f.frequency);
-    const gg = ctx.createGain(); gg.gain.value = g;
-    o.connect(f); f.connect(gg); gg.connect(out);
-    o.start(); lfo.start();
-    music.nodes.push(o, lfo);
-  }
-  // choir pad: slowly changing minor chords
-  const chords = [[0, 3, 7, 12], [-2, 3, 5, 10], [-4, 0, 3, 8], [-5, 2, 7, 10]];
-  let ci = 0, beat = 0;
-  const step = () => {
-    if (music.mode !== mode) return;
-    const tt = now();
-    if (beat % 16 === 0) {
-      const ch = chords[ci++ % chords.length];
-      for (const s of ch) {
-        const f = root * 4 * Math.pow(2, s / 12);
-        for (const det of [-3, 3]) {
-          const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
-          const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 800; fl.Q.value = 1.2;
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.012, tt + 1.6); g.gain.exponentialRampToValueAtTime(0.0001, tt + 7.5);
-          o.connect(fl); fl.connect(g); g.connect(out);
-          o.start(tt); o.stop(tt + 7.6);
-        }
-      }
-      if (mode !== 'battle' && Math.random() < 0.5) bellTone(root * 2, 0.06, 6);
-    }
-    if (mode === 'battle' || mode === 'boss') {
-      // war drums: heavy, uneven
-      const pat = mode === 'boss' ? [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1] : [1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0];
-      if (pat[beat % 16]) {
-        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(90, tt); o.frequency.exponentialRampToValueAtTime(38, tt + 0.25);
-        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.55, tt + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.45);
-        o.connect(g); g.connect(out); o.start(tt); o.stop(tt + 0.5);
-        const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 300;
-        const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, tt); g2.gain.exponentialRampToValueAtTime(0.2, tt + 0.005); g2.gain.exponentialRampToValueAtTime(0.0001, tt + 0.2);
-        s.connect(f); f.connect(g2); g2.connect(out); s.start(tt, Math.random()); s.stop(tt + 0.25);
-      }
-      if (beat % 8 === 6) { // chains / metal
-        const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5000;
-        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.04, tt + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.12);
-        s.connect(f); f.connect(g); g.connect(out); s.start(tt, Math.random()); s.stop(tt + 0.15);
-      }
-    }
-    beat++;
-  };
-  const bpm = mode === 'boss' ? 92 : mode === 'battle' ? 80 : 50;
-  music.timer = setInterval(step, 60000 / bpm / 2);
-  step();
+  const g = ctx.createGain(); g.gain.value = M.vol; g.connect(musicBus);
+  let to = g;
+  if (M.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = M.lp; f.connect(g); to = f; }
+  // menu and town go on from where they were left; each fight starts from another part of its song
+  music.song = new Song(ctx, to, M.song, { at: M.resume ? music.left[mode] : null, cue: M.cue ?? (M.cues ? music.fights++ : null), fade: M.fade ?? 0.05 });
 }
 export function stopMusic() {
-  if (!ctx) return;
-  clearInterval(music.timer);
-  const t = now();
-  if (music.out) { music.out.gain.cancelScheduledValues(t); music.out.gain.setValueAtTime(music.out.gain.value, t); music.out.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); }
-  const nodes = music.nodes;
-  setTimeout(() => { for (const n of nodes) { try { n.stop(); } catch (e) { } } }, 1400);
-  music.nodes = []; music.mode = null; music.out = null;
+  if (!music.song) return;
+  music.left[music.mode] = music.song.where();
+  music.song.stop();
+  music.song = null; music.mode = null;
 }
+// a great one is half dead: its song breaks off and comes back heavier. False when what plays has no such place.
+export function turnMusic(boss) { return !!music.song && music.mode === boss && music.song.turn(); }
+// have a great one's song on its way before it walks in
+export function preloadMusic(mode) { if (MUSIC[mode]) preloadSong(MUSIC[mode].song); }

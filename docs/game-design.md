@@ -1003,6 +1003,27 @@ The numbers compare the bosses with each other. They do not say how often a pers
 **The board** runs from the easiest on the left to the hardest on the right, with the great one last. Its poster always shows
 at least one skull more than the hardest job beside it.
 
+### Music: six songs in place of the generated track (December 25)
+
+The drone, choir and war drums that the code used to play are gone. Six finished songs (made by Yuval with Suno) take their places:
+
+| Where | Song |
+|---|---|
+| Title, choice of world and body | Main menu theme; goes on from where it was left |
+| Town | City theme; goes on from where it was left |
+| Every fight, the practice yard, the Tower | "Flesh Is a Leash"; each fight starts from another of four places in it |
+| Mother of Hooks, Choir Colossus, Bell Abbot | A song each, starting with the roar |
+| The Rival | No song yet: the fight's, from its loudest part |
+| The run is lost | The menu theme, slowly rising and muffled, as if from under the ground |
+
+- **A great one at half health turns its song** (`turnMusic`, called from `bossPhase2`): it breaks off, falls quiet for about four
+  seconds and slams back in. For the Colossus the shout comes first, then about five seconds of quiet, and the heaviest part loops to the end.
+  The Abbot's quiet part is where his "SILENCE! I AM YOUR GOD NOW" belongs, once it is recorded.
+- **Files:** `assets/music` (mp3, about 4 MB a song, fetched only when needed), made from the finished songs by `tools/music/build_music.py`,
+  which also holds the loop points. `js/engine/music.js` plays them a few seconds at a time; `MUSIC` in `js/engine/audio.js` says which song goes where
+  and how loud.
+- **Mix:** a fight's song sits about 6 LUFS under the sounds of a busy fight, a great one's about 3.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

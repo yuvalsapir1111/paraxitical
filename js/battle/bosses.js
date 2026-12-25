@@ -3,7 +3,7 @@
 import { R, addShake } from '../engine/render.js';
 import { blood, ring, timed, floatText, bossAuraFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
-import { SFX } from '../engine/audio.js';
+import { SFX, turnMusic } from '../engine/audio.js';
 import { V, flat, toward, Ribbon } from './parts.js';
 
 export class BattleBosses {
@@ -137,6 +137,7 @@ export class BattleBosses {
 
   bossPhase2(e) {
     const id = e.boss.id;
+    turnMusic(id); // its song breaks off, and slams back in heavier
     this.game.ui.lordSay('displeased');
     floatText(e.center.add(V(0, 3, 0)), 'ENRAGED', 'red big');
     e.speed *= 1.25;

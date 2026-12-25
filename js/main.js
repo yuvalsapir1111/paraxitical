@@ -15,7 +15,7 @@ import { UI } from './ui/ui.js';
 import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
-import { initAudio, playMusic, SFX } from './engine/audio.js';
+import { initAudio, playMusic, preloadMusic, SFX } from './engine/audio.js';
 import { WORLDS, LORD, DEV_BUILD, SPELLS, TRAITS, TOWER } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
@@ -255,7 +255,8 @@ class App {
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
     this.mission = mission; this.stake = stake; this.contract = contract;
     this.ui.battleHUD(this.battle);
-    this.setMusic('battle'); // the boss music waits for the boss (js/battle/entrance.js)
+    this.setMusic('battle'); // a great one's song waits for it to roar (js/battle/entrance.js)
+    if (mission.boss && this.audioOn) preloadMusic(mission.boss);
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });

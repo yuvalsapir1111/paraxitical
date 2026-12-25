@@ -65,7 +65,7 @@ export class BattleEntrance {
     dustFx(e.pos, 8, 1.8);
     ring(e.center, 0xc43a3a, LOOK25 ? 6 : 11, 0.9, false);
     this.game.ui.bossNamed(S.id);
-    this.game.ui.app?.setMusic('boss');
+    this.game.ui.app?.setMusic(S.id); // each has a song of its own (js/engine/audio.js)
   }
 
   skipEntrance() {

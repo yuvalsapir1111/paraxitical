@@ -105,7 +105,8 @@ index.html            the page: loads the stylesheets and js/main.js
 js/
   main.js             the App: boot, moving from screen to screen, the frame loop, input routing
   app-shared.js       constants the App's files share
-  engine/             renderer (render.js), Low/High graphics (gfx.js), sound (audio.js), generated textures,
+  engine/             renderer (render.js), Low/High graphics (gfx.js), sound (audio.js), songs (music.js),
+                      generated textures,
                       blood and spell effects (fx.js), mixin.js (lets one class live in several files)
   game/               the rules: data.js (every number, spell, enemy, item, world) and game.js (a run: money,
                       missions, hosts, ageing, favour, saving)
