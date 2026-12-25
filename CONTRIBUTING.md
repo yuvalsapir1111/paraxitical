@@ -121,8 +121,8 @@ js/
                       shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: bells, spoils, old age), stations.js (each town place's first-visit intro) add to the
                       same UI class; common.js has shared helpers; icons, glyphs, portraits, doll, shopview and
                       spellscenes draw pictures
-  tutorial/           opening.js (the first five minutes, step by step), crawl.js (the worm on the floor), rescue.js (the
-                      saviour in the opening's first fight), teach.js (lessons in a fight), practice.js (the practice yard)
+  tutorial/           opening.js (the first five minutes, step by step), crawl.js (the worm on the floor), giant.js (the
+                      giant and the mage after the first fight), teach.js (lessons in a fight), practice.js (the practice yard)
   art/                loaders for painted art (portraits, backgrounds; the 2D bodies of the classic look)
   sculpt/             the 3D models: sculpting, baking, the look (also used by tools/art3d)
   dev/                the Dev Tool: the DEV TOOL button in the top right corner (on this computer always, on the live

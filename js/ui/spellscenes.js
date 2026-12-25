@@ -62,17 +62,6 @@ export function spellScene(id, more = '') {
   return `<svg class="sscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${ground}${host}${s()}${more}</svg>`;
 }
 
-// how Grasp is done, step by step, in time with its scene: the button goes down on a foe, the hand goes up, the button is let go
-const ARROW = 'M0 0 L0 13 L3.4 9.6 L6 15.6 L8.7 14.4 L6.1 8.7 L10.4 8.7 Z';
-export const graspHand = () => `<g><circle r="8" fill="none" stroke="#fff" stroke-width="1.6" opacity="0">${fade([[0, 0], [0.14, 0], [0.16, 1], [0.84, 1], [0.86, 0], [1, 0]])}</circle><path d="${ARROW}" fill="#fff" stroke="#111" stroke-width="1.1"/>${move([[0, 185, 40], [0.13, 150, 76], [0.25, 150, 76], [0.5, 150, 31], [0.7, 150, 38], [0.85, 150, 31], [1, 185, 40]])}</g>`;
-export function graspSteps() {
-  const lit = (a, b) => fade([[0, 0.3], ...(a > 0 ? [[a - 0.01, 0.3]] : []), [a, 1], [b - 0.01, 1], ...(b < 1 ? [[b, 0.3], [1, 0.3]] : [[1, 0.3]])]);
-  const mouse = (down) => `<rect x="-13" y="-20" width="26" height="40" rx="13" fill="#141a16" stroke="#e8e2cc" stroke-width="2.4"/><path d="M0 -20 V-3 M-13 -3 H13" stroke="#e8e2cc" stroke-width="2"/>${down ? `<path d="M-1.4 -18.6 V-4.4 H-11.6 V-7 A11.6 11.6 0 0 1 -1.4 -18.6 Z" fill="${G}"/>` : ''}`;
-  const step = (inner, word, a, b) => `<div class="gc-s"><svg viewBox="-36 -34 72 60"><g opacity="0.3">${inner}${lit(a, b)}</g></svg><span>${word}</span></div>`;
-  return step(mouse(true), 'Hold', 0.13, 0.27) + step(`<g transform="translate(-8 3)">${mouse(true)}</g><path d="M22 18 V-22 M13 -12 L22 -23 L31 -12" stroke="${G}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`, 'Lift', 0.27, 0.85)
-    + step(`${mouse(false)}<path d="M-14 -26 L-20 -32 M0 -28 V-34 M-22 -14 H-29" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`, 'Let go', 0.85, 1);
-}
-
 // ---------- the rules as little scenes (picture lessons) ----------
 const L = 4; // seconds per lesson loop
 const GL_HOUR = '<path d="M-7 -12 H7 M-7 4 H7 M-6 -12 C-6 -5 6 -5 6 -4 C6 -3 -6 -3 -6 4 M6 -12 C6 -5 -6 -5 -6 -4" stroke="#d9bd72" stroke-width="2" fill="none"/>';

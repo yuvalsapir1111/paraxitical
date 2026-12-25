@@ -16,7 +16,7 @@ export class UIHud {
     const g = this.game;
     const img = portrait(g.host, g.world, g.run.parasite, 'face');
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
-    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : ''}" id="hud">
+    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : g.isOpen('ledger') ? '' : 'op'}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
@@ -154,7 +154,7 @@ export class UIHud {
   // Battle teaching: a few words, the gesture drawn as a ghost over a real enemy, and the spell icon pulsing.
   tutorialHint(id) {
     // one or two words; the hand over the enemy shows the rest
-    const H = { watch: 'WATCH', grasp: 'HOLD · LIFT · LET GO', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
+    const H = { watch: 'WATCH', grasp: 'HOLD · THROW', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
     if (!H) return;
     if (id === 'watch') { this.hint(`<b>${H}</b>`, 5, `<div class="hwatch">${GLYPH.might}</div>`); this.hintFor = id; return; }
     // the shape to trace, drawn in gold on the foe itself (js/tutorial/teach.js); nothing slows here
@@ -222,7 +222,7 @@ export class UIHud {
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('shake'); void sp.offsetWidth; sp.classList.add('shake'); }
     // the first time it ever happens in a fight, it is also said out loud, once (nothing recharges in the practice yards)
     const m = this.game.meta, tips = m.seenTips = m.seenTips || {};
-    if (!tips.cooldown) { tips.cooldown = true; this.game.saveMeta(); this.app.freezeT = Math.max(this.app.freezeT || 0, 1.6); this.cooldownLesson(id); }
+    if (!tips.cooldown && !this.game.run?.tutorial) { tips.cooldown = true; this.game.saveMeta(); this.app.freezeT = Math.max(this.app.freezeT || 0, 1.6); this.cooldownLesson(id); }
   }
   // the cooldown lesson: the world stops, the screen flashes red, the gift's icon burns: ON COOLDOWN
   cooldownLesson(id) {

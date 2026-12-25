@@ -2,9 +2,10 @@
 // The painted portraits stand in until the sculpted body has arrived (and are the classic look's own).
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
-import { makeHostBody } from '../battle/actors.js';
+import { makeHostBody, makeBossBody } from '../battle/actors.js';
 import { ART } from '../art/art.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { BAKED } from '../sculpt/dress25.js';
 
 const cache = new Map();
 let scene = null, cam = null, rt = null, canvas = null;
@@ -54,6 +55,27 @@ export function portrait(host, world, parasite = null, full = false) {
   if (full === 'face') { body.root.updateMatrixWorld(true); const h = body.head.getWorldPosition(new THREE.Vector3()), y = h.y + 0.1 * s; cam.position.set(h.x + 0.1, y + 0.02, h.z + (LOOK25 ? 1.45 : 2.6)); cam.lookAt(h.x, y, h.z); }
   else if (full) { cam.position.set(0.35, 1.3 * s, 6.4); cam.lookAt(0, 1.08 * s, 0); }
   else { cam.position.set(0.25, 1.75 * s, LOOK25 ? 2.35 : 3.5); cam.lookAt(LOOK25 ? 0.03 : 0, (LOOK25 ? 1.6 : 1.55) * s, 0); }
+  const url = shoot(body);
+  cache.set(key, url);
+  return url;
+}
+// a great one from head to foot, on nothing: the same body that walks in the fights. '' while its model is still on its way
+export function bossPortrait(id, world) {
+  if (LOOK25 && !BAKED.lazyReady && BAKED.lazy) return '';
+  const key = 'boss_' + id; if (cache.has(key)) return cache.get(key);
+  setup();
+  const body = makeBossBody(id, world);
+  body.animate(0.016, { mode: 'idle', facing: 1 });
+  body.yaw.rotation.y = -0.45;
+  scene.add(body.root); body.root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(body.root), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const d = Math.max(s.y, s.x * H / W) * 0.52 / Math.tan(cam.fov * Math.PI / 360) + s.z / 2;
+  cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c);
+  const url = shoot(body);
+  cache.set(key, url);
+  return url;
+}
+function shoot(body) {
   const prevTarget = R.renderer.getRenderTarget();
   const prevClear = R.renderer.getClearAlpha();
   R.renderer.setRenderTarget(rt);
@@ -77,7 +99,5 @@ export function portrait(host, world, parasite = null, full = false) {
   }
   g.clearRect(0, 0, W, H);
   g.putImageData(img, 0, 0);
-  const url = canvas.toDataURL('image/png');
-  cache.set(key, url);
-  return url;
+  return canvas.toDataURL('image/png');
 }

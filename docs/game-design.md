@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-24 (the opening in Ofek's order: one thing at a time, pay that is just enough, Grasp explained, contracts after three fights and picked after the job, far less text)
+**Last meaningful update:** 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -95,13 +95,20 @@ share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other 
 | Done in the hold | Spends |
 |---|---|
 | Only lifted and let go, slammed, or the grip slipped | Grasp |
-| Thrown (or a held stone swept into a foe) | Hurl |
+| Thrown with Hurl (or a held stone swept into a foe) | Hurl and Grasp |
 | Torn, any number of times | Rend |
-| Two of them (torn, then thrown) | Both |
+| Torn, then thrown with Hurl | All three |
 | A bare tap | Nothing |
 
-- A foe can be lifted while any one of the three is ready. The one that is recharging does nothing (a slam does no harm, a
-  flick is only the weak toss, a shake tears nothing) and shows its clock.
+- **A Hurl throw also spends Grasp (December 25, Omer).** Before, it spent only Hurl, so the next foe could be picked up at once. Rend
+  still spends only itself.
+- **Picking up is Grasp's (December 25, Omer).** While Grasp recharges nothing can be lifted, even with Hurl or Rend ready; the
+  click shows Grasp's clock. Before, any one of the three was enough, which looked like a bug: Grasp was dark and still worked.
+- **The other way around:** while Hurl recharges and Grasp is ready, a foe can be lifted, and a flick is only a Grasp throw: 65% of
+  the force, none of Hurl's upgrades (harder hits, hits explode), and it starts Grasp's clock, not Hurl's. While Rend recharges a shake tears nothing.
+- **A heavy foe can only be lifted off its feet (December 25, Omer):** pinned by Ground, knocked down (by a hurled heavy), or in the air
+  (Vortex, Smite). Before, one under 35% health or briefly stunned (a keg, a bell toll, a saw stroke) could be lifted too, so hurling
+  bodies into a Templar soon made it liftable with nothing to show why. Rule: `grabbable()` in `js/battle/parts.js`.
 - With Grasp alone nothing changed. The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
 
 ### Grasp and Hurl
@@ -280,7 +287,7 @@ the Lord's casters and not an enemy.
 *(Since December 24 this scene ends the opening's **first** fight, see [the opening](#the-opening-dec-24): about 14 seconds, four gifts, one line. He doesn't heal the body: it is dead, and three new ones fall from the sky.)*
 
 **Remade December 16 (your brief)** - The saviour scene now happens at the **end of the first level**, not before it.
-Built in `js/tutorial/rescue.js` (`rescueDue`, `startRescue`, `updateRescue`), triggered from the first fight in `js/main.js`.
+*(Replaced on December 25 by the scene in `js/tutorial/giant.js`, see [the opening for everyone](#the-opening-for-everyone-dec-25).)* Built in `js/tutorial/rescue.js` (`rescueDue`, `startRescue`, `updateRescue`), triggered from the first fight in `js/main.js`.
 - **The first level plays normally**, with its lessons (watch, move, hold, drop, rest, clear them).
 - **The ambush:** when the last wave is out and at most one foe still stands, "AMBUSH". Ten foes far beyond the body
   (Templars and brutes with red eyes, three times the damage) pour in from both sides: "TOO MANY". The host cannot die.
@@ -758,6 +765,8 @@ From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait
 - **Thrown stones.** Tested: a stone hurts on every throw, however often it is reused. What failed was a slow throw: with Hurl
   learned, a stone moving under 7 units/s landed on a foe for 0. Now any stone that lands on a foe hurts it, as it already did
   without Hurl. So no "spent" stones: they never stop working.
+- **A swing that has begun at an archer always lands (December 25, Omer).** Shooters still walk backwards the whole time, but they used to step
+  out of a blow that was already on its way (`backingOff` in `js/battle/combat.js`). Not when the archer is lifted or thrown away meanwhile.
 - **Stuck fighters.** A long simulated fight found two: a Bowman backed against the wall walked into it forever and never shot,
   and a *coward* host at low health walked into the wall instead of fighting. Both now turn and fight. Fighters walking into
   another's back step onto another lane and go round it; the host walks round foes it isn't fighting and under flyers.
@@ -891,7 +900,55 @@ second time, red 19 times in 20.
 Each gift now adds 0.4 (was 0.3) and each passive rank 0.12 (was 0.1).
 - *Decided December 24:* Hard jobs were always red. They are jobs of attrition now, see "Hard jobs are won by lasting".
 
+### The opening for everyone (Dec 25)
+Omer, December 25: "the tutorial should be clear for anyone, even a 5 year old kid", about three minutes, little text. It replaces
+the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js/tutorial/coach.js` (the pictures and the YOU arrow),
+`js/tutorial/giant.js`, `js/tutorial/crawl.js`, the town in `Game.SLOW` / `Game.openNext`.
+
+**It teaches three things and nothing else:** you are the worm, HOLD and THROW, beat all three giants.
+
+| Step | What the player does | Words on screen |
+|---|---|---|
+| Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
+| Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
+| The giant and the mage | The player fights a swarm that can't be held, falls, and is saved. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. |
+| Fight 2 | At once, in the same body: four foes and a keg. Their fire flies into the purse | none |
+| Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
+| The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
+| The town | One button is lit and it starts the first real fight | FIGHT |
+
+- **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
+  from the left edge of the picture and stops 7.5 units away. (2) It raises the dead out of the ground, a few more each time. The player still
+  plays and every throw kills, but it is never enough: no blow can end the body in the first 6 seconds, after 9 it falls quickly.
+  (3) The worm crawls out, away from the giant; the swarm shrinks back from its light, then closes in. (4) Before they reach it a mage comes
+  down in a beam and throws them back, and ends them all in about four seconds with GROUND, VORTEX, SMITE and SEVER, all at rank 3. The giant
+  runs off to the left. (5) He lights the body, the worm crawls back in and it stands up. (6) "You are the chosen one. You will surpass my
+  powers", written and spoken (`say_chosen`), about six seconds to read, and he is gone in a flash.
+  **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
+  spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
+  keeps the body (20 years old, 64 to live), so the choice of two bodies (PICK ONE) is gone from the opening.
+- **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
+  can't fall below half (the swarm above is the one exception, and it can't be lost for good). The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
+- **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
+- **A friendly voice** says each word once, for whoever can't read (`SFX.say`).
+- **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
+  Armour after 1 fight, the Mission Board's choices after 2 (before that FIGHT starts the easiest job), the bells and the counters after 3,
+  Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
+- **Your body** has a soft green edge all over it during the opening, under the YOU arrow. No circle of light around it (December 25, Omer).
+- **The Lord's gifts** (CHOOSE ONE GIFT) are big cards: about 430 units wide, 38 for the name, 30 for the text.
+- **A shop's first visit** in that town has the same hand as the opening's: one click on a simple piece, one on its price (`Game.OPENING`: cleaver,
+  gambeson, Blood Cup). It never points at a piece the body already has or can't pay for, but at the first one that can be bought.
+- **Moved out of the opening** and shown when it comes: the Cathedral, armour, old age, The Black Well, contracts.
+- **Short names in town, for every run:** Fight, Learn, Weapons, Armour, Potions, Body, Goal, The Well, Tower.
+- **Throwing belongs to Grasp from the first second, in every run.** Hurl is the stronger throw (see [below](#throwing-works-before-hurl-is-learned)).
+- **Skip and reload:** Skip before fight 2 starts a normal run with the usual body choice; after it, the player keeps the body and the whole town
+  is open. A reload goes on from the last step.
+- **How to play** is six pictures and a button that plays the opening again.
+- **Measured** with a script that plays fast: under two minutes. A person is expected to need two to three; not yet tested with new players.
+
 ### The opening (Dec 24)
+*(Replaced on December 25 by [the opening for everyone](#the-opening-for-everyone-dec-25). Still true: how the run starts from the top, contracts, heavy foes, New Game and Reset Memory, the bells.)*
+
 First built on December 23 on the model of Swords and Sandals: you play from the first second, and the town opens as you go.
 Ofek's playtest of that version: far too much XP, too many text boxes, contracts too early; "a new player should not be swallowed
 by text and lose interest". This is the order he asked for. Code: `js/tutorial/opening.js` (the script; the fights in `FIGHT`, the
@@ -1024,7 +1081,7 @@ at least one skull more than the hardest job beside it.
   coming back run after run). The green hand floats small, just above the foe's head, so it never hides the foe.
 
 ### Throwing works before Hurl is learned
-- **Intended:** throwing belongs to Hurl.
+- **Changed on December 25:** throwing is Grasp's from the start, so the first lesson is true for the whole game. A Grasp throw has 65% of the force; Hurl throws hard and far.
 - **Intended:** Grasp tosses weakly. Hurl launches a foe that knocks down everyone it hits. Only heavies drop heavies.
 - **Status:** built and checked in a headless browser. A weak toss knocked down nobody. A hurled Militia knocked down a
   whole row of light foes. A hurled Militia hit a Templar, which staggered and stopped it. A hurled Templar knocked down a
@@ -1042,7 +1099,7 @@ name, how it ended and at what age, foes slain and years ridden. The body still 
 year and the game's address) to send to a friend. It is made in the browser and nothing is uploaded.
 
 ## Open questions and playtests
-- **The 3-minute tutorial (planned, not built)** - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
+- **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
 
 - **The 3D update (the 2.5D remake of the in-game graphics)** - every body, weapon, prop and boss is rebuilt as a sculpted 3D model with dismemberment, in front of the painted backdrops, and this is now the game's look (December 16). Every enemy kind (militia, archer, zealot, ghoul, Templar, brute, the four bug-men) and all four bosses are sculpted; kegs and boulders too. The town painting is rebuilt as a 3D hamlet whose buildings are the click targets. Shadows, bloom, a colour grade and a closer battle camera. Painted portraits stay on cards and menus; every bought weapon and armour piece shows on the 3D host. `?look=classic` brings back the old look. See [25d-remake-plan.md](25d-remake-plan.md).
 

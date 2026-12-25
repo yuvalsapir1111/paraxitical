@@ -91,7 +91,9 @@ export class Actor {
   grabbable() {
     if (this.weight === 'colossal') return false;
     if (this.dead) return this.corpse;
-    if (this.weight === 'heavy') return this.stun > 0 || this.down > 0 || this.hp < this.hpMax * 0.35 || this.airborne;
+    // a heavy foe must be off its feet: pinned by Ground, knocked down, or in the air. Wounds and a daze are not enough (December 25,
+    // Omer: it used to be liftable under 35% health or while stunned, so a few bodies hurled into it made it look like Hurl lifts heavies)
+    if (this.weight === 'heavy') return this.pinT > 0 || this.down > 0 || this.airborne;
     return true;
   }
   sync() {

@@ -189,7 +189,7 @@ export const RELICS = {
   saintBone:   { name: 'Saint-Bone',   icon: 'hourglass', desc: 'Hosts age 15% slower.' },
 };
 // ---------- Enemies ----------
-// weight: light (can be grabbed), heavy (must be grounded / weakened), colossal (bosses)
+// weight: light (can be grabbed), heavy (must be grounded, knocked down or in the air), colossal (bosses)
 export const ENEMIES = {
   grunt:  { name: 'Militia',   hp: 40,  dmg: 6,  speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0, weapon: 'sword', armor: 0 },
   archer: { name: 'Bowman',    hp: 28,  dmg: 5,  speed: 2.0, range: 9,   cd: 2.3,  weight: 'light', xp: 3, plunder: 2, scale: 0.95, weapon: 'bow', armor: 0, ranged: true },
@@ -295,9 +295,9 @@ export const BOSS_MISSION_TEXTS = {
 
 // ---------- Spells ----------
 export const SPELLS = {
-  // Grasp, Hurl and Rend share one hold, and each has its own recharge (js/battle/grab.js)
-  grasp:  { name: 'Grasp',  gesture: 'Hold on a foe',       cd: 5, hold: 6, icon: '✋', desc: 'Grab a foe and lift it.',        tiers: ['Grab 1', 'Grab 3', 'Grab 6'] },
-  hurl:   { name: 'Hurl',   gesture: 'Hold, flick, let go', cd: 5,  icon: '➶', desc: 'Throw what you hold.',           tiers: ['Throw', 'Harder hits', 'Hits explode'] },
+  // Grasp, Hurl and Rend share one hold, and each has its own recharge; a Hurl throw starts Grasp's too (js/battle/grab.js)
+  grasp:  { name: 'Grasp',  gesture: 'Hold, flick, let go', cd: 5, hold: 6, icon: '✋', desc: 'Grab a foe and throw it.',       tiers: ['Grab 1', 'Grab 3', 'Grab 6'] },
+  hurl:   { name: 'Hurl',   gesture: 'Hold, flick, let go', cd: 5,  icon: '➶', desc: 'A much stronger throw.',         tiers: ['Strong throw', 'Harder hits', 'Hits explode'] },
   ground: { name: 'Ground', gesture: 'Swipe down on a foe', cd: 6,  icon: '⤓', desc: 'Smash a foe into the ground. Now you can lift heavy enemies: ground one, then grab it while it is down.',   tiers: ['Smash', 'Bone spikes', 'Spike field'] },
   vortex: { name: 'Vortex', gesture: 'Draw a circle',       cd: 16, icon: '◎', desc: 'A whirl that lifts foes and holds them helpless. They drop out stunned.', tiers: ['Whirl', 'Bigger, longer whirl', 'Whirl bursts, stunning all'] },
   rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 5,  icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },
