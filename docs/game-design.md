@@ -100,8 +100,10 @@ share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other 
 | Two of them (torn, then thrown) | Both |
 | A bare tap | Nothing |
 
-- A foe can be lifted while any one of the three is ready. The one that is recharging does nothing (a slam does no harm, a
-  flick is only the weak toss, a shake tears nothing) and shows its clock.
+- **Picking up is Grasp's (December 25, Omer).** While Grasp recharges nothing can be lifted, even with Hurl or Rend ready; the
+  click shows Grasp's clock. Before, any one of the three was enough, which looked like a bug: Grasp was dark and still worked.
+- **The other way around:** while Hurl recharges and Grasp is ready, a foe can be lifted, and a flick is only a Grasp throw: 65% of
+  the force, none of Hurl's upgrades (harder hits, hits explode), and it starts Grasp's clock, not Hurl's. While Rend recharges a shake tears nothing.
 - With Grasp alone nothing changed. The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
 
 ### Grasp and Hurl

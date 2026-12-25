@@ -29,12 +29,13 @@ export class BattleGrab {
 
   // ---------- three gifts share one hold ----------
   // Grasp (slam, or only lift and let go), Hurl (throw) and Rend (tear) all begin by lifting a foe, and each has its own
-  // recharge. A lift needs any one of them ready. Nothing is spent while the body is held: when the grip ends, only the
+  // recharge. The lift itself is Grasp's: while Grasp recharges nothing can be picked up, whatever else is ready (December 25,
+  // Omer; it used to need any one of the three). Nothing is spent while the body is held: when the grip ends, only the
   // gifts that were really used in that hold (grab.did) start to recharge. One that is still recharging does nothing.
-  liftGifts() { return ['grasp', 'hurl', 'rend'].filter(id => this.has(id)); }
-  canLift() { return this.liftGifts().some(id => this.ready(id, true)); }
-  // no lift now: show the clock of the gift that is back first
-  liftDenied() { const id = this.liftGifts().sort((a, b) => (this.cds[a] || 0) - (this.cds[b] || 0))[0]; if (id) this.ready(id); }
+  canLift() { return this.ready('grasp', true); }
+  liftDenied() { this.ready('grasp'); } // no lift now: show Grasp's clock
+  // could the player use this gift right now? Hurl and Rend begin with a lift, so they need Grasp ready too
+  canUse(id) { return this.ready(id, true) && (!['hurl', 'rend'].includes(id) || this.canLift()); }
   // the hold is over. `free`: a bare tap, which costs nothing
   endGrip(v = V(), free = false) {
     const g = this.grab;
@@ -56,7 +57,7 @@ export class BattleGrab {
       actors.push(...near);
     }
     const offsets = actors.map(a => V(a.pos.x - e.pos.x, 0, a.pos.z - e.pos.z).multiplyScalar(0.6));
-    for (const a of actors) { a.grabbed = true; a.weakToss = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
+    for (const a of actors) { a.grabbed = true; a.weakToss = false; a.plainThrow = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
     const tendrils = actors.map(() => [new Ribbon(22, 0.07), new Ribbon(22, 0.04), new Ribbon(22, 0.03)]).flat();
     this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z, did: new Set() };
     this.replane();
@@ -199,7 +200,7 @@ export class BattleGrab {
     a.grabbed = false;
     a.pos.x -= Math.sign(v.x) * 0.25; // a step back, so the flight's own crash test meets the foe next frame
     this.launch(a, v);
-    a.thrownT = this.t; a.weakToss = false; a.spent = false; a.heavyScored = false;
+    a.thrownT = this.t; a.weakToss = false; a.plainThrow = gift === 'grasp'; a.spent = false; a.heavyScored = false;
     hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
     SFX.hurl();
     if (!g.actors.length) { this.endGrip(v); this.pointer.mode = 'none'; }
@@ -220,6 +221,7 @@ export class BattleGrab {
     if (!g) return;
     const v = drop ? V(0, 0, 0) : this.pointerVelocity();
     // every worm can throw (December 25): with Grasp alone, about two thirds as hard; Hurl is the strong throw, on its own clock.
+    // While Hurl recharges a throw is Grasp's, and carries none of Hurl's upgrades (plainThrow, read by hurlTier in combat.js).
     // With neither ready the worm can only let go: the body tumbles out with a weak toss that knocks no one down.
     // easyThrow (the opening): a small flick counts too, it finds a foe from further off its line, and it always lands hard
     const easy = this.easyThrow, flick = v.length() > (easy ? 2.5 : 6), hard = !drop && this.has('hurl') && this.ready('hurl', true);
@@ -237,7 +239,7 @@ export class BattleGrab {
       a.grabbed = false; a.doomed = thrown && easy;
       this.launch(a, v.clone().add(V((Math.random() - 0.5) * 2, 0, 0)));
       if (!weak && !drop) hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
-      a.thrownT = this.t; a.weakToss = weak; a.heavyScored = false;
+      a.thrownT = this.t; a.weakToss = weak; a.plainThrow = !hard; a.heavyScored = false;
     }
     const tap = !(drop || thrown || g.t > 0.22 || speed > 8);
     this.endGrip(v, tap);

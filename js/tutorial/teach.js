@@ -196,7 +196,7 @@ export class Teacher {
   // gift, so the Leech yard can never ask for HOLD (December 19 playtest: "it asks for a gesture whose spell I don't have")
   guess(reason) {
     const yard = this.app.training?.spell;
-    const owned = (id) => this.usable(id) && this.battle?.ready(id, true);
+    const owned = (id) => this.usable(id) && this.battle?.canUse(id);
     if (yard && !this.app.training.T?.needs) return owned(yard) ? yard : null;
     const byReason = { 'CLOSE THE LOOP': 'vortex', 'ONE MORE TURN': 'puppet', 'STRAIGHT DOWN': 'ground', 'STRAIGHT UP': 'leech', 'FASTER': null, 'LONGER': null };
     const want = byReason[reason];
@@ -236,7 +236,7 @@ export class Teacher {
     // a gift owned but never cast: the first time a fitting foe is close, one slowed lesson (at most one per fight)
     if (this.lessonsThisFight === 0 && !this.game.meta.skipLessons) {
       const r = this.game.run;
-      const id = TEACH_ORDER.find(k => (r.spells[k] || 0) > 0 && !this.everCast(k) && b.ready(k, true));
+      const id = TEACH_ORDER.find(k => (r.spells[k] || 0) > 0 && !this.everCast(k) && b.canUse(k));
       const t = id && this.targetFor(id);
       if (t && flat(t.pos, b.host.pos) < 9) { this.lesson(id, { words: `${SPELLS[id].name.toUpperCase()} · ${GESTURE[id].words}` }); return; }
     }
