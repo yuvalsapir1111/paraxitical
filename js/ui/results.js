@@ -47,7 +47,7 @@ export class UIResults {
       <div class="po-eye">${eyeSVG(1, won ? '#7fbf8a' : '#c43a3a')}</div>
       <h1>${head}</h1>
       <div class="rs">${esc(m.title)}${sub ? ` — <i>${sub}</i>` : ''}</div>
-      ${rep.hostDied ? `<div class="r-died">☠ ${esc(rep.hostName || 'Your host')} ${{ battle: 'fell in battle', age: 'died of old age', wither: 'withered away', heart: 'died: the heart burst' }[rep.cause] || 'died'}</div>` : ''}
+      ${rep.hostDied ? `<div class="r-died">☠ ${esc(rep.hostName || 'Your host')} ${{ battle: 'fell in battle', age: 'died of old age', wither: 'withered away' }[rep.cause] || 'died'}</div>` : ''}
       ${stake ? `<div class="po-table">
         <div class="po-stake"><div class="chips">${Array.from({ length: chips }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div class="po-lbl">Staked</div><div class="po-num">${stake}</div></div>
         <div class="po-reel"><div class="po-win"><div class="po-strip">${strip.map(s => `<div>${s}</div>`).join('')}</div></div><div class="po-lbl">The Lord's ${won ? 'favour' : 'judgement'}</div></div>
@@ -58,7 +58,7 @@ export class UIResults {
         <div class="rcell ess ${coin < 0 ? 'neg' : ''}"><div class="rv" data-to="${coin}">0</div><div class="rk">Essence</div></div>
         <div class="rcell fav"><div class="rv" data-to="${fav}">0</div><div class="rk">Favour${won && tier ? ` <b>${fmtM(tier.mult)}</b>` : ''}</div></div>
       </div>
-      ${rep.years && h0 && !rep.hostDied ? `<div class="po-age" title="The body grows older with every job">${GLYPH.hourglass}<b>${h0.age - rep.years}</b><span>➜</span><b>${h0.age}</b><div class="pa-life"><i style="width:${Math.min(100, h0.age / this.lifeOf(h0).age * 100)}%"></i></div>${GLYPH.skull}</div>` : ''}
+      ${rep.years && h0 && !rep.hostDied ? `<div class="po-age" title="The body grows older with every job">${GLYPH.hourglass}<b>${h0.age - rep.years}</b><span>➜</span><b>${h0.age}</b><div class="pa-life"><i style="width:${Math.min(100, h0.age / h0.lifespan * 100)}%"></i></div>${GLYPH.skull}</div>` : ''}
       ${favBar}
       <div class="po-total">Life essence <b class="po-le">${Math.round(rep.leBefore ?? 0)}</b></div>
       <div class="po-stamp">${won ? (tier ? 'PAID' : broken ? 'BROKEN' : 'SPARED') : 'TAKEN'}</div>

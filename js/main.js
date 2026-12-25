@@ -16,7 +16,7 @@ import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, preloadMusic, SFX } from './engine/audio.js';
-import { WORLDS, LORD, DEV_BUILD, SPELLS, TOWER } from './game/data.js';
+import { WORLDS, LORD, DEV_BUILD, SPELLS, TOWER, GEAR } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
@@ -148,7 +148,7 @@ class App {
     this.ui.possessText(g.host, !painted);
   }
   updatePossess(dt) {
-    const c = this.cut; if (!c) return;
+    const c = this.cut, g = this.game; if (!c) return;
     c.t += dt;
     const b = c.b;
     const fl = c.t < 1.1 ? 'stun' : c.t < 1.6 ? 'flail' : 'idle';
@@ -160,6 +160,8 @@ class App {
       b.root.parent?.remove(b.root); b.shadow.parent?.remove(b.shadow);
       R.camZoom = 1; R.camY = 0; R.shot = null;
       this.cut = null;
+      // a plagued body: say at once that it can be cured, and where (its sign in town says so too, until it is: ui.plagueSign)
+      if (g.host?.traits.includes('plague')) (this.news = this.news || []).push({ toast: `This body has the plague: -20% health. Buy the cure in the Potions shop${g.isOpen('apothecary') ? ` for ${GEAR.leechTonic.cost} essence` : ' once it opens'}`, ms: 7000 });
       this.town(true);
     }
   }
@@ -195,7 +197,7 @@ class App {
     for (const n of news) if (n.lord) lines.push(n.lord);
     // the town's own places explain themselves the first time each is opened (js/ui/stations.js)
     const toasts = news.filter(n => n.toast).map(n => n.toast);
-    if (toasts.length) setTimeout(() => this.ui.toast(toasts.join(' · '), 4200), 600);
+    if (toasts.length) setTimeout(() => this.ui.toast(toasts.join(' · '), Math.max(4200, ...news.map(n => n.ms || 0))), 600);
     const boons = () => this.ui.boonChoice(() => this.maybeTrain()); // the Lord's gifts come before any lesson
     const speak = () => { if (lines.length) this.ui.lordSpeech(lines, boons); else boons(); };
     const opened = this.opened; this.opened = null;
@@ -312,7 +314,7 @@ class App {
     const after = () => {
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
-        const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED';
+        const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';
         this.ui.clear(); this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
       }
       else this.town();
@@ -334,7 +336,7 @@ class App {
     this.ui.clear();
     if (rep.hostDied) {
       this.setMusic('menu');
-      const cause = { battle: 'FELL IN THE TOWER', age: 'DIED OF OLD AGE ON THE STAIRS', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED IN THE TOWER';
+      const cause = { battle: 'FELL IN THE TOWER', age: 'DIED OF OLD AGE ON THE STAIRS' }[rep.cause] || 'DIED IN THE TOWER';
       this.ui.towerEnd(false, rep.lost, () => {
         if (rep.runEnd) return this.endRun(rep.runEnd);
         this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart());

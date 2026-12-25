@@ -403,3 +403,6 @@
 .mk-card.dear { opacity: 0.45; } .mk-card.dear .mk-c { color: #ff8a7a; }
 .mk-counter.armed { animation: mkArmed 0.7s cubic-bezier(0.2, 1.4, 0.4, 1); box-shadow: 0 0 0 2px var(--glow), 0 0 40px rgba(157, 255, 176, 0.4); } @keyframes mkArmed { 35% { transform: scale(1.05); } }
 .fight-btn.lit { animation: nudgePulse 0.9s ease-in-out infinite alternate; }
+/* a plagued body: where its cure is (ui.plagueSign, the body's page) */
+.hamlet .hlabel .hv.cure { opacity: 1; font-style: normal; font-family: var(--f-head); font-size: 15px; letter-spacing: 0.04em; color: #ffc4ae; background: rgba(40, 8, 6, 0.92); border: 1px solid #b0402e; }
+.trait-note { margin-top: 8px; font-size: 15px; color: #ffb8a0; }
