@@ -312,7 +312,7 @@ class App {
     const after = () => {
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
-        const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE', plague: 'DIED OF THE PLAGUE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED';
+        const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED';
         this.ui.clear(); this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
       }
       else this.town();
@@ -334,7 +334,7 @@ class App {
     this.ui.clear();
     if (rep.hostDied) {
       this.setMusic('menu');
-      const cause = { battle: 'FELL IN THE TOWER', age: 'DIED OF OLD AGE ON THE STAIRS', plague: 'DIED OF THE PLAGUE', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED IN THE TOWER';
+      const cause = { battle: 'FELL IN THE TOWER', age: 'DIED OF OLD AGE ON THE STAIRS', heart: 'DIED WHEN ITS HEART BURST' }[rep.cause] || 'DIED IN THE TOWER';
       this.ui.towerEnd(false, rep.lost, () => {
         if (rep.runEnd) return this.endRun(rep.runEnd);
         this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart());

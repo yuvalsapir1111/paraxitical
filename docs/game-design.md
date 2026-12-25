@@ -208,7 +208,7 @@ an item, not stacking percentages.
 **Built** - The Smith is replaced by the Market (`panelMarket` in `js/ui/ui.js`, `GEAR` in `js/game/data.js`, rules in `js/game/game.js`
 `buyGear`/`gearStat`, item pictures in `js/ui/doll.js`). 27 pieces and 4 potions across 7 stalls. Each shows a picture, a line
 of words and up/down marks, never numbers. Buying puts the piece on at once and throws away what it replaces. A potion lasts the next
-mission. The Tonic cures plague for good.
+mission. The Tonic cures Plague-Touched for good, and is only for sale to a body that has it.
 
 **Three sellers, not seven stalls (creator's call)** - The town has three shops (`SELLERS` in `js/game/data.js`):
 - **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens in the opening, after the second fight.
@@ -1088,10 +1088,12 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 ### Bodies die of age, and nothing about them is hidden (December 25)
 
 - **No time limit on a body.** A body used to wither after 15 real minutes of play, in town too, whatever its age. That rule is gone: a
-  body dies in battle, of old age, or at the age its sickness or heart gives it. The clock on the wall no longer matters.
+  body dies in battle, of old age, or at the age its heart gives out. The clock on the wall no longer matters.
 - **Traits are always shown**, on the body's card before it is bought and on its own page, with what each does on hover. They were hidden for
   the advisors to tell, and the advisors are gone. The body's past and its favoured kind of job (+10% favour, marked ▲ on the board) are known too.
 - The "ill-suited" kind of job is no longer mentioned: nothing in the rules used it.
+- **The plague never kills.** Plague-Touched used to give a body a secret early death. It is now a plain weakness, written on the body's card
+  before it is bought: -20% health, until the Leech-Doctor's Tonic (200 essence) takes it away.
 - **Every stat is shown**, on every body card and on the body's page: Power, Health, Luck, Speed, Will and the lifespan, each with its number,
   average ones included (this replaces the cards that showed only what stood out, and the faded guesses).
 - With nothing left to reveal, the two things that revealed stats now find stronger bodies at no extra price: **Deep Scry** gives each new body

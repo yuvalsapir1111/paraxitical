@@ -62,6 +62,9 @@ export class Game {
       this.run = s.run; this.host = s.host; this.world = WORLDS.find(w => w.id === s.worldId) || WORLDS[0];
       // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
       for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
+      // saved while the plague still killed (until December 25): it is a weakness now, and gone where it was already cured
+      if (this.host?.fate?.cause === 'plague') this.host.fate = { cause: 'age', age: this.host.lifespan };
+      if (this.host && (this.host.cured || this.host.upgrades?.leech)) this.curePlague(this.host);
       // saved while the advisors' secrets were still kept: they are known now
       if (this.host) Object.assign(this.host, { revealedTraits: [...(this.host.traits || [])], knowsFate: true, knowsPast: true, knowsAffinity: true });
       if (this.run.tutorial && this.run.op !== 3) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
@@ -160,8 +163,7 @@ export class Game {
       if (w.attrs.includes('devout') && R() < 0.5 && !traits.includes('devoutR')) traits.push('devoutR');
       // fate
       let fate = { cause: 'age', age: lifespan };
-      if (traits.includes('plague')) fate = { cause: 'plague', age: Math.max(age + 6, Math.floor(lifespan * (0.5 + R() * 0.2))) };
-      else if (R() < 0.15) fate = { cause: 'heart', age: Math.max(age + 8, Math.floor(lifespan * (0.65 + R() * 0.2))) };
+      if (R() < 0.15) fate = { cause: 'heart', age: Math.max(age + 8, Math.floor(lifespan * (0.65 + R() * 0.2))) };
       const cost = Math.max(60, offer.cost + randi(-40, 60) + (age < 24 ? 30 : 0) + Math.round((stats.might + stats.vigor - 20) * 4));
       const types = Object.keys(MISSION_TYPES);
       const best = pick(types); let worst = pick(types); while (worst === best) worst = pick(types);
@@ -224,8 +226,7 @@ export class Game {
     } else if (id === 'mourner') {
       host.knowsFate = true;
       const f = host.fate;
-      text = f.cause === 'plague' ? `"A sickness already grows in them. It takes them at ${f.age}, unless a leech draws it out."`
-        : f.cause === 'heart' ? `"Their heart bursts at ${f.age}. Quietly, in the night."`
+      text = f.cause === 'heart' ? `"Their heart bursts at ${f.age}. Quietly, in the night."`
         : `"They grow old. Death comes gently, near ${f.age}."`;
       if (host.traits.includes('brittle')) text += ' "Their bones will betray them in battle."';
     } else if (id === 'augur') {
@@ -278,6 +279,7 @@ export class Game {
     if (tr.includes('drunkard')) dmg *= 0.85;
     let hpMax = (55 + vigor * 8.5) * (1 + 0.15 * (up.mail || 0) + gs('hp')) * (1 + 0.1 * (this.run.passives.fleshward || 0)) * (mods.hostHp || 1);
     if (tr.includes('drunkard')) hpMax *= 1.1;
+    if (tr.includes('plague')) hpMax *= 0.8; // until the Leech-Doctor's Tonic draws it out (buyGear)
     if (this.run.relics?.includes("ashHeart")) hpMax *= 1.15;
     let atkSpeed = (0.75 + grace * 0.035) * Math.max(0.3, 1 + 0.15 * (up.draught || 0) + gs('atk')) * (mods.haste || 1);
     if (tr.includes('quick')) atkSpeed *= 1.25;
@@ -506,7 +508,7 @@ export class Game {
       t.hpFrac = Math.min(1, battle.host.hp / battle.host.hpMax + 0.2); // a breath between floors
       this.passYears(1);
       const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
-      if (h.age >= Math.min(fateAge, h.lifespan) && !(h.fate.cause === 'plague' && (h.upgrades.leech || h.cured))) { rep.hostDied = true; rep.cause = h.fate.cause; }
+      if (h.age >= Math.min(fateAge, h.lifespan)) { rep.hostDied = true; rep.cause = h.fate.cause; }
     } else { rep.hostDied = true; rep.cause = 'battle'; }
     if (rep.hostDied) { rep.lost = { ...t }; r.tower = null; this.endHost(rep.cause); r.towerShutUntil = r.year + Game.TOWER_SHUT; rep.shut = Game.TOWER_SHUT; }
     rep.runEnd = this.checkRunEnd(rep);
@@ -635,7 +637,7 @@ export class Game {
     // fate check
     if (won && !rep.hostDied) {
       const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
-      if (h.age >= fateAge && !(h.fate.cause === 'plague' && (h.upgrades.leech || h.cured))) {
+      if (h.age >= fateAge) {
         rep.hostDied = true; rep.cause = h.fate.cause;
       } else if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
       if (rep.hostDied && rep.cause === 'age') r.stats.oldAge++;
@@ -706,7 +708,7 @@ export class Game {
     const h = this.host;
     if (!h) return;
     this.run.stats.hosts.push(this.bodyRecord(h, cause));
-    const causeText = { battle: 'died in battle', age: 'died of old age', plague: 'died of plague', heart: 'died when their heart burst', left: 'was abandoned' }[cause] || 'died';
+    const causeText = { battle: 'died in battle', age: 'died of old age', heart: 'died when their heart burst', left: 'was abandoned' }[cause] || 'died';
     this.log(`${h.name} ${causeText} at ${h.age}.`);
     this.host = null;
   }
@@ -838,13 +840,14 @@ export class Game {
   // equipped pieces plus the potion waiting for the next mission
   gearItems(h = this.host) { const g = this.gearOf(h); return [...Object.values(g), h?.potion].filter(id => id && GEAR[id]).map(id => GEAR[id]); }
   gearStat(k, h = this.host) { return this.gearItems(h).reduce((a, it) => a + (it.stats[k] || 0), 0); }
+  curePlague(h) { h.traits = h.traits.filter(t => t !== 'plague'); h.revealedTraits = h.traits.slice(); }
   // buy and put on at once; the piece it replaces is thrown away. Potions wait for the next mission.
   buyGear(id) {
     const it = GEAR[id], h = this.host;
     if (!it || !h || this.run.le < it.cost) return false;
     const g = this.gearOf(h);
     if (it.slot === 'potion') {
-      if (it.stats.cure) { if (h.cured) return false; h.cured = true; if (h.fate.cause === 'plague') h.fate = { cause: 'age', age: h.lifespan }; }
+      if (it.stats.cure) { if (!h.traits.includes('plague')) return false; h.cured = true; this.curePlague(h); }
       else { if (h.potion === id) return false; h.potion = id; }
     } else {
       if (g[it.slot] === id) return false;
@@ -866,7 +869,7 @@ export class Game {
     if (c == null || this.run.le < c) return false;
     this.run.le -= c; this.host.upgrades[id] = (this.host.upgrades[id] || 0) + 1;
     this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
-    if (id === 'leech' && this.host.fate.cause === 'plague') { this.host.fate = { cause: 'age', age: this.host.lifespan }; }
+    if (id === 'leech') this.curePlague(this.host);
     this.saveRun(); return true;
   }
 

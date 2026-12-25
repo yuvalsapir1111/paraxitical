@@ -93,7 +93,8 @@ export class UIPanels {
     let sel = null;
     const state = (id) => {
       const it = GEAR[id], worn = g.gearOf(h)[it.slot] === id;
-      if (it.slot === 'potion') return it.stats.cure && h.cured ? 'cured' : h.potion === id ? 'drunk' : null;
+      if (it.stats.cure) return h.traits.includes('plague') ? null : h.cured ? 'cured' : 'not sick'; // nothing to cure: not for sale
+      if (it.slot === 'potion') return h.potion === id ? 'drunk' : null;
       return worn ? 'worn' : null;
     };
     // the opening's one shop, and each shop's first visit in a first run: a hand shows the way, one click on the piece and one
@@ -112,7 +113,7 @@ export class UIPanels {
       const it = GEAR[sel];
       const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
       const st = it && state(sel);
-      const btn = !it ? '' : st === 'worn' ? '<div class="mk-own">Worn</div>' : st === 'drunk' ? '<div class="mk-own">Drunk</div>' : st === 'cured' ? '<div class="mk-own">Cured</div>'
+      const btn = !it ? '' : st === 'worn' ? '<div class="mk-own">Worn</div>' : st === 'drunk' ? '<div class="mk-own">Drunk</div>' : it.stats.cure && st ? `<div class="mk-own">${st === 'cured' ? 'Cured' : 'This body is not sick'}</div>`
         : `<button class="btn green mk-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}>${it.slot === 'potion' ? 'Buy & drink' : 'Buy & wear'} · <span class="flame"></span> ${it.cost}${demo && !lost ? HAND : ''}</button>`;
       const tabs = slots.length < 2 || demo ? '' : slots.map(([s, name]) => `<button class="mk-tab ${s === slot ? 'on' : ''}" data-act="mslot" data-arg="${s}">${name}</button>`).join('');
       const cards = list.map(id => { const x = GEAR[id], s2 = state(id); return `<div class="mk-card ${id === sel ? 'sel' : ''} ${s2 ? 'own' : x.cost > r.le ? 'dear' : ''}" data-act="mpick" data-arg="${id}">${itemSVG(id)}<div class="mk-n">${esc(x.name)}</div><div class="mk-c">${s2 ? (s2 === 'worn' ? 'worn' : s2) : x.cost ? `<span class="flame"></span> ${x.cost}` : 'free'}</div>${lost && id === rec ? HAND : ''}</div>`; }).join('');
@@ -158,7 +159,7 @@ export class UIPanels {
     const stats = STAT_KEYS.map(k => {
       return `<div class="stat-line" title="${STAT_DESC[k]}"><span class="sn">${STAT_NAMES[k]}</span><span class="meter"><i style="width:${Math.min(100, h.stats[k] / 20 * 100)}%"></i></span><span class="sv">${h.stats[k]}</span></div>`;
     }).join('');
-    const traits = h.traits.map(t => `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>`).join('');
+    const traits = h.traits.map(t => `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
     const lifeKnown = h.knowsFate;
     const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
     const ageFrac = Math.min(1, h.age / (lifeKnown ? fateAge : Math.max(h.age + 10, 80)));

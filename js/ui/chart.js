@@ -83,7 +83,7 @@ export class UIChart {
         const life = tile(beard(lifeEst), lifeLevel(lifeEst), { guess: !h.knowsFate, num: h.knowsFate ? '†' + fateAge : '', tip: h.knowsFate ? `dies at ${fateAge}` : 'lifespan unknown', cls: 'k-life', key: 'life' });
         // the life line: how much of their life is already spent
         const spent = Math.min(100, h.age / lifeEst * 100);
-        const chips = h.traits.map(t => `<span class="chip ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>`).join('');
+        const chips = h.traits.map(t => `<span class="chip ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
         return `<div class="vcard ${sel === i ? 'sel' : ''}" data-act="selc" data-arg="${i}">
           <div class="vportrait"><div class="halo"></div><div class="spires">${spiresSVG()}</div><img src="${img}" alt=""><div class="vclass" title="${C.name}: ${C.desc}">${GLYPH[C.icon]}<span>${C.name}</span></div></div>
           <div class="vinfo parchment">

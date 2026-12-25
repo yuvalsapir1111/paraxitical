@@ -159,7 +159,7 @@ export const TRAITS = {
   devoutR:   { name: 'Devout and Resisting', good: false, desc: 'Fights the worm: upkeep +40%.' },
   drunkard:  { name: 'Drunkard', good: false, desc: '-15% damage, +10% health.' },
   cursed:    { name: 'Cursed Blood', good: false, desc: 'Ages 30% faster.' },
-  plague:    { name: 'Plague-Touched', good: false, desc: 'Carries a sickness that will kill them early.' },
+  plague:    { name: 'Plague-Touched', chip: 'Plague-Touched: -20% health', good: false, desc: '-20% health until cured. The Leech-Doctor\'s Tonic, sold with the potions, cures it.' },
 };
 
 
@@ -341,7 +341,7 @@ export const UPGRADES = {
   scar:   { name: 'Scar Ritual', max: 2, cost: [75, 225], desc: '-10% damage taken per rank.' },
   draught:{ name: 'Black Draught', max: 2, cost: [60, 180], desc: '+15% attack speed per rank.' },
   splint: { name: 'Bone Splint', max: 1, cost: [100], desc: 'Halves the decline of old age.' },
-  leech:  { name: 'Leech-Doctor', max: 1, cost: [110], desc: 'Draws out sickness: cancels a plague death.' },
+  leech:  { name: 'Leech-Doctor', max: 1, cost: [110], desc: 'Cures the plague and the health it takes.' },
   thorns: { name: 'Barbed Mail', max: 2, cost: [70, 210], desc: 'Attackers take 25% of the damage back per rank.' },
   cup:    { name: 'Blood Cup', max: 2, cost: [80, 240], desc: 'The host heals 5% of the damage it deals per rank.' },
   banner: { name: 'War Banner', max: 1, cost: [120], desc: 'Each swing strikes one more enemy.' },
@@ -469,7 +469,7 @@ export const trainName = (id) => TRAINING[id]?.name || SPELLS[id]?.name || id;
 // Numbers stay hidden from the player: a stall shows the piece, a line of words and up/down marks.
 // stats: dmg / hp / atk / move are fractions added to the host's multiplier (0.2 = +20%), guard cuts damage taken,
 // thorns returns damage, lifesteal heals from hits, cleave adds foes per swing, crit adds crit chance, reach adds range,
-// ageSlow eases the decline of old age, cure ends a plague. look: how the piece is drawn on the host.
+// ageSlow eases the decline of old age, cure takes away Plague-Touched. look: how the piece is drawn on the host.
 export const GEAR_SLOTS = [
   ['weapon', 'Weapons'], ['head', 'Helmets'], ['shoulders', 'Pauldrons'], ['chest', 'Chestplates'], ['legs', 'Leggings'], ['feet', 'Footwear'], ['potion', 'Potions'],
 ];
@@ -517,10 +517,10 @@ export const GEAR = {
   blackDraught: { slot: 'potion', name: 'Black Draught', cost: 35, desc: 'The body swings faster for one mission.', stats: { atk: 0.2 }, look: { c: '#1a1a1a' } },
   ironTincture: { slot: 'potion', name: 'Tincture of Iron', cost: 35, desc: 'The skin hardens for one mission.', stats: { guard: 0.15 }, look: { c: '#5d6368' } },
   bloodCup:     { slot: 'potion', name: 'Blood Cup', cost: 40, desc: 'Hits heal the body, for one mission.', stats: { lifesteal: 0.08 }, look: { c: '#8e1b1b' } },
-  leechTonic:   { slot: 'potion', name: 'Leech-Doctor\'s Tonic', cost: 200, desc: 'Draws out any sickness for good.', stats: { cure: 1 }, look: { c: '#3e6b3a' } },
+  leechTonic:   { slot: 'potion', name: 'Leech-Doctor\'s Tonic', cost: 200, desc: 'Cures the plague for good: a Plague-Touched body gets its lost health back.', stats: { cure: 1 }, look: { c: '#3e6b3a' } },
 };
 // the plain-word marks a stall shows instead of numbers
-export const GEAR_WORDS = { dmg: 'Damage', hp: 'Health', guard: 'Armour', atk: 'Swing speed', move: 'Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well', cure: 'Cures sickness' };
+export const GEAR_WORDS = { dmg: 'Damage', hp: 'Health', guard: 'Armour', atk: 'Swing speed', move: 'Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well', cure: 'Cures plague' };
 export const STARTER_WEAPON = { sword: 'rustSword', axe: 'woodAxe', spear: 'oldSpear' };
 
 // ---------- Wager contracts: the Lord offers a few bets on how a fight goes ----------
