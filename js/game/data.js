@@ -189,7 +189,7 @@ export const RELICS = {
   saintBone:   { name: 'Saint-Bone',   icon: 'hourglass', desc: 'Hosts age 15% slower.' },
 };
 // ---------- Enemies ----------
-// weight: light (can be grabbed), heavy (must be grounded / weakened), colossal (bosses)
+// weight: light (can be grabbed), heavy (must be grounded, knocked down or in the air), colossal (bosses)
 export const ENEMIES = {
   grunt:  { name: 'Militia',   hp: 40,  dmg: 6,  speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0, weapon: 'sword', armor: 0 },
   archer: { name: 'Bowman',    hp: 28,  dmg: 5,  speed: 2.0, range: 9,   cd: 2.3,  weight: 'light', xp: 3, plunder: 2, scale: 0.95, weapon: 'bow', armor: 0, ranged: true },

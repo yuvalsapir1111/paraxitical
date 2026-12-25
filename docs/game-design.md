@@ -104,6 +104,9 @@ share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other 
   click shows Grasp's clock. Before, any one of the three was enough, which looked like a bug: Grasp was dark and still worked.
 - **The other way around:** while Hurl recharges and Grasp is ready, a foe can be lifted, and a flick is only a Grasp throw: 65% of
   the force, none of Hurl's upgrades (harder hits, hits explode), and it starts Grasp's clock, not Hurl's. While Rend recharges a shake tears nothing.
+- **A heavy foe can only be lifted off its feet (December 25, Omer):** pinned by Ground, knocked down (by a hurled heavy), or in the air
+  (Vortex, Smite). Before, one under 35% health or briefly stunned (a keg, a bell toll, a saw stroke) could be lifted too, so hurling
+  bodies into a Templar soon made it liftable with nothing to show why. Rule: `grabbable()` in `js/battle/parts.js`.
 - With Grasp alone nothing changed. The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
 
 ### Grasp and Hurl
