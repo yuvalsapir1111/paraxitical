@@ -1092,7 +1092,11 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 - **Traits are always shown**, on the body's card before it is bought and on its own page, with what each does on hover. They were hidden for
   the advisors to tell, and the advisors are gone. The body's past and its favoured kind of job (+10% favour, marked ▲ on the board) are known too.
 - The "ill-suited" kind of job is no longer mentioned: nothing in the rules used it.
-- Stats keep their own way of being learned: one at first sight, one when the body is taken, one per job, and more with Deep Scry or the Eye Swarm.
+- **Every stat is shown**, on every body card and on the body's page: Power, Health, Luck, Speed, Will and the lifespan, each with its number,
+  average ones included (this replaces the cards that showed only what stood out, and the faded guesses).
+- With nothing left to reveal, the two things that revealed stats now find stronger bodies at no extra price: **Deep Scry** gives each new body
+  +1 Power and +1 Health per rank, and the **Eye Swarm** gives +3 Power (its host still has 20% less health).
+  *Playtest:* is Deep Scry a real choice beside Fleshward (+10% health per rank), or always the better one?
 
 ## Implementation gaps
 

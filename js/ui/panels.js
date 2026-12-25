@@ -156,8 +156,7 @@ export class UIPanels {
     const eff = g.hostEffective();
     const img = portrait(h, w, g.run.parasite, true);
     const stats = STAT_KEYS.map(k => {
-      const kn = h.revealed[k];
-      return `<div class="stat-line" title="${STAT_DESC[k]}"><span class="sn">${STAT_NAMES[k]}</span><span class="meter"><i class="${kn ? '' : 'unk'}" style="width:${kn ? Math.min(100, h.stats[k] / 20 * 100) : 100}%"></i></span><span class="sv">${kn ? h.stats[k] : '?'}</span></div>`;
+      return `<div class="stat-line" title="${STAT_DESC[k]}"><span class="sn">${STAT_NAMES[k]}</span><span class="meter"><i style="width:${Math.min(100, h.stats[k] / 20 * 100)}%"></i></span><span class="sv">${h.stats[k]}</span></div>`;
     }).join('');
     const traits = h.traits.map(t => `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>`).join('');
     const lifeKnown = h.knowsFate;

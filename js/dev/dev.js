@@ -1,7 +1,7 @@
 // PARAXITICAL — the team's Dev Tool: give yourself anything, jump anywhere, reset the game; and the tuning sliders.
 // It opens only with the DEV TOOL button in the top right corner: no keys, so nothing is set off by accident in a fight.
 // On this computer the button is always there, on the live site only with ?dev in the address (js/main.js).
-import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, STAT_KEYS, GEAR, RULES } from '../game/data.js';
+import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, GEAR, RULES } from '../game/data.js';
 import { startGiant } from '../tutorial/giant.js';
 import { crawlTo } from '../tutorial/crawl.js';
 
@@ -102,7 +102,7 @@ export function initDev(app) {
       <h4>Values <small>type a number, Enter</small></h4>${rows}
       <h4>Gifts <small>click: level 1 → 2 → 3 → none</small></h4><div class="d-gifts">${gifts}</div>
       <div class="db">${btn('spells', 'All', 1)}${btn('spells', 'All, level 3', 3)}${btn('spells', 'Only Grasp', 0)}${btn('nocd', 'No recharge', '', G.devNoCd ? 'on' : '')}${btn('keys', 'Cast by keys', '', G.devAllSpells ? 'on' : '')}</div>
-      <h4>Body</h4><div class="db">${btn('god', 'Can\'t be hurt', '', G.devGod ? 'on' : '')}${btn('heal', 'Heal')}${btn('reveal', 'Reveal all')}${btn('newBody', 'Leave it, pick another')}</div>
+      <h4>Body</h4><div class="db">${btn('god', 'Can\'t be hurt', '', G.devGod ? 'on' : '')}${btn('heal', 'Heal')}${btn('newBody', 'Leave it, pick another')}</div>
       <h4>Fight</h4><div class="db">${[0, 0.5, 1, 2, 4].map(s => btn('speed', s ? '×' + s : '❚❚', s, speed === s ? 'on' : '')).join('')}</div>
       <div class="db">${btn('kill', 'Kill all')}${btn('win', 'Win')}${btn('lose', 'Lose')}</div>
       <div class="db"><select id="d-foe">${Object.keys(ENEMIES).map(k => `<option value="${k}">${ENEMIES[k].name}</option>`).join('')}</select>${btn('spawn', 'Add foe')}</div>
@@ -145,7 +145,6 @@ export function initDev(app) {
     keys: () => { G.devAllSpells = !G.devAllSpells; hudAgain(); toast(G.devAllSpells ? 'All gifts are cast by their letter keys' : 'Gifts are gestures again'); },
     god: () => { G.devGod = !G.devGod; toast(G.devGod ? 'The body can\'t be hurt' : 'The body can be hurt'); },
     heal: () => { const b = B(); if (b) { b.host.hp = b.host.hpMax; toast('Healed'); } else toast('Only in a fight'); },
-    reveal: () => { const h = G.host; if (!h) return; for (const k of STAT_KEYS) h.revealed[k] = true; h.revealedTraits = h.traits.slice(); h.knowsFate = h.knowsPast = h.knowsAffinity = true; refresh(); toast('Everything about this body is known'); },
     newBody: () => { if (!G.run) return; freeRun(); leave(); if (G.host) G.endHost('left'); G.saveRun(); app.chart(); },
     speed: (s) => { speed = +s; },
     kill: () => { const b = B(); if (!b) return toast('Only in a fight'); b.spawnQueue.length = 0; for (const e of b.enemies) if (!e.dead && !(e.ally > 0)) b.kill(e, 'dev'); },

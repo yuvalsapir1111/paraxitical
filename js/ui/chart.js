@@ -1,6 +1,5 @@
 // PARAXITICAL — UI, choosing where to go and whom to possess: the star chart, vessel selection, age bars.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { statEstimate } from "../game/game.js";
 import { WORLDS, STAT_KEYS, TRAITS, ADVISORS, MISSION_TYPES } from '../game/data.js';
 import { planetSVG, advisorFace, vinesSVG, spiresSVG } from './icons.js';
 import { portrait } from './portraits.js';
@@ -77,17 +76,11 @@ export class UIChart {
     const cardHtml = (h, i) => {
         const img = portrait(h, w);
         const C = CLASSES[h.archetype];
-        // each stat is an icon with arrows; a hidden one is a guess, drawn faint with a question mark
-        // only what stands out: a stat near the average is left off to keep the card simple
-        const stats = STAT_KEYS.map(k => {
-          const known = h.revealed[k];
-          const [lo, hi] = known ? [h.stats[k], h.stats[k]] : statEstimate(h, k);
-          if (level((lo + hi) / 2) === 0) return '';
-          return tile(GLYPH[k], level((lo + hi) / 2), { good: k !== 'will', guess: !known, num: known ? h.stats[k] : '', tip: known ? "" : `a guess: ${lo}–${hi}`, cls: "k-" + k, key: k });
-        }).join('');
+        // every stat, average ones too, so bodies can be compared at a glance: an icon, arrows and the number
+        const stats = STAT_KEYS.map(k => tile(GLYPH[k], level(h.stats[k]), { good: k !== 'will', num: h.stats[k], cls: 'k-' + k, key: k })).join('');
         const fateAge = h.fate.cause === 'age' ? h.lifespan : h.fate.age;
         const lifeEst = h.knowsFate ? fateAge : lifeMid;
-        const life = lifeLevel(lifeEst) === 0 ? '' : tile(beard(lifeEst), lifeLevel(lifeEst), { guess: !h.knowsFate, num: h.knowsFate ? '†' + fateAge : '', tip: h.knowsFate ? `dies at ${fateAge}` : 'lifespan unknown', cls: 'k-life', key: 'life' });
+        const life = tile(beard(lifeEst), lifeLevel(lifeEst), { guess: !h.knowsFate, num: h.knowsFate ? '†' + fateAge : '', tip: h.knowsFate ? `dies at ${fateAge}` : 'lifespan unknown', cls: 'k-life', key: 'life' });
         // the life line: how much of their life is already spent
         const spent = Math.min(100, h.age / lifeEst * 100);
         const chips = h.traits.map(t => `<span class="chip ${TRAITS[t].good ? 'good' : 'bad'}" title="${esc(TRAITS[t].desc)}">${TRAITS[t].name}</span>`).join('');
@@ -95,7 +88,7 @@ export class UIChart {
           <div class="vportrait"><div class="halo"></div><div class="spires">${spiresSVG()}</div><img src="${img}" alt=""><div class="vclass" title="${C.name}: ${C.desc}">${GLYPH[C.icon]}<span>${C.name}</span></div></div>
           <div class="vinfo parchment">
             <div class="vhead"><div class="vt" title="${esc(h.title)}">${esc(h.name)}</div><div class="vcost" title="Essence to possess this body">${GLYPH.essence}${h.cost}</div></div>
-            <div class="gtiles">${stats || life ? stats + life : '<span class="g-avg">An ordinary body</span>'}</div>
+            <div class="gtiles">${stats + life}</div>
             <div class="lifeline ${h.knowsFate ? '' : 'est'}" title="Age ${h.age}${h.knowsFate ? `, dies at ${fateAge}` : ''}"><span class="la">${GLYPH.hourglass}${h.age}</span><div class="lb"><i style="width:${spent}%"></i></div><span class="ld">${h.knowsFate ? '†' + fateAge : '†?'}</span></div>
             ${chips ? `<div class="vtraits">${chips}</div>` : ''}
             <div class="vadv">${advBtns(i)}</div>

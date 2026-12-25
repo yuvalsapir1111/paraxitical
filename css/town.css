@@ -61,12 +61,10 @@
 .stat-line .sn { font-family: var(--f-head); letter-spacing: 0.1em; }
 .stat-line .meter { height: 10px; background: rgba(0, 0, 0, 0.6); border: 1px solid var(--line); position: relative; }
 .stat-line .meter i { position: absolute; inset: 0; right: auto; background: linear-gradient(90deg, #4a7a54, #9dffb0); }
-.stat-line .meter i.unk { background: repeating-linear-gradient(45deg, #333 0 4px, #222 4px 8px); }
 .stat-line .sv { font-family: var(--f-head); text-align: right; }
 .trait { display: inline-block; padding: 4px 10px; margin: 3px; border: 1px solid var(--line); font-size: 14px; }
 .trait.good { border-color: #4a7a54; color: #c8f0d0; }
 .trait.bad { border-color: #7a2a2a; color: #f0c8c0; }
-.trait.unk { color: var(--dim); font-style: italic; }
 .age-bar { height: 16px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.6); position: relative; margin: 6px 0 2px; }
 .age-bar i { position: absolute; inset: 0; right: auto; background: linear-gradient(90deg, #4a7a54 0%, #9a9a50 60%, #8e1b1b 100%); }
 .age-bar .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--red2); }

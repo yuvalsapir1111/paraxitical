@@ -15,26 +15,17 @@ const META_KEY = 'hostbound_meta_v1', RUN_KEY = 'hostbound_run_v1';
 
 // what each kind of body tends toward, and the one thing anyone can see at a glance
 const ARCH_STATS = {
-  guard: { might: 3, vigor: 2, wits: -1, grace: -2, show: 'might' },
-  pilgrim: { vigor: 3, will: 2, might: -2, show: 'vigor' },
-  ringer: { vigor: 2, will: 3, grace: -2, wits: -1, show: 'will' },
-  butcher: { might: 4, vigor: 1, grace: -2, wits: -2, show: 'might' },
-  monk: { will: 3, wits: 3, might: -2, grace: -1, show: 'wits' },
-  hunter: { grace: 4, wits: 1, vigor: 1, will: -2, show: 'grace' },
-  widow: { will: 2, wits: 2, might: -3, show: 'will' },
-  squire: { grace: 2, might: 1, vigor: 1, will: -2, show: 'grace' },
-  gravedigger: { vigor: 3, might: 1, wits: -2, grace: -1, show: 'vigor' },
-  witch: { wits: 4, will: 2, vigor: -2, might: -2, show: 'wits' },
+  guard: { might: 3, vigor: 2, wits: -1, grace: -2 },
+  pilgrim: { vigor: 3, will: 2, might: -2 },
+  ringer: { vigor: 2, will: 3, grace: -2, wits: -1 },
+  butcher: { might: 4, vigor: 1, grace: -2, wits: -2 },
+  monk: { will: 3, wits: 3, might: -2, grace: -1 },
+  hunter: { grace: 4, wits: 1, vigor: 1, will: -2 },
+  widow: { will: 2, wits: 2, might: -3 },
+  squire: { grace: 2, might: 1, vigor: 1, will: -2 },
+  gravedigger: { vigor: 3, might: 1, wits: -2, grace: -1 },
+  witch: { wits: 4, will: 2, vigor: -2, might: -2 },
 };
-// a rough read of a hidden stat: the truth lies somewhere in [lo, hi]
-export function statEstimate(h, k) {
-  h.est = h.est || {};
-  if (!h.est[k]) {
-    const v = h.stats[k], w = randi(2, 4), off = randi(0, w);
-    h.est[k] = [clamp(v - off, 1, 20), clamp(v - off + w, 1, 20)];
-  }
-  return h.est[k];
-}
 export class Game {
   constructor() {
     this.meta = this.loadMeta();
@@ -133,7 +124,7 @@ export class Game {
   // ---------- worlds and whispers ----------
   offerWorlds() {
     const worlds = shuffle(WORLDS).slice(0, 3);
-    const accBase = clamp(TUNE.whisperAccuracy + (this.run.passives.deepScry || 0) * 0.1, 0, 1);
+    const accBase = clamp(TUNE.whisperAccuracy, 0, 1);
     const truthful = !this.gate('lies');
     return worlds.map(w => {
       const attrs = shuffle(w.attrs).slice(0, 2);
@@ -181,16 +172,16 @@ export class Game {
         archetype: arche,
         worldId: w.id, age, startAge: age, lifespan, stats, traits, fate, cost,
         omen: pick(OMENS),
-        revealed: { [tend.show || 'might']: true }, revealedTraits: traits.slice(), knowsFate: true, knowsPast: true, knowsAffinity: true, // what only the advisors could tell is known from the start: they are gone
+        revealedTraits: traits.slice(), knowsFate: true, knowsPast: true, knowsAffinity: true, // what only the advisors could tell is known from the start: they are gone
         affinity: { best, worst },
         plunder: 0, upgrades: {}, look: randi(0, 63), weapon: pick(['sword', 'axe', 'sword', 'spear']),
         missions: 0, kills: 0, possessedYear: 0,
         past: makePast(arche, w),
       });
     }
-    // Deep Scry reveals stats for free
-    const ds = (this.run.passives.deepScry || 0) + (this.parasiteMods().reveal || 0); // Deep Scry ranks, plus the Eye Swarm's sight
-    for (const h of out) { const ks = shuffle(STAT_KEYS).slice(0, ds); for (const k of ks) h.revealed[k] = true; }
+    // Deep Scry ranks and the Eye Swarm's sight find stronger bodies, at no extra price (every stat is shown, so there is nothing left to reveal)
+    const ds = this.run.passives.deepScry || 0, sight = this.parasiteMods().bodyMight || 0;
+    for (const h of out) { h.stats.might = Math.min(20, h.stats.might + ds + sight); h.stats.vigor = Math.min(20, h.stats.vigor + ds); }
     return out;
   }
 
@@ -209,7 +200,7 @@ export class Game {
     const c = this.makeCandidates({ id: Game.OPENING.world, cost: 100 })[0], w = WORLDS.find(x => x.id === c.worldId);
     const title = { guard: 'The Guard', butcher: 'The Butcher', squire: 'The Squire', gravedigger: 'The Gravedigger' }[archetype];
     Object.assign(c, { archetype, title, past: makePast(archetype, w), startAge: o.age, traits: [], revealedTraits: [], fate: { cause: 'age', age: o.lifespan }, knowsFate: true }, o);
-    c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats }; c.revealed = Object.fromEntries(STAT_KEYS.map(k => [k, true]));
+    c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats };
     return c;
   }
   // the opening's body: the swarm breaks it, the mage wakes it, and the real run begins with it. Young, and good enough for that.
@@ -224,7 +215,6 @@ export class Game {
     this.run.stats.advisorUses++;
     let text = '';
     if (id === 'boneReader') {
-      for (const k of STAT_KEYS) host.revealed[k] = true;
       text = `"The bones say: ` + STAT_KEYS.map(k => `${k} ${host.stats[k]}`).join(', ') + `."`;
     } else if (id === 'chronicler') {
       host.knowsPast = true;
@@ -260,8 +250,6 @@ export class Game {
     this.host.hp = null;
     this.world = WORLDS.find(w => w.id === cand.worldId);
     this.run.hostsUsed++;
-    // the worm's first look reveals one stat
-    const hid = STAT_KEYS.filter(s => !cand.revealed[s]); if (hid.length) cand.revealed[pick(hid)] = true;
     this.log(`Possessed ${cand.name}, ${cand.title.toLowerCase()} of ${this.world.name}, aged ${cand.age}.`);
     this.saveRun();
     return true;
@@ -652,9 +640,6 @@ export class Game {
       } else if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
       if (rep.hostDied && rep.cause === 'age') r.stats.oldAge++;
     }
-    // reveal a stat per mission (the worm learns its body)
-    const hidden = STAT_KEYS.filter(k => !h.revealed[k]);
-    if (hidden.length) { const k = pick(hidden); h.revealed[k] = true; rep.revealStat = k; }
     if (rep.hostDied) this.endHost(rep.cause);
     rep.runEnd = this.checkRunEnd(rep);
     this.saveRun();
