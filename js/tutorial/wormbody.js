@@ -1,0 +1,85 @@
+// PARAXITICAL — the crawling worm's body in the reliquary look: one skin, ringed with muscle, that a wave runs along,
+// with a mouth of small hooks, two feelers and a trail of slime. FloorWorm (crawl.js) says where its head is and which
+// way it came (`path`), and how much of it is inside a body (`eaten`); this only draws it.
+import * as THREE from 'three';
+import { R } from '../engine/render.js';
+import { FX } from '../engine/fx.js';
+import { wet, paint } from '../engine/flesh.js';
+
+const N = 84, M = 16, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), X = V(1, 0, 0), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const SLIME = 72, saddle = (s) => s > 0.62 && s < 0.86; // (the smooth, swollen belt that worms have)
+const T = V(), U = V(), S = V(), c = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(), UP = V(0, 1, 0);
+
+let slimeMat = null;
+function slimeMesh() {
+  slimeMat ||= new THREE.MeshStandardMaterial({ map: FX.splatTex, color: 0x4a5236, roughness: 0.16, transparent: true, opacity: 0.22, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), uv = g.attributes.uv; for (let j = 0; j < 4; j++) uv.setXY(j, (1 + uv.getX(j)) / 4, (2 + uv.getY(j)) / 4);
+  const m = new THREE.InstancedMesh(g, slimeMat, SLIME); m.count = 0; m.frustumCulled = false; m.receiveShadow = true; m.raycast = () => {}; return m;
+}
+export const slimeSample = slimeMesh; // (js/engine/warm.js builds its program ahead of time)
+
+export class WormBody {
+  constructor(w) {
+    this.w = w; this.len = w.length; this.ph = 0; this.gone = 0; this.laid = 0;
+    const g = this.g = new THREE.Group(), n = N * M, geo = this.geo = new THREE.BufferGeometry(), col = new Float32Array(n * 3), idx = [], k = new THREE.Color(); w.g.add(g);
+    const pale = new THREE.Color(0xd9b398), flesh = new THREE.Color(0x9a6f58), dark = new THREE.Color(0x3a2018), pink = new THREE.Color(0xb0503f);
+    for (let i = 0; i < N; i++) for (let m = 0; m < M; m++) {
+      const s = i / (N - 1) * this.len, up = Math.sin(m / M * Math.PI * 2) * 0.5 + 0.5, seam = Math.sqrt(Math.abs(Math.sin(s * 21)));
+      k.copy(pale).lerp(flesh, 0.25 + up * 0.6).lerp(dark, (1 - seam) * 0.55 + up * 0.12 + i / N * 0.18); if (saddle(s)) k.lerp(pink, 0.6); if (s < 0.12) k.lerp(pink, 0.5 * (1 - s / 0.12));
+      k.toArray(col, (i * M + m) * 3);
+      if (i < N - 1) { const a = i * M + m, b = i * M + (m + 1) % M; idx.push(a, b, a + M, b, b + M, a + M); }
+    }
+    this.pos = new Float32Array(n * 3); geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
+    const skin = new THREE.Mesh(geo, wet(0.26, { emissive: 0x4a3226, emissiveIntensity: 0.6 })); skin.castShadow = skin.receiveShadow = true; skin.frustumCulled = false; g.add(skin);
+    this.line = Array.from({ length: N }, () => V()); this.wave = new Float32Array(N); this.off = new Float32Array(N);
+    // the mouth
+    const head = this.head = new THREE.Group(), mat = wet(0.38), tint = (q, h) => paint(q, (o) => o.setHex(h)); g.add(head);
+    const hole = new THREE.Mesh(tint(new THREE.SphereGeometry(0.075, 14, 10), 0x1a0606), mat); hole.scale.x = 0.55; hole.position.x = 0.02; head.add(hole);
+    const hook = tint(new THREE.ConeGeometry(0.013, 0.062, 6).translate(0, 0.04, 0), 0xd9cba4), feel = tint(new THREE.ConeGeometry(0.02, 0.24, 7).rotateZ(-Math.PI / 2).translate(0.12, 0, 0), 0x9a8a5c);
+    this.teeth = Array.from({ length: 9 }, () => { const o = new THREE.Mesh(hook, mat); head.add(o); return o; });
+    this.feel = [-1, 1].map(d => { const o = new THREE.Mesh(feel, mat); o.position.set(-0.03, 0.12, d * 0.07); head.add(o); return o; });
+    this.slime = slimeMesh(); R.fx.add(this.slime);
+  }
+
+  layout(dt) {
+    const w = this.w, t = w.t, len = this.len, sp = clamp((w.speed || 0) / 3, 0, 1), left = len - w.eaten, P = w.path, L = this.line;
+    if (this.last === undefined) this.last = w.eaten >= len ? len + 1 : w.eaten;
+    if (w.eaten < this.last) this.leaving = true; else if (w.eaten > this.last) this.leaving = false; // it comes out head first, and goes in head first
+    this.last = w.eaten; this.g.visible = left > 0.05; if (!this.g.visible) return;
+    this.ph += dt * (1.2 + 9 * sp);
+    // the line it lies on: the way its head came, with the wave of a crawl running down it. What is inside the body is folded away at the end of it.
+    let j = 0, run = 0;
+    for (let i = 0; i < N; i++) {
+      const s = i / (N - 1) * len, want = this.off[i] = this.leaving ? Math.min(s, left) : Math.max(0, s - w.eaten);
+      while (j < P.length - 2 && run + P[j].distanceTo(P[j + 1]) < want) { run += P[j].distanceTo(P[j + 1]); j++; }
+      const a = P[j], b = P[j + 1] || a, q = clamp((want - run) / (a.distanceTo(b) || 1), 0, 1), v = this.wave[i] = Math.sin(this.ph - s * 4.2), env = Math.sin(Math.min(1, want / 0.5) * Math.PI / 2) * (1 - s / len * 0.55);
+      L[i].copy(a).lerp(b, q); L[i].y += Math.max(0, v) ** 1.5 * 0.3 * env * (0.2 + 0.8 * sp) - 0.02; L[i].z += Math.sin(t * 2.2 - s * 2.6) * 0.07 * env;
+    }
+    // the head rears up and sniffs from side to side when it is in no hurry
+    if (!w.eaten || this.leaving) { const up = 0.16 + 0.2 * (1 - sp) + Math.sin(t * 3.1) * 0.05, side = Math.sin(t * 1.9) * 0.12 * (1 - sp * 0.7); for (let i = 0; i < 14; i++) { const k = (1 - i / 14) ** 2; L[i].y += up * k; L[i].z += side * k; } }
+    const A = this.pos;
+    for (let i = 0; i < N; i++) {
+      const s = i / (N - 1) * len, k = i / (N - 1); let a = Math.max(0, i - 1), b = Math.min(N - 1, i + 1);
+      T.subVectors(L[a], L[b]); if (T.lengthSq() < 1e-6) T.subVectors(P[0], P[Math.min(6, P.length - 1)]); T.normalize();
+      S.crossVectors(UP, T).normalize(); if (S.lengthSq() < 0.1) S.set(0, 0, 1); U.crossVectors(T, S);
+      const nose = Math.min(1, s / 0.2), inside = this.leaving ? s > left : s < w.eaten;
+      let r = inside ? 0 : 0.215 * Math.sqrt(nose * (2 - nose)) * (0.35 + 0.65 * Math.pow(1 - k, 0.55)) * (saddle(s) ? 1.08 : 0.93 + 0.07 * Math.sqrt(Math.abs(Math.sin(s * 21)))) * (1 + this.wave[i] * 0.1 * (0.4 + 0.6 * sp)); if (k > 0.985) r *= (1 - k) / 0.015;
+      for (let m = 0, o = i * M * 3; m < M; m++, o += 3) {
+        const h = m / M * Math.PI * 2, sa = Math.sin(h); c.copy(L[i]).addScaledVector(S, Math.cos(h) * r * 1.05).addScaledVector(U, sa * r * (sa < 0 ? 0.72 : 1)); // it lies on its belly
+        A[o] = c.x; A[o + 1] = Math.max(0.015, c.y); A[o + 2] = c.z;
+      }
+    }
+    this.geo.attributes.position.needsUpdate = true; this.geo.computeVertexNormals();
+    // the mouth opens and shuts, the feelers taste the air
+    this.head.visible = !w.eaten || !!this.leaving;
+    T.subVectors(L[0], L[5]).normalize(); this.head.position.copy(L[0]).addScaledVector(T, -0.045); this.head.quaternion.setFromUnitVectors(X, T); const open = 0.5 + 0.5 * Math.sin(t * 5.2);
+    this.teeth.forEach((o, i) => { const a = i / this.teeth.length * Math.PI * 2; o.position.set(0.03, Math.cos(a) * (0.075 + open * 0.022), Math.sin(a) * (0.075 + open * 0.022)); o.rotation.set(0, 0, 0); o.rotateX(a); o.rotateZ(-Math.PI / 2 + 0.75 - open * 0.75); });
+    this.feel.forEach((o, i) => { o.rotation.z = 0.5 + Math.sin(t * 4 + i * 2) * 0.25; o.rotation.y = (i ? 1 : -1) * (0.45 + Math.sin(t * 3 + i) * 0.2); });
+    // slime shines where it passed
+    if (!w.eaten && (this.gone += (w.speed || 0) * dt) > 0.16) {
+      this.gone = 0; const e = L[N - 8], q = this.slime; _m.compose(c.set(e.x, 0.03, e.z + (Math.random() - 0.5) * 0.1), _q.setFromAxisAngle(UP, Math.random() * 6), _s.set(0.55, 1, 0.42));
+      q.setMatrixAt(this.laid++ % SLIME, _m); q.count = Math.min(SLIME, this.laid); q.instanceMatrix.needsUpdate = true;
+    }
+  }
+  remove() { this.slime.removeFromParent(); this.slime.dispose(); this.geo.dispose(); }
+}

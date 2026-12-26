@@ -10,6 +10,7 @@ import { dressBug, BUG_TINT } from './bugs.js';
 import { dressPuppetGear } from '../art/gearlook.js';
 import { dressHostFrames, animateFrames } from '../art/hostart.js';
 import { dress25, has25, stump25, release25, hostKind } from '../sculpt/dress25.js';
+import { livePose, recoil } from './motion.js';
 
 const G = {};
 function geos() {
@@ -366,6 +367,7 @@ export class Body {
     this.bleeding = Math.max(this.bleeding || 0, 1.4);
     this.stumpRefs = this.stumpRefs || [];
     this.stumpRefs.push(stump);
+    (this.stumps = this.stumps || {})[name] = stump; // where the part was, for a body that falls later (js/battle/ragdoll.js)
     return true;
   }
 
@@ -404,7 +406,15 @@ export class Body {
 
   // ---------- Animation ----------
   // st: { mode: 'idle'|'walk'|'attack'|'flail'|'stun'|'down'|'dead'|'cast'|'shoot', t, speed, facing }
+  // A sculpted body moves with all its joints (js/battle/motion.js), a dead one falls by its own weight (js/battle/ragdoll.js)
   animate(dt, st) {
+    if (this.rag) { this.rag.step(dt); this.wounds(dt); }
+    else if (this.sculpted && this.knL) livePose(this, dt, st);
+    else this.gamePose(dt, st);
+  }
+  recoil(dirX, k) { recoil(this, dirX, k); } // struck: it bends back the way the blow went
+  // the plain pose of five joints: all the old puppets have, and what the sculpted bodies start from
+  gamePose(dt, st) {
     this.phase += dt * (st.speed ?? 1) * 8; PULSE.value = 0.5 + 0.5 * Math.sin(performance.now() * 0.0042);
     const ph = this.phase;
     const face = st.facing ?? 1;
@@ -525,8 +535,6 @@ export class Body {
     this._posed = true; this._lift = lift; this._tilt = tilt;
     this.inner.position.y = lift;
     this.inner.rotation.z = tilt;
-    // flash decay
-    if (this.flash > 0) this.setFlash(Math.max(0, this.flash - dt * 6));
     // cape: billows with movement, whips when flung
     if (this.cape) {
       const target = Math.min(1.4, (st.mode === 'walk' ? 0.45 : 0) + (st.mode === 'flail' ? 1.2 : 0) + (st.mode === 'attack' ? 0.6 : 0) + (st.mode === 'cast' ? 0.9 : 0) + (st.mode === 'down' || st.mode === 'dead' ? -0.2 : 0));
@@ -549,7 +557,11 @@ export class Body {
       this.head.scale.setScalar((this.sp25?.head ?? 1) * (1 + this.swell * 0.4));
     }
     if (this.wormTail && this.parasiteKind === 'vermis') this.wormTail.rotation.z = Math.sin(ph * 0.6) * 0.3;
-    // bleeding stumps
+    this.wounds(dt);
+  }
+  // the flash of a blow fades, and stumps bleed
+  wounds(dt) {
+    if (this.flash > 0) this.setFlash(Math.max(0, this.flash - dt * 6));
     if (this.bleeding > 0) {
       this.bleeding -= dt;
       if (this.stumpRefs && Math.random() < 0.6 * TUNE.gore) {

@@ -1,27 +1,42 @@
 // PARAXITICAL — UI, the Tower: its door, floors, breaks and end.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { SPELLS } from '../game/data.js';
-import { lessonScene } from './spellscenes.js';
 import { SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { TOWER, RELICS } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { esc, TAP, gestureSVG } from './common.js';
+import { esc, TAP, gestureSVG, countTo } from './common.js';
 
 export class UITower {
   // ---------- the Tower ----------
-  // the Tower's door: the rules as a picture, then climb
+  // The Tower's door: the bet, shown. The floors light up by themselves (or under the pointer), and beside them grow the prize and
+  // the years it costs; below, what is left of both when the body leaves alive, and when it dies.
   panelTower() {
-    this.panel(`<h2>${GLYPH.tower} The Tower</h2>
-      <div class="tw-panel">${lessonScene('tower')}
-        <div class="tw-rules">
-          <div><span>${GLYPH.up}</span><b>Climb</b></div>
-          <div><span>${GLYPH.hourglass}</span><b>+1</b><small>year a floor</small></div>
-          <div class="rel"><span>${GLYPH.relic}</span><b>×5</b><small>relic each 5</small></div>
-          <div class="bad"><span>${GLYPH.skull}</span><b>✕</b><small>die = lose all</small><small>shut 5 years</small></div>
-        </div>
-        <button class="btn red big nudge" data-act="tower">${GLYPH.up} Climb</button>
-      </div>`, false);
+    const g = this.game, h = g.host, N = TOWER.floors, E = TOWER.relicEvery, span = h.lifespan, SHUT = g.constructor.TOWER_SHUT;
+    const pot = [{ le: 0, xp: 0, rel: 0 }]; for (let n = 1; n <= N; n++) { const p = g.towerPrize(n), q = pot[n - 1]; pot.push({ le: q.le + p.le, xp: q.xp + p.xp, rel: q.rel + (p.relic ? 1 : 0) }); }
+    this.panel(`<h2 class="tr-h">The Tower</h2>
+      <div class="tr-tower"><i class="tr-roof"></i>${Array.from({ length: N }, (_, i) => N - i).map(n => `<div class="tr-f ${n % E ? '' : 'rel'}" data-n="${n}"><i></i>${n % E ? '' : `<b>${GLYPH.relic}</b>`}</div>`).join('')}<i class="tr-door"></i><div class="tr-me">${GLYPH.up}<b></b></div></div>
+      <div class="tr-side">
+        <div class="tr-pot"><span class="tr-l">Your prize</span><div><i class="e">${GLYPH.essence}</i><b class="p-le">0</b></div><div><i class="x">${GLYPH.xp}</i><b class="p-xp">0</b></div><div class="p-rel"></div></div>
+        <div class="tr-age"><span class="tr-l">${GLYPH.hourglass} Age <small>one year a floor</small></span><div class="tr-bar"><i></i><u></u><em>${GLYPH.skull}</em></div><b class="a-n"></b></div>
+        <div class="tr-out"><div class="ok"><i class="o-door"></i><b>Leave alive</b><span>you keep ${GLYPH.essence}<b class="p-le">0</b></span></div>
+          <div class="no"><i class="o-skull">${GLYPH.skull}</i><b>The body dies</b><span class="t-lost">${GLYPH.essence}<b class="p-le">0</b></span><span class="shut">${GLYPH.lock}${'<i></i>'.repeat(SHUT)}<small>closed ${SHUT} years</small></span></div></div>
+        <button class="btn red big" data-act="tower">${GLYPH.up} Climb</button>
+      </div>`);
+    const el = this.over.firstChild, $t = (s) => el.querySelector(s), age = Math.min(100, h.age / span * 100); el.classList.add('towerp');
+    let mine = false, at = 0;
+    const show = (n) => {
+      const p = pot[n], q = pot[at]; at = n;
+      el.querySelectorAll('.tr-f').forEach(f => { f.classList.toggle('lit', +f.dataset.n <= n); f.classList.toggle('at', +f.dataset.n === n); });
+      el.querySelectorAll('.p-le').forEach(e => countTo(e, q.le, p.le, 380)); countTo($t('.p-xp'), q.xp, p.xp, 380); if (p.rel !== q.rel) $t('.p-rel').innerHTML = `<i class="r">${GLYPH.relic}</i>`.repeat(p.rel);
+      $t('.tr-bar i').style.width = age + '%'; $t('.tr-bar u').style.left = age + '%'; $t('.tr-bar u').style.width = Math.min(100 - age, n / span * 100) + '%'; $t('.a-n').innerHTML = `${h.age} <em>→</em> ${h.age + n}`; $t('.tr-age').classList.toggle('bad', h.age + n >= span * 0.92);
+      const f = $t(`.tr-f[data-n="${n}"]`); $t('.tr-me').style.top = f.offsetTop + f.offsetHeight / 2 + 'px'; $t('.tr-me b').textContent = n;
+    };
+    // up to the second relic and back down to the first, once; then it waits
+    show(1); const way = [2, 3, 4, 5, 5, 6, 7, 8, 9, 10, 10, 10, 5]; let k = 0;
+    const iv = setInterval(() => { if (mine || !el.isConnected || k >= way.length) return clearInterval(iv); show(Math.min(N, way[k++])); }, 460);
+    el.addEventListener('pointermove', (e) => { const f = e.target.closest?.('.tr-f'); if (f && +f.dataset.n !== at) { mine = true; show(+f.dataset.n); } });
+    const no = $t('.tr-out .no'); no.addEventListener('pointerenter', () => { mine = true; el.classList.add('die'); }); no.addEventListener('pointerleave', () => el.classList.remove('die'));
     this.act('tower', () => { this.over.innerHTML = ''; this.app.startTower(); });
   }
 

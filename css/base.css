@@ -1,5 +1,8 @@
 /* PARAXITICAL — the ground every screen stands on: colours and fonts, the page, boot screen, ornaments, buttons, generic layout, scaling to the window (loaded first). */
 :root {
+  /* what the menus are made of (painted by tools/menu-art), the bevel of a metal edge, and the shadow it throws */
+  --t-wood: url(../assets/ui/tex/wood.webp); --t-beam: url(../assets/ui/tex/beam.webp); --t-iron: url(../assets/ui/tex/iron.webp); --t-vellum: url(../assets/ui/tex/vellum.webp); --t-hide: url(../assets/ui/tex/hide.webp); --t-stone: url(../assets/ui/tex/stone.webp);
+  --rim: inset 0 2px 1px rgba(255, 226, 180, 0.28), inset 0 -3px 5px rgba(0, 0, 0, 0.75), inset 2px 0 1px rgba(255, 226, 180, 0.1), inset -2px 0 2px rgba(0, 0, 0, 0.5); --drop: 0 6px 14px rgba(0, 0, 0, 0.65);
   --bg: #0b0e0d; --panel: rgba(14, 18, 16, 0.92); --panel2: rgba(22, 27, 24, 0.95);
   --line: #6b6550; --gold: #b89a52; --gold2: #d9bd72; --bone: #d4ccb6; --bone2: #a49c86; --dim: #7c7766;
   --green: #7fbf8a; --glow: #9dffb0; --red: #8e1b1b; --red2: #b52a2a; --blood: #5a0d10;
@@ -57,16 +60,17 @@ button { font-family: var(--f-head); }
 .seal.gold { background: radial-gradient(circle at 35% 30%, #e8cf88, #9a7a32 55%, #5a4418 100%); color: rgba(60, 40, 0, 0.7); }
 .seal.green { background: radial-gradient(circle at 35% 30%, #9dffb0, #3f8a5a 55%, #1a3a24 100%); color: rgba(0, 40, 10, 0.7); }
 
-.btn { font-family: var(--f-head); letter-spacing: 0.16em; text-transform: uppercase; font-size: 14px; color: var(--bone); background: linear-gradient(180deg, #232825, #121513); border: 1px solid var(--line); padding: 10px 22px; cursor: pointer; position: relative; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6), 0 4px 14px rgba(0, 0, 0, 0.5); transition: color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s; }
-.btn:hover:not(:disabled) { color: #fff; border-color: var(--gold); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6), 0 0 18px rgba(157, 255, 176, 0.18); }
-.btn:active:not(:disabled) { transform: translateY(1px); }
+/* every button is a plate of hammered iron with a rivet at each end; it glows on hover and goes down when pressed */
+.btn { --tint: linear-gradient(rgba(255, 220, 170, 0.07), rgba(0, 0, 0, 0.35)); --rivet: #a89c88, #2b2622 78%, transparent 84%; font-family: var(--f-head); letter-spacing: 0.16em; text-transform: uppercase; font-size: 14px; color: #dccaa2; text-shadow: 0 2px 2px #000, 0 -1px 0 rgba(255, 236, 200, 0.18);
+  background: radial-gradient(circle 5px at 11px 50%, var(--rivet)), radial-gradient(circle 5px at calc(100% - 11px) 50%, var(--rivet)), var(--tint), var(--t-iron); background-size: auto, auto, auto, 420px;
+  border: 0; border-radius: 3px; padding: 10px 24px; cursor: pointer; position: relative; box-shadow: var(--rim), 0 4px 0 #0d0a08, 0 9px 15px rgba(0, 0, 0, 0.75); transition: color 0.15s, filter 0.15s, box-shadow 0.07s, transform 0.07s; }
+.btn:hover:not(:disabled) { color: #ffe9bd; filter: brightness(1.3); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: var(--rim), 0 1px 0 #0d0a08, 0 2px 4px #000; }
 .btn:disabled { opacity: 0.4; cursor: default; }
-.btn.red { background: linear-gradient(180deg, #5a1414, #2e0808); border-color: #a33; color: #f0d8d0; }
-.btn.red:hover:not(:disabled) { border-color: #e66; box-shadow: 0 0 22px rgba(200, 40, 40, 0.35); }
-.btn.green { background: linear-gradient(180deg, #1f3a28, #0e1d13); border-color: var(--green); color: #d8ffe0; }
-.btn.green:hover:not(:disabled) { box-shadow: 0 0 22px rgba(157, 255, 176, 0.35); }
+.btn.red { --tint: linear-gradient(rgba(140, 28, 20, 0.66), rgba(52, 7, 6, 0.82)); color: #f6cfc0; }
+.btn.green { --tint: linear-gradient(rgba(44, 110, 58, 0.72), rgba(8, 30, 14, 0.86)); color: #e0ffe0; }
 .btn.big { font-size: 20px; padding: 14px 34px; }
-.btn.parch { background: linear-gradient(180deg, var(--parch), var(--parch2)); color: var(--ink); border-color: #5a4a30; }
+.btn.close, .btn.small, .btn.back-btn, .btn.advb, .btn.tb-later { --rivet: transparent, transparent; }
 .keycap { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid var(--bone2); border-radius: 3px; font-family: var(--f-head); font-size: 12px; color: var(--bone); background: rgba(0, 0, 0, 0.5); margin-right: 6px; }
 .keyhints { position: absolute; bottom: 14px; left: 24px; right: 24px; display: flex; justify-content: space-between; font-family: var(--f-head); font-size: 13px; letter-spacing: 0.12em; color: var(--bone2); pointer-events: none; }
 .keyhints span { display: inline-flex; align-items: center; margin-right: 22px; }
@@ -99,11 +103,29 @@ button { font-family: var(--f-head); }
 @keyframes uiEnter { from { opacity: 0; filter: blur(3px); } to { opacity: 1; filter: none; } }
 #ui.enter > .payout-wrap { animation: none; }
 
-/* buttons: a faint ember sweep on hover */
+/* buttons: an ember glow from below on hover */
 .btn { overflow: hidden; }
-.btn::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(217, 189, 114, 0.18), transparent); transform: skewX(-18deg); transition: left 0.45s ease; pointer-events: none; }
-.btn:hover:not(:disabled)::after { left: 120%; }
+.btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(255, 140, 50, 0.42)); opacity: 0; transition: opacity 0.18s; pointer-events: none; }
+.btn:hover:not(:disabled)::after { opacity: 1; }
 
+/* ---------- settings: a hide stretched in an iron frame ---------- */
+.iron-set .panel { width: 720px; max-height: none; border: 0; padding: 36px 54px 30px; background: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)), var(--t-hide); background-size: auto, 100% 100%; box-shadow: 0 0 0 3px #0b0806, 0 0 0 15px #38332d, 0 0 0 17px #81735f, 0 0 0 20px #0c0906, 0 40px 90px #000, inset 0 0 60px #000; overflow: visible; }
+.iron-set .panel::before, .iron-set .panel::after { content: ''; width: 26px; height: 26px; border-radius: 50%; top: -21px; background: radial-gradient(circle at 35% 30%, #c2b59c, #3a332c 70%); box-shadow: 0 3px 4px #000; } .iron-set .panel::before { left: -21px; } .iron-set .panel::after { right: -21px; }
+.iron-set h2 { color: #efd9a6; font-size: 34px; text-shadow: 0 2px 3px #000; } .iron-set .btn.close { top: 28px; right: 34px; }
+.iron-set .kv { grid-template-columns: 200px 1fr; gap: 20px; align-items: center; margin-top: 24px; } .iron-set .kv .k { font-size: 19px; color: #cdb98f; letter-spacing: 0.04em; padding: 0; }
+.iron-set .gfx-note { font-size: 17px; margin-top: 8px; color: #a4957a; } .iron-set p { margin: 22px 0 0; font-size: 17px; font-style: italic; color: #8a7d66; }
+/* a groove filled with embers, and a lump of sealing wax to pull */
+.iron-set input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 38px; background: none; cursor: pointer; margin: 0; }
+.iron-set input[type=range]::-webkit-slider-runnable-track { height: 15px; border-radius: 8px; background: linear-gradient(rgba(255, 240, 200, 0.35), transparent 45%, rgba(0, 0, 0, 0.45)) 0 0 / var(--v) 100% no-repeat, linear-gradient(90deg, #a8501c, #ecb45a) 0 0 / var(--v) 100% no-repeat, #080605; box-shadow: 0 0 0 3px #4d443a, 0 0 0 4px #0a0807, inset 0 3px 6px #000; }
+.iron-set input[type=range]::-moz-range-track { height: 15px; border-radius: 8px; background: linear-gradient(90deg, #a8501c, #ecb45a) 0 0 / var(--v) 100% no-repeat, #080605; box-shadow: 0 0 0 3px #4d443a, 0 0 0 4px #0a0807, inset 0 3px 6px #000; }
+.iron-set input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -10px; border-radius: 48% 52% 50% 50%; background: radial-gradient(circle at 34% 26%, #e0685a, #9a1d18 45%, #4e0a09 90%); box-shadow: inset 0 0 0 5px rgba(60, 4, 4, 0.35), inset 0 3px 3px rgba(255, 190, 170, 0.5), 0 4px 7px #000; transition: filter 0.15s; }
+.iron-set input[type=range]::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 48% 52% 50% 50%; background: radial-gradient(circle at 34% 26%, #e0685a, #9a1d18 45%, #4e0a09 90%); box-shadow: inset 0 0 0 5px rgba(60, 4, 4, 0.35), 0 4px 7px #000; }
+.iron-set input[type=range]:hover::-webkit-slider-thumb { filter: brightness(1.45); }
+.iron-set input[type=checkbox] { -webkit-appearance: none; appearance: none; width: 84px; height: 36px; border-radius: 18px; background: #080605; box-shadow: 0 0 0 3px #4d443a, inset 0 4px 8px #000; position: relative; cursor: pointer; }
+.iron-set input[type=checkbox]::after { content: ''; position: absolute; left: 3px; top: 3px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c2b59c, #3a332c 75%); box-shadow: 0 3px 5px #000; transition: left 0.18s; } .iron-set input[type=checkbox]:checked { background: linear-gradient(#a8501c, #ecb45a); } .iron-set input[type=checkbox]:checked::after { left: 51px; }
+/* one of a few: the pressed plate stays down and glows */
+.ir-seg { display: flex; } .ir-seg button { flex: 1; border: 0; cursor: pointer; padding: 11px 6px; font: 600 18px var(--f-head); color: #a7977a; background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), var(--t-iron); background-size: auto, 380px; box-shadow: var(--rim); display: flex; gap: 8px; align-items: center; justify-content: center; transition: color 0.12s, filter 0.12s; } .ir-seg button svg { width: 24px; height: 24px; }
+.ir-seg button:hover { color: #ffe3ad; filter: brightness(1.5); } .ir-seg button.on { color: #ffe9bd; background: linear-gradient(rgba(150, 66, 22, 0.62), rgba(74, 24, 8, 0.75)), var(--t-iron); box-shadow: inset 0 4px 8px #000, inset 0 -1px 1px rgba(255, 200, 140, 0.4), 0 0 18px rgba(255, 130, 50, 0.25); } #s-gore .on svg { color: #ff6a52; }
 
 /* ---------- any screen: the whole UI is drawn at 1600x900 and scaled to fit (see UI.fit) ---------- */
 #rotate { display: none; position: fixed; inset: 0; z-index: 40; background: #050706; color: var(--bone); flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-family: var(--f-head); letter-spacing: 0.16em; text-transform: uppercase; text-align: center; }

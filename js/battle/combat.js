@@ -13,6 +13,7 @@ const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', 
 const at = (x) => sfxAt(x, R.camX || 0);
 import { glow, lordEye } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
+import { Ragdoll } from './ragdoll.js';
 import { BattleMoves, MOVE } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
@@ -566,7 +567,8 @@ export class Battle {
       at(h.pos.x); SFX.hurt?.(clamp(0.6 + k * 4, 0.6, 1.5));
       addKick(away * (0.12 + Math.min(0.3, k * 1.5)), -0.06);
       if (k > 0.12) { this.hitstop = Math.max(this.hitstop || 0, 0.06); addImpact(0.25 + k); } }
-    if (src && src.weight !== 'light') { h.pos.x -= Math.sign(src.pos.x - h.pos.x) * 0.5; }
+    { const away = src ? Math.sign(h.pos.x - src.pos.x) || 1 : 1; h.body.recoil?.(away, clamp(0.35 + dmg / h.hpMax * 3, 0.35, 1));
+      if (src && src.weight !== 'light') { h.pos.x += away * 0.5; h.shove(0, away * 0.5); } }
     if (h.hp <= 0) {
       if (this.castCocoon()) return;
       if (this.hostData.traits.includes('twinSoul') && !this.twinUsed) {
@@ -589,6 +591,7 @@ export class Battle {
       if (Math.random() < 0.5) h.body.sever('head', V(-h.facing * 3, 7, 1), 14);
       else h.body.splitTorso(V(-h.facing * 3, 6, 0));
     }
+    if (h.body.sculpted) new Ragdoll(h, V(src ? Math.sign(h.pos.x - src.pos.x) || 1 : -h.facing, 0.2, 0), 3);
     blood(h.center, 50, V(0, 1, 0), 8, 1.4);
     this.slowmo = 1.6;
     addShake(1); addImpact(0.8); R.hurtTarget = 1;
@@ -604,6 +607,7 @@ export class Battle {
     if (e.dead && !e.corpse) return;
     if (e.dead) { // corpses just splatter
       blood(e.center, 6, o.dir, 4, 0.8);
+      if (o.dir) e.body.rag?.hit(o.dir, 1.6);
       return;
     }
     // Mother of Hooks is immune while chained
@@ -626,7 +630,11 @@ export class Battle {
     blood(e.center, Math.min(40, 4 + dmg * 0.25), dir, 4 + Math.min(8, dmg * 0.05), 0.8);
     if (!e.def?.bloodless) bloodSpray(e.center, dir, Math.min(1, dmg / 45));
     if (dmg >= 6) floatText(e.center.add(V(0, 0.7 * e.scale, 0)), Math.round(dmg).toString(), o.crit ? 'crit' : (o.source === 'spell' || o.cause === 'impact' ? 'green' : ''));
-    if (o.cause === 'melee' && e.light && !e.airborne && dmg > e.hpMax * 0.25) { e.pos.x += dir.x * 0.4; }
+    if (o.cause === 'melee' && e.light && !e.airborne && dmg > e.hpMax * 0.25) { e.pos.x += dir.x * 0.4; e.shove(0, dir.x * 0.4); }
+    if (o.dir && !e.boss) { // the body gives way under the blow: only seen, it stands where it stood
+      const k = clamp(0.6 + dmg / Math.max(60, e.hpMax) * 1.6, 0.6, 1.25) * (o.crit ? 1.25 : 1) * (e.weight === 'heavy' ? 0.7 : 1);
+      e.body.recoil?.(dir.x, k); if (!e.airborne && !e.grabbed) e.shove(Math.sign(dir.x) * 5.5 * k);
+    }
     if (e.boss) this.game.ui.bossBar(null, null, Math.max(0, e.hp / e.hpMax));
     if (e.boss && this.mission.attrition && o.source === 'spell') { // a Great One has no crowd to feed on: every tenth of its health torn off by gifts mends twice
       for (e.bled = (e.bled || 0) + dmg; e.bled >= e.hpMax * 0.1; e.bled -= e.hpMax * 0.1) this.mend(2);
@@ -688,6 +696,7 @@ export class Battle {
     if (e.corpse && !e.def?.bloodless) setTimeout(() => { if (this.corpses.includes(e) && !e.airborne && !e.grabbed) bloodPool(e.pos.x, e.pos.z, 1.2 + (e.scale || 1) * 0.6); }, 700); // it bleeds out where it lies
     e.mode = 'dead';
     e.grabbed = false;
+    if (b.sculpted && !e.boss && b.root.parent) new Ragdoll(e, dir, clamp(1.6 + dmg * 0.03, 1.6, 4.2)); // it goes down by its own weight
     if (e.corpse) {
       this.corpses.push(e); e.corpseT = 0;
       const fx = e.pos.x, heavy = e.weight !== 'light', armored = (e.armor || 0) > 0.2;
@@ -1085,7 +1094,7 @@ export class Battle {
     }
     if (a.boss && a.bossBusy) st.mode = 'cast';
     a.body.animate(dt, st);
-    a.sync();
+    a.settle(dt); a.sync();
   }
 
   // ---------- cooldowns ----------

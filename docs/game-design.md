@@ -22,8 +22,11 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
 **Built** - The tithe is gone (`addSat`, `boonOffers`, `takeBoon` in `js/game/game.js`; `BOONS` in `js/game/data.js`; `boonChoice` in
 `js/ui/ui.js`).
 - Every 90 favour (`RULES.boonEvery`), a boon becomes pending and the payout lines say "The Lord is pleased".
-- Back in town, before any lesson cards, the eye opens: "YOU PLEASE ME, WORM. CHOOSE ONE GIFT." There are three cards and the
+- Back in town, before any lesson cards, the eye opens: "CHOOSE ONE GIFT." There are three cards and the
   player must take one. The screen repeats if more than one boon is pending.
+- Each card has a window with the gift itself in it, lit and moving (`js/ui/giftscenes.js`): an hourglass that turns back over, a bowl of
+  green fire, a worm reading in a forbidden book, and one scene for each relic. Under it stands what it changes, now and after
+  (34 ➜ 26). The chosen card is sealed with wax and the other two fall to ash. (December 26)
 - The cards:
   - A relic the run doesn't have yet, if any are left.
   - Two of these: Green Fire (90 + 30 per boon taken, plus a little per year of essence), Stolen Years (the host gets 8 years
@@ -214,16 +217,21 @@ an item, not stacking percentages.
   same `makeHostBody` as battle).
   - It breathes in its idle pose, and now and then swings its weapon. Picking a new weapon plays a swing at once.
   - It shows the painted frames once that art exists, and until then the puppet with drawn-on gear.
-  - Potions show as a bottle at its feet.
 - **The Cathedral stays as it is for now** (spells, spell tiers and passives, paid with XP).
 - **Gear is lost when the host dies.** Every new host starts fresh. A host late in life, with more essence and
   better gear, is the one that can take on harder missions. *(Creator's current vision. Revisit after more
   playtesting.)*
 
 **Built** - The Smith is replaced by the Market (`panelMarket` in `js/ui/ui.js`, `GEAR` in `js/game/data.js`, rules in `js/game/game.js`
-`buyGear`/`gearStat`, item pictures in `js/ui/doll.js`). 27 pieces and 4 potions across 7 stalls. Each shows a picture, a line
-of words and up/down marks, never numbers. Buying puts the piece on at once and throws away what it replaces. A potion lasts the next
+`buyGear`/`gearStat`). 27 pieces and 4 potions across 7 stalls. Each shows a picture, its name
+and up/down marks, never numbers. Buying puts the piece on at once and throws away what it replaces. A potion lasts the next
 mission. The Tonic cures Plague-Touched for good, and is only for sale to a body that has it.
+
+**The shops are an armourer's wall (December 26)** - The goods hang on iron hooks or stand on a shelf, with a price tag; what the body has
+on carries a wax seal, and the body stands in a stone niche wearing what is picked. The pictures are photographs of the same 3D models
+the body wears (`assets/ui/gear`). After changing a model, or adding a piece, take them again with `tools/menu-art/` (serve the project and open
+`/tools/menu-art/`; a click on a picture saves it). The wood, iron, vellum, hide and stone the menus are made of come from there too (`assets/ui/tex`,
+the `--t-…` names in `css/base.css`).
 
 **Three sellers, not seven stalls (creator's call)** - The town has three shops (`SELLERS` in `js/game/data.js`):
 - **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens in the opening, after the second fight.
@@ -1137,6 +1145,18 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 - With nothing left to reveal, the two things that revealed stats now find stronger bodies at no extra price: **Deep Scry** gives each new body
   +1 Power and +1 Health per rank, and the **Eye Swarm** gives +3 Power (its host still has 20% less health).
   *Playtest:* is Deep Scry a real choice beside Fleshward (+10% health per rank), or always the better one?
+
+### Bodies, blood and iron (December 26)
+Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, damage and pace of a fight are the same; only what is seen changed.
+- **Bodies move like bodies** (`js/battle/motion.js`): weight goes from foot to foot, a blow uses the hips, the back and a step, and whoever is struck
+  recoils from the side the blow came from. The dead fall by their own weight, and lie where they fell (`js/battle/ragdoll.js`).
+- **The worm of the opening is one living skin** (`js/tutorial/wormbody.js`): it crawls in a wave, rears its head and leaves slime.
+- **Blood and flesh** (`js/engine/flesh.js`): blood pulls into strings, drops and meat are round and wet, bone has marrow. The sausages stay, on purpose.
+- **Ground raises old bones** out of the cracked floor, and damage numbers fly off in an arc.
+- **The Tower's door shows the bet** (`panelTower`): the floors light up, and beside them grow the prize and the years it costs; below, what is
+  left when the body leaves alive, and when it dies (all of it crossed out, and the Tower closed for 5 years).
+- **Speed:** cut parts and dropped weapons stop casting a shadow once they lie still, as bodies already did. A frame takes about as long as before.
+- **Every button is a plate of iron** (`.btn` in `css/base.css`), and the settings are pulled and pressed: Gore and Graphics are three plates each.
 
 ## Implementation gaps
 

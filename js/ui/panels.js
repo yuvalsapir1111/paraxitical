@@ -7,10 +7,9 @@ import { portrait } from './portraits.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { TRAINING, GEAR, GEAR_SLOTS, GEAR_WORDS, SELLERS } from '../game/data.js';
-import { itemSVG } from './doll.js';
 import { showHost } from './shopview.js';
 import { GLYPH } from './glyphs.js';
-import { esc, TAP } from './common.js';
+import { esc, TAP, countTo, gearPic } from './common.js';
 
 export class UIPanels {
   // ---------- town panels: missions, contracts, shops, the host, the worm, leaving ----------
@@ -74,8 +73,9 @@ export class UIPanels {
     el.addEventListener('click', (e) => { if (e.target.closest('button') || e.target === el) el.remove(); });
   }
 
-  // The market: three swords-and-sandals sellers (weapons, armour, potions). An armourer keeps a tab per body part;
-  // the host stands at the counter wearing whatever is picked. Numbers stay hidden: a picture, a line of words, up/down marks.
+  // The shops: an armourer's wall. The goods hang on iron hooks or stand on a shelf, each a photograph of its real model with its
+  // price tag; what the body has on carries a wax seal. The host stands in its niche wearing whatever is picked. Numbers stay
+  // hidden: a name, up/down marks, one price. The wall is built once per kind of goods and then only changed in place.
   panelMarket(seller = 'weaponsmith') {
     const g = this.game, h = g.host, r = g.run, w = g.world, S = SELLERS[seller];
     const slots = GEAR_SLOTS.filter(([s]) => S.slots.includes(s));
@@ -97,37 +97,45 @@ export class UIPanels {
     let demo = !!rec && (tut || r.fresh === seller) && g.needsCoach(seller);
     if (!demo) g.touch(seller);
     if (demo) slot = GEAR[rec].slot;
-    const HAND = `<div class="hand">${TAP}</div>`;
-    const marks = (it) => Object.entries(it.stats).map(([k, v]) => `<span class="mk-mark ${v > 0 ? 'up' : 'down'}">${v > 0 ? '▲' : '▼'} ${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="mk-mark">1 fight</span>' : '');
-    const draw = () => {
-      const list = goods(slot), lost = demo && (!sel || !can(sel)); // lost: nothing to buy is picked, so the hand is on the piece
-      if (!(demo && !sel) && (!sel || GEAR[sel].slot !== slot)) sel = list.find(id => state(id)) || list[0];
-      const it = GEAR[sel];
-      const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
-      const st = it && state(sel);
-      const btn = !it ? '' : st === 'worn' ? '<div class="mk-own">Worn</div>' : st === 'drunk' ? '<div class="mk-own">Drunk</div>' : it.stats.cure && st ? `<div class="mk-own">${st === 'cured' ? 'Cured' : 'This body is not sick'}</div>`
-        : `<button class="btn green mk-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}>${it.slot === 'potion' ? 'Buy & drink' : 'Buy & wear'} · <span class="flame"></span> ${it.cost}${demo && !lost ? HAND : ''}</button>`;
-      const tabs = slots.length < 2 || demo ? '' : slots.map(([s, name]) => `<button class="mk-tab ${s === slot ? 'on' : ''}" data-act="mslot" data-arg="${s}">${name}</button>`).join('');
-      const cards = list.map(id => { const x = GEAR[id], s2 = state(id); return `<div class="mk-card ${id === sel ? 'sel' : ''} ${s2 ? 'own' : x.cost > r.le ? 'dear' : ''}" data-act="mpick" data-arg="${id}">${itemSVG(id)}<div class="mk-n">${esc(x.name)}</div><div class="mk-c">${s2 ? (s2 === 'worn' ? 'worn' : s2) : x.cost ? `<span class="flame"></span> ${x.cost}` : 'free'}</div>${lost && id === rec ? HAND : ''}</div>`; }).join('');
-      this.panel(`<h2>${S.short}</h2><div class="sub"><span class="gcost"><span class="flame"></span> ${Math.round(r.le)}</span></div>
-        <div class="market ${tabs ? '' : 'one'} ${lost ? 'demo' : ''}">${tabs ? `<div class="mk-tabs">${tabs}</div>` : ''}
-          <div class="mk-goods">${cards}</div>
-          <div class="mk-counter frame"><div class="mk-doll">${it?.slot === 'potion' ? `<div class="mk-bottle">${itemSVG(sel)}</div>` : ''}</div>
-            ${it ? `<div class="mk-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="mk-marks">${marks(it)}</div>${btn}` : ''}</div></div>`);
-      // the host itself, alive at the counter, in the picked piece (the same body as in battle)
-      showHost(document.querySelector('.mk-doll'), h, w, r.parasite, wear, { slot: it?.slot });
+    const F = '<span class="flame"></span>', OWN = { worn: 'Worn', drunk: 'Drunk', cured: 'Cured', 'not sick': 'This body is not sick' };
+    this.panel(`<div class="ar-sign"><b>${S.short}</b></div><div class="ar-purse">${F}<b>${Math.round(r.le)}</b></div>
+      ${slots.length < 2 ? '' : `<div class="ar-tabs">${slots.map(([s, name]) => `<button data-act="mslot" data-arg="${s}">${name}</button>`).join('')}</div>`}
+      <div class="ar-wall"></div><div class="ar-niche"><div class="ar-doll"></div></div><div class="ar-info"></div><i class="ar-candle"></i>`);
+    const box = this.over.firstChild, $m = (q) => box.querySelector(q), all = (q) => box.querySelectorAll(q); box.classList.add('armoury');
+    const tag = (id) => { const st = state(id), x = GEAR[id]; return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
+    const wall = () => {
+      const list = goods(slot); sel = demo && !sel ? null : list.find(id => state(id)) || list[0];
+      $m('.ar-wall').className = `ar-wall ${slot === 'weapon' || slot === 'chest' || slot === 'legs' ? 'hang' : 'shelf'} k-${slot}`;
+      $m('.ar-wall').innerHTML = `<div class="ar-beam"></div>${list.map((id, i) => `<div class="ar-item" style="--i:${i}" data-act="mpick" data-arg="${id}"><i class="ar-hook"></i><div class="ar-pic">${gearPic(id)}</div><div class="ar-n">${esc(GEAR[id].name)}</div><div class="ar-t"></div></div>`).join('')}`;
+      all('.ar-tabs button').forEach(b => b.classList.toggle('on', b.dataset.arg === slot));
+      show();
     };
-    this.act('mslot', (s) => { slot = this.marketSlot[seller] = s; sel = null; draw(); });
-    this.act('mpick', (id) => { sel = id; draw(); });
+    const show = () => {
+      const it = GEAR[sel], st = it && state(sel), lost = demo && (!it || !can(sel)); // lost: nothing to buy is picked, so the hand is on the piece
+      const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
+      const marks = !it ? '' : Object.entries(it.stats).map(([k, v]) => `<span class="ar-mark ${v > 0 ? 'up' : 'down'}"><i></i>${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="ar-mark">1 fight</span>' : '');
+      $m('.ar-info').innerHTML = !it ? '' : `<div class="ar-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="ar-marks">${marks}</div>${st ? `<div class="ar-own">${OWN[st]}</div>`
+        : `<button class="ar-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}><b>${it.slot === 'potion' ? 'Drink' : 'Take it'}</b><span>${F}${it.cost}</span></button>`}`;
+      const list = goods(slot); // (the plain weapon a body came with is thrown away for a bought one, not for sale)
+      all('.ar-item').forEach(e => { e.classList.toggle('sel', e.dataset.arg === sel); e.classList.toggle('gone', !list.includes(e.dataset.arg)); e.querySelector('.ar-t').innerHTML = tag(e.dataset.arg); });
+      box.classList.toggle('demo', demo); box.classList.toggle('lost', !!lost); all('.hand').forEach(e => e.remove());
+      if (demo) $m(lost ? `.ar-item[data-arg="${rec}"]` : '.ar-buy')?.insertAdjacentHTML('beforeend', `<div class="hand">${TAP}</div>`);
+      // the host itself, alive in the niche, in the picked piece (the same body as in battle)
+      showHost($m('.ar-doll'), h, w, r.parasite, wear, { slot: it?.slot });
+    };
+    this.act('mslot', (s) => { if (s === slot) return; slot = this.marketSlot[seller] = s; sel = null; SFX.thunk?.(); wall(); });
+    this.act('mpick', (id) => { if (id !== sel) SFX.thunk?.(); sel = id; show(); });
     this.act('mbuy', (id) => {
+      const had = Math.round(r.le);
       if (!g.buyGear(id)) return SFX.deny();
       const lit = demo; demo = false; g.touch(seller);
       if (GEAR[id].stats.cure) this.toast('Cured: the body has its full health back', 2600);
-      SFX.coin(); SFX.thunk?.(); this.app.rebuildHost(); draw(); this.refreshTown(); this.shine(`[data-act=mpick][data-arg="${id}"]`);
+      SFX.coin(); SFX.thunk?.(); this.app.rebuildHost(); show(); this.refreshTown(); countTo($m('.ar-purse b'), had, r.le, 600);
+      const n = $m('.ar-niche'); n.classList.remove('hit'); void n.offsetWidth; n.classList.add('hit'); $m('.ar-item.sel .ar-seal')?.classList.add('stamp');
       // the opening: a moment to see it on the body, then out, where the next place is lit
-      if (lit) { document.querySelector('.mk-counter')?.classList.add('armed'); const at = this.over.firstChild; setTimeout(() => { if (this.over.firstChild === at) this.actions.closeOver(); }, 1500); }
+      if (lit) setTimeout(() => { if (this.over.firstChild === box) this.actions.closeOver(); }, 1500);
     });
-    draw();
+    wall();
   }
 
   panelAdvisors() {
@@ -277,7 +285,7 @@ export class UIPanels {
     const A = '<div class="tc-arrow">➜</div>', gear = Object.values(g.gearOf(h)).filter(id => GEAR[id] && !GEAR[id].starter);
     this.panel(`<h2>Leave this body?</h2>
       <div class="tc-row leave-row"><div class="lv-face"><img src="${portrait(h, g.world, g.run.parasite)}" alt="" style="filter:${this.ageFilter(h)}"><i>${GLYPH.skull}</i></div>${A}<div class="tc-i ess">${GLYPH.essence}<b>+${refund}</b></div></div>
-      ${gear.length ? `<div class="lv-gear" title="Its gear dies with it">${gear.map(id => `<div>${itemSVG(id)}</div>`).join('')}</div>` : ''}
+      ${gear.length ? `<div class="lv-gear" title="Its gear dies with it">${gear.map(id => `<div>${gearPic(id)}</div>`).join('')}</div>` : ''}
       <div style="display:flex;gap:14px;justify-content:center;margin-top:22px"><button class="btn red big" data-act="doLeave">Leave</button><button class="btn" data-act="closeOver">Stay</button></div>`, false);
   }
 }

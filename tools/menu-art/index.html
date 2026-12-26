@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><base href="../../"><title>PARAXITICAL menu pictures</title>
+<!-- Paints the menus' materials and photographs the shops' goods. Serve the project folder and open /tools/menu-art/ : every picture
+     shows with its name; a click saves it. Materials go to assets/ui/tex, goods to assets/ui/gear. -->
+<style>body{background:#2a211a;color:#dcc;font:14px Georgia;display:flex;flex-wrap:wrap;gap:14px}figure{margin:0;text-align:center}canvas{max-width:260px;max-height:300px;display:block;cursor:pointer}</style>
+<script type="importmap">{"imports":{"three":"./js/lib/three.js","three/addons/utils/BufferGeometryUtils.js":"./js/lib/three.js"}}</script>
+<script type="module">
+const { wood, iron, vellum, stone } = await import('./tools/menu-art/materials.js'), G = await import('./tools/menu-art/goods.js'); await G.ready();
+const out = window.PICTURES = { 'tex/wood': wood(), 'tex/beam': wood(300, 1200, 1, 21), 'tex/iron': iron(), 'tex/vellum': vellum(), 'tex/hide': vellum(512, 700, 12, true), 'tex/stone': stone() };
+for (const id of G.IDS) out['gear/' + id] = G.picture(id);
+for (const [n, c] of Object.entries(out)) { const f = document.createElement('figure'); f.append(c, n); c.onclick = () => { const a = document.createElement('a'); a.download = n.split('/')[1] + '.webp'; a.href = c.toDataURL('image/webp', 0.86); a.click(); }; document.body.append(f); }
+window.DONE = true;
+</script>

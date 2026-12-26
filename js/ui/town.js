@@ -5,15 +5,16 @@ import { portrait } from './portraits.js';
 import { SCENE, townRects, townHover, townFlash } from '../world/scenes.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
-import { CLASSES, SELLERS } from '../game/data.js';
+import { CLASSES, SELLERS, GEAR } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { $, esc, BRAND, DEFAULT_TOWN, SHOP_SIGN, SPOTS_DEBUG, towerArt } from './common.js';
+import { $, esc, BRAND, DEFAULT_TOWN, SHOP_SIGN, SPOTS_DEBUG, towerArt, fetchPics } from './common.js';
 
 export class UITown {
   // ---------- town ----------
   // The hamlet: one painted place, every building visible, click to enter.
   town() {
     this.clear();
+    fetchPics(Object.keys(GEAR));
     const g = this.game, h = g.host, w = g.world;
     this.act('tab', (t) => this.openTab(t));
     this.act('leave', () => this.confirmLeave());

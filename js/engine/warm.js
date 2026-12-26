@@ -12,6 +12,9 @@ import { LOOK25 } from '../sculpt/flag.js';
 import { depthMat, casterMat } from '../sculpt/fuse.js';
 import { sculptMat } from '../sculpt/look.js';
 import { wormMat } from '../battle/actors.js';
+import { streakSample } from '../battle/motion.js';
+import { meat } from './flesh.js';
+import { slimeSample } from '../tutorial/wormbody.js';
 import { setSamples, eyeSample } from '../world/set25.js';
 import { spriteSample } from './fx.js';
 import { swarmSamples } from './swarm.js';
@@ -43,16 +46,17 @@ function lights(fog, low = GFX.low) {
 // the very first frame draws its shadows before three.js has counted the lights: programs of their own, half a second of them
 function firstShadows() { const s = new THREE.Scene(), l = new THREE.Light(); l.castShadow = true; s.add(l); return s; }
 const shadow = () => mesh(depthMat({ value: [] }), painted);
+const herdShadow = () => new THREE.InstancedMesh(plane, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }), 1); // the bones Ground raises
 const picture = () => R.composer?.readBuffer ?? null; // (the one of the two that is drawn into: the other never takes up any memory)
 
-const fight = () => [...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(toon(0xffffff)), mesh(new THREE.MeshStandardMaterial()), ...swarmSamples(), spriteSample(), ...R.fx.children.slice(),
+const fight = () => [...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(toon(0xffffff)), mesh(new THREE.MeshStandardMaterial()), ...swarmSamples(), spriteSample(), ...(LOOK25 ? [meat(), streakSample()] : []), ...R.fx.children.slice(),
   mesh(casterMat()), basic({}), basic({ ...T }), basic({ map: grunge(), ...T }), basic({ map: grunge(), ...T, fog: false }), basic(FLAT)];
 let fights = null;
 export function warmFights() {
   return (fights ||= (async () => {
     if (!GFX.low && R.makeComposer) await R.makeComposer();
     const all = [build(fight(), lights(true), picture())];
-    if (!GFX.low) all.push(build([shadow()], lights(false), picture()), build([shadow(), mesh(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }))], firstShadows(), picture()));
+    if (!GFX.low) all.push(build([shadow(), herdShadow()], lights(false), picture()), build([shadow(), mesh(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }))], firstShadows(), picture()));
     if (R.composer) { // the film: bloom and the grade; the grade is the one that draws on the screen itself
       const [, bloom, grade] = R.composer.passes, S = new THREE.Scene();
       all.push(build([bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial].map(m => mesh(m)), S, picture()), build([mesh(grade.material)], S, null));
@@ -69,7 +73,7 @@ export async function warmRest(portrait) {
   if (!LOOK25) return;
   await fights;
   const room = portrait();
-  await build([eyeSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
+  await build([eyeSample(), slimeSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
   await build([...body(), basic({}), spr({ fog: false })], room.scene, room.target);
   warmRest.done = true;
 }

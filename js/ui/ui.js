@@ -159,31 +159,32 @@ export class UI {
     this.act('closeOver', () => this.over.innerHTML = '');
     // the first run's opening, for anyone who wants to see it (again): it is a new run, so a saved one is asked about first
     this.act('replayOpening', (_, el) => this.replayOpening(el));
-    this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame" style="width:520px">
+    const slider = (id, v) => `<input type="range" min="0" max="1" step="0.05" value="${v}" id="${id}" style="--v:${v * 100}%">`;
+    const pickOne = (id, now, list) => `<div class="ir-seg" id="${id}">${list.map(([v, name]) => `<button type="button" data-v="${v}" class="${v === now ? 'on' : ''}">${name}</button>`).join('')}</div>`;
+    const drops = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${[[12, 1], [5, 0.72], [19, 0.72]].slice(0, n).map(([x, k]) => `<path transform="translate(${x} ${12 + (1 - k) * 8}) scale(${k})" d="M0 -10 C4 -4 7 0 7 4 A7 7 0 0 1 -7 4 C-7 0 -4 -4 0 -10Z" fill="currentColor"/>`).join('')}${n ? '' : '<path d="M4 20 L20 4 M12 3 C16 9 19 12 19 16 A7 7 0 0 1 5 16 C5 12 8 9 12 3Z" fill="none" stroke="currentColor" stroke-width="2"/>'}</svg>`;
+    const title = this.app?.state === 'title';
+    this.over.innerHTML = `<div class="panel-wrap iron-set"><div class="panel frame">
       <button class="btn close" data-act="closeOver">✕</button>
-      <h2>Settings</h2><div class="sub">Sound, screen and gore</div>
-      <div class="kv" style="grid-template-columns:160px 1fr">
-        <div class="k">Master volume</div><input type="range" min="0" max="1" step="0.05" value="${AUDIO.volume}" id="s-vol">
-        <div class="k">Music</div><input type="range" min="0" max="1" step="0.05" value="${AUDIO.music}" id="s-mus">
-        <div class="k">Effects</div><input type="range" min="0" max="1" step="0.05" value="${AUDIO.sfx}" id="s-sfx">
-        ${this.fsSupported() ? `<div class="k">Full screen</div><label class="fs-row"><input type="checkbox" id="s-fs" ${this.isFullscreen() ? 'checked' : ''}> <span>F key or the corner button</span></label>` : ''}
-        <div class="k">Gore</div><select id="s-gore" class="btn" style="padding:6px"><option value="1">Full</option><option value="0.4">Reduced</option><option value="0">Off</option></select>
-        <div class="k">Graphics</div><div><select id="s-gfx" class="btn" style="padding:6px"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (for slow computers)</option></select>
-          <div class="gfx-note" id="s-gfx-note"></div></div>
-        ${this.app?.state === 'title' ? `<div class="k">The opening</div><div><button class="btn" style="padding:6px 14px" data-act="replayOpening">▶ Play it again</button></div>` : ''}
-        ${this.app?.state === 'title' ? '<div class="k">Speed test</div><div><button class="btn" type="button" id="s-speed" style="padding:6px 14px">Run it</button><div class="gfx-note">Plays a fight in each of the seven worlds by itself (about two minutes), then shows the frame rate. F2 shows it at any time.</div></div>' : ''}
+      <h2>Settings</h2>
+      <div class="kv">
+        <div class="k">Master volume</div>${slider('s-vol', AUDIO.volume)}
+        <div class="k">Music</div>${slider('s-mus', AUDIO.music)}
+        <div class="k">Effects</div>${slider('s-sfx', AUDIO.sfx)}
+        ${this.fsSupported() ? `<div class="k">Full screen</div><label class="fs-row" title="F key or the corner button"><input type="checkbox" id="s-fs" ${this.isFullscreen() ? 'checked' : ''}></label>` : ''}
+        <div class="k">Gore</div>${pickOne('s-gore', TUNE.gore >= 1 ? '1' : TUNE.gore > 0 ? '0.4' : '0', [['1', drops(3) + 'Full'], ['0.4', drops(1) + 'Less'], ['0', drops(0) + 'Off']])}
+        <div class="k">Graphics</div><div>${pickOne('s-gfx', GFX.pref, [['auto', 'Auto'], ['high', 'High'], ['low', 'Low']])}<div class="gfx-note" id="s-gfx-note"></div></div>
+        ${title ? `<div class="k">The opening</div><div><button class="btn" data-act="replayOpening">▶ Play it again</button></div>
+        <div class="k">Speed test</div><div><button class="btn" type="button" id="s-speed" title="F2 shows the frame rate at any time">Run it</button><div class="gfx-note">Seven fights by themselves, about two minutes, then the frame rate.</div></div>` : ''}
       </div>
-      <p style="color:var(--dim);font-style:italic;margin-top:18px">PARAXITICAL contains explicit dismemberment. Recommended for ages 18 and over.</p>
+      <p>PARAXITICAL contains explicit dismemberment. Recommended for ages 18 and over.</p>
     </div></div>`;
-    const bind = (id, k) => $('#' + id).addEventListener('input', (e) => { AUDIO[k] = +e.target.value; setVolumes(); });
+    const bind = (id, k) => $('#' + id).addEventListener('input', (e) => { AUDIO[k] = +e.target.value; e.target.style.setProperty('--v', AUDIO[k] * 100 + '%'); setVolumes(); });
     bind('s-vol', 'volume'); bind('s-mus', 'music'); bind('s-sfx', 'sfx');
     $('#s-fs')?.addEventListener('change', (e) => { if (e.target.checked !== this.isFullscreen()) this.toggleFullscreen(); });
-    const gs = $('#s-gore'); gs.value = TUNE.gore >= 1 ? '1' : TUNE.gore > 0 ? '0.4' : '0';
-    gs.addEventListener('change', (e) => { TUNE.gore = +e.target.value; });
-    const gx = $('#s-gfx'), note = () => { $('#s-gfx-note').textContent = GFX.pref === 'auto' ? `Now: ${GFX.low ? 'Low' : 'High'}. Auto picks Low on slow computers, or when fights run slowly.` : GFX.low ? 'Lower resolution, no shadows or glow, fewer particles.' : 'Shadows, glow and full detail.'; };
+    const choose = (id, fn) => $('#' + id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; SFX.thunk?.(); b.parentNode.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); fn(b.dataset.v); });
+    const note = () => { $('#s-gfx-note').textContent = GFX.pref === 'auto' ? `Now: ${GFX.low ? 'Low' : 'High'}. Auto picks Low on slow computers, or when fights run slowly.` : GFX.low ? 'Lower resolution, no shadows or glow, fewer particles.' : 'Shadows, glow and full detail.'; };
+    choose('s-gore', (v) => { TUNE.gore = +v; }); choose('s-gfx', (v) => { GFX.set(v); note(); }); note();
     $('#s-speed')?.addEventListener('click', () => { this.over.innerHTML = ''; this.app.speed.start(); });
-    gx.value = GFX.pref; note();
-    gx.addEventListener('change', (e) => { GFX.set(e.target.value); note(); });
   }
 
   // the opening's own pictures on one page, and the way to play it again. Nothing here has to be read
