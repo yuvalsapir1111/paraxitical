@@ -6,7 +6,7 @@ import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render
 import { LOOK25 } from '../sculpt/flag.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, boilFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, boilGlowFx, puppetMarkFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
-import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS, ATTRITION } from '../game/data.js';
+import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 // which cry a kind of foe gives (recorded CC0 voices, see assets/sfx)
 const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
@@ -750,7 +750,7 @@ export class Battle {
   bossDeath(e) {
     const b = e.body;
     this.stats.bossKilled = true;
-    this.stats.xp += e.def.xp;
+    this.stats.xp += Math.round(e.def.xp * (this.mission.shade ? SHADE.pay : 1));
     this.slowmo = 2.0;
     addShake(1.6); addImpact(1);
     SFX.bossDeath();
@@ -1134,8 +1134,8 @@ export class Battle {
     if (cause === 'vortex' && !caught) return; // the Vortex contract counts foes caught, not killed
     if (e.eliteHalo) e.eliteHalo.visible = false;
     if (c.elite && e.elite && !caught) { c.eliteDead = true; floatText(e.center.add(V(0, 1.6, 0)), 'CONTRACT MET', 'green'); SFX.coin?.(); }
-    // 'pinned': any kill of a foe still pinned by Ground, however it dies
-    else if (c.cause && (c.cause === cause || (c.cause === 'pinned' && e.pinT > 0 && !caught)) && c.got < c.n) {
+    // 'pinned': any kill of a foe still pinned by Ground, however it dies. A slam also counts the foes that die under the one slammed
+    else if (c.cause && (c.cause === cause || (c.cause === 'impact' && cause === 'crash') || (c.cause === 'pinned' && e.pinT > 0 && !caught)) && c.got < c.n) {
       c.got++;
       floatText(e.center.add(V(0, 1.6, 0)), c.got >= c.n ? 'CONTRACT MET' : `${c.got} / ${c.n}`, 'green');
       if (c.got >= c.n) SFX.coin?.();

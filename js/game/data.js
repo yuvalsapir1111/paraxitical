@@ -236,10 +236,13 @@ export const MISSION_TIERS = {
   easy:   { label: "Easy",   dOff: -0.5, waves: [1, 2], years: [1, 2], mul: 1, size: 0.6 },
   medium: { label: "Medium", dOff: 1,    waves: [2, 3], years: [3, 4], mul: 2.2, size: 0.9 },
   // earned (see Game.hardOpen), so it pays well. A job of attrition since December 24: many small waves, see ATTRITION
-  hard:   { label: "Hard",   dOff: 3.5, min: 6, waves: [5, 6], bossWaves: [2, 3], years: [5, 7], mul: 5, size: 0.9, grow: 0.5, hp: 0.7, dmg: 1.2, bossK: 0.55, attrition: true },
+  hard:   { label: "Hard",   dOff: 3.5, min: 6, waves: [5, 6], bossWaves: [2, 3], years: [5, 7], mul: 5, size: 0.9, grow: 0.5, hp: 0.7, dmg: 1.2, bossK: 0.4, attrition: true },
   decree: { label: "Decree", dOff: 3,    waves: [3, 4], years: [6, 8], mul: 4.5, size: 1.2 },
   tower:  { label: "Tower",  dOff: 0,    waves: [3, 4], years: [1, 1], mul: 5.5, size: 1.15 }, // the high floors of the Tower
 };
+// The shade of a great one, met on a hard job (December 26): bossK above is its health, and it pays this share of what the
+// next great one would pay (Game.makeMission)
+export const SHADE = { pay: 0.6 };
 // Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
 // mend: the share of full health each foe gives back when a gift (or a puppet) kills it, not the body's own blade
 export const ATTRITION = { mend: 0.03 };
@@ -364,27 +367,27 @@ export const PARASITES = {
   },
   heartwyrm: {
     name: 'Heartwyrm', where: 'Buried in the chest', style: 'Hosts age 30% slower and upkeep is 30% cheaper. Spells deal 20% less.',
-    unlock: 'A host dies of old age at their full lifespan.', mods: { aging: 0.7, upkeep: 0.7, spellDmg: 0.8 },
+    unlock: 'A host dies of old age at their full lifespan.', did: 'A body of yours lived its whole life and died of old age.', got: (s) => s.oldAge > 0, mods: { aging: 0.7, upkeep: 0.7, spellDmg: 0.8 },
   },
   graftedHand: {
     name: 'The Grafted Hand', where: 'Replaces a hand', style: 'Host melee +30%. Grasp and Rend cost half. Vortex is weaker.',
-    unlock: 'Rend 100 enemies in one run.', mods: { melee: 1.3, graspCost: 0.5, rendCost: 0.5, vortexDmg: 0.6 },
+    unlock: 'Rend 50 enemies in one run.', did: 'You tore 50 foes apart in one run.', got: (s) => s.rends >= 50, mods: { melee: 1.3, graspCost: 0.5, rendCost: 0.5, vortexDmg: 0.6 },
   },
   crown: {
     name: 'The Crown', where: 'Replaces the whole head', style: 'Host has no Will. Puppets last twice as long and cost less. Host stats -20%.',
-    unlock: 'Puppet 40 enemies in one run.', mods: { noWill: true, puppetDur: 2, puppetCost: 0.6, hostStats: 0.8 },
+    unlock: 'Puppet 20 enemies in one run.', did: 'You made puppets of 20 foes in one run.', got: (s) => s.puppets >= 20, mods: { noWill: true, puppetDur: 2, puppetCost: 0.6, hostStats: 0.8 },
   },
   spineLeech: {
     name: 'Spine Leech', where: 'Coiled around the spine', style: 'Host moves and attacks 50% faster, but ages 40% faster.',
-    unlock: 'Win a mission in under 40 seconds.', mods: { haste: 1.5, aging: 1.4 },
+    unlock: 'Win a mission in under 40 seconds.', did: 'You won a job in under 40 seconds.', got: (s) => s.fastWin, mods: { haste: 1.5, aging: 1.4 },
   },
   gutMother: {
     name: 'Gut Mother', where: 'Nested in the stomach', style: 'Host heals from kills and each kill gives +2 LE. Vortex spews harder.',
-    unlock: 'Earn 400 LE from wagers in one run.', mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
+    unlock: 'Earn 400 LE from wagers in one run.', did: 'You won 400 essence from contracts in one run.', got: (s) => s.wagerProfit >= 400, mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
   },
   eyeSwarm: {
     name: 'Eye Swarm', where: 'Behind the eyes', style: 'Finds stronger bodies: +3 Power on every one. Host health -20%.',
-    unlock: 'Wear 8 hosts in one run.', mods: { bodyMight: 3, hostHp: 0.8 },
+    unlock: 'Wear 8 hosts in one run.', did: 'You wore out 8 bodies in one run.', got: (s) => (s.hosts?.length || 0) >= 8, mods: { bodyMight: 3, hostHp: 0.8 },
   },
 };
 export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm'];
@@ -410,7 +413,7 @@ export const DECREES = [
     id: 'skulls', name: 'Three Crowned Skulls',
     speech: 'THREE ENEMIES WEAR CROWNS. BRING ME THEIR SKULLS.',
     won: 'The Lord has all three crowned skulls, and nobody else dares to wear a crown.', lost: 'they still wear their crowns',
-    unlock: 'Win one run.',
+    unlock: 'Win one run.', did: 'You won a run.',
     steps: [
       { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Bell Abbot', text: 'Take the skull of the bell-crowned abbot.' },
       { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Rival', text: 'Another master\'s worm wears a crown. Take its skull.' },
@@ -421,7 +424,7 @@ export const DECREES = [
     id: 'saints', name: 'Drown the Saints',
     speech: 'THREE FALSE SAINTS PRAY AGAINST ME. DROWN THEM ALL.',
     won: 'The three false saints are drowned. Nobody is left to pray against the Lord.', lost: 'the false saints still pray',
-    unlock: 'Finish three runs.',
+    unlock: 'Finish three runs.', did: 'You finished three runs.',
     steps: [
       { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The Rival', text: 'A rival wears a saint. Peel it off.' },
       { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'Mother of Hooks', text: 'She drags the faithful under. Drag her up.' },

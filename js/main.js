@@ -225,8 +225,10 @@ class App {
     const refund = g.leaveHost();
     this.ui.toast(`You crawl out. +${refund} LE`);
     SFX.possess();
-    this.chart();
+    this.tellUnlocks(() => this.chart());
   }
+  // what the last fight, floor or body unlocked, and what the player did for it; then on
+  tellUnlocks(next) { const ids = this.game.takeUnlocks(); if (!ids.length) return next(); this.ui.clear(); this.ui.unlockPopup(ids, next); }
 
   // a first run's FIGHT button before the Mission Board has opened: the easiest job, straight away
   quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; SFX.say('fight'); this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
@@ -322,7 +324,7 @@ class App {
       }
       else this.town();
     };
-    this.ui.results(rep, after);
+    this.ui.results(rep, () => rep.runEnd ? after() : this.tellUnlocks(after)); // (the end of the run tells of its own)
   }
 
   // ---------- the Tower ----------
@@ -342,14 +344,14 @@ class App {
       const cause = { battle: 'FELL IN THE TOWER', age: 'DIED OF OLD AGE ON THE STAIRS' }[rep.cause] || 'DIED IN THE TOWER';
       this.ui.towerEnd(false, rep.lost, () => {
         if (rep.runEnd) return this.endRun(rep.runEnd);
-        this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart());
+        this.tellUnlocks(() => this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart()));
       });
       return;
     }
     if (rep.runEnd) return this.endRun(rep.runEnd);
     const cash = () => { const t = g.cashOutTower(); SFX.pour(1.2); this.ui.towerEnd(true, t, () => this.town()); };
     if (g.run.tower.floor >= TOWER.floors) return cash();
-    this.ui.towerBreak(rep, () => this.towerEmbark(g.towerFloor()), cash);
+    this.tellUnlocks(() => this.ui.towerBreak(rep, () => this.towerEmbark(g.towerFloor()), cash));
   }
 
   endRun(result) {

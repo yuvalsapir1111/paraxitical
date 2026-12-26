@@ -17,7 +17,17 @@ export class UISetup {
     let para = fresh[fresh.length - 1] || (g.meta.parasites.includes('vermis') ? 'vermis' : g.meta.parasites[0]); // the newest gift is offered first
     let dec = 'bells';
     // only one worm is known at first: nothing to choose, so go straight in
-    if (g.meta.parasites.length <= 1) { this.app.startRun(para, dec); return; }
+    // (the tutorial plays by itself on a profile's first run; after that it is offered here)
+    const again = g.meta.tutorialDone || g.meta.skipLessons;
+    this.act('tutorial', () => { this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true); });
+    this.act('back', () => this.title());
+    if (g.meta.parasites.length <= 1) {
+      if (!again) return this.app.startRun(para, dec);
+      this.act('begin', () => this.app.startRun(para, dec));
+      this.root.innerHTML = `<div class="panel-wrap" style="background:rgba(0,0,0,.4)"><div class="panel frame new-ask"><button class="btn close" data-act="back">✕</button><h2>New Game</h2>
+        <div class="na-btns"><button class="btn big green nudge" data-act="begin">▶ Play</button><button class="btn big" data-act="tutorial">Play the tutorial</button></div></div></div>`;
+      return;
+    }
     const draw = () => {
       const pc = PARASITE_ORDER.map(id => {
         const P = PARASITES[id], un = g.meta.parasites.includes(id);
@@ -36,12 +46,11 @@ export class UISetup {
         <h2>Choose your parasite</h2><div class="sub">Each lives in a different part of the host, and gives the run its own shape.</div>
         <div class="para-grid">${pc}</div>
         <div class="section-h">The Decree</div><div class="decree-steps">${dc}</div>
-        <div style="display:flex;justify-content:center;margin-top:22px"><button class="btn big green nudge" data-act="begin">▶ Play</button></div>
+        <div class="na-btns"><button class="btn big green nudge" data-act="begin">▶ Play</button>${again ? '<button class="btn" data-act="tutorial">Play the tutorial</button>' : ''}</div>
       </div></div>`;
     };
     this.act('para', (id) => { para = id; draw(); });
     this.act('dec', (id) => { dec = id; draw(); });
-    this.act('back', () => this.title());
     this.act('begin', () => { g.meta.newParasites = []; g.saveMeta(); this.app.startRun(para, dec); });
     draw();
   }

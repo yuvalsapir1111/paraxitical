@@ -37,6 +37,7 @@ export class BattleBosses {
       const t = { bellAbbot: 'grunt', motherHooks: 'ghoul', choirColossus: 'zealot', rivalParasite: 'grunt' }[B.id];
       for (let i = 0; i < (this.mission.escort || 2); i++) this.spawnEnemy(t, Math.random() < 0.5 ? 1 : -1);
     }
+    if (e.eating) { e.mode = 'cast'; return; } // one meal at a time: it used to start again every frame, sound and all
     // Colossus seeks corpses when hurt
     if (B.id === 'choirColossus' && !B.quiet && e.hp < e.hpMax * 0.92) { // (quiet: in the opening's ambush, a show)
       let best = null, bd = 9;
@@ -53,7 +54,7 @@ export class BattleBosses {
           e.eating = false;
           if (e.dead || !best.corpse) return;
           best.body.explode(V(-e.facing, 1, 0), 6); best.corpse = false; best.remove();
-          const heal = 80 * TUNE.difficulty * Math.max(1, this.mission.bossK || 1);
+          const heal = 80 * TUNE.difficulty * (this.mission.bossK || 1);
           e.hp = Math.min(e.hpMax, e.hp + heal);
           floatText(e.center.add(V(0, 2, 0)), '+' + Math.round(heal), 'green');
           this.game.ui.bossBar(null, null, e.hp / e.hpMax);

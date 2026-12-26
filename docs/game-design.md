@@ -729,7 +729,7 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
   step measured them while the town was still zooming in (`fitLabels` now uses layout sizes), and they were placed only
   once, before the camera settled (they now follow the buildings, `relayoutTown3D` from `updateTown`).
 - **The Scriptorium is gone** from the 3D town; the Goal button in the bottom bar opens the same goal page.
-- **Contracts explained** *(since December 24 only for whoever presses the "?"; it no longer opens by itself)*: a box explains them, using a
+- **Contracts explained** *(since December 26 it opens by itself the first time a job offers contracts, once per profile; after that only with the "?")*: a box explains them, using a
   real card on the board as the example: pick a card, pay its stake now, do what it asks and win to get the stake back
   with profit and more favour, fail and the stake is gone (the mission still pays if won); No contract is free; Elite
   cards add one big foe instead (`explainContracts` in `js/ui/panels.js`). How to Play has a Contracts line.
@@ -1045,7 +1045,7 @@ Before this a Hard job cost about six full health bars in simulated fights, what
 - **Wounds stay open.** The 10% heal between waves is gone on Hard jobs.
 - **Only the worm mends the body.** Each foe killed by a gift or a puppet gives back 3% of full health (`ATTRITION.mend`); the
   body's own blade gives nothing. A Great One has no crowd to feed on: every tenth of its health torn off by gifts gives 6%.
-- **The Great One of a Hard job is weaker** (55% health, about three quarters of the damage). Those of the Decree are unchanged.
+- **The Great One of a Hard job is weaker** (55% health, about three quarters of the damage; 40% and 63% since December 26, see below). Those of the Decree are unchanged.
 - **A young worm is kept out.** A Hard job is never below difficulty 6. Pay is about the same as before.
 - The poster says "Long fight · gift kills heal", and the first wave repeats it. The Tower keeps its old high floors (`MISSION_TIERS.tower`).
 - **The danger colour was fitted again**, because the box arena and the dodge changed every fight: about 2000 simulated fights
@@ -1100,7 +1100,7 @@ more than the hardest job.
   to be won before she stops hiding (`Game.BOSS_JOBS`).
 - **There are always three jobs**, also when a great one can be fought: until the Hard ones open, a second Medium takes their place
   (`Game.makeMissions`). What Hard still needs stands beside them.
-- A click still does what it did: the first few jobs set out at once, later ones open their page with the contracts.
+- A click opens the job's page, with the way back and FIGHT (since December 26 for the first jobs too, which used to set out at once).
 - In a first run the map opens when the board did (after 2 fights). Favour in numbers waits until the Lord has told of it.
 
 ### Music: six songs in place of the generated track (December 25)
@@ -1161,6 +1161,25 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   hung around it, a candle that burns down as it ages (a scratch in the wax for every ten years, gone at the age it dies), and a flask as full as each
   stat is high. Under each flask stands what the stat does in battle, with everything worn counted in: damage, health, critical, blows a second, and
   what the body's will costs a year.
+
+### Twelve small fixes from the playtests (December 26)
+- **The Colossus eats one body at a time.** It used to begin the same meal again every frame, which piled the sound on itself.
+- **"Slam foes to death"** also counts the foes that die under the one slammed.
+- **A great one on a Hard job is only a shade** (`mission.shade`): 40% health and 63% of the damage, and it always pays less essence, favour and XP
+  than the next great one on the road would (60% of it, `SHADE` in `js/game/data.js`). The map and the job's page say so.
+- **The first Hard job, and the first shade, are asked about** (`warnHard` in `js/ui/panels.js`): the waves, wounds that stay open, whether this body will
+  likely die, and a way back. Once each per profile.
+- **Every place on the map opens the job's page first.** Nothing sets out on one click.
+- **Volume:** a slider for the whole game under the title menu, and Game, Music and Effects volume in Settings. All are remembered.
+- **A second potion says what it replaces**, under the buy button.
+- **The passives light up** when the worm can pay for one of them and for nothing in the tree.
+- **"Years left"** at the top of the town.
+- **The contracts explain themselves once**, the first time a job offers them.
+- **BOSS on the Tower's button** when the next floor has one.
+- **Unlocks say what the player did**, in a pop-up right after the fight, floor or body that earned them, in the middle of a run too (`tellUnlocks` in
+  `js/main.js`); the end of the run lists all of them with the reason. Rends and puppets used to be counted twice after a job, so the real price was half of
+  what was written. They are counted once now, and the text says the real number: 50 rends (was "100") and 20 puppets (was "40").
+- **New Game offers the tutorial** again to whoever has played it.
 
 ## Implementation gaps
 

@@ -417,3 +417,11 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .fight-btn.lit { animation: nudgePulse 0.9s ease-in-out infinite alternate; }
 /* a plagued body: where its cure is (ui.plagueSign, the body's page) */
 .hamlet .hlabel .hv.cure { opacity: 1; font-style: normal; font-family: var(--f-head); font-size: 15px; letter-spacing: 0.04em; color: #ffc4ae; background: rgba(40, 8, 6, 0.92); border: 1px solid #b0402e; }
+
+/* only a passive can be paid for: the whole column burns, not just its row */
+.pas-h small { display: none; } .pas-col.only .pas-h small { display: block; color: var(--gold2); }
+.pas-col.only { border-color: #f0c465; animation: pasOnly 1.5s ease-in-out infinite alternate; }
+.pas-col.only .pas-row.can { background: rgba(201, 162, 74, 0.2); }
+@keyframes pasOnly { from { box-shadow: 0 0 10px rgba(240, 196, 101, 0.35), inset 0 0 22px rgba(201, 162, 74, 0.12); } to { box-shadow: 0 0 34px rgba(240, 196, 101, 0.8), inset 0 0 34px rgba(201, 162, 74, 0.3); } }
+/* a second potion takes the first one's place */
+.ar-swap { margin-top: 14px; font: 600 19px var(--f-head); color: #ff9a7a; text-shadow: 0 2px 4px #000; }

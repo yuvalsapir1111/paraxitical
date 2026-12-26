@@ -4,7 +4,7 @@
 // results add the rest.
 import { TUNE, RULES, SPELLS, SPELL_ORDER, PARASITE_ORDER } from '../game/data.js';
 import { SPELL_ICON } from './icons.js';
-import { SFX, AUDIO, setVolumes } from '../engine/audio.js';
+import { SFX, AUDIO, setVolume } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
 import { GFX } from '../engine/gfx.js';
 import { $, SHOP_SIGN } from './common.js';
@@ -123,9 +123,11 @@ export class UI {
             <button class="btn" data-act="settings">Settings</button>
             <button class="btn forget" data-act="forget">Reset Memory</button>
           </div>
+          <label class="ts-vol iron-set"><span>Volume</span>${this.dial('t-vol', 'volume')}</label>
           <div class="title-foot">Runs ${g.meta.runs} · Decrees ${g.meta.wins} · Parasites ${g.meta.parasites.length} / ${PARASITE_ORDER.length}</div>
         </div>
       </div>`;
+    this.bindDials(this.root);
   }
 
   // ---------- full screen: a corner button on every screen, the F key, and a line in Settings ----------
@@ -151,6 +153,14 @@ export class UI {
     document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync); window.addEventListener('resize', sync);
     document.body.appendChild(b); sync();
   }
+  // a volume slider: k is one of AUDIO's (volume, music, sfx). Every slider of the same k on the page moves together
+  dial(id, k) { return `<input type="range" min="0" max="1" step="0.05" value="${AUDIO[k]}" id="${id}" data-dial="${k}" style="--v:${AUDIO[k] * 100}%">`; }
+  bindDials(box) {
+    box.querySelectorAll('[data-dial]').forEach(el => el.addEventListener('input', () => {
+      const k = el.dataset.dial; setVolume(k, +el.value);
+      document.querySelectorAll(`[data-dial=${k}]`).forEach(o => { o.value = AUDIO[k]; o.style.setProperty('--v', AUDIO[k] * 100 + '%'); });
+    }));
+  }
   replayOpening(el) {
     if (this.game.hasSavedRun() && !el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Your saved run ends. Sure?'; return; }
     this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true);
@@ -159,7 +169,6 @@ export class UI {
     this.act('closeOver', () => this.over.innerHTML = '');
     // the first run's opening, for anyone who wants to see it (again): it is a new run, so a saved one is asked about first
     this.act('replayOpening', (_, el) => this.replayOpening(el));
-    const slider = (id, v) => `<input type="range" min="0" max="1" step="0.05" value="${v}" id="${id}" style="--v:${v * 100}%">`;
     const pickOne = (id, now, list) => `<div class="ir-seg" id="${id}">${list.map(([v, name]) => `<button type="button" data-v="${v}" class="${v === now ? 'on' : ''}">${name}</button>`).join('')}</div>`;
     const drops = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${[[12, 1], [5, 0.72], [19, 0.72]].slice(0, n).map(([x, k]) => `<path transform="translate(${x} ${12 + (1 - k) * 8}) scale(${k})" d="M0 -10 C4 -4 7 0 7 4 A7 7 0 0 1 -7 4 C-7 0 -4 -4 0 -10Z" fill="currentColor"/>`).join('')}${n ? '' : '<path d="M4 20 L20 4 M12 3 C16 9 19 12 19 16 A7 7 0 0 1 5 16 C5 12 8 9 12 3Z" fill="none" stroke="currentColor" stroke-width="2"/>'}</svg>`;
     const title = this.app?.state === 'title';
@@ -167,9 +176,9 @@ export class UI {
       <button class="btn close" data-act="closeOver">✕</button>
       <h2>Settings</h2>
       <div class="kv">
-        <div class="k">Master volume</div>${slider('s-vol', AUDIO.volume)}
-        <div class="k">Music</div>${slider('s-mus', AUDIO.music)}
-        <div class="k">Effects</div>${slider('s-sfx', AUDIO.sfx)}
+        <div class="k">Game volume</div>${this.dial('s-vol', 'volume')}
+        <div class="k">Music volume</div>${this.dial('s-mus', 'music')}
+        <div class="k">Effects volume</div>${this.dial('s-sfx', 'sfx')}
         ${this.fsSupported() ? `<div class="k">Full screen</div><label class="fs-row" title="F key or the corner button"><input type="checkbox" id="s-fs" ${this.isFullscreen() ? 'checked' : ''}></label>` : ''}
         <div class="k">Gore</div>${pickOne('s-gore', TUNE.gore >= 1 ? '1' : TUNE.gore > 0 ? '0.4' : '0', [['1', drops(3) + 'Full'], ['0.4', drops(1) + 'Less'], ['0', drops(0) + 'Off']])}
         <div class="k">Graphics</div><div>${pickOne('s-gfx', GFX.pref, [['auto', 'Auto'], ['high', 'High'], ['low', 'Low']])}<div class="gfx-note" id="s-gfx-note"></div></div>
@@ -178,8 +187,7 @@ export class UI {
       </div>
       <p>PARAXITICAL contains explicit dismemberment. Recommended for ages 18 and over.</p>
     </div></div>`;
-    const bind = (id, k) => $('#' + id).addEventListener('input', (e) => { AUDIO[k] = +e.target.value; e.target.style.setProperty('--v', AUDIO[k] * 100 + '%'); setVolumes(); });
-    bind('s-vol', 'volume'); bind('s-mus', 'music'); bind('s-sfx', 'sfx');
+    this.bindDials(this.over);
     $('#s-fs')?.addEventListener('change', (e) => { if (e.target.checked !== this.isFullscreen()) this.toggleFullscreen(); });
     const choose = (id, fn) => $('#' + id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; SFX.thunk?.(); b.parentNode.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); fn(b.dataset.v); });
     const note = () => { $('#s-gfx-note').textContent = GFX.pref === 'auto' ? `Now: ${GFX.low ? 'Low' : 'High'}. Auto picks Low on slow computers, or when fights run slowly.` : GFX.low ? 'Lower resolution, no shadows or glow, fewer particles.' : 'Shadows, glow and full detail.'; };

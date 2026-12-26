@@ -61,7 +61,7 @@ export class UITower {
       </div>
       <div class="t-btns">
         <button class="btn big" data-act="tCash">${GLYPH.essence} Cash out</button>
-        <button class="btn red big" data-act="tClimb">${GLYPH.up} Floor ${next} <small>${GLYPH.hourglass}+1 · ${GLYPH.essence}+${p.le}${p.relic ? ' · ' + GLYPH.relic : ''}</small></button>
+        <button class="btn red big" data-act="tClimb">${GLYPH.up} Floor ${next}${next % TOWER.relicEvery === 0 ? `<b class="t-boss">${GLYPH.boss}BOSS</b>` : ''} <small>${GLYPH.hourglass}+1 · ${GLYPH.essence}+${p.le}${p.relic ? ' · ' + GLYPH.relic : ''}</small></button>
       </div>
     </div></div>`;
     this.act('tClimb', () => { this.over.innerHTML = ''; onClimb(); });

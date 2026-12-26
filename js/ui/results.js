@@ -155,15 +155,20 @@ export class UIResults {
     });
   }
 
+  // a new parasite, and what the player did to earn it. In the middle of a run too (App.tellUnlocks)
+  unlockPopup(ids, done) {
+    this.powerPopup(ids.map(u => ({ kicker: 'NEW PARASITE UNLOCKED', icon: parasiteSVG(u), title: PARASITES[u].name.toUpperCase(),
+      lines: [`<span class="pp-did">✓ ${esc(PARASITES[u].did)}</span>`, `Lives in: ${esc(PARASITES[u].where.toLowerCase())}`, `<b>${esc(PARASITES[u].style)}</b>`, 'Pick it when you start your next run: it changes how the whole run plays.'] })), done);
+  }
+
   // ---------- end of run ----------
   runEnd(summary, again) {
     this.clear();
     const { result, unlocks, decrees, run } = summary;
     // a new parasite gets its own big moment first: what it is, and what it does for you
-    if (unlocks.length && !summary.popped) {
+    if (summary.untold?.length && !summary.popped) { // (the ones earned earlier were told on the way)
       summary.popped = true;
-      this.powerPopup(unlocks.map(u => ({ kicker: 'NEW PARASITE UNLOCKED', icon: parasiteSVG(u), title: PARASITES[u].name.toUpperCase(),
-        lines: [`Lives in: ${esc(PARASITES[u].where.toLowerCase())}`, `<b>${esc(PARASITES[u].style)}</b>`, 'Pick it when you start your next run: it changes how the whole run plays.'] })), () => this.runEnd(summary, again));
+      this.unlockPopup(summary.untold, () => this.runEnd(summary, again));
       return;
     }
     const win = result.win;
@@ -178,8 +183,8 @@ export class UIResults {
       <div class="rsub">${why}</div>
       ${this.galleryHTML(bodies)}
       <div class="rsub rstat">Year ${Math.min(RULES.runYears, Math.floor(run.year))} · ${run.stats.kills} slain · favour ${Math.round(run.satPeak)} at its peak</div>
-      ${unlocks.length ? `<div class="rsub rnews">New parasite: ${unlocks.map(u => esc(PARASITES[u].name)).join(', ')}</div>` : '<div class="rsub rtry">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
-      ${decrees.length ? `<div class="rsub rnews">A new Decree is unsealed: ${decrees.map(d => DECREES.find(x => x.id === d).name).join(', ')}</div>` : ''}
+      ${unlocks.length ? unlocks.map(u => `<div class="rsub rnews">New parasite: ${esc(PARASITES[u].name)}<small>${esc(PARASITES[u].did)}</small></div>`).join('') : '<div class="rsub rtry">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
+      ${decrees.map(id => DECREES.find(x => x.id === id)).map(d => `<div class="rsub rnews">A new Decree is unsealed: ${esc(d.name)}<small>${esc(d.did)}</small></div>`).join('')}
       <div class="rbtns"><button class="btn big green" data-act="again">Return to the dark</button>${bodies.length ? this.pictureButtons() : ''}</div>
     </div>`;
     this.playGallery();

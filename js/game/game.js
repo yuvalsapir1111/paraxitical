@@ -1,5 +1,5 @@
 // PARAXITICAL — run logic: worlds and whispers, hosts, missions, wagers, aging, the Decree, unlocks, saves.
-import { MISSION_TIERS, ATTRITION, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, TRAITS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, TRAITS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, TOME_SPELLS, PASSIVES, UPGRADES, ADVISORS, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
@@ -392,10 +392,11 @@ export class Game {
     // from the easiest on the left to the hardest on the right; the great one is not among them, it has its own place on the map
     const step = this.decree.steps[r.decreeStep];
     if (step && this.bossGoal().ready && this.gate('decree')) {
-      out.push(this.makeMission({ decree: true, step, boss: step.boss, name: step.name, text: step.text, difficulty: 3 + r.decreeStep * 1.5 + yearD * 0.4 }));
+      out.push(this.makeMission({ decree: true, step, boss: step.boss, name: step.name, text: step.text, difficulty: this.decreeDanger() }));
     }
     return out;
   }
+  decreeDanger() { const r = this.run; return 3 + r.decreeStep * 1.5 + (1 + r.year / 55) * 0.4; } // how dangerous the next great one's own mission is
   // The way to the next great one. Favour is counted from the death of the last one, and at least BOSS_JOBS jobs must be won
   // in between: before December 24 her own reward (about 160) paid for the whole way to the next.
   static BOSS_JOBS = 3;
@@ -452,18 +453,25 @@ export class Game {
       last.push(k);
     }
     // the longer and deadlier the job, the more it pays: reward, favour and XP all follow tier, danger and years
-    const years = o.small ? 1 : randi(TT.years[0], TT.years[1]) + (o.boss ? 1 : 0);
+    const shade = o.tier === 'hard' && !!o.boss && !o.decree;
+    const years = o.small ? 1 : randi(TT.years[0], TT.years[1]) + (o.boss && !shade ? 1 : 0);
     const yearsF = 0.8 + years * 0.1;
-    const reward = Math.round((16 + d * 10) * TT.mul * yearsF + (o.boss ? 60 : 0));
-    const xpBonus = Math.round((5 + d * 3) * TT.mul + (o.boss ? 25 : 0));
-    const satBase = Math.round((4 + d * 3) * TT.mul * yearsF + (o.boss ? 22 : 0) + (o.decree ? 30 : 0));
+    let reward = Math.round((16 + d * 10) * TT.mul * yearsF + (o.boss ? 60 : 0));
+    let xpBonus = Math.round((5 + d * 3) * TT.mul + (o.boss ? 25 : 0));
+    let satBase = Math.round((4 + d * 3) * TT.mul * yearsF + (o.boss ? 22 : 0) + (o.decree ? 30 : 0));
+    // the shade of a great one is weaker than the real one, and always pays less than the next real one would (December 26)
+    if (shade) {
+      const D = MISSION_TIERS.decree, dd = this.decreeDanger(), yf = 0.8 + D.years[0] * 0.1, P = SHADE.pay;
+      reward = Math.round(((16 + dd * 10) * D.mul * yf + 60) * P); xpBonus = Math.round(((5 + dd * 3) * D.mul + 25) * P);
+      satBase = Math.round(((4 + dd * 3) * D.mul * yf + 52) * P);
+    }
     const text = o.text || pick(MISSION_TEXTS[type]);
     const title = o.name || titleFor(type, w);
     return {
       id: Math.random().toString(36).slice(2), type, typeLabel: T.label, title, text, difficulty: d,
       dangerLo: Math.max(1, Math.round(d) - 1), dangerHi: Math.round(d) + 1,
       tier: o.decree ? "decree" : (o.tier || "medium"), tierLabel: TT.label, reward, xpBonus,
-      waves, boss: o.boss || null, decree: !!o.decree, years, satBase,
+      waves, boss: o.boss || null, shade, decree: !!o.decree, years, satBase,
       plunder: Math.round(reward / 1.5), tomeChance: 0,
       hpMul: (T.hpMul || 1) * (TT.hp || 1), dmgMul: TT.dmg || 1, attrition: !!TT.attrition, bossK: o.step?.hp || (o.boss && TT.bossK) || 1, bossDmg: o.step?.dmg || Math.sqrt((o.boss && TT.bossK) || 1), escort: o.step && r.decreeStep > 0 ? 3 : 2,
     };
@@ -506,6 +514,7 @@ export class Game {
       if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
     } else { rep.hostDied = true; rep.cause = 'battle'; }
     if (rep.hostDied) { rep.lost = { ...t }; r.tower = null; this.endHost(rep.cause); r.towerShutUntil = r.year + Game.TOWER_SHUT; rep.shut = Game.TOWER_SHUT; }
+    this.checkUnlocks();
     rep.runEnd = this.checkRunEnd(rep);
     this.saveRun();
     return rep;
@@ -565,7 +574,7 @@ export class Game {
     r.missionsDone++;
     if (won && mission.tier === 'medium') r.mediumWins = (r.mediumWins || 0) + 1;
     if (h.potion) { rep.potion = h.potion; h.potion = null; }
-    r.stats.kills += st.kills; r.stats.rends += st.rends || 0; r.stats.puppets += st.puppets || 0;
+    r.stats.kills += st.kills; // (rends and puppets are counted as they happen, in js/battle)
     h.kills += st.kills;
     h.missions++;
     // XP (half on defeat)
@@ -632,6 +641,7 @@ export class Game {
     // a body that has lived its whole life dies of old age, and of nothing else outside a fight
     if (won && !rep.hostDied && h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; r.stats.oldAge++; }
     if (rep.hostDied) this.endHost(rep.cause);
+    this.checkUnlocks();
     rep.runEnd = this.checkRunEnd(rep);
     this.saveRun();
     return rep;
@@ -706,7 +716,7 @@ export class Game {
     const h = this.host;
     const refund = Math.round(h.cost * RULES.refundRate);
     this.run.le += refund;
-    this.endHost('left');
+    this.endHost('left'); this.checkUnlocks();
     this.saveRun();
     return refund;
   }
@@ -871,17 +881,23 @@ export class Game {
     return !!r.hardOpen;
   }
 
+  // ---------- unlocks ----------
+  // New parasites are the profile's as soon as they are earned (PARASITES[id].got), in the middle of a run too. They wait in
+  // run.unlockNews until the pop-up has told of them (App.tellUnlocks).
+  checkUnlocks() {
+    const r = this.run, m = this.meta;
+    const won = Object.keys(PARASITES).filter(id => !m.parasites.includes(id) && PARASITES[id].got?.(r.stats));
+    if (!won.length) return;
+    m.parasites.push(...won); m.newParasites = [...(m.newParasites || []), ...won]; this.saveMeta();
+    r.unlocked = [...(r.unlocked || []), ...won]; r.unlockNews = [...(r.unlockNews || []), ...won];
+  }
+  takeUnlocks() { const r = this.run, n = r?.unlockNews || []; if (n.length) { r.unlockNews = []; this.saveRun(); } return n; }
+
   // ---------- end of run ----------
   endRun(result) {
     const r = this.run, s = r.stats, m = this.meta;
-    const unlocks = [];
-    const un = (id) => { if (!m.parasites.includes(id)) { m.parasites.push(id); unlocks.push(id); (m.newParasites = m.newParasites || []).push(id); } };
-    if (s.oldAge > 0) un('heartwyrm');
-    if (s.rends >= 100) un('graftedHand');
-    if (s.puppets >= 40) un('crown');
-    if (s.fastWin) un('spineLeech');
-    if (s.wagerProfit >= 400) un('gutMother');
-    if ((s.hosts?.length || 0) >= 8) un('eyeSwarm');
+    this.checkUnlocks();
+    const unlocks = r.unlocked || []; // everything this run has unlocked, also what was already told on the way
     m.runs++;
     if (result.win) m.wins++;
     // dying early does not skip the lessons: the next run opens the hamlet one place at a time again,
@@ -895,7 +911,7 @@ export class Game {
     this.saveMeta();
     // every body of the run, the one still worn included (kept apart from stats.hosts, which the Eye Swarm unlock counts)
     const bodies = [...(s.hosts || []), ...(this.host ? [this.bodyRecord(this.host, result.win ? 'stands' : 'lord')] : [])];
-    const summary = { result, unlocks, decrees: dec, run: r, bodies };
+    const summary = { result, unlocks, untold: this.takeUnlocks(), decrees: dec, run: r, bodies };
     this.clearRun();
     return summary;
   }

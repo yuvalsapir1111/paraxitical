@@ -2,6 +2,13 @@
 import { Song, preloadSong } from './music.js';
 let ctx = null, master = null, sfxBus = null, musicBus = null, verb = null, noiseBuf = null, muffle = null;
 export const AUDIO = { volume: 0.8, music: 0.55, sfx: 0.9, muted: false };
+// the volumes are remembered on this computer
+const KEEP = 'paraxitical.audio', DIALS = ['volume', 'music', 'sfx'];
+try { const s = JSON.parse(localStorage.getItem(KEEP)) || {}; for (const k of DIALS) if (s[k] >= 0 && s[k] <= 1) AUDIO[k] = s[k]; } catch (e) { /* private mode, or nothing saved yet */ }
+export function setVolume(k, v) {
+  AUDIO[k] = v; setVolumes();
+  try { localStorage.setItem(KEEP, JSON.stringify(Object.fromEntries(DIALS.map(d => [d, AUDIO[d]])))); } catch (e) { /* this session only */ }
+}
 // ?sfx=classic plays the old all-synthesized effects (for comparing); otherwise recorded CC0 sounds are layered in
 export const SFX_CLASSIC = typeof location !== 'undefined' && new URLSearchParams(location.search).get('sfx') === 'classic';
 

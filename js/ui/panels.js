@@ -14,8 +14,8 @@ import { esc, TAP, countTo, gearPic } from './common.js';
 
 export class UIPanels {
   // ---------- town panels: missions, contracts, shops, the host, the worm, leaving ----------
-  // The map (js/ui/worldmap.js draws it): pick a job. The first few are plain, a click on the place sets out. Once the Lord offers contracts (Game.gate)
-  // the click opens the job's own page, where one can be picked, or none (December 24: they used to stand under the posters)
+  // The map (js/ui/worldmap.js draws it): pick a job. A click on a place opens the job's own page, with the way back and FIGHT (December 26: the
+  // first few used to set out at once). Once the Lord offers contracts (Game.gate) one can be picked there, or none
   panelMissions() {
     const g = this.game;
     if (!this.missions) this.missions = g.makeMissions();
@@ -37,12 +37,16 @@ export class UIPanels {
         <div class="pic">${this.posterArt(m)}${m.boss ? `<div class="pboss">${GLYPH.boss}${m.decree ? '' : '?'}</div>` : ''}</div>
         <div class="pskulls" title="Danger">${skulls(m)}</div>${rdHtml(sel)}
         ${m.attrition ? '<div class="plong" title="Many small waves. The body does not heal between them: only foes killed by your gifts, not by its own blade, give health back.">Long fight · gift kills heal</div>' : ''}
+        ${m.shade ? '<div class="plong" title="Only a shade: weaker than the great one on the road, and it pays less">Shade of a boss · weaker, pays less</div>' : ''}
         <div class="picons">${pay(m)}</div>
         ${m.boss ? '<div class="seal">☠</div>' : ''}
       </div>`;
     // hard jobs are not open yet: their place on the map, and what is still missing
     const lock = () => { const r = g.run, N = g.constructor.HARD_NEEDS; return g.hardOpen() || !(r.mediumWins > 0 || r.missionsDone >= 3) ? null : { medium: [r.mediumWins || 0, N.medium], upgrades: [r.upgradesBought || 0, N.upgrades] }; };
     const go = () => { this.over.innerHTML = ''; this.app.embark(ms[sel], offers[sel][pick] || null); };
+    const seen = g.meta.seenTips = g.meta.seenTips || {}, once = (k) => { if (seen[k]) return false; seen[k] = true; g.saveMeta(); return true; };
+    // the first hard job, and the first shade of a great one, are asked about before the body goes
+    const fight = () => { const m = ms[sel], k = m.shade ? 'hard_shade' : 'hard_job'; if (m.tier !== 'hard' || !once(k)) return go(); this.warnHard(m, g.readiness(m).level, go); };
     const board = () => { sel = pick = -1; this.missionMap({ ms, skulls, fit, pay, rd: rdHtml, lock: lock() }); };
     // one job: its poster, and the Lord's bets on it
     const CICON = { elite: GLYPH.boss, ...SPELL_ICON };
@@ -51,15 +55,16 @@ export class UIPanels {
         <div class="cc-p"><span class="cc-pay" title="Paid now, lost if you fail"><span class="flame"></span>−${c.stake}</span><span class="cc-arr">➜</span><span class="cc-win" title="Paid back if you do it"><span class="flame"></span>+${c.stake + c.profit}</span><span class="cc-fav" title="Favour">${GLYPH.favour}×${c.fav}</span></div></div>`).join('');
     const stage = () => this.panel(`<h2><button class="btn back-btn" data-act="mback">◂</button>${offers[sel].length ? `Bet on it?<button class="cc-help" data-act="contractHelp" data-tip="What is this?">?</button>` : 'Set out?'}</h2>
       <div class="stage">${poster(ms[sel])}<div class="st-side"><div class="contracts">${offers[sel].length ? cards() : ''}</div><button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
-    this.act('msel', (i) => { sel = +i; pick = -1; if (!offers[sel].length && !ms[sel].decree) return go(); SFX.thunk(); stage(); });
+    this.act('msel', (i) => { sel = +i; pick = -1; SFX.thunk(); stage(); if (offers[sel].length && once('contracts')) help(); });
     this.act('mback', board);
     this.act('cpick', (i) => { i = +i; const c = offers[sel][i]; if (c && g.run.le < c.stake) return SFX.deny(); if (i !== pick) (c ? SFX.coin : SFX.tick)(); pick = i;
       this.over.querySelector('.contracts').innerHTML = cards(); const el = this.over.querySelector('.pready'); if (el) el.outerHTML = rdHtml(sel); });
-    this.act('embark', go);
-    this.act('contractHelp', () => this.explainContracts(offers[sel].find(c => c.kind !== 'elite') || offers[sel][0]));
+    this.act('embark', fight);
+    const help = () => this.explainContracts(offers[sel].find(c => c.kind !== 'elite') || offers[sel][0]);
+    this.act('contractHelp', help);
     board();
   }
-  // The Lord's contracts, shown, for whoever asks with the ? (it no longer opens by itself: December 24). c: a contract card
+  // The Lord's contracts, shown, by itself the first time a job offers them, then for whoever asks with the ?. c: a contract card
   // to use as the example.
   explainContracts(c) {
     document.querySelector('.contract-how')?.remove();
@@ -72,6 +77,20 @@ export class UIPanels {
     document.body.appendChild(el);
     SFX.lord?.();
     el.addEventListener('click', (e) => { if (e.target.closest('button') || e.target === el) el.remove(); });
+  }
+
+  // before the first hard job (and the first shade): what makes it hard, and a way back
+  warnHard(m, level, go) {
+    document.querySelector('.hard-warn')?.remove();
+    const el = document.createElement('div'); el.className = 'tut-skip-ask hard-warn';
+    const row = (icon, t) => `<div class="hw-row"><i>${icon}</i><span>${t}</span></div>`;
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">${m.shade ? 'A boss waits here' : 'This is a hard job'}</div>
+      ${m.shade ? row(GLYPH.boss, 'The shade of a Great One. It is weaker than the real one, and it pays less') : ''}
+      ${row(GLYPH.skull, `${m.waves.length} waves${m.shade ? ' come before it' : ', one after another'}`)}${row(GLYPH.vigor, 'Wounds do not heal between waves. Only kills made with your gifts heal the body')}
+      ${level === 'deadly' ? `<div class="hw-row bad"><i>${GLYPH.skull}</i><span>This body will likely die</span></div>` : ''}
+      <div class="tc-btns"><button class="btn" data-k="n">◂ Not yet</button><button class="btn red" data-k="y">⚔ Fight</button></div></div>`;
+    document.body.appendChild(el); SFX.lord?.();
+    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); if (k === 'y') go(); });
   }
 
   // The shops: an armourer's wall. The goods hang on iron hooks or stand on a shelf, each a photograph of its real model with its
@@ -115,8 +134,9 @@ export class UIPanels {
       const it = GEAR[sel], st = it && state(sel), lost = demo && (!it || !can(sel)); // lost: nothing to buy is picked, so the hand is on the piece
       const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
       const marks = !it ? '' : Object.entries(it.stats).map(([k, v]) => `<span class="ar-mark ${v > 0 ? 'up' : 'down'}"><i></i>${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="ar-mark">1 fight</span>' : '');
+      const other = it?.slot === 'potion' && !it.stats.cure && !st && GEAR[h.potion]; // the body holds one potion at a time
       $m('.ar-info').innerHTML = !it ? '' : `<div class="ar-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="ar-marks">${marks}</div>${st ? `<div class="ar-own">${OWN[st]}</div>`
-        : `<button class="ar-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}><b>${it.slot === 'potion' ? 'Drink' : 'Take it'}</b><span>${F}${it.cost}</span></button>`}`;
+        : `<button class="ar-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}><b>${it.slot === 'potion' ? 'Drink' : 'Take it'}</b><span>${F}${it.cost}</span></button>${other ? `<div class="ar-swap">Replaces your ${esc(other.name)}. Only one potion at a time</div>` : ''}`}`;
       const list = goods(slot); // (the plain weapon a body came with is thrown away for a bought one, not for sale)
       all('.ar-item').forEach(e => { e.classList.toggle('sel', e.dataset.arg === sel); e.classList.toggle('gone', !list.includes(e.dataset.arg)); e.querySelector('.ar-t').innerHTML = tag(e.dataset.arg); });
       box.classList.toggle('demo', demo); box.classList.toggle('lost', !!lost); all('.hand').forEach(e => e.remove());
@@ -218,17 +238,19 @@ export class UIPanels {
       return `<div class="pas-row ${cost != null && r.xp >= cost ? 'can' : ''}"><div class="pas-top"><b>${p.name}</b><span class="rank">${Array.from({ length: p.max }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('')}</span>
         ${cost == null ? '<span class="pas-max">Max</span>' : `<button class="btn small" data-act="pas" data-arg="${id}" ${r.xp < cost ? 'disabled' : ''}>${cost} XP</button>`}</div><div class="pas-d">${p.desc}</div></div>`;
     }).join('');
+    // the XP is enough for a passive and for nothing in the tree: the whole column says so
+    const onlyPas = () => Object.keys(PASSIVES).some(p => { const c = g.passiveCost(p); return c != null && r.xp >= c; }) && !ids.some(s => g.skillState(s) === 'ready' || (r.spells[s] > 0 && g.tierCost(s) != null && r.xp >= g.tierCost(s)));
     // only the parts that change are redrawn, so the panel never jumps
     const refresh = () => {
       const q = (c) => this.over.querySelector(c);
       if (!q('.stree')) return;
-      q('.stree').innerHTML = treeHtml(); q('.sdetail').innerHTML = detailHtml(); const ps = q('.pas-list'); if (ps) ps.innerHTML = pasHtml();
+      q('.stree').innerHTML = treeHtml(); q('.sdetail').innerHTML = detailHtml(); const ps = q('.pas-list'); if (ps) { ps.innerHTML = pasHtml(); ps.parentNode.classList.toggle('only', onlyPas()); }
       q('.wxp').textContent = r.xp;
     };
     // the worm's XP, big and plain (December 19 playtest: the XP text was too small to notice)
     this.panel(`<h2>The Cathedral</h2><div class="xp-big">${GLYPH.xp}<b class="wxp">${r.xp}</b><span class="xp-k">XP</span></div>
       <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
-      ${!g.passivesOpen() ? '' : `<div class="pas-col frame"><div class="pas-h">Passives</div><div class="pas-list">${pasHtml()}</div></div>`}</div>`);
+      ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Passives<small>You can buy one now</small></div><div class="pas-list">${pasHtml()}</div></div>`}</div>`);
     this.act('spick', (s) => { if (s === pick) return; pick = s; refresh(); });
     // (a gift is chosen by clicking it, never by passing the mouse over it)
     this.act('learn', (s) => {
