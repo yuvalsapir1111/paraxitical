@@ -191,8 +191,8 @@ export class BattleSpells {
 
   // ---------- Sever ----------
   // Leech: an upward swipe hooks a blood line into the foes it passes and into the ones around them (LEECH in data.js). Each
-  // line drinks for several seconds and the host regenerates from it. A foe that dies on a line, however it dies, gives the
-  // body a burst of health. A line breaks when its foe dies or gets too far away; at tier 3 a dead foe's line leaps to another.
+  // line drinks for several seconds and the host regenerates from it. The first foes of a swipe that die on their lines,
+  // however they die, each give the body a burst of health. A line breaks when its foe dies or gets too far away; at tier 3 a dead foe's line leaps to another.
   castLeech(targets) {
     if (!this.has('leech')) return;
     const free = (e) => !e.dead && !e.gone && !e.prop && !(e.ally > 0), hit = targets.filter(free);
@@ -200,7 +200,10 @@ export class BattleSpells {
     this.startCd('leech');
     const k = (this.spellTier('leech') || 1) - 1, h = this.host, near = (e) => Math.min(...hit.map(o => flat(o.pos, e.pos)));
     const around = this.enemies.filter(e => free(e) && !e.grabbed && !hit.includes(e) && near(e) < LEECH.reach).sort((a, b) => near(a) - near(b));
-    for (const e of [...hit, ...around].slice(0, LEECH.foes[k])) this.hookLine(e, LEECH.time[k]);
+    const take = [...hit, ...around].slice(0, LEECH.foes); this.burstsLeft = LEECH.bursts;
+    // a new swipe lets go of the foes it did not take: never more than LEECH.foes lines
+    for (const L of this.tethers) if (!take.includes(L.e)) L.t = 0;
+    for (const e of take) this.hookLine(e, LEECH.time[k]);
     floatText(h.center.add(V(0, 1.6, 0)), 'BLOOD LINE', 'red');
     SFX.squelch(1.1); addShake(0.12);
     this.castFlourish(hit[0].center);
@@ -214,18 +217,20 @@ export class BattleSpells {
     blood(e.center, 10, V(Math.sign(h.pos.x - e.pos.x), 1, 0), 5, 0.7);
     this.tethers.push({ e, t: dur, dur, acc: 0, tick: 0, healAcc: 0, rb: new Ribbon(20, 0.15, 0x8a0c14, false), core: new Ribbon(20, 0.05, 0xff3a3a, true), ph: Math.random() * 6 });
   }
-  // a foe died on a blood line: the body drinks what was left of it
+  // a foe died on a blood line: the first ones of each swipe (LEECH.bursts) give the body a burst of health
   leechBurst(L) {
-    const h = this.host, k = (this.spellTier('leech') || 1) - 1, n = Math.max(0, Math.min(LEECH.burst[k], h.hpMax - h.hp));
-    h.hp += n; this.stats.drunk = (this.stats.drunk || 0) + n;
-    // several deaths at once are one number
-    if (this.t - (this.burstT ?? -9) > 0.25) this.burstSum = 0;
-    this.burstT = this.t; this.burstSum += n;
-    if (n >= 1) floatText(h.center.add(V(0, 1.9, 0)), '+' + Math.round(this.burstSum), 'green big');
-    const c = h.center.clone().setZ(h.pos.z + 0.45); leechDrinkFx(c); leechSipFx(c);
-    ring(h.center, 0xff3a3a, 1.5, 0.35, false); h.body.setFlash(0.7, 0xff3030);
-    SFX.gulp();
-    if (k < 2) return;
+    if (this.burstsLeft > 0) {
+      const h = this.host, n = Math.max(0, Math.min(LEECH.burst, h.hpMax - h.hp));
+      this.burstsLeft--; h.hp += n; this.stats.drunk = (this.stats.drunk || 0) + n;
+      // two deaths at once are one number
+      if (this.t - (this.burstT ?? -9) > 0.25) this.burstSum = 0;
+      this.burstT = this.t; this.burstSum += n;
+      if (n >= 1) floatText(h.center.add(V(0, 1.9, 0)), '+' + Math.round(this.burstSum), 'green big');
+      const c = h.center.clone().setZ(h.pos.z + 0.45); leechDrinkFx(c); leechSipFx(c);
+      ring(h.center, 0xff3a3a, 1.5, 0.35, false); h.body.setFlash(0.7, 0xff3030);
+      SFX.gulp();
+    }
+    if ((this.spellTier('leech') || 1) < 3) return;
     this.stats.le += LEECH.essence; floatText(L.e.center.add(V(0, 1.4, 0)), '+' + LEECH.essence, 'green');
     const from = L.e.pos, next = this.enemies.filter(e => !e.dead && !e.gone && !e.prop && !(e.ally > 0) && !e.grabbed && !this.tethers.some(t => t.e === e) && flat(e.pos, from) < LEECH.leap).sort((a, b) => flat(a.pos, from) - flat(b.pos, from))[0];
     if (next) this.hookLine(next, Math.max(3, L.t));

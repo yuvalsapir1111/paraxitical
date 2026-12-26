@@ -598,20 +598,22 @@ tier of everything stays cheap; everything past it costs much more.
 ### Leech (reworked December 15)
 
 An upward swipe hooks a **blood line** into the foes it passes and into the ones around them (within 5 m, nearest first;
-since December 26, before that only those under the swipe). All numbers are in `LEECH`, `js/game/data.js`:
+since December 26, before that only those under the swipe). **Never more than 4 lines at a time**: more looked crowded. All
+numbers are in `LEECH`, `js/game/data.js`:
 
-| Tier | Foes | Time | Heal a second, per line | A foe dies on a line |
-|---|---|---|---|---|
-| 1 | 4 | 7 s | 1% of full health | +10 health |
-| 2 | 6 | 9 s | 1.4% | +15 health |
-| 3 | 8 | 9 s | 1.4% | +20 health, 5 essence, and its line leaps to the nearest free foe (7 m) |
+| Tier | Time | Heal a second, per line | A foe dies on a line |
+|---|---|---|---|
+| 1 | 7 s | 1% of full health | +10 health, only the first 2 of each swipe |
+| 2 | 9 s | 1.4% | the same |
+| 3 | 9 s | 1.4% | the same, and every death gives 5 essence and sends its line to the nearest free foe (7 m) |
 
-- **The burst** (`leechBurst` in `js/battle/spells.js`) comes however the foe dies: by any gift, by the body's blade or by another foe. Deaths
-  at the same moment add up to one number. It never goes above full health.
-- A line drains its foe a little every half second. It breaks when the foe dies or is more than 16 m away; swiping again at a foe on a line
-  renews it. Recharge 10 s.
-- **How strong it is now**, in about 270 simulated Hard jobs with an ordinary player's hand, before ➜ after: 5 gifts won 5% ➜ 35%, 7 gifts
-  61% ➜ 77%, all gifts with Leech at tier 3 90% ➜ 94%. The danger colour counts Leech for more (`Game.GIFT_DPS`, 2.8 ➜ 7).
+- **The burst** (`leechBurst` in `js/battle/spells.js`) comes however the foe dies: by any gift, by the body's blade or by another foe. Two
+  deaths at the same moment add up to one number. It never goes above full health.
+- A line drains its foe a little every half second. It breaks when the foe dies or is more than 16 m away. A new swipe renews the lines of
+  the foes it takes again and lets go of the others. Recharge 10 s.
+- **How strong it is now**, in simulated Hard jobs with an ordinary player's hand (30 to 75 fights each, so roughly), before December 26 ➜
+  now: 5 gifts won 5% ➜ 28%, 7 gifts 61% ➜ 88%, all gifts with Leech at tier 3 90% ➜ 97%. The danger colour counts Leech for more
+  (`Game.GIFT_DPS`, 2.8 ➜ 5.5).
 - *Playtest:* does a young worm with Leech find Hard jobs too easy now? Is it a must?
 
 ### Smite (reworked December 15)

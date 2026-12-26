@@ -336,7 +336,7 @@ export class Game {
   // when one is ready, one blow in four dodged; the dodge is gone since, and TUNE.blows takes the same quarter off every blow). Enemy numbers mirror Battle.enemyStats / spawnBoss.
   // ratio = 1 / the share of max health lost at the worst point: under 1 the host should die.
   // what each gift is worth in those fights: Vortex and Sever, which take a whole crowd at once, carry a strong worm
-  static GIFT_DPS = { grasp: 9.5, hurl: 4, ground: 2.2, leech: 7, rend: 2, vortex: 24, smite: 5.5, sever: 15.5, boil: 4, puppet: 5 };
+  static GIFT_DPS = { grasp: 9.5, hurl: 4, ground: 2.2, leech: 5.5, rend: 2, vortex: 24, smite: 5.5, sever: 15.5, boil: 4, puppet: 5 };
   // what the worm itself brings to a fight: damage a second, and the share of blows its grip lets through
   wormForce(e = this.hostEffective()) {
     const r = this.run, own = Object.entries(r.spells).filter(([, t]) => t > 0);
