@@ -5,6 +5,7 @@
 // where pos goes, chest first; lying on the floor, pos goes where the hips have come to rest.
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
+import { noShadow } from '../engine/fx.js';
 import { release25 } from '../sculpt/dress25.js';
 import { weaponTip, dropStreak } from './motion.js';
 
@@ -94,7 +95,7 @@ export class Ragdoll {
       if (dx || dz) this.shift(dx, 0, dz);
     }
     this.spin = a.spin;
-    if (this.still > 0.7) { b.root.position.set(this.bx, this.by, z); return; }
+    if (this.still > 0.7) { if (this.w && !this.wFlat) { this.wFlat = true; noShadow(this.w); } b.root.position.set(this.bx, this.by, z); return; }
     this.acc += Math.min(dt, 0.05); let e = 0; const moved = this.acc >= H;
     while (this.acc >= H) { this.acc -= H; e = Math.max(e, this.sub(mode)); }
     if (moved) this.still = e < 0.35 && !mode ? this.still + dt : 0;

@@ -1155,6 +1155,7 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **Ground raises old bones** out of the cracked floor, and damage numbers fly off in an arc.
 - **The Tower's door shows the bet** (`panelTower`): the floors light up, and beside them grow the prize and the years it costs; below, what is
   left when the body leaves alive, and when it dies (all of it crossed out, and the Tower closed for 5 years).
+- **Speed:** cut parts and dropped weapons stop casting a shadow once they lie still, as bodies already did. A frame takes about as long as before.
 - **Every button is a plate of iron** (`.btn` in `css/base.css`), and the settings are pulled and pressed: Gore and Graphics are three plates each.
 
 ## Implementation gaps

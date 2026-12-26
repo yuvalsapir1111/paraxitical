@@ -174,6 +174,8 @@ export function guts(pos, dir = null, speed = 7) {
   blood(pos, 30, dir, speed + 2, 1.2);
 }
 
+// a thing that has come to rest on the ground stops casting a shadow: it lies on it, and each one costs a draw or two
+export const noShadow = (o) => o.traverse(q => { q.castShadow = false; });
 function updateGibs(dt) {
   for (let i = FX.gibs.length - 1; i >= 0; i--) {
     const g = FX.gibs[i];
@@ -200,6 +202,7 @@ function updateGibs(dt) {
         blood(o.position, 1, g.vel.clone().multiplyScalar(-0.05), 1.5, 0.4);
       }
     }
+    if (g.rest >= 1 && !g.flat) { g.flat = true; noShadow(o); }
     if (g.life > 22) {
       o.position.y -= dt * 0.25; // sink into the ground
       if (g.life > 26) { o.parent?.remove(o); FX.gibs.splice(i, 1); }
