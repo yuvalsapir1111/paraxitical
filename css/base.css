@@ -92,7 +92,7 @@ button { font-family: var(--f-head); }
 .brand { font-family: var(--f-deco); font-size: 26px; letter-spacing: 0.06em; color: var(--bone); text-shadow: 0 2px 8px #000; }
 
 /* painted portraits (assets/portraits) fill their frames */
-.vportrait img[src^="assets"], .big-portrait img[src^="assets"] { left: 0; width: 100%; height: 100%; transform: none; object-fit: cover; object-position: 50% 22%; }
+.vportrait img[src^="assets"] { left: 0; width: 100%; height: 100%; transform: none; object-fit: cover; object-position: 50% 22%; }
 .hud-portrait img[src^="assets"] { object-position: 50% 25%; }
 
 /* ---------- screen changes dip through black ---------- */

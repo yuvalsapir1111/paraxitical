@@ -1157,6 +1157,10 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   left when the body leaves alive, and when it dies (all of it crossed out, and the Tower closed for 5 years).
 - **Speed:** cut parts and dropped weapons stop casting a shadow once they lie still, as bodies already did. A frame takes about as long as before.
 - **Every button is a plate of iron** (`.btn` in `css/base.css`), and the settings are pulled and pressed: Gore and Graphics are three plates each.
+- **The body's own page hangs on the armourer's wall too** (`panelHost`, drawn in `js/ui/bodypage.js`): the live body in its niche with what it wears
+  hung around it, a candle that burns down as it ages (a scratch in the wax for every ten years, gone at the age it dies), and a flask as full as each
+  stat is high. Under each flask stands what the stat does in battle, with everything worn counted in: damage, health, critical, blows a second, and
+  what the body's will costs a year.
 
 ## Implementation gaps
 

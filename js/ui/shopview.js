@@ -45,7 +45,8 @@ function dropBody() {
 export function showHost(el, host, world, parasite, wear, opts = {}) {
   if (!el) return;
   setup();
-  const key = JSON.stringify(wear) + host.name + host.look + (parasite || '');
+  const wide = opts.wide || 1; // (the body's own page steps back a little: a maul held high fits too)
+  const key = JSON.stringify(wear) + host.name + host.look + (parasite || '') + wide;
   if (!cur || cur.key !== key) {
     const prevKey = cur?.key;
     dropBody();
@@ -59,8 +60,9 @@ export function showHost(el, host, world, parasite, wear, opts = {}) {
     const s = body.scale || 1;
     // painted frames stand taller and carry their weapon high: frame them a little wider than the puppet
     const far = body.frames ? 8.6 : 6.7, mid = body.frames ? 1.25 : 0.98;
-    V.cam.position.set(0.15, (mid + 0.07) * s, far * s);
-    V.cam.lookAt(0, mid * s, 0);
+    const aside = (wide - 1) * s;
+    V.cam.position.set(0.15 + aside, (mid + 0.07) * s, far * s * wide);
+    V.cam.lookAt(aside, mid * s, 0);
     // a fresh weapon gets a swing to show it off; armour gets a proud pause
     const changed = prevKey && opts.slot;
     cur = { key, body, el, t: 0, swing: changed && opts.slot === 'weapon' ? 0 : -1, last: performance.now() };

@@ -9,6 +9,7 @@ import { ART } from '../art/art.js';
 import { TRAINING, GEAR, GEAR_SLOTS, GEAR_WORDS, SELLERS } from '../game/data.js';
 import { showHost } from './shopview.js';
 import { GLYPH } from './glyphs.js';
+import { lifeCandle, statFlask } from './bodypage.js';
 import { esc, TAP, countTo, gearPic } from './common.js';
 
 export class UIPanels {
@@ -156,30 +157,23 @@ export class UIPanels {
   panelHost() {
     const line = document.getElementById('toast'); if (line) line.style.opacity = 0; // a line still up would lie over the traits
     const g = this.game, h = g.host, w = g.world;
-    const eff = g.hostEffective();
-    const img = portrait(h, w, g.run.parasite, true);
-    const stats = STAT_KEYS.map(k => {
-      return `<div class="stat-line" title="${STAT_DESC[k]}"><span class="sn">${STAT_NAMES[k]}</span><span class="meter"><i style="width:${Math.min(100, h.stats[k] / 20 * 100)}%"></i></span><span class="sv">${h.stats[k]}</span></div>`;
-    }).join('');
-    const traits = h.traits.map(t => `<span class="trait ${TRAITS[t].good ? 'good' : 'bad'}" data-tip="${esc(TRAITS[t].desc)}">${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
-    const ageFrac = Math.min(1, h.age / h.lifespan);
-    const ups = [...Object.values(g.gearOf(h)).filter(id => GEAR[id] && !GEAR[id].starter).map(id => GEAR[id].name), ...Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`)].join(', ') || 'None';
-    this.panel(`<div class="cols"><div><div class="big-portrait"><img src="${img}" style="filter:${this.ageFilter(h)}"></div></div><div>
-      <h2>${esc(h.name)}</h2><div class="sub">${h.title} of ${w.name} · ridden since year ${Math.floor(h.possessedYear)}</div>
-      <div class="kv">
-        <div class="k">Age</div><div>${h.age} · ${g.agePhase()} · dies of old age at ${h.lifespan}<div class="age-bar"><i style="width:${ageFrac * 100}%"></i></div></div>
-        <div class="k">In battle</div><div>${Math.round(eff.hpMax)} health · ${Math.round(eff.dmg)} damage · ${eff.atkSpeed.toFixed(2)} blows a second · ${Math.round(eff.crit * 100)}% critical</div>
-        <div class="k">Upkeep</div><div>${g.upkeepPerYear().toFixed(1)} LE a year</div>
-        <div class="k">Past</div><div>${esc(h.past)}</div>
-        <div class="k">Omen</div><div><i>“${esc(h.omen)}”</i></div>
-        <div class="k">Missions</div><div>Favoured: ${MISSION_TYPES[h.affinity.best].label} (+10% favour)</div>
-        <div class="k">Upgrades</div><div>${ups}</div>
-        <div class="k">Slain</div><div>${h.kills} across ${h.missions} missions</div>
-      </div>
-      <div class="section-h">Body</div>${stats}
-      <div class="section-h">Traits</div><div>${traits || '<i style="color:var(--dim)">None</i>'}</div>
-      ${h.traits.includes('plague') ? `<div class="trait-note">Plague-Touched: ${esc(TRAITS.plague.desc)}</div>` : ''}
-    </div></div>`);
+    // the same wall as in the shops: the body in its niche with everything it wears hung around it, its life as a candle, and under
+    // each stat what it does in battle, so that no line has to be read
+    const eff = g.hostEffective(), worn = g.gearOf(h);
+    const hang = (s) => { const id = worn[s], it = GEAR[id]; return `<div class="bd-hung ${it ? '' : 'bare'} s-${s}" ${it ? `data-tip="${esc(it.name)}"` : ''}><i class="ar-hook"></i>${it ? gearPic(id) : ''}</div>`; };
+    const does = { might: [GLYPH.might, Math.round(eff.dmg), 'damage'], vigor: [GLYPH.vigor, Math.round(eff.hpMax), 'health'], wits: [GLYPH.dmg, Math.round(eff.crit * 100) + '%', 'critical'], grace: [GLYPH.speed, eff.atkSpeed.toFixed(2), 'blows / sec'], will: ['<span class="flame"></span>', g.upkeepPerYear().toFixed(1), 'cost a year'] };
+    const stats = STAT_KEYS.map(k => `<div class="bd-stat">${statFlask(k, h.stats[k])}<div class="bd-does"><i>${does[k][0]}</i><b>${does[k][1]}</b><span>${does[k][2]}</span></div></div>`).join('');
+    const traits = h.traits.map(t => `<span class="bd-trait ${TRAITS[t].good ? 'good' : 'bad'}" data-tip="${esc(TRAITS[t].desc)}"><i></i>${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
+    const ups = Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`).join(', ');
+    this.panel(`<div class="ar-sign"><b>${esc(h.name)}</b><span>${h.title} of ${w.name}, yours since year ${Math.floor(h.possessedYear)}</span></div>
+      <div class="bd-rack">${hang('weapon')}</div><div class="ar-niche"><div class="ar-doll" style="filter:${this.ageFilter(h)}"></div></div><div class="bd-rack r">${['head', 'shoulders', 'chest', 'legs', 'feet'].map(hang).join('')}</div>
+      ${lifeCandle(h.age, h.lifespan, `${h.age} years old, ${g.agePhase().toLowerCase()}. Dies of old age at ${h.lifespan}`)}
+      <div class="bd-side"><div class="bd-stats"><div class="bd-shelf"></div>${stats}</div>
+        ${traits ? `<div class="bd-traits">${traits}</div>` : ''}${h.traits.includes('plague') ? '<div class="bd-cure">The cure is in the Potions shop</div>' : ''}
+        <div class="bd-page"><p>${esc(h.past)}</p><p><i>“${esc(h.omen)}”</i></p>${ups ? `<p>${ups}</p>` : ''}
+          <div class="bd-facts"><span data-tip="Missions this body is good at give 10% more favour"><i class="ar-up"></i>${MISSION_TYPES[h.affinity.best].label} <b>+10%</b></span><span>${GLYPH.skull}<b>${h.kills}</b> slain</span><span>${GLYPH.glory}<b>${h.missions}</b> mission${h.missions === 1 ? '' : 's'}</span></div></div></div><i class="ar-candle"></i>`);
+    this.over.firstChild.classList.add('armoury', 'bodyroom');
+    showHost(this.over.querySelector('.ar-doll'), h, w, g.run.parasite, { ...worn }, { wide: 1.12 });
   }
 
   // too heavy to lift: smash it down first, and then it can be thrown (in Ground's place in the Cathedral, instead of words, until it is learned)
