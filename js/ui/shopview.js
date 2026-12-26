@@ -6,7 +6,7 @@ import { GFX } from '../engine/gfx.js';
 import { makeHostBody } from '../battle/actors.js';
 import { GEAR } from '../game/data.js';
 
-const W = 300, H = 420;
+const W = GFX.low ? 300 : 400, H = W * 1.4;
 let V = null; // { renderer, scene, cam, canvas }
 let cur = null; // { key, body, el, t, swing }
 let raf = 0;   // one animation loop at a time

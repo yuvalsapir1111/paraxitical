@@ -17,7 +17,7 @@ import './cast2.js'; // the rest of the cast
 import './hosts.js'; // one host body per class (butcher, monk, witch...)
 
 import { LOOK25 } from './flag.js';
-export { LOOK25 };
+export { LOOK25, weaponGeo };
 
 // game body kind -> sculpted cast member
 export const KIND = { host: 'hostBase', grunt: 'grunt', knight: 'knight', ghoul: 'ghoul', brute: 'brute', archer: 'archer', zealot: 'zealot',

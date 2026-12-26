@@ -2,6 +2,7 @@
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, PARASITES, PARASITE_ORDER, DECREES } from '../game/data.js';
 import { eyeSVG, parasiteSVG } from './icons.js';
+import { showGifts } from './giftscenes.js';
 import { SFX } from '../engine/audio.js';
 import { RELICS, BOONS } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
@@ -62,32 +63,33 @@ export class UISetup {
   }
 
   // ---------- the Lord's boons ----------
-  // The eye opens over the hamlet and offers three gifts; the worm must take one. Repeats while boons are pending.
+  // The eye opens over the hamlet and deals three gifts, face up: the thing itself behind a window (js/ui/giftscenes.js), its name,
+  // and what it changes, now and after. The worm must take one. Repeats while boons are pending.
   boonChoice(done) {
-    const g = this.game, r = g.run;
+    const g = this.game, r = g.run, h = g.host;
     if (!(r.boonsPending > 0)) { done && done(); return; }
     const offers = g.boonOffers();
+    const NUM = { bellShard: ['100%', '115%'], hookChain: ['+0', '+3 s'], choirTongue: ['100%', '120%'], rivalEye: ['+0', '+8%'], ashHeart: ['100%', '115%'], saintBone: ['100%', '85%'] }; // (as in RELICS, js/game/data.js)
     const card = (b, i) => {
-      const B = BOONS[b.kind];
-      const title = b.kind === 'relic' ? RELICS[b.relic].name : B.name;
-      const what = b.kind === 'relic' ? RELICS[b.relic].desc + ' For the whole run.'
-        : b.kind === 'essence' ? `+${b.amount} life essence, now.`
-        : b.kind === 'youth' ? `${esc(g.host.name)} grows ${b.amount} years younger.`
-        : `+${b.amount} worm XP, to spend in the Cathedral.`;
-      const ic = b.kind === 'relic' ? (GLYPH[RELICS[b.relic].icon] || GLYPH.relic) : (GLYPH[B.icon] || GLYPH.favour);
-      return `<div class="boon k-${b.kind}" data-act="boonTake" data-arg="${i}" style="--i:${i}"><div class="bo-ic">${ic}</div><div class="bo-n">${esc(title)}</div><div class="bo-d">${what}</div></div>`;
+      const relic = b.kind === 'relic' && RELICS[b.relic], span = h?.lifespan || 60;
+      const [name, icon] = relic ? [relic.name, relic.icon] : [BOONS[b.kind].name, BOONS[b.kind].icon];
+      const [a, z] = relic ? NUM[b.relic] : b.kind === 'essence' ? [Math.round(r.le), Math.round(r.le) + b.amount] : b.kind === 'youth' ? [h.age, Math.max(16, h.age - b.amount)] : [Math.round(r.xp), Math.round(r.xp) + b.amount];
+      const word = relic ? relic.desc.replace(/\.$/, '') : { essence: 'Life essence, now', youth: 'This body grows younger', xp: 'Worm XP, now' }[b.kind];
+      const bar = b.kind === 'youth' ? `<div class="gf-bar"><i style="width:${Math.min(100, a / span * 100)}%"></i><u style="left:${z / span * 100}%;width:${(a - z) / span * 100}%"></u></div>` : '';
+      return `<div class="gift k-${b.kind}" data-act="boonTake" data-arg="${i}" style="--i:${i}"><div class="gf-win"><canvas></canvas>${b.relic === 'saintBone' ? '<div class="gf-two"><span>now</span><span>with it</span></div>' : ''}</div>
+        <div class="gf-name">${esc(name)}</div><div class="gf-num"><i>${GLYPH[icon] || GLYPH.relic}</i><s>${a}</s><em></em><b>${z}</b></div>${bar}<div class="gf-word">${esc(word)}</div><div class="gf-wax">✓</div></div>`;
     };
     SFX.lord(); SFX.tithe?.();
     this.over.innerHTML = `<div class="lord boon-wrap"><div class="lord-eye">${eyeSVG(1)}</div>
-      <div class="lord-line">${r.boonsTaken ? 'AGAIN YOU PLEASE ME. CHOOSE.' : 'YOU PLEASE ME, WORM. CHOOSE ONE GIFT.'}</div>
-      <div class="boons">${offers.map(card).join('')}</div>
+      <div class="lord-line">CHOOSE ONE GIFT</div><div class="boons">${offers.map(card).join('')}</div>
       <div class="bo-note">Gifts come each time you earn ${RULES.boonEvery} favour.</div></div>`;
+    const box = this.over.firstChild; showGifts([...box.querySelectorAll('.gift canvas')], offers.map(b => b.relic || b.kind));
+    let taken = false;
     this.act('boonTake', (i) => {
-      if (!g.takeBoon(offers[+i])) return;
-      SFX.coin(); SFX.jackpot?.(1);
-      this.over.innerHTML = '';
-      this.refreshTown?.();
-      this.boonChoice(done);
+      if (taken || !g.takeBoon(offers[+i])) return;
+      taken = true; SFX.coin(); SFX.jackpot?.(1); SFX.thunk?.();
+      box.classList.add('chosen'); box.querySelectorAll('.gift').forEach((e, j) => e.classList.add(j === +i ? 'took' : 'ash')); // the seal comes down on one, the others fall to ash
+      setTimeout(() => { if (this.over.firstChild !== box) return done?.(); this.over.innerHTML = ''; this.refreshTown?.(); this.boonChoice(done); }, 1100);
     });
   }
 }
