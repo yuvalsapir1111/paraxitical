@@ -4,6 +4,7 @@ import { R, toon, inked, worldToScreen, addShake } from './render.js';
 import { TUNE } from '../game/data.js';
 import { GFX } from './gfx.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { initFlesh, clearFlesh, updateFlesh, dropGeo, dropMat, strings, meat, boneBurst } from './flesh.js';
 
 const MAX_BLOOD = 2400, MAX_DECALS = 900, MAX_GIBS = 160;
 export const FX = {
@@ -15,8 +16,8 @@ export const FX = {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Euler();
 
 export function initFX() {
-  const bg = new THREE.IcosahedronGeometry(0.07, 0);
-  const bm = new THREE.MeshBasicMaterial({ color: LOOK25 ? 0x4a0b0a : 0x8e1b1b, fog: true });
+  const bg = LOOK25 ? dropGeo() : new THREE.IcosahedronGeometry(0.07, 0);
+  const bm = LOOK25 ? dropMat() : new THREE.MeshBasicMaterial({ color: 0x8e1b1b, fog: true });
   FX.blood = new THREE.InstancedMesh(bg, bm, MAX_BLOOD);
   FX.blood.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   FX.blood.frustumCulled = false;
@@ -42,6 +43,7 @@ export function initFX() {
   }
   FX.poolMat = new THREE.MeshBasicMaterial({ map: FX.splatTex, color: LOOK25 ? 0x160302 : 0x6a0a0e, fog: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, transparent: true, depthWrite: false, opacity: 0.9 });
   FX.pools = [];
+  if (LOOK25) initFlesh();
   initSprites();
 }
 
@@ -62,11 +64,13 @@ export function clearFX() {
   FX.sprites.length = 0;
   if (!SPRITE_CLASSIC) flushSprites();
   clearFloors();
+  if (LOOK25) clearFlesh();
 }
 
 // ---------- Blood ----------
 export function blood(pos, n, dir = null, speed = 6, spread = 1) {
   n = Math.round(n * TUNE.gore * GFX.fxMul); // Low graphics: fewer drops
+  if (LOOK25) strings(pos, n, dir, speed, spread);
   const d = FX.bloodData;
   for (let k = 0; k < n; k++) {
     const i = FX.bloodNext; FX.bloodNext = (FX.bloodNext + 1) % MAX_BLOOD;
@@ -147,12 +151,14 @@ function organAssets() {
   ORG.mats = (LOOK25 ? [0x5e2228, 0x3e0c0f, 0x6e4038, 0x2c090b] : [0xb5566a, 0x6e1018, 0xc98a8a, 0x4a0d12]).map((c, i) => toon(c, { rimStr: i < 3 ? 0.3 : 0.2 }));
   return ORG;
 }
-export function organs(pos, n, dir = null, speed = 8) {
+// The sausages (shapes 0 and 2) stay in every body whatever else is made to look real: they are the joke (December 26, Ofek).
+// `only`: just the sausages
+export function organs(pos, n, dir = null, speed = 8, only = false) {
   n = Math.round(n * Math.min(2, TUNE.gore));
   const A = organAssets();
   for (let i = 0; i < n; i++) {
-    const k = Math.floor(Math.random() * A.geos.length);
-    const m = inked(A.geos[k], A.mats[k], true, 0.02);
+    const real = LOOK25 && !only && Math.random() < 0.55, k = LOOK25 ? (Math.random() < 0.5 ? 0 : 2) : Math.floor(Math.random() * A.geos.length);
+    const m = real ? meat() : inked(A.geos[k], A.mats[k], true, 0.02);
     m.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3));
     m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
     R.fx.add(m);
@@ -164,7 +170,7 @@ export function organs(pos, n, dir = null, speed = 8) {
 }
 // Guts: a few long sausage pieces flung out together.
 export function guts(pos, dir = null, speed = 7) {
-  organs(pos, 3, dir, speed);
+  organs(pos, 3, dir, speed, LOOK25);
   blood(pos, 30, dir, speed + 2, 1.2);
 }
 
@@ -227,6 +233,11 @@ export function line(a, b, color = 0xd8ffe0, width = 0.18, dur = 0.35) {
 }
 let spikeGeo = null, spikeMat = null;
 export function spikes(pos, n = 5, radius = 1.6, life = 1.2) {
+  if (LOOK25) { // the bones are drawn by flesh.js; these are only where they hurt (activeSpikesNear)
+    boneBurst(pos, n, radius, life);
+    for (let i = 0; i < n; i++) FX.spikes.push({ obj: { position: { x: pos.x + Math.cos((i / n) * Math.PI * 2 + Math.random() * 0.5) * Math.random() * radius }, scale: { y: 0.01 } }, t: 0, life, h: 0.7 + Math.random() * 0.9 });
+    return;
+  }
   if (!spikeGeo) { spikeGeo = new THREE.ConeGeometry(0.16, 1.6, 5); spikeGeo.translate(0, 0.8, 0); spikeMat = toon(0xc9c2b0, { rimStr: 0.5 }); }
   for (let i = 0; i < n; i++) {
     const s = inked(spikeGeo, spikeMat, true, 0.025);
@@ -252,6 +263,7 @@ export function timed(obj, dur, update) {
 // ---------- Floating text ----------
 // (December 22 polish) the elements are reused, and numbers pop: a springy swell, a small sideways arc, a fall at the end
 const TEXT_POOL = [];
+let textSide = 1; // numbers leap to one side and the other in turn, clear of the body and of each other
 function dropText(el) { el.style.display = 'none'; if (TEXT_POOL.length < 48) TEXT_POOL.push(el); else el.remove(); }
 export function floatText(pos, text, cls = '') {
   const el = TEXT_POOL.pop() || document.createElement('div');
@@ -261,12 +273,13 @@ export function floatText(pos, text, cls = '') {
   if (!el.parentNode) document.getElementById('ftexts')?.appendChild(el);
   const num = /^[0-9]+$/.test(text), crit = cls.includes('crit');
   FX.texts.push({ el, pos: pos.clone(), t: 0, dur: cls.includes('big') ? 1.6 : num ? 0.85 : 1.0, num,
-    vx: num ? (Math.random() - 0.5) * 1.4 : 0, pop: crit ? 1.0 : num ? 0.65 : 0.4 });
+    side: num ? (textSide = -textSide) : 0, big: !num ? 1 : crit ? 1.5 : 1.15, pop: crit ? 1.0 : num ? 0.65 : 0.4 });
 }
 
 const _sc = { x: 0, y: 0 };
 export function updateFX(dt) {
   updateBlood(dt);
+  if (LOOK25) updateFlesh(dt);
   updateSprites(dt);
   updateFloors(dt);
   for (const p of FX.pools) if (p.t < p.dur) { p.t = Math.min(p.dur, p.t + dt); const g = Math.sqrt(0.08 + 0.92 * p.t / p.dur); p.obj.scale.set(p.sx * g, 1, p.sz * g); }
@@ -301,9 +314,9 @@ export function updateFX(dt) {
     const t = FX.texts[i]; t.t += dt;
     const k = t.t / t.dur;
     _p.copy(t.pos);
-    if (t.num) { _p.x += t.vx * k; _p.y += k * 2.0 - k * k * 1.3; } else _p.y += k * 1.2;
+    if (t.num) { _p.x += t.side * (0.25 + 1.15 * k); _p.y += 1.9 * k * (1.55 - 1.7 * k); } else _p.y += k * 1.2;
     worldToScreen(_p, _sc);
-    const sc = 1 + t.pop * Math.exp(-t.t * 13) * Math.cos(t.t * 24);
+    const sc = t.big * (1 + t.pop * Math.exp(-t.t * 13) * Math.cos(t.t * 24));
     t.el.style.transform = `translate(${_sc.x.toFixed(1)}px, ${_sc.y.toFixed(1)}px) translate(-50%, -50%) scale(${sc.toFixed(3)})`;
     t.el.style.opacity = String(1 - Math.max(0, (k - 0.6) / 0.4));
     if (k >= 1) { dropText(t.el); FX.texts.splice(i, 1); }
@@ -658,7 +671,7 @@ export function fuseFx(pos) {
 const REDS = [0x8e1418, 0x6e0c10, 0xa01a1e, 0x58080c];
 // a spray of blood in the air where a blow lands, thrown the way the blow went. k: 0..1 by damage
 export function bloodSpray(pos, dir, k = 0.5) {
-  if (TUNE.gore <= 0) return;
+  if (TUNE.gore <= 0 || LOOK25) return; // (the strings that every spill throws say it better)
   const n = Math.round((1 + 3 * k) * Math.min(2, TUNE.gore));
   for (let j = 0; j < n; j++) {
     const v = new THREE.Vector3((dir?.x || 0) * (4 + 7 * k) + (Math.random() - 0.5) * 3, (dir?.y || 0.3) * 3 + Math.random() * 3, (Math.random() - 0.5) * 1.5);
@@ -668,6 +681,11 @@ export function bloodSpray(pos, dir, k = 0.5) {
 // a body bursts: a red cloud hangs a moment, with big splats thrown wide
 export function bloodMist(pos, k = 1) {
   if (TUNE.gore <= 0) return;
+  if (LOOK25) {
+    strings(pos, 40 * Math.min(1, TUNE.gore) * GFX.fxMul, null, 6.5, 1.5);
+    for (let j = 0; j < 4; j++) sprite('smoke', new THREE.Vector3(pos.x + (Math.random() - 0.5) * 0.7, pos.y + (Math.random() - 0.5) * 0.6, pos.z - 0.2), { size: (0.7 + Math.random() * 0.5) * k, color: 0x3a0507, add: false, opacity: 0.42, life: 0.5, grow: 1.2, vel: new THREE.Vector3((Math.random() - 0.5) * 3, 0.8, 0), drag: 2, rot: Math.random() * 6 });
+    return;
+  }
   for (let j = 0; j < 5; j++) {
     const v = new THREE.Vector3((Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.4, 0);
     sprite(j % 2 ? 'smoke' : 'puff', new THREE.Vector3(pos.x + (Math.random() - 0.5) * 1, pos.y + (Math.random() - 0.5) * 0.8, pos.z + 0.6), { size: (1.8 + Math.random() * 1.4) * k, color: pick(0x7a0a0e, 0x5a070a, 0x8e1216), add: false, opacity: 0.7, life: 0.9 + Math.random() * 0.6, grow: 1.4, vel: v, drag: 2, rot: Math.random() * 6, spin: (Math.random() - 0.5), fadeIn: 0.02 });

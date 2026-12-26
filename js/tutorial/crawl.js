@@ -3,37 +3,37 @@
 // the first change of body, when the old one has died of age (three bodies; a click picks one).
 // The scene runs on its own (App state 'crawl'), beside any battle: nothing fights while the worm is outside.
 import * as THREE from 'three';
-import { R, toon, worldToScreen, screenToWorld, addShake } from '../engine/render.js';
+import { R, worldToScreen, screenToWorld, addShake } from '../engine/render.js';
 import { ring, blood, possessFx, dustFx, timed } from '../engine/fx.js';
 import { glow, shaft } from '../engine/textures.js';
 import { SFX } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { LANE } from '../battle/parts.js';
+import { WormBody } from './wormbody.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const FLESH = new THREE.Color(0x5f9a4a), GLOW = LOOK25 ? 0.4 : 1; // the glow round the worm and under a body: fainter in candlelight
+const GLOW = LOOK25 ? 0.4 : 1; // the glow round the worm and under a body: fainter in candlelight
 const ease = (k) => k * k * (3 - 2 * k);
 
-// ---------- the worm: a chain of glowing beads that follows the path its head took ----------
+// ---------- the worm: it follows the path its head took. One living body (wormbody.js); in the classic look, a chain of glowing beads ----------
 class FloorWorm {
   constructor(x, z, dir = 1) {
     this.n = 19; this.gap = 0.15; this.t = 0; this.eaten = 0;
     this.g = new THREE.Group(); R.fx.add(this.g);
     const geo = new THREE.SphereGeometry(1, 12, 10), head = new THREE.Color(0xe6ffe9), mid = new THREE.Color(0x7dff9a), tail = new THREE.Color(0x2f8f4e);
-    this.segs = Array.from({ length: this.n }, (_, i) => {
+    this.segs = LOOK25 ? [] : Array.from({ length: this.n }, (_, i) => {
       const k = i / (this.n - 1), c = i === 0 ? head : mid.clone().lerp(tail, k);
-      // the reliquary's worm is a thing of wet flesh, lit from inside; the classic one is all light
-      const m = new THREE.Mesh(geo, LOOK25 ? toon(c.clone().lerp(FLESH, i ? 0.55 : 0.8), { emissive: c.clone().multiplyScalar(0.16), rough: 0.28 }) : new THREE.MeshBasicMaterial({ color: c }));
-      m.castShadow = LOOK25;
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c }));
       m.userData.r = i === 0 ? 0.23 : 0.205 * (1 - k * 0.62) * (i % 2 ? 1 : 0.9); // ringed, thinner to the tail
       this.g.add(m); return m;
     });
-    for (const s of [-1, 1]) { const e = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x0a140c })); e.scale.setScalar(0.2); e.position.set(0.72, 0.42, s * 0.42); this.segs[0].add(e); }
+    if (!LOOK25) for (const s of [-1, 1]) { const e = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x0a140c })); e.scale.setScalar(0.2); e.position.set(0.72, 0.42, s * 0.42); this.segs[0].add(e); }
     this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x7dff9a, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
     this.halo.scale.set(2.6, 2.2, 1); this.g.add(this.halo);
     this.pos = V(x, 0.18, z); this.vel = V();
     this.path = Array.from({ length: 60 }, (_, i) => V(x - dir * i * 0.05, 0.18, z)); // it starts stretched out behind its head
+    if (LOOK25) this.body = new WormBody(this);
   }
   // crawl toward a point on its line; `y`: how high what it crawls over stands
   crawl(to, dt, max = 5.2, y = 0) {
@@ -48,6 +48,7 @@ class FloorWorm {
   // place every bead along the path; `eaten` is how much of the worm has already gone into the body
   layout(dt) {
     this.t += dt;
+    if (this.body) { this.body.layout(dt); this.halo.visible = this.body.g.visible; this.halo.position.copy(this.body.line[0]); this.halo.material.opacity = (0.36 + Math.sin(this.t * 5) * 0.08) * GLOW * 0.4; return; }
     let j = 0, run = 0;
     for (let i = 0; i < this.n; i++) {
       const m = this.segs[i], want = i * this.gap - this.eaten;
@@ -63,7 +64,7 @@ class FloorWorm {
     this.halo.visible = this.segs[0].visible; this.halo.position.copy(this.segs[0].position); this.halo.material.opacity = (0.36 + Math.sin(this.t * 5) * 0.08) * GLOW;
   }
   get length() { return this.n * this.gap; }
-  remove() { this.g.parent?.remove(this.g); this.g.traverse(o => { o.material?.dispose?.(); }); }
+  remove() { this.body?.remove(); this.g.parent?.remove(this.g); this.g.traverse(o => { o.material?.dispose?.(); }); }
 }
 
 // where on its line the mouse points
