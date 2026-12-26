@@ -304,12 +304,15 @@ export const SPELLS = {
   ground: { name: 'Ground', gesture: 'Swipe down on a foe', cd: 6,  icon: '⤓', desc: 'Smash a foe into the ground. Now you can lift heavy enemies: ground one, then grab it while it is down.',   tiers: ['Smash', 'Bone spikes', 'Spike field'] },
   vortex: { name: 'Vortex', gesture: 'Draw a circle',       cd: 16, icon: '◎', desc: 'A whirl that lifts foes and holds them helpless. They drop out stunned.', tiers: ['Whirl', 'Bigger, longer whirl', 'Whirl bursts, stunning all'] },
   rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 5,  icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },
-  leech:  { name: 'Leech',  gesture: 'Swipe up',            cd: 10, icon: '⤒', desc: 'Blood lines drain foes and regenerate your body.', tiers: ['3 lines, 7s', '5 lines, 9s, heal more', 'Drained kills give fire'] },
+  leech:  { name: 'Leech',  gesture: 'Swipe up',            cd: 10, icon: '⤒', desc: 'Blood lines drain a whole group and feed your body. A foe that dies on a line gives you a burst of health.', tiers: ['4 foes. A death on a line: +10 health', '6 foes, longer. A death: +15 health', '8 foes. A death: +20 health, fire, and its line leaps on'] },
   sever:  { name: 'Sever',  gesture: 'Slash',               cd: 9,  icon: '⟋', desc: 'Cut every foe on a line.',       tiers: ['Cut', 'Double cut', 'Burning cut'] },
   boil:   { name: 'Boil',   gesture: 'Click 5 times',       cd: 10, icon: '✺', desc: 'Boil a foe until it pops.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
   smite:  { name: 'Smite',  gesture: 'Draw a zigzag',       cd: 14, icon: 'ϟ', desc: 'The Eye\'s green lightning blasts foes apart and throws the rest into the air.', tiers: ['Strike', 'Wider strike, longer stun', 'Three strikes'] },
   puppet: { name: 'Puppet', gesture: 'Draw a spiral',       cd: 20, icon: '꩜', desc: 'Make a foe fight for you.',      tiers: ['Control 1', 'Control 3', 'Puppets explode'] },
 };
+// Leech, by tier: how many foes one swipe takes, for how long (s), the share of the body's health each line gives a second, and
+// the health a foe gives when it dies on a line. reach: how far around the swipe it takes them (m); leap: how far a line jumps
+export const LEECH = { foes: [4, 6, 8], time: [7, 9, 9], sip: [0.01, 0.014, 0.014], burst: [10, 15, 20], reach: 5, leap: 7, essence: 5 };
 export const SPELL_ORDER = ['grasp', 'hurl', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet'];
 export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech', 'smite'];
 export const TIER_COST = [0, 120, 260]; // (old flat prices; see tierPrice)

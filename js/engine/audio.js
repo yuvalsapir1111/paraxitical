@@ -217,6 +217,8 @@ export const SFX = {
     tone(45, dur, 'sawtooth', 0.15, { lp: 200 });
   },
   sever() { noise(0.25, 'highpass', 3000, 1, 0.35, { sweep: 9000 }); tone(2400, 0.35, 'sine', 0.08, { slide: 600, verb: true }); noise(0.3, 'lowpass', 700, 1, 0.3, { delay: 0.05 }); },
+  // Leech: the body swallows a whole foe's blood
+  gulp() { this.squelch(1.2); for (let i = 0; i < 2; i++) tone(rnd(150, 175), 0.13, 'sine', 0.42, { slide: 62, delay: 0.05 + i * 0.12 }); tone(52, 0.5, 'sine', 0.3, { delay: 0.1, attack: 0.08 }); },
   squelch(k = 1) { noise(0.09, 'bandpass', rnd(250, 500), 6, 0.28 * k); tone(rnd(70, 110), 0.14, 'sine', 0.3 * k, { slide: 40 }); },
   saw() { noise(0.09, 'bandpass', rnd(1800, 2600), 3, 0.2, { sweep: 900 }); noise(0.07, 'lowpass', 600, 1, 0.18, { delay: 0.03 }); },
   boil() { for (let i = 0; i < 10; i++) noise(0.06, 'bandpass', rnd(200, 600), 10, 0.15, { delay: i * rnd(0.06, 0.15) }); },

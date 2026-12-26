@@ -233,7 +233,7 @@ export class BattleInput {
     else if (k === 's') this.castSever(P.world.clone().add(V(-1, 0, 0)), P.world.clone().add(V(1, 0, 0)));
     else if (k === 'd') { const e = hover(); if (e) this.castBoil(e); }
     else if (k === 'f') { const e = hover(); if (e) this.castPuppet(e); }
-    else if (k === 'g') this.castLeech(this.enemies.filter(e => !e.dead).slice(0, 3));
+    else if (k === 'g') this.castLeech(this.enemies.filter(e => !e.dead));
     else if (k === 'h') this.castSmite(this.spotAt(P.x, P.y));
   }
 

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';
 import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilBurstFx, puppetFx } from '../engine/fx.js';
-import { TUNE } from '../game/data.js';
+import { TUNE, LEECH } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
@@ -190,27 +190,45 @@ export class BattleSpells {
   }
 
   // ---------- Sever ----------
-  // Leech: an upward swipe hooks a blood line into every enemy on the line. Each line drinks for several seconds and
-  // the host regenerates from it. A line breaks when its foe dies or gets too far away.
+  // Leech: an upward swipe hooks a blood line into the foes it passes and into the ones around them (LEECH in data.js). Each
+  // line drinks for several seconds and the host regenerates from it. A foe that dies on a line, however it dies, gives the
+  // body a burst of health. A line breaks when its foe dies or gets too far away; at tier 3 a dead foe's line leaps to another.
   castLeech(targets) {
     if (!this.has('leech')) return;
-    const live = targets.filter(e => !e.dead && !e.prop && !(e.ally > 0));
-    if (!live.length || !this.ready('leech')) return;
+    const free = (e) => !e.dead && !e.gone && !e.prop && !(e.ally > 0), hit = targets.filter(free);
+    if (!hit.length || !this.ready('leech')) return;
     this.startCd('leech');
-    const tier = this.spellTier('leech') || 1, h = this.host;
-    const dur = tier >= 2 ? 9 : 7;
-    for (const e of live.slice(0, tier >= 2 ? 5 : 3)) {
-      const old = this.tethers.find(t => t.e === e);
-      if (old) { old.t = dur; continue; }
-      e.body.setFlash(0.8, 0xff3030);
-      leechMarkFx(e.center.clone().setZ(e.pos.z + 0.9));
-      blood(e.center, 10, V(Math.sign(h.pos.x - e.pos.x), 1, 0), 5, 0.7);
-      this.tethers.push({ e, t: dur, dur, acc: 0, tick: 0, healAcc: 0, rb: new Ribbon(20, 0.15, 0x8a0c14, false), core: new Ribbon(20, 0.05, 0xff3a3a, true), ph: Math.random() * 6 });
-    }
+    const k = (this.spellTier('leech') || 1) - 1, h = this.host, near = (e) => Math.min(...hit.map(o => flat(o.pos, e.pos)));
+    const around = this.enemies.filter(e => free(e) && !e.grabbed && !hit.includes(e) && near(e) < LEECH.reach).sort((a, b) => near(a) - near(b));
+    for (const e of [...hit, ...around].slice(0, LEECH.foes[k])) this.hookLine(e, LEECH.time[k]);
     floatText(h.center.add(V(0, 1.6, 0)), 'BLOOD LINE', 'red');
     SFX.squelch(1.1); addShake(0.12);
-    this.castFlourish(live[0].center);
+    this.castFlourish(hit[0].center);
     this.game.ui.tutorialDone('leech');
+  }
+  hookLine(e, dur) {
+    const old = this.tethers.find(t => t.e === e), h = this.host;
+    if (old) { old.t = old.dur = dur; return; }
+    e.body.setFlash(0.8, 0xff3030);
+    leechMarkFx(e.center.clone().setZ(e.pos.z + 0.9));
+    blood(e.center, 10, V(Math.sign(h.pos.x - e.pos.x), 1, 0), 5, 0.7);
+    this.tethers.push({ e, t: dur, dur, acc: 0, tick: 0, healAcc: 0, rb: new Ribbon(20, 0.15, 0x8a0c14, false), core: new Ribbon(20, 0.05, 0xff3a3a, true), ph: Math.random() * 6 });
+  }
+  // a foe died on a blood line: the body drinks what was left of it
+  leechBurst(L) {
+    const h = this.host, k = (this.spellTier('leech') || 1) - 1, n = Math.max(0, Math.min(LEECH.burst[k], h.hpMax - h.hp));
+    h.hp += n; this.stats.drunk = (this.stats.drunk || 0) + n;
+    // several deaths at once are one number
+    if (this.t - (this.burstT ?? -9) > 0.25) this.burstSum = 0;
+    this.burstT = this.t; this.burstSum += n;
+    if (n >= 1) floatText(h.center.add(V(0, 1.9, 0)), '+' + Math.round(this.burstSum), 'green big');
+    const c = h.center.clone().setZ(h.pos.z + 0.45); leechDrinkFx(c); leechSipFx(c);
+    ring(h.center, 0xff3a3a, 1.5, 0.35, false); h.body.setFlash(0.7, 0xff3030);
+    SFX.gulp();
+    if (k < 2) return;
+    this.stats.le += LEECH.essence; floatText(L.e.center.add(V(0, 1.4, 0)), '+' + LEECH.essence, 'green');
+    const from = L.e.pos, next = this.enemies.filter(e => !e.dead && !e.gone && !e.prop && !(e.ally > 0) && !e.grabbed && !this.tethers.some(t => t.e === e) && flat(e.pos, from) < LEECH.leap).sort((a, b) => flat(a.pos, from) - flat(b.pos, from))[0];
+    if (next) this.hookLine(next, Math.max(3, L.t));
   }
   updateTethers(dt) {
     const h = this.host, tier = this.spellTier('leech') || 1;
@@ -220,9 +238,10 @@ export class BattleSpells {
       L.t -= dt;
       const broken = e.dead || e.gone || h.dead || this.result || flat(e.pos, h.pos) > 16;
       if (broken || L.t <= 0) {
-        if (e.dead && tier >= 3 && !L.paid) { L.paid = true; this.stats.le += 5; floatText(e.center.add(V(0, 1.4, 0)), '+5', 'green'); }
         for (const D of L.drops || []) D.sp.t = D.sp.life;
-        L.rb.dispose(); L.core.dispose(); this.tethers.splice(i, 1); continue;
+        L.rb.dispose(); L.core.dispose(); this.tethers.splice(i, 1);
+        if (e.dead && !h.dead) this.leechBurst(L);
+        continue;
       }
       // drain: a share of the foe's health per second, felt in half-second gulps
       const dps = (3 + e.hpMax * (e.boss ? 0.006 : 0.035)) * this.spellMul();
@@ -232,7 +251,7 @@ export class BattleSpells {
         const d = Math.min(e.hp, L.acc); L.acc = 0;
         this.damage(e, d, { cause: 'leech', dir: V(0, 1, 0), source: 'spell' });
         // the host regenerates a share of its own health per line, so the heal is steady whatever it drinks from
-        healed += h.hpMax * (tier >= 2 ? 0.014 : 0.01) * 0.5;
+        healed += h.hpMax * LEECH.sip[tier - 1] * 0.5;
         blood(e.center, 3, V(Math.sign(h.pos.x - e.pos.x), 0.6, 0), 3, 0.4);
       }
       // the line: sags between them, with pulses of blood running toward the host
