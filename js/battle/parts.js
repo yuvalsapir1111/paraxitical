@@ -5,6 +5,7 @@ import { R, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { propMesh } from '../sculpt/dress25.js';
 import { claimGlows, claimDisc } from '../engine/swarm.js';
+import { dropStreak } from './motion.js';
 export const hasRelic = (run, k) => !!run.relics?.includes(k);
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -62,6 +63,7 @@ export class Actor {
     this.weight = opts.weight;       // light | heavy | colossal
     this.armor = opts.armor || 0;
     this.scale = body.scale;
+    body.inBattle = true;           // its blade leaves a streak (js/battle/motion.js)
     this.mode = 'walk'; this.modeT = 0;
     this.attackT = -1; this.attackCd = Math.random() * 0.8;
     this.stun = 0; this.down = 0;
@@ -72,6 +74,7 @@ export class Actor {
     this.fall = 0;
     this.spin = 0;
     this.lastHit = 0;
+    this.slide = 0; this.slideV = 0; // a blow shoves the picture of the body, never its place: it slides back
     this.rendCount = 0;
     R.actors.add(body.root);
     R.actors.add(body.shadow);
@@ -96,21 +99,31 @@ export class Actor {
     if (this.weight === 'heavy') return this.pinT > 0 || this.down > 0 || this.airborne;
     return true;
   }
+  // struck along the line of the fight. `from`: it has just been moved by that much, and is seen sliding there
+  shove(v, from = 0) { this.slideV += v; this.slide -= from; }
+  settle(dt) {
+    if (!this.slide && !this.slideV) return;
+    const h = Math.min(dt, 0.034); this.slideV += (-this.slide * 130 - this.slideV * 19) * h; this.slide = clamp(this.slide + this.slideV * h, -0.9, 0.9);
+    if (Math.abs(this.slide) < 0.002 && Math.abs(this.slideV) < 0.02) this.slide = this.slideV = 0;
+  }
   sync() {
-    const r = this.body.root;
+    const r = this.body.root, rag = this.body.rag;
+    if (rag) { rag.shade(this.body.shadow, this.scale); return; } // it lies where it fell (js/battle/ragdoll.js)
     r.position.copy(this.pos);
+    r.position.x += this.slide;
     r.position.z += this.body.zOff || 0;
     // a body falls straight back from the way it looks; one flung through the air tumbles on top of that
     r.quaternion.setFromAxisAngle(_ax.set(-this.hz, 0, this.hx), this.fall * 1.5);
     if (this.spin) r.quaternion.premultiply(_q.setFromAxisAngle(_Z, this.spin));
     if (this.fall > 0) r.position.y += this.fall * 0.22 * this.scale;
     const sh = this.body.shadow;
-    sh.position.set(this.pos.x, 0.03, this.pos.z + (this.body.zOff || 0));
+    sh.position.set(this.pos.x + this.slide, 0.03, this.pos.z + (this.body.zOff || 0));
     const k = clamp(1 - this.pos.y / 8, 0.25, 1);
     sh.scale.setScalar(k * this.scale * (1 + this.fall * 0.8));
     sh.material.opacity = 0.35 * k;
   }
   remove() {
+    this.body.rag?.dispose(); dropStreak(this.body);
     this.body.root.parent?.remove(this.body.root);
     this.body.shadow.parent?.remove(this.body.shadow);
   }
