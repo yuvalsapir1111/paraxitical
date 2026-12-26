@@ -33,8 +33,9 @@ export class Ragdoll {
     this.P = new Float64Array(ALL * 3); this.O = new Float64Array(ALL * 3); this.Q = new Float64Array(ALL * 3); // now, a step ago (their difference is the speed), and for drawing between two steps
     this.k = V().setFromMatrixScale(b.fit.matrixWorld).y; this.acc = 0; this.still = 0; this.spin = a.spin; this.mode = 0; this.off = V(); this.vx = this.vy = 0;
     const at = (i, o, x = 0, y = 0, z = 0) => _v.set(x, y, z).applyMatrix4(o.matrixWorld).toArray(this.P, i * 3);
-    at(PEL, b.hips); at(NECK, b.head); at(HEAD, b.head, 0, 0.2, 0.02); at(SHL, b.armL); at(SHR, b.armR); at(ELL, b.elL); at(ELR, b.elR); at(HAL, b.handL); at(HAR, b.handR);
-    at(HIL, b.legL); at(HIR, b.legR); at(KNL, b.knL); at(KNR, b.knR); at(FOL, b.knL, 0, -sp.sh, 0); at(FOR, b.knR, 0, -sp.sh, 0);
+    const J = (n) => (!b.attached[n] && b.stumps?.[n]) || b[n]; // a part lost earlier lies somewhere else by now: its stump is still in place
+    at(PEL, b.hips); at(NECK, J('head')); at(HEAD, b.head, 0, 0.2, 0.02); at(SHL, J('armL')); at(SHR, J('armR')); at(ELL, b.elL); at(ELR, b.elR); at(HAL, b.handL); at(HAR, b.handR);
+    at(HIL, J('legL')); at(HIR, J('legR')); at(KNL, b.knL); at(KNR, b.knR); at(FOL, b.knL, 0, -sp.sh, 0); at(FOR, b.knR, 0, -sp.sh, 0);
     if (!b.attached.torso) _v.set(0, 0.14, 0).applyMatrix4(b.hips.matrixWorld).toArray(this.P, NECK * 3); // only the legs are left: a short stub of a waist
     const armR = b.weapon && b.attached.armR && b.attached.torso, armL = b.bow && b.attached.armL && b.attached.torso;
     if (armR || armL) this.dropWeapon(armR ? b.weapon : b.bow, dir);
@@ -82,7 +83,7 @@ export class Ragdoll {
     }
     const mode = a.grabbed ? 2 : a.airborne || a.pos.y > 0.25 ? 1 : 0, was = this.mode; this.mode = mode; // held, in flight, or left to itself
     if (mode) {
-      this.shift(dx, dy, dz, mode === 2 ? 0.7 : 1); this.still = 0;
+      this.shift(dx, dy, dz, mode === 2 ? Math.max(0.7, 1 - 0.1 / (Math.hypot(dx, dy, dz) || 1)) : 1); this.still = 0; // arms and legs trail a little, never so far that they stretch
       const ty = a.pos.y + 1.05 * a.scale; if (mode !== was) this.chest(this.off).sub(_t.set(this.bx, ty, z)); // it is taken by the chest, and eased to where the game holds it
       this.off.multiplyScalar(Math.exp(-dt * (mode === 2 ? 9 : 5)));
       this.tx = this.bx + this.off.x; this.ty = ty + this.off.y; this.tz = z + this.off.z;

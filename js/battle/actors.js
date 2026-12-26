@@ -367,6 +367,7 @@ export class Body {
     this.bleeding = Math.max(this.bleeding || 0, 1.4);
     this.stumpRefs = this.stumpRefs || [];
     this.stumpRefs.push(stump);
+    (this.stumps = this.stumps || {})[name] = stump; // where the part was, for a body that falls later (js/battle/ragdoll.js)
     return true;
   }
 
