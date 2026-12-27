@@ -1208,6 +1208,16 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **A won run shows what is still to play**: the other Decrees and the sleeping parasites, each with what opens it.
 - **Leech: the blood of a foe that dies on a line flies into the body** (`bloodFlight` in `js/battle/spells.js`). Only a picture: the health comes at once.
 
+### How a body dies of old age (December 27)
+
+- **After its last won fight** (a job or a Tower floor) the body gets tired, lets its weapon fall, sits down, looks up once, lies down and dies. The worm bursts out of its
+  chest, tastes the air and is taken up into the sky by a green light. Then the Lord says **"THIS HOST HAS WITHERED."** and the results follow. 8.6 seconds; a click, Space, Enter or
+  Esc skips it.
+- **The movement is a Blender scene**, `tools/blender/wither.py` (Blender 5.3.1, the same kit the bodies were sculpted with): control points with keys, limbs by IK, every joint
+  written to `assets/anim/wither.json`. All hosts have the same proportions, so one animation fits them all, with whatever they wear. To change it, edit `KEYS` there and run it again.
+- **The game plays it** in `js/battle/wither.js`: blood, dust, light, the slowing heart, the camera. The body turns so that it doesn't lie down on a boulder or a corpse.
+  The classic look (`?look=classic`) skips the scene.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

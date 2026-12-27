@@ -157,7 +157,7 @@ body.practice [id^="sp-"].tr-off { display: none !important; }
 
 /* ================= the opening (js/tutorial/opening.js, crawl.js; js/ui/story.js) ================= */
 /* the worm outside a body: nothing on screen but the floor, the worm and what it wants */
-body.crawling #hud { visibility: hidden; }
+body:is(.crawling, .withering) #hud { visibility: hidden; }
 body.crawling, body.crawling #gl { cursor: none; }
 body.crawl-hot #gl { cursor: pointer; }
 .crawl-ghost { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; opacity: 0; }

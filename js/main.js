@@ -30,6 +30,7 @@ import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-share
 import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
+import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
 
 const EYE_SHOT = LOOK25 ? { pos: [0, 3, 11.5], look: [0, 1.5, -6] } : null; // the chart and the choice of a body: before the Lord's window
@@ -265,6 +266,7 @@ class App {
     clearFX();
     buildArena(g.world);
     setView('box'); R.camZoom = BATTLE_ZOOM; R.camY = 0;
+    if (LOOK25 && !lesson && g.lastJob(mission)) loadWither(); // its last job: how a body dies of age (js/battle/wither.js)
     this.battle = new Battle(g, mission);
     this.battle.stake = stake;
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
@@ -311,6 +313,10 @@ class App {
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
     if (rep.tome) news.push({ lord: `${LORD.teach.tome} ${SPELLS[rep.tome].name.toUpperCase()}.` }, { toast: `${SPELLS[rep.tome].name}: ${SPELLS[rep.tome].gesture}` });
+    if (rep.cause === 'age' && canWither(b)) return startWither(this, b, () => { this.afterBattle(b, rep, before, fell, hostName); });
+    this.afterBattle(b, rep, before, fell, hostName);
+  }
+  afterBattle(b, rep, before, fell, hostName) {
     b.dispose();
     this.ui.missions = null;
     this.state = 'results';
@@ -320,11 +326,12 @@ class App {
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';
-        this.ui.clear(); this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
+        this.ui.clear(); this.ui.lordSpeech(rep.cause === 'age' ? [pick(LORD.hostDied)] : [`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
       }
       else this.town();
     };
-    this.ui.results(rep, () => rep.runEnd ? after() : this.tellUnlocks(after)); // (the end of the run tells of its own)
+    const board = () => this.ui.results(rep, () => rep.runEnd ? after() : this.tellUnlocks(after)); // (the end of the run tells of its own)
+    if (rep.cause === 'age') { this.ui.clear(); this.ui.lordSpeech(['THIS HOST HAS WITHERED.'], board); } else board();
   }
 
   // ---------- the Tower ----------
@@ -334,18 +341,22 @@ class App {
   }
   finishTower(b) {
     const g = this.game, hostName = g.host.name;
-    const rep = g.finishTowerFloor(this.mission, b);
+    const rep = g.finishTowerFloor(this.mission, b), go = () => this.afterFloor(b, rep, hostName);
+    if (rep.cause === 'age' && canWither(b)) startWither(this, b, go); else go();
+  }
+  afterFloor(b, rep, hostName) {
+    const g = this.game;
     b.dispose();
     this.ui.missions = null;
     this.state = 'results';
     this.ui.clear();
     if (rep.hostDied) {
       this.setMusic('menu');
-      const cause = { battle: 'FELL IN THE TOWER', age: 'DIED OF OLD AGE ON THE STAIRS' }[rep.cause] || 'DIED IN THE TOWER';
-      this.ui.towerEnd(false, rep.lost, () => {
+      const cause = { battle: 'FELL IN THE TOWER' }[rep.cause] || 'DIED IN THE TOWER', end = () => this.ui.towerEnd(false, rep.lost, () => {
         if (rep.runEnd) return this.endRun(rep.runEnd);
-        this.tellUnlocks(() => this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart()));
+        this.tellUnlocks(() => rep.cause === 'age' ? this.chart() : this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart()));
       });
+      if (rep.cause === 'age') this.ui.lordSpeech(['THIS HOST HAS WITHERED.'], end); else end();
       return;
     }
     if (rep.runEnd) return this.endRun(rep.runEnd);
@@ -378,6 +389,7 @@ class App {
     if (this.held) { /* "Skip the opening?" is asked: the fight waits for the answer */ }
     else if (this.state === 'battle' && this.battle) this.updateBattle(dt);
     else if (this.state === 'crawl') updateCrawl(this, dt);
+    else if (this.state === 'wither') updateWither(this, dt);
     else if (this.state === 'town') this.updateTown(dt);
     else if (this.state === 'possess') this.updatePossess(dt);
     else if (this.state === 'title' && this.menuFight?.battle) this.menuFight.update(dt);
@@ -398,6 +410,7 @@ class App {
       this.wakeAudio();
       this.mouse = { x: e.clientX, y: e.clientY };
       if (!canvasTarget(e)) return;
+      if (this.state === 'wither') return skipWither(this);
       if (this.state === 'crawl') { crawlClick(this, e.clientX, e.clientY); return; }
       if (this.state === 'battle' && this.battle && !this.intro) { this.battle.pointerDown(e.clientX, e.clientY, e.button); e.preventDefault(); }
     });
@@ -412,6 +425,7 @@ class App {
       if (this.state === 'battle' && (k === ' ' || k.startsWith('arrow'))) e.preventDefault(); // the page must not scroll under the fight
       this.wakeAudio();
       if (k === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !this.game.devAllSpells) { this.ui.toggleFullscreen(); return; }
+      if (this.state === 'wither') { if (['escape', 'enter', ' '].includes(k)) skipWither(this); return; }
       if (this.state === 'battle' && this.battle && !this.intro) this.battle.key(k, true);
       else if (this.state === 'town') {
         if (k === 'escape' && this.ui.panelOpen) this.ui.actions.closeOver?.();
