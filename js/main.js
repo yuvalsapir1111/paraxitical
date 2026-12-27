@@ -284,7 +284,7 @@ class App {
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
-    if (lesson) this.startOpeningFight(lesson);
+    if (lesson) { const O = g.constructor.OPENING; b.soulPay = { from: O.le, to: O.le + O.pay }; this.startOpeningFight(lesson); } // (what the souls of this fight are worth: openingWon)
   }
   // ---------- battle flow: each frame of a fight, and its end ----------
   updateBattle(dt) {

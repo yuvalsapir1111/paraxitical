@@ -91,6 +91,21 @@ export class UIHud {
       c.n.textContent = left > 0.05 ? Math.ceil(left) : '';
     }
   }
+  // The souls of the dead come to the hand (js/battle/gather.js): the HUD steps aside, and the essence is counted over the palm
+  soulCount(from) {
+    const hud = $('#hud'); if (!hud) return; hud.classList.add('gathering'); hud.querySelector('.soul-count')?.remove();
+    hud.insertAdjacentHTML('beforeend', `<div class="soul-count"><div class="sc-in"><span class="flame"></span><b>${Math.round(from)}</b><em></em></div></div>`);
+    const el = hud.lastElementChild; this._souls = { el, in: el.firstChild, n: el.querySelector('b'), more: el.querySelector('em'), v: null, x: null, y: null };
+  }
+  soulCountAt(x, y, v, more, on) {
+    const S = this._souls; if (!S) return; const h = S.el.offsetHeight || 60, w = (S.el.offsetWidth || 160) / 2;
+    const z = this.zoom || 1, X = Math.max(w + 8, Math.min(innerWidth / z - w - 8, x / z)), Y = Math.max(h + 10, (y - innerHeight * 0.075) / z); // over the hand; it follows the body, not every tremble of the fingers
+    S.x = S.x == null ? X : S.x + (X - S.x) * 0.3; S.y = S.y == null ? Y : S.y + (Y - S.y) * 0.1; S.el.style.transform = `translate(${S.x.toFixed(1)}px, ${S.y.toFixed(1)}px) translate(-50%, -100%)`;
+    if (on !== S.on) { S.on = on; S.el.classList.toggle('on', on); }
+    if (S.v !== v) { S.v = v; S.n.textContent = v; S.more.textContent = more > 0 ? '+' + more : ''; }
+  }
+  soulCountHit(big) { this._souls?.in.animate?.([{ transform: `scale(${big ? 1.32 : 1.17})`, filter: 'brightness(1.7)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: big ? 300 : 190, easing: 'cubic-bezier(.2, .8, .3, 1)' }); }
+  soulCountEnd() { this._souls?.el.classList.add('full'); }
   waveText(t) { const el = $('#wave'); if (!el) return; el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   wavePips(i, n, boss) { const el = $('#wpips'); if (!el) return; el.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''} ${boss && k === n - 1 ? 'boss' : ''}">${boss && k === n - 1 ? GLYPH.skull : ''}</i>`).join(''); }
   bossBar(name, title, frac, card = true) { // card: the painted card slides in too (not for a great one met before that made a staged entrance)

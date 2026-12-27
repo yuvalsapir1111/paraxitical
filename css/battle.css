@@ -165,3 +165,15 @@ body.worm-cursor .btn, body.worm-cursor button, body.worm-cursor [data-act] { cu
 .bs-t { font-style: italic; font-size: 27px; color: var(--bone); text-shadow: 0 2px 8px #000; }
 .boss-bar.fill #bb-b { animation: bbFill 0.9s ease-out; }
 @keyframes bbFill { from { width: 0; } }
+/* the souls of the dead come to the hand (js/battle/gather.js): the essence is counted over the palm */
+#hud > :not(.soul-count):not(.wave-text) { transition: opacity 0.4s; }
+#hud.gathering > :not(.soul-count):not(.wave-text) { opacity: 0 !important; }
+#hud.gathering .wave-text { top: 17%; }
+.soul-count { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity 0.35s; } .soul-count.on { opacity: 1; }
+.sc-in { position: relative; display: flex; align-items: center; gap: 12px; font-family: var(--f-head); white-space: nowrap; transform-origin: 50% 90%; }
+.sc-in b { font-size: 62px; line-height: 1; font-weight: 700; color: #eafff6; text-shadow: 0 0 4px #04251d, 0 2px 5px #000, 0 0 22px rgba(79, 232, 196, 0.75); font-variant-numeric: tabular-nums; }
+.sc-in .flame { width: 14px; height: 18px; zoom: 2.4; filter: hue-rotate(28deg) drop-shadow(0 0 3px rgba(79, 232, 196, 0.9)); }
+.sc-in em { position: absolute; left: 100%; bottom: 4px; margin-left: 12px; font: 700 32px var(--f-head); color: #6ff0cf; text-shadow: 0 0 3px #04251d, 0 1px 4px #000; }
+.soul-count.full .sc-in b, .soul-count.full .sc-in em { animation: soulFull 0.9s cubic-bezier(.15, 1.5, .4, 1); }
+@keyframes soulFull { 0% { transform: scale(1.55); filter: brightness(2); } 45% { transform: scale(1.12); } 100% { transform: scale(1); filter: none; } }
+@media (max-height: 480px) { .sc-in b { font-size: 92px; } .sc-in em { font-size: 50px; } .sc-in .flame { zoom: 3.5; } } /* (a phone: the whole page is drawn at less than half its size) */

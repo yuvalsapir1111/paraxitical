@@ -528,6 +528,14 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
     Tower, the tutorial's giant and the classic look keep the quick burst.
   - The wound, the worm (a rope with weight) and the beam are in `js/battle/harvestparts.js`. The cut follows the shape of whatever
     body has fallen, so a new boss needs nothing of its own; `BELLY` in `harvest.js` moves the cut if it lands badly.
+- **The souls of the dead (December 27, `js/battle/gather.js`):** a won fight ends with the body raising its free hand. A blue-green
+  soul with a hollow face peels out of every corpse, hangs over it, drifts across the field and is drawn into the palm. Each one adds
+  what that foe was worth to a life essence counter over the hand, on a note higher than the last, and they come quicker and quicker.
+  With the last one the hand closes in a burst of light, and the victory board follows (it adds the job's own pay).
+  - 4 to 6 seconds. A click, Space, Enter or Esc makes the rest rush in; the first second ignores clicks left over from the fight.
+  - More than 18 dead (12 on Low graphics) share souls. In the Tower the counter is the Tower's pot. In the opening's second fight
+    the souls are the purse for the first weapon.
+  - Not after a great one of a Decree (it has the worm's ending), not when the body died, and not in the classic look.
 - **Levels:** missions titled Burning, Siege, Fall of or Storming (and sieges) have embers rising and ash falling;
   every other level has low drifting mist.
 - **Lanterns** flicker unevenly, sputter now and then, sway, and the first four in a scene throw a real point light

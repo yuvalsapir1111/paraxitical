@@ -21,6 +21,7 @@ import { BattleSpells } from './spells.js';
 import { BattleBosses } from './bosses.js';
 import { BattleEntrance } from './entrance.js';
 import { BattleHarvest } from './harvest.js';
+import { BattleGather } from './gather.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -192,7 +193,7 @@ export class Battle {
 
   // ---------- main update ----------
   update(rawDt) {
-    if (this.result && this.endT > 2.4) return;
+    if (this.finished) return;
     if (this.entrance) return this.updateEntrance(rawDt); // a great one is walking in: the fight waits
     if (this.harvest) return this.updateHarvest(rawDt); // a great one is dead: the worm is cut out of it
     let dt = rawDt * TUNE.gameSpeed;
@@ -255,7 +256,7 @@ export class Battle {
 
     this.updateSteer(dt);
     this.pickAttackers();
-    this.updateHost(dt);
+    if (!this.gather) this.updateHost(dt);
     for (const e of this.enemies) this.updateEnemy(e, dt);
     this.updatePress();
     this.updateGrab(dt);
@@ -281,11 +282,12 @@ export class Battle {
     R.spellLight.intensity = Math.max(0, R.spellLight.intensity - dt * 60);
 
     // camera follows the action loosely
-    if (LOOK25) this.frameFight();
+    if (this.gather) {} // (it has a camera of its own)
+    else if (LOOK25) this.frameFight();
     else R.camTargetX = clamp(this.host.dead ? this.host.pos.x : this.host.pos.x * 0.45 + (this.grab ? this.grab.actors[0].pos.x * 0.25 : 0), -4, 4);
 
     // animate all bodies and sync roots
-    if (!this.staged) this.animateActor(this.host, dt);
+    if (this.gather) this.updateGather(rawDt); else if (!this.staged) this.animateActor(this.host, dt);
     for (const e of this.enemies) this.animateActor(e, dt);
 
     // lord's eye follows the action
@@ -725,8 +727,8 @@ export class Battle {
       const xp = (d.xp || 3) * (creative ? 1.5 : 1);
       this.stats.kills++;
       this.stats.xp += xp;
-      this.stats.le += Math.round((d.plunder || 1) * 1.5 * (this.cls === "gravedigger" ? 1.5 : 1)); // plunder is now life essence
-      this.stats.le += RULES.lePerKill + (this.mods.killLE || 0);
+      const le = Math.round((d.plunder || 1) * 1.5 * (this.cls === "gravedigger" ? 1.5 : 1)) + RULES.lePerKill + (this.mods.killLE || 0); // plunder is now life essence
+      this.stats.le += le; this.slew(e, le);
       if (creative) { this.stats.creative++; this.stats.style += 1; }
       this.contractKill(e, cause);
       if (this.mission.attrition && !(e.ally > 0) && (creative || o.source === 'enemy')) this.mend(); // killed by a gift, or by a puppet
@@ -1170,6 +1172,7 @@ export class Battle {
     document.getElementById('hint')?.classList.remove('show'); this.game.ui.clearGhost?.();
     document.body.classList.add('victory');
     SFX.victory();
+    if (this.canGather()) { this.slowmo = Math.min(this.slowmo, 0.35); this.startGather(); } // their souls come to the hand
   }
   lose() {
     if (this.result) return;
@@ -1179,11 +1182,11 @@ export class Battle {
     document.getElementById('hint')?.classList.remove('show'); this.game.ui.clearGhost?.();
     document.body.classList.add('dying');
   }
-  get finished() { return this.result && this.endT > 2.4; }
+  get finished() { return this.result && (this.gather ? this.gather.done : this.endT > 2.4); } // (the souls come first: gather.js)
 
   dispose() {
     R.punchTarget = 0; R.punch = 0; R.hurtTarget = 0; R.impact = 0; setMuffle(0); document.body.classList.remove('dying', 'victory');
-    this.releaseGrab(true); this.endHarvest();
+    this.releaseGrab(true); this.endHarvest(); this.endGather();
     for (const e of this.enemies) e.remove();
     for (const p of this.props || []) p.remove();
     this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
@@ -1196,4 +1199,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleHarvest, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleHarvest, BattleGather, BattleInput);

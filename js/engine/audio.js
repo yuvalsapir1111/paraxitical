@@ -260,6 +260,22 @@ export const SFX = {
     noise(1.5, 'bandpass', 300, 3, 0.2, { attack: 0.2, verb: true });
   },
   tithe() { bellTone(523, 0.12, 2.5); tone(1046, 0.6, 'sine', 0.05, { delay: 0.1, verb: true }); },
+  // The end of a won fight: the hand calls the souls of the dead (dur: until the last is in), each leaves its body with a breath, each that goes in
+  // is a note, higher than the last (k: 0 the first .. 1 the last), and then the hand closes (js/battle/gather.js)
+  soulsCall(dur = 4) {
+    noise(dur, 'bandpass', 240, 3, 0.16, { sweep: 1500, attack: dur * 0.75, verb: true }); tone(65.4, dur, 'sawtooth', 0.09, { lp: 260, slide: 98, attack: dur * 0.6, verb: true });
+    for (const [f, d] of [[261.6, 0.5], [311.1, 0.9], [392, 1.3]]) tone(f, dur - d, 'sine', 0.022, { attack: (dur - d) * 0.6, delay: d, verb: true });
+  },
+  soulRise(i = 0) { noise(0.9, 'bandpass', 700 + (i % 5) * 160, 7, 0.09, { sweep: 1900, attack: 0.35, verb: true }); tone([523, 622, 466][i % 3], 0.8, 'sine', 0.018, { slide: [622, 784, 523][i % 3], attack: 0.3, verb: true }); },
+  soulIn(k = 0, last = false) {
+    const S = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24], f = 261.63 * 2 ** (S[Math.round(k * (S.length - 1))] / 12);
+    tone(f, 0.55, 'sine', 0.15, { verb: true }); tone(f * 2, 0.35, 'triangle', 0.05, { verb: true, delay: 0.012 }); tone(f * 3.01, 0.22, 'sine', 0.025);
+    noise(0.13, 'bandpass', 900 + k * 1800, 3, 0.16, { sweep: 380 }); tone(90 + k * 45, 0.11, 'sine', 0.24, { slide: 55 }); if (last) tone(f * 1.5, 0.7, 'sine', 0.07, { verb: true, delay: 0.03 });
+  },
+  soulsShut() {
+    tone(49, 0.8, 'sine', 0.6, { slide: 28 }); noise(0.3, 'lowpass', 520, 1, 0.4); noise(0.9, 'highpass', 3200, 1, 0.05, { sweep: 7000, verb: true });
+    for (const [f, a, d] of [[261.6, 0.16, 0], [392, 0.13, 0.02], [523.3, 0.13, 0.05], [784, 0.08, 0.09], [1046.5, 0.06, 0.13]]) bellTone(f, a, 2.6, d);
+  },
   torment() { for (let i = 0; i < 6; i++) tone(rnd(80, 300), 3, 'sawtooth', 0.08, { lp: 800, slide: rnd(40, 80), delay: i * 0.3, verb: true }); noise(4, 'bandpass', 900, 2, 0.2, { attack: 1, verb: true }); },
 };
 // ---------- recorded layers (December 22 polish): each sound plays its sampled takes over a little of the old synth,
@@ -408,6 +424,8 @@ const NEW = {
   victory() { C.victory(); duck(0.6, 1.5, 2); },
   // the Bell Abbot speaks into the silence of his song: 'silence', 'god', then 'laugh' (assets/sfx/abbot_*.ogg)
   abbot(line) { play('abbot_' + line, { vol: ABBOT[line], vary: 0, pan: 0 }); if (line === 'silence') duck(0.7, 4, 0.35); },
+  soulsCall(dur) { duck(0.45, dur || 4, 1.2); C.soulsCall(dur); },
+  soulsShut() { play('softHeavy', { vol: 0.7, rate: 0.8 }); C.soulsShut(); },
   // that was right: the same little sound every time
   good() { play('bell', { vol: 0.5, rate: 1.5, vary: 0 }); play('coins', { vol: 0.4, delay: 0.05, vary: 0 }); },
 };

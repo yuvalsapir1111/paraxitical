@@ -286,6 +286,7 @@ export class AppOpening {
     this.state = 'results'; this.news = []; this.ui.missions = null;
     r.sat = r.satPeak = 0; r.boonsPending = 0; r.xp = 0; // nothing but the fire: no favour, no XP
     const from = O.le, to = r.le = O.le + O.pay; g.saveRun();
+    if (b.gather) { b.dispose(); return this.openingNext(); } // (their souls have already come to the hand, and were counted there)
     const at = [...b.corpses, ...b.enemies].slice(0, 6).map(e => worldToScreen(e.center)); if (!at.length) at.push(worldToScreen(b.host.center));
     this.ui.fireToPurse(at.map(p => ({ x: p.x, y: p.y })), from, to, () => { b.dispose(); document.body.classList.remove('victory'); this.openingNext(); });
   }

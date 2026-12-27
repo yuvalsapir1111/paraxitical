@@ -12,7 +12,7 @@ import { classifyStroke, distSeg } from './strokes.js';
 export class BattleInput {
   // ---------- input ----------
   pointerDown(sx, sy, button) {
-    if (this.result) return;
+    if (this.result) return void this.rushGather(); // (the souls of the dead, on their way to the hand)
     if (this.entrance) return this.skipEntrance();
     if (this.harvest) return this.skipHarvest();
     if (this.grab) return; // a second finger, or a release the window never saw: a new grip would leave the first foe hanging in the air for good
@@ -242,7 +242,7 @@ export class BattleInput {
   }
 
   key(k, down) {
-    if (this.result) return;
+    if (this.result) return void (down && [' ', 'enter', 'escape'].includes(k) && this.rushGather());
     if (this.entrance || this.harvest) { if (down && [' ', 'enter', 'escape'].includes(k)) this.entrance ? this.skipEntrance() : this.skipHarvest(); return; }
     const P = this.pointer;
     const hover = () => this.pickActor(P.x, P.y, (o) => !o.boss) ;
