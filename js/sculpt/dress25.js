@@ -261,7 +261,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   return true;
 }
 
-const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 } });
+const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 }, uHeat: { value: 0 } });
 // a part of the body (with everything below it) is about to be cut off: it takes its share of the sculpt along
 export function release25(body, piece) {
   for (const f of [...body.fused || []]) { const g = f.release(piece); if (g) body.fused.push(g); }

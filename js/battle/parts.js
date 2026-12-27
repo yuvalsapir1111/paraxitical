@@ -165,5 +165,5 @@ export class PropBody {
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2;
   }
-  animate() {} setFlash() {} nextLimb() { return null; } sever() { return false; } splitTorso() { return false; } explode() {}
+  animate() {} setFlash() {} setHeat() {} nextLimb() { return null; } sever() { return false; } splitTorso() { return false; } explode() {}
 }

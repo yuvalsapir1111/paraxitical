@@ -318,6 +318,8 @@ export class Body {
 
   setEyes(mat) { for (const e of this.eyes) { e.material = mat === 'green' ? e.userData.lit || G.eyeGreen : mat === 'red' ? G.eyeRed : e.userData.own || G.eye; for (const s of e.userData.green || []) s.visible = mat === 'green'; if (this.sprite) { e.visible = !!mat; e.scale.set(0.09, 0.06, 0.09); e.position.z = Math.abs(e.position.z); } } }
 
+  // Boil: how hot the body is, 0..1 (js/sculpt/look.js draws it; the old puppets only redden)
+  setHeat(v) { if (this.u25) this.u25.uHeat.value = v; else if (v > 0) this.setFlash(v * 0.6, 0xff3020); }
   setFlash(v, color) {
     this.flash = v;
     for (const m of this.mats) { m.userData.u.uFlash.value = v; if (color) m.userData.u.uFlashColor.value.setHex(color); }

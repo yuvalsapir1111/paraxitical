@@ -32,23 +32,21 @@ export class BattleInput {
     // pumping a body that is already boiling makes it burst sooner
     if (e && !e.dead && e.boil > 0) {
       e.boil = Math.max(0.05, e.boil - 0.3);
-      e.body.setFlash(0.7, 0xff4040);
       blood(e.center, 6, V(0, 1, 0), 4, 0.6);
       SFX.squelch(1.2);
       P.down = false; return;
     }
     // rapid clicks → Boil: as many as its health asks for (boilClicks), none more than BOIL.gap after the one before
+    // (in the fight's own time: a slow machine that skips a beat doesn't lose the count)
     if (e && !e.dead) {
-      const now = performance.now(), C = this.clicks;
+      const now = this.t, C = this.clicks;
       if (C.id !== e.id || now - C.t > BOIL.gap) C.n = 0;
       C.id = e.id; C.t = now; C.n++;
       if (this.has('boil') && !e.prop) {
         const left = this.boilClicks(e) - C.n;
         if (left <= 0) { C.n = 0; this.castBoil(e); P.down = false; return; }
-        if (this.ready('boil', true) && C.n >= 2) { // it swells, and a number says how many more
-          e.pump = 0.45 * C.n / (C.n + left); e.body.setFlash(0.35, 0xff5050); SFX.squelch(0.4 + 0.6 * C.n / (C.n + left));
-          if (C.text) C.text.t = C.text.dur; // one number at a time
-          C.text = floatText(e.center.add(V(0, 1.25 * e.scale, 0)), ` ${left} `, 'green big');
+        if (this.ready('boil', true) && C.n >= 2) { // the body itself shows how near it is: red, then smoking (simmer, js/battle/spells.js)
+          e.cook = BOIL.clicked * C.n / (C.n + left); e.cookT = now; SFX.squelch(0.4 + 0.6 * C.n / (C.n + left));
         }
       }
     }
@@ -57,7 +55,7 @@ export class BattleInput {
       // a worm with Boil clicks fast on a foe: a click is not a hold. The lift waits until the button has stayed down a moment or the mouse moves
       if (this.has('boil') && !e.prop && this.canLift()) { P.mode = 'press'; P.pressE = e; P.pressN = 0; } else this.liftNow(e);
     } else if (e && !e.grabbable() && this.has('grasp') && !e.dead) {
-      if (!(this.clicks.n > 1 && e.pump > 0)) floatText(e.center.add(V(0, 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
+      P.heavyE = e; if (!this.has('boil')) this.sayHeavy(); // (with Boil a click may be the first of many: it is said once the button stays down)
       P.mode = 'stroke';
     } else P.mode = 'stroke';
   }
@@ -77,7 +75,15 @@ export class BattleInput {
     P.graspDenied = P.mode === 'stroke'; P.pressE = null;
   }
   // each frame: a press that has become a hold (at least two frames of it: on a slow machine one long frame is no hold)
-  updatePress() { const P = this.pointer; if (P.mode === 'press' && P.down && ++P.pressN > 2 && performance.now() - P.downT > 160) this.liftNow(P.pressE); }
+  updatePress() {
+    const P = this.pointer;
+    if (P.heavyE && P.down && performance.now() - P.downT > 160) this.sayHeavy();
+    if (P.mode === 'press' && P.down && ++P.pressN > 2 && performance.now() - P.downT > 160) this.liftNow(P.pressE);
+  }
+  sayHeavy() {
+    const P = this.pointer, e = P.heavyE; P.heavyE = null;
+    floatText(e.center.add(V(0, 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
+  }
 
   pointerMove(sx, sy) {
     const P = this.pointer;
@@ -130,6 +136,7 @@ export class BattleInput {
 
   pointerUp(sx, sy) {
     const P = this.pointer;
+    P.heavyE = null;
     if (!P.down) return;
     P.down = false;
     if (P.mode === 'press') { P.mode = 'none'; P.pressE = null; return; } // only a click

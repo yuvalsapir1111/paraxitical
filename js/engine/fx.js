@@ -275,9 +275,8 @@ export function floatText(pos, text, cls = '') {
   el.style.display = ''; el.style.opacity = '0';
   if (!el.parentNode) document.getElementById('ftexts')?.appendChild(el);
   const num = /^[0-9]+$/.test(text), crit = cls.includes('crit');
-  const T = { el, pos: pos.clone(), t: 0, dur: cls.includes('big') ? 1.6 : num ? 0.85 : 1.0, num,
-    side: num ? (textSide = -textSide) : 0, big: !num ? 1 : crit ? 1.5 : 1.15, pop: crit ? 1.0 : num ? 0.65 : 0.4 };
-  FX.texts.push(T); return T;
+  FX.texts.push({ el, pos: pos.clone(), t: 0, dur: cls.includes('big') ? 1.6 : num ? 0.85 : 1.0, num,
+    side: num ? (textSide = -textSide) : 0, big: !num ? 1 : crit ? 1.5 : 1.15, pop: crit ? 1.0 : num ? 0.65 : 0.4 });
 }
 
 const _sc = { x: 0, y: 0 };
@@ -559,10 +558,16 @@ export function leechDropFx(pos) {
   return sprite('splat', pos, { size: 0.32 + Math.random() * 0.12, color: 0xc0181c, add: false, life: 30, grow: 0, opacity: 0.95, rot: Math.random() * 6, fadeIn: 0.001 });
 }
 export function leechSipFx(pos) { sprite('glow', pos, { size: 1.2, color: 0xff3a3a, life: 0.2, grow: 0.3, opacity: 0.6, fadeIn: 0.01 }); }
-// Boil: steam rising off the body and bubbles breaking on its skin, more as it nears bursting (k 0..1)
-export function boilFx(pos, k) {
-  if (Math.random() < 0.25 + k * 0.6) sprite(Math.random() < 0.5 ? 'puff' : 'smoke', new THREE.Vector3(pos.x + (Math.random() - 0.5) * 0.8, pos.y + 0.3 + Math.random() * 0.6, pos.z + 0.6), { size: 0.8 + k * 0.8, color: 0xe8ddd0, add: false, opacity: 0.22 + 0.2 * k, life: 0.9, grow: 1.4, vel: new THREE.Vector3((Math.random() - 0.5) * 0.6, 1.4 + k, 0), rot: Math.random() * 6, spin: (Math.random() - 0.5) * 2, fadeIn: 0.1 });
-  if (Math.random() < 0.15 + k * 0.6) sprite('ringT', new THREE.Vector3(pos.x + (Math.random() - 0.5) * 0.9, pos.y + (Math.random() - 0.4) * 1.2, pos.z + 0.7), { size: 0.18 + Math.random() * 0.22 * (1 + k), color: 0xff7a5a, life: 0.22, grow: 0.9, opacity: 0.9, fadeIn: 0.05 });
+// Boil, h 0..1 (the body itself reddens, js/sculpt/look.js): smoke off its head and shoulders, then bubbles that swell on it and break
+export function boilFx(c, h, dt, scale = 1) {
+  const some = (rate) => Math.random() < rate * dt, r = (k) => (Math.random() - 0.5) * k, at = (x, y, z) => new THREE.Vector3(c.x + x * scale, c.y + y * scale, c.z + z);
+  const clamp01 = (v) => Math.max(0, Math.min(1, v)), smoke = clamp01((h - 0.28) / 0.45), bubble = clamp01((h - 0.6) / 0.3);
+  if (smoke && some(9 + smoke * 26)) sprite(Math.random() < 0.6 ? 'smoke' : 'puff', at(r(0.8), 0.2 + Math.random() * 0.8, 0.55), { size: (0.6 + smoke * 0.7) * scale, color: Math.random() < 0.4 ? 0xa39a94 : 0x5d5654, add: false, opacity: 0.16 + 0.2 * smoke, life: 1.1 + Math.random() * 0.5, grow: 1.9, vel: new THREE.Vector3(r(0.5), 1.5 + smoke * 1.2, 0), rot: Math.random() * 6, spin: r(1.6), fadeIn: 0.12 });
+  if (bubble && some(8 + bubble * 34)) { // a bubble: its rim and the light on it
+    const s = (0.2 + Math.random() * 0.34) * scale, p = at(r(1), r(1.7), 0.75), v = new THREE.Vector3(r(0.4), 0.5 + Math.random() * 0.9, 0), o = { life: 0.45, grow: 0.8, vel: v, fadeIn: 0.12 };
+    sprite('halo', p, { ...o, size: s, color: 0xffb090, opacity: 1 });
+    sprite('glow', p.clone().add(new THREE.Vector3(-s * 0.16, s * 0.16, 0.02)), { ...o, size: s * 0.3, color: 0xfff0e0, opacity: 1 });
+  }
 }
 // the worm takes a body: a burst of green worm-light (the possession scene)
 export function possessFx(pos, k = 1) { // k: smaller in a close-up
@@ -796,12 +801,12 @@ export function severFx(A, B) {
     sprite('flareStar', p, { size: 0.9 + Math.random() * 0.6, color: j % 2 ? 0xffffff : G2, life: 0.18 + Math.random() * 0.1, grow: 0.2, fadeIn: 0.01, rot: Math.atan2(B.y - A.y, B.x - A.x) });
   }
 }
-// Boil: the body glows like a coal as it nears bursting (k 0..1); the burst is a red flare and a ring of steam
-export function boilGlowFx(c, k) { if (Math.random() < 0.3 + k * 0.4) sprite('aura', c, { size: 1.8 + k * 1.4, color: 0xff4a2a, life: 0.25, grow: 0.2, opacity: 0.18 + k * 0.3, spin: 2, rot: Math.random() * 6, fadeIn: 0.05 }); }
+// Boil: the burst is a red flare, a ring, a cloud of steam and the last bubbles flying off
 export function boilBurstFx(c) {
   sprite('flareStar', c, { size: 3.6, color: 0xffc0a0, life: 0.22, grow: 0.4, fadeIn: 0.01 });
-  sprite('ringBand', c, { size: 1.6, color: 0xff6a4a, life: 0.35, grow: 3, opacity: 0.7, fadeIn: 0.01 });
-  for (let j = 0; j < 6; j++) { const a = j / 6 * 6.28; sprite('puff', c, { size: 1.4, color: 0xe8ddd0, add: false, opacity: 0.35, life: 0.9, grow: 1.4, vel: vv(Math.cos(a) * 4, Math.sin(a) * 3 + 1, 0), drag: 3, rot: Math.random() * 6, fadeIn: 0.02 }); }
+  sprite('ringBand', c, { size: 1.6, color: 0xff4a2a, life: 0.3, grow: 3, opacity: 0.45, fadeIn: 0.01 });
+  for (let j = 0; j < 6; j++) { const a = j / 6 * 6.28; sprite('puff', c, { size: 1.5, color: 0x9a8f88, add: false, opacity: 0.3, life: 1.1, grow: 1.7, vel: vv(Math.cos(a) * 4, Math.sin(a) * 3 + 1, 0), drag: 3, rot: Math.random() * 6, fadeIn: 0.02 }); }
+  for (let j = 0; j < 12; j++) { const a = Math.random() * 6.28, k = 3 + Math.random() * 5; sprite('halo', c, { size: 0.25 + Math.random() * 0.35, color: 0xffb090, life: 0.4 + Math.random() * 0.3, grow: 0.8, vel: vv(Math.cos(a) * k, Math.sin(a) * k + 1.5, 0), drag: 2, fadeIn: 0.02 }); }
 }
 // Puppet: a small green sigil turns over the puppet's head
 export function puppetFx(c) {

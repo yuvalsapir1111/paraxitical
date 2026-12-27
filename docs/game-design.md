@@ -1230,8 +1230,12 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 ## Boil by health, Medium graphics and the fight that never went on (December 27)
 
 - **Boil:** one click for every 15 health the foe has left (more with a stronger worm), at least 3 and at most 8, each within
-  0.7 s of the one before (`BOIL` in `js/game/data.js`). A number over its head counts down. A full count always kills,
+  0.7 s of the one before (`BOIL` in `js/game/data.js`). The body itself shows how near it is (see below). A full count always kills,
   heavy foes too. A heavy foe that only caught it from a neighbour (tier 2) takes 90 damage, as before. Bosses can't be boiled by clicks.
+- **How boiling looks:** no number. Every click makes the whole body redder; then smoke rises off it; after the last click it
+  writhes and strikes nobody, its skin swells in hot blisters and bubbles break round it, and after 1.6 seconds it bursts in steam.
+  Left alone, it cools down again. One value, `e.heat` 0..1, drives it all (`simmer` in `js/battle/spells.js`, `uHeat` in
+  `js/sculpt/look.js`, `boilFx` in `js/engine/fx.js`), with bubbling and a hiss that quicken with it.
 - **Medium graphics:** Auto goes High, then Medium, and Low only if Medium is still under 30 fps for 6 seconds. Medium keeps
   the shadows, the glow and the film's colours, and gives up pixels, shadow sharpness (drawn every second frame) and a third
   of the particles. It can be chosen in Settings.

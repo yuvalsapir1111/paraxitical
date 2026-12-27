@@ -26,6 +26,7 @@ export const U = {
   uCandleV: { value: new THREE.Vector3(-0.4, 0.6, 0.7) }, uMoonV: { value: new THREE.Vector3(0.4, 0.5, -0.75) }, // in the camera's space
   uWarm: { value: new THREE.Color(1.0, 0.62, 0.33) }, uCold: { value: new THREE.Color(0.3, 0.42, 0.62) },
   uRimStr: { value: 0.6 },
+  uNow: { value: 0 }, // seconds, for whatever moves on a body by itself (boiling skin)
 };
 export async function loadSurfaces(url) {
   const bmp = await createImageBitmap(new Blob([await getBytes(url)]));
@@ -38,6 +39,7 @@ export async function loadSurfaces(url) {
 // where the candle and the moon stand, seen from the camera (each frame, js/engine/render.js)
 const CANDLE = new THREE.Vector3(-0.5, 0.75, 0.62).normalize(), MOON = new THREE.Vector3(0.45, 0.5, -0.8).normalize();
 export function aimLook(camera) {
+  U.uNow.value = performance.now() / 1000 % 3600;
   U.uCandleV.value.copy(CANDLE).transformDirection(camera.matrixWorldInverse);
   U.uMoonV.value.copy(MOON).transformDirection(camera.matrixWorldInverse);
 }
@@ -59,7 +61,7 @@ vec4 surface(vec3 p, vec3 n, int k){
   return r / (step(0.12, w.x) * w.x + step(0.12, w.y) * w.y + step(0.12, w.z) * w.z);
 }`;
 
-const flash0 = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 } });
+const flash0 = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 }, uHeat: { value: 0 } });
 // One material for every modelled part.
 // opts.bones: the joint matrices of a fused body (js/sculpt/fuse.js), whose vertices are placed by their joint;
 // opts.u: flash, glow and age uniforms to share with another material
@@ -72,16 +74,27 @@ export function sculptMat(opts = {}) {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
 ${opts.bones ? BONES_GLSL : 'attribute float aPat;'}
-varying float vPat; varying vec3 vObj; varying vec3 vObjN; varying mat3 vPart;`)
+varying float vPat; varying vec3 vObj; varying vec3 vObjN; varying mat3 vPart;
+uniform float uHeat; uniform float uNow; varying float vBlis;
+// Boil: blisters that swell on the body and burst, each in its own time (0..1)
+float blister(vec3 p, float size){
+  vec3 q = p * size, c = floor(q); float h = fract(sin(dot(c, vec3(12.99, 78.23, 37.72))) * 43758.55), g = fract(h * 91.7);
+  float t = fract(uNow * (0.9 + g * 0.9) + h * 7.0), up = smoothstep(0.0, 0.75, t) * (1.0 - smoothstep(0.86, 0.95, t));
+  return smoothstep(0.52, 0.12, length(q - c - 0.5 - 0.18 * (vec3(h, g, fract(g * 57.3)) - 0.5))) * up * step(0.25, g);
+}`)
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = pow(vColor.rgb, vec3(2.2));') // stored as seen on screen
       .replace('#include <beginnormal_vertex>', opts.bones ? 'vec3 objectNormal = boneN(normal);' : '#include <beginnormal_vertex>')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vObj = position; vObjN = normal;
 ${opts.bones ? 'transformed = boneP(position); vPat = aFx.x; vPart = mat3(viewMatrix) * mat3(boneN(vec3(1,0,0)), boneN(vec3(0,1,0)), boneN(vec3(0,0,1)));' : 'vPat = aPat; vPart = mat3(normalize(normalMatrix * vec3(1,0,0)), normalize(normalMatrix * vec3(0,1,0)), normalize(normalMatrix * vec3(0,0,1)));'}`);
+    // (after the place of the vertex is known: it is pushed out along its own normal)
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `vBlis = 0.0;
+if (uHeat > 0.01) { vBlis = max(blister(position, 7.0), 0.75 * blister(position + 3.7, 12.0)); transformed += objectNormal * vBlis * 0.085 * smoothstep(0.35, 0.95, uHeat); }
+#include <project_vertex>`);
     if (opts.bones) sh.uniforms.uB = opts.bones;
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform float uFlash; uniform vec3 uFlashColor; uniform float uGlow; uniform vec3 uGlowColor; uniform float uAge;
+uniform float uFlash; uniform vec3 uFlashColor; uniform float uGlow; uniform vec3 uGlowColor; uniform float uAge; uniform float uHeat; uniform float uNow; varying float vBlis;
 varying float vPat; varying vec3 vObj; varying vec3 vObjN; varying mat3 vPart;
 ${SURFACE_GLSL}
 int kPat; vec4 sSurf;`)
@@ -111,6 +124,11 @@ int kPat; vec4 sSurf;`)
   vec3 v = normalize(vViewPosition); float nv = 1.0 - clamp(abs(dot(normal, v)), 0.0, 1.0);
   gl_FragColor.rgb += uCold * (0.25 + diffuseColor.rgb) * pow(nv, 3.0) * smoothstep(-0.35, 0.7, dot(normal, uMoonV)) * uRimStr; // the fog's cold edge, so every fighter stands out
   gl_FragColor.rgb += uGlowColor * uGlow * (0.12 + pow(nv, 2.0) * 1.8);
+  if (uHeat > 0.01) { // Boil: the whole body reddens, then glows from inside, and its blisters are the hottest
+    float l = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11)), s = 0.5 + 0.5 * sin(vObj.x * 23.0 + uNow * 5.0 + 2.0 * sin(vObj.y * 17.0 - uNow * 4.0)), b = vBlis * smoothstep(0.3, 0.8, uHeat);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(l * 1.45 + 0.03, l * 0.13, l * 0.09), min(1.0, uHeat * 1.6) * 0.94);
+    gl_FragColor.rgb += uHeat * uHeat * (vec3(0.2, 0.004, 0.001) * (0.3 + 0.7 * s) + vec3(0.75, 0.05, 0.01) * pow(nv, 2.5)) + b * b * vec3(0.85, 0.2, 0.05);
+  }
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uFlashColor * 0.42, uFlash * 0.62);
   gl_FragColor.rgb = safeCol(gl_FragColor.rgb); // a sliver with no normal gives an invalid colour
 }`);

@@ -221,6 +221,7 @@ export const SFX = {
   gulp() { this.squelch(1.2); for (let i = 0; i < 2; i++) tone(rnd(150, 175), 0.13, 'sine', 0.42, { slide: 62, delay: 0.05 + i * 0.12 }); tone(52, 0.5, 'sine', 0.3, { delay: 0.1, attack: 0.08 }); },
   squelch(k = 1) { noise(0.09, 'bandpass', rnd(250, 500), 6, 0.28 * k); tone(rnd(70, 110), 0.14, 'sine', 0.3 * k, { slide: 40 }); },
   saw() { noise(0.09, 'bandpass', rnd(1800, 2600), 3, 0.2, { sweep: 900 }); noise(0.07, 'lowpass', 600, 1, 0.18, { delay: 0.03 }); },
+  simmer(h) { noise(0.08, 'bandpass', rnd(200, 500) + h * 300, 9, 0.1 + 0.1 * h); if (h > 0.3) noise(0.3, 'highpass', 3500, 1, 0.05 * h); },
   boil() { for (let i = 0; i < 10; i++) noise(0.06, 'bandpass', rnd(200, 600), 10, 0.15, { delay: i * rnd(0.06, 0.15) }); },
   puppet() { tone(220, 0.8, 'sine', 0.1, { verb: true }); tone(330, 0.8, 'sine', 0.08, { verb: true, delay: 0.1 }); tone(277, 0.9, 'sine', 0.06, { verb: true, delay: 0.2 }); },
   fizzle() { noise(0.15, 'bandpass', 3000, 4, 0.1, { sweep: 600 }); },
@@ -358,6 +359,8 @@ const NEW = {
   },
   squelch(k = 1) { if (!gate('squelch', 40, 3)) return; if (!play('squish', { vol: 0.55 * k, rate: 1.1 - k * 0.15 })) return C.squelch(k); if (Math.random() < 0.5) play('slime', { vol: 0.2 * k, delay: 0.02 }); },
   saw() { if (!gate('saw', 50, 2)) return; if (play('slice', { vol: 0.35, rate: 1.4 })) play('squish', { vol: 0.25, delay: 0.03, rate: 1.3 }); else C.saw(); },
+  // a body on its way to boiling: bubbles quicker and higher with the heat, and a hiss once it smokes
+  simmer(h) { if (!gate('simmer', 70, 3)) return; if (!play('bubble', { vol: 0.12 + 0.3 * h, rate: 0.7 + h * 0.8 })) return C.simmer(h); if (h > 0.3) noise(0.35, 'highpass', 3500, 1, 0.05 * h, { sweep: 6500 }); },
   boil() { if (!has('bubble')) return C.boil(); for (let i = 0; i < 4; i++) play('bubble', { vol: 0.4, delay: i * rnd(0.08, 0.2), rate: 0.7 + Math.random() * 0.5 }); play('slime', { vol: 0.3, delay: 0.3 }); },
   clink() { if (!gate('clink', 50, 2)) return; if (play('clash', { vol: 0.5, rate: 1.05 })) play('metal', { vol: 0.3, rate: 1.1, delay: 0.005 }); else C.clink(); },
   bell(k = 1) { if (play('bell', { vol: 0.7 * k, rate: 0.5, vary: 0.03, verb: 0.6 })) tone(48, 1.2, 'sine', 0.25 * k); else C.bell(k); },

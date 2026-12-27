@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, boilFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, boilGlowFx, puppetMarkFx } from '../engine/fx.js';
+import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, puppetMarkFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
 import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
@@ -415,6 +415,7 @@ export class Battle {
   // ---------- enemies ----------
   updateEnemy(e, dt) {
     if (e.entering > 0) e.entering -= dt;
+    if (e.cook > 0 || e.boil > 0 || e.heat > 0) this.simmer(e, dt);
     if (e.rise > 0) { this.updateRise(e, dt); return; }
     if (e.pinT > 0) { e.pinT -= dt; if (Math.random() < dt * 3) ring(V(e.pos.x, 0.08, e.pos.z), 0x9dffb0, 1.4, 0.25); }
     if (e.dead) { this.updateFall(e, dt); if (e.airborne) this.updateAirborne(e, dt); return; }
@@ -423,13 +424,10 @@ export class Battle {
       e.stepT = 0.9 * (e.scale || 1); stepDustFx(e.pos, e.scale || 1); if (e.boss) addShake(0.06);
       at(e.pos.x); SFX.step?.(e.boss ? 1 : 0.7);
     }
-    if (!(e.boil > 0) && e.pump > 0) { e.pump -= dt * 0.35; e.body.swell = Math.max(0, e.pump); }
     if (e.boil > 0) {
       e.boil -= dt;
-      e.body.swell = clamp(1 - e.boil / 1.6, 0, 1);
       if (Math.random() < 0.3) blood(e.center, 1, V(0, 1, 0), 3, 0.5);
-      boilFx(e.center, clamp(1 - e.boil / 1.6, 0, 1)); // steam and bubbles, thicker as it nears bursting
-      boilGlowFx(e.center.clone().setZ(e.pos.z + 0.7), clamp(1 - e.boil / 1.6, 0, 1));
+      e.stun = Math.max(e.stun || 0, 0.1); // it writhes, and strikes nobody
       if (e.boil <= 0) this.boilBurst(e);
       if (e.dead) return;
     }

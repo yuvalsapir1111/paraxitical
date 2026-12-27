@@ -314,8 +314,9 @@ export const SPELLS = {
 // moment; burst: the health a foe gives when it dies on a line, bursts: how many foes of one swipe give it; reach: how far around
 // the swipe it takes them (m); leap: how far a line jumps
 export const LEECH = { foes: 4, time: [7, 9, 9], sip: [0.01, 0.014, 0.014], burst: 10, bursts: 2, reach: 5, leap: 7, essence: 5 };
-// Boil: one click for every `per` health, between min and max clicks, each within `gap` ms of the last (js/battle/input.js)
-export const BOIL = { per: 15, min: 3, max: 8, gap: 700 };
+// Boil: one click for every `per` health, between min and max clicks, each within `gap` seconds of the last (js/battle/input.js)
+// `clicked`: how hot (0..1) the last click leaves the body; the rest of the way to bursting it goes by itself
+export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
 export const SPELL_ORDER = ['grasp', 'hurl', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet'];
 export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech', 'smite'];
 export const TIER_COST = [0, 120, 260]; // (old flat prices; see tierPrice)
