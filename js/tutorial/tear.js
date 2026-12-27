@@ -3,8 +3,9 @@
 // arrow stands over the same worm (December 27, Ofek: "it isn't clear that the tear IS the worm"). Who rings the bells is not
 // told here: BEAT ALL 3 shows it (js/ui/story.js). One shot of about ten seconds in the opening's own field, before the crawl
 // (crawl.js, phase 'born'); a click hurries it on.
+// After the film (film.js) the bells have rung and the words are said: it starts where that ends, on the same Eye, about to weep.
 import * as THREE from 'three';
-import { R, addShake } from '../engine/render.js';
+import { R, addShake, worldToScreen } from '../engine/render.js';
 import { magicFx, ring } from '../engine/fx.js';
 import { glow } from '../engine/textures.js';
 import { SFX } from '../engine/audio.js';
@@ -14,6 +15,7 @@ import { LOOK25 } from '../sculpt/flag.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const TOLLS = [1.2, 2, 2.8], SWELL = 4.7, NAME = 5.4, FALL = 8.7, DROP = 0.7, OUT = 0.45; // seconds: three bells, the tear grows, YOU, it falls, how long that takes, the worm unrolls
+const SEEN = 3.7; // where it starts after the film
 const LINES = [[3.2, 4.7, 'I\'VE HAD ENOUGH.'], [5.1, 7.5, 'COME, MY CHILD.<br>I NEED YOUR HELP.'], [7.7, FALL + DROP, 'YOU ARE MY TEAR.']]; // what the Eye says: from, until
 const WIDE = 1.02, TALL = 1.35, BULB = -0.42; // the tear, in units of the crawling worm: it lies curled in the bulb
 const SKY = LOOK25 ? { x: -2.6, y: 3.7, z: -13.4, w: 14, h: 7.6 } : { x: -2.6, y: 5.2, z: -7.5, w: 10, h: 5.4 }; // (the clear sky between the bent tree and the gallows)
@@ -47,9 +49,9 @@ function curl(W, x) {
   W.path = P; W.pos.copy(P[0]); W.speed = 0; return c;
 }
 
-// the updater of the scene: crawl.js calls it every frame until it answers true
-export function tearFalls(x) {
-  let t = 0, eye = null, tear = null, halo = null, say = [], mid = null, from = null, tolled = 0, pain = 0, tired = false, burst = false;
+// the updater of the scene: crawl.js calls it every frame until it answers true. film: the film that plays over it, if there is one
+export function tearFalls(x, film = null) {
+  let calm = false, t = 0, eye = null, tear = null, halo = null, say = [], mid = null, from = null, tolled = 0, pain = 0, tired = false, burst = false;
   const at = V(), land = V(x, 0.18 + 0.1, 0.1), dir = V();
   const start = (C) => {
     mid = curl(C.worm, x); C.worm.g.visible = false;
@@ -62,14 +64,20 @@ export function tearFalls(x) {
   };
   return (dt, C) => {
     if (!eye) start(C);
+    if (film) {
+      eye.hold.lid = 1; if (!film.over) { C.hurry = false; return false; } // (it waits behind the film, with its Eye open)
+      if (!film.met) { film.met = true; if (!film.lost) { t = film.skipped ? LINES[0][0] - 0.05 : SEEN; tolled = TOLLS.length + 1; calm = tired = !film.skipped; pain = calm ? 0 : 0.6; } else eye.hold.lid = 0.02; }
+      const m = eye.material.uniforms.uLook.value, p = eye.position, c = worldToScreen(at.set(p.x + m.x * 0.11 * SKY.w, p.y + m.y * 0.056 * SKY.h, p.z), { x: 0, y: 0 }), e = worldToScreen(at.setX(at.x + 0.15 * SKY.w), { x: 0, y: 0 });
+      eye.hold.show = film.melt(dt, c.x, c.y, Math.abs(e.x - c.x)); if (!film.el) film = null;
+    }
     if (C.hurry && t < FALL) { t = Math.max(t, FALL - 0.05); C.hurry = false; }
     t += dt; const W = C.worm, H = eye.hold;
     // the Eye: opens, hurt by three bells, and shuts when the tear has left it
     if (t > 0.35 && !tolled) { tolled = 1; SFX.lord(); }
     if (tolled <= TOLLS.length && tolled && t > TOLLS[tolled - 1]) { tolled++; pain = 1; SFX.bell(0.8); addShake(0.35); }
     if (t > LINES[0][0] && tolled > TOLLS.length && !tired) { tired = true; SFX.lord(); addShake(0.25); }
-    pain = Math.max(t > SWELL + 0.6 ? (t < FALL ? 0.15 : 0) : t > TOLLS.at(-1) ? 0.5 : tolled > 1 ? 0.32 : 0, pain - dt * 1.1); // (it goes on hurting between the bells, angry red until it weeps, then calmer)
-    LINES.forEach(([a, z], i) => { say[i].classList.toggle('in', t >= a && t < z); say[i].classList.toggle('out', t >= z); });
+    pain = Math.max(t > SWELL + 0.6 ? (t < FALL ? 0.15 : 0) : t > TOLLS.at(-1) ? (calm ? 0 : 0.5) : tolled > 1 ? 0.32 : 0, pain - dt * 1.1); // (it goes on hurting between the bells, angry red until it weeps, then calmer)
+    LINES.forEach(([a, z], i) => { say[i].classList.toggle('in', t >= a && t < z && !(calm && !i)); say[i].classList.toggle('out', t >= z); });
     const open = ease((t - 0.35) / 0.6) * (1 - ease((t - FALL - 0.25) / 0.9)), lid = open * (1 - 0.72 * Math.sin(Math.min(1, pain) * Math.PI * 0.5) ** 2);
     H.lid += (Math.max(0.02, lid) - H.lid) * Math.min(1, dt * 16); H.pain = pain;
     // the tear: at the corner of the lower lid, so near to the lens that nothing of the field hides it

@@ -74,7 +74,7 @@ export function initDev(app) {
     r.missionsDone = n;
     if (n > 1) r.le = O.le + O.pay;
     if (['goal', 'slow'].includes(where)) { r.le -= GEAR[O.weapon].cost; G.gearOf(G.host)[GEAR[O.weapon].slot] = O.weapon; r.tut = { weaponsmith: true }; }
-    app.basicsTrained(); G.saveRun();
+    r.film = ['hold', 'giant'].includes(where); app.basicsTrained(); G.saveRun();
     if (n === 0) app.startOpening();
     if (['hold', 'giant'].includes(where)) { // straight into the body, and on
       const w = setInterval(() => {

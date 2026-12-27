@@ -175,7 +175,7 @@ export function lordEyeMesh(w, h, glass = 1) {
     look.x += (Math.max(-1, Math.min(1, LORD_EYE.look.x + drift.x)) - look.x) * Math.min(1, dt * 5); look.y += (Math.max(-1, Math.min(1, LORD_EYE.look.y + drift.y)) - look.y) * Math.min(1, dt * 5);
     if ((wait -= dt) < 0) { lid = Math.abs(1 - (-wait / 0.16)); if (wait < -0.32) { wait = 3 + Math.random() * 7; lid = 1; } }
     u.uLid.value = Math.max(0.02, m.hold ? m.hold.lid : lid); u.uPain.value = m.hold?.pain || 0;
-    if (m.hold) { u.uShow.value = Math.min(1, Math.max(0, (m.hold.lid - 0.03) / 0.2)); m.visible = u.uShow.value > 0; } // (its lower lid never rises: a held eye that shuts melts into the smoke)
+    if (m.hold) { u.uShow.value = Math.min(1, Math.max(0, (m.hold.lid - 0.03) / 0.2)) * (m.hold.show ?? 1); m.visible = u.uShow.value > 0; } // (its lower lid never rises: a held eye that shuts melts into the smoke)
   };
   R.animated.push(tick); m.tick = tick; m.leave = () => { m.removeFromParent(); m.material.dispose(); m.geometry.dispose(); const i = R.animated.indexOf(tick); if (i >= 0) R.animated.splice(i, 1); };
   return m;
