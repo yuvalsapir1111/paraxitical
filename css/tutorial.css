@@ -158,15 +158,17 @@ body.practice [id^="sp-"].tr-off { display: none !important; }
 /* ================= the opening (js/tutorial/opening.js, crawl.js; js/ui/story.js) ================= */
 /* the worm outside a body: nothing on screen but the floor, the worm and what it wants */
 body:is(.crawling, .withering) #hud { visibility: hidden; }
-body.crawling:not(.picking), body.crawling:not(.picking) #gl { cursor: none; }
 body.crawl-hot #gl { cursor: pointer; }
-/* a tag over each of three bodies: who it was, and what it is good at */
-.body-tag { position: fixed; z-index: 8; translate: -50% -100%; width: clamp(170px, 16.5vw, 330px); padding: 0.55em 0.8em 0.7em; border: 2px solid #8a744a; border-radius: 6px; cursor: pointer; text-align: left; color: #e8dcc0; font: 700 clamp(15px, 1.35vw, 27px)/1.2 var(--f-head); letter-spacing: 0.04em;
+/* a tag over each of three bodies: who it was, what it is good at (1 to 10), how long it will live. Three of them always fit side by side (placeTags in crawl.js) */
+.body-tag { position: fixed; z-index: 8; translate: -50% -100%; width: min(clamp(172px, 17vw, 340px), (100vw - 40px) / 3); padding: 0.5em 0.7em 0.6em; border: 2px solid #8a744a; border-radius: 6px; cursor: pointer; text-align: left; color: #e8dcc0; font: 700 clamp(14.5px, 1.35vw, 27px)/1.2 var(--f-head); letter-spacing: 0.03em;
   background: linear-gradient(rgba(30, 25, 19, 0.94), rgba(10, 8, 6, 0.96)); box-shadow: 0 0 0 1px #000, 0 10px 26px rgba(0, 0, 0, 0.8); animation: tagIn 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both; transition: border-color 0.15s, box-shadow 0.15s, opacity 0.25s, scale 0.15s; }
 @keyframes tagIn { from { opacity: 0; transform: translateY(24px); } }
-.body-tag::after { content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -11px; border: 11px solid transparent; border-bottom: 0; border-top-color: #8a744a; }
-.body-tag b { display: block; text-align: center; font-size: 1.22em; margin-bottom: 0.3em; color: #fff2d0; } .body-tag span { display: grid; grid-template-columns: 1.3em 4.4em 1fr; align-items: center; gap: 0.35em; margin-top: 0.22em; }
+.body-tag::after { content: ''; position: absolute; left: calc(50% + var(--at, 0px)); bottom: -12px; margin-left: -11px; border: 11px solid transparent; border-bottom: 0; border-top-color: #8a744a; }
+.body-tag b { display: block; text-align: center; font-size: 1.22em; margin-bottom: 0.3em; color: #fff2d0; } .body-tag span { display: grid; grid-template-columns: 1.3em 4.3em 1fr 1.2em; align-items: center; gap: 0.32em; margin-top: 0.22em; }
 .body-tag svg { width: 1.3em; height: 1.3em; display: block; } .body-tag em { font-style: normal; font-size: 0.9em; } .body-tag i { height: 0.62em; background: #000; border: 1px solid #5c4c30; } .body-tag u { display: block; height: 100%; background: #97875f; }
+.body-tag q { quotes: none; text-align: right; font-size: 1.12em; color: #fff; letter-spacing: 0; } .body-tag .best q { color: inherit; }
+.body-tag small { display: flex; justify-content: center; align-items: center; gap: 0.35em; margin-top: 0.45em; padding-top: 0.4em; border-top: 1px solid #5c4c30; font-size: 0.95em; white-space: nowrap; color: #b8e6c0; }
+@media (max-width: 560px) { .body-tag { font-size: 10.5px; } .body-tag i { visibility: hidden; } }
 .body-tag .best { color: #ffd873; } .body-tag .best u { background: linear-gradient(#ffe48c, #c8902c); }
 .body-tag:is(.hot, .mine) { border-color: var(--glow); box-shadow: 0 0 0 1px #000, 0 0 30px rgba(125, 255, 154, 0.55); scale: 1.05; } .body-tag.hot::after, .body-tag.mine::after { border-top-color: var(--glow); }
 body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine) { opacity: 0; } body.picked .body-tag.mine { opacity: 0; transition-delay: 0.7s; }
@@ -264,6 +266,7 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .coach-pic.shake svg { animation: cpShake 0.45s; } @keyframes cpShake { 20%, 60% { transform: translateX(-14px); } 40%, 80% { transform: translateX(14px); } }
 .big-word { font-family: var(--f-head); font-size: clamp(60px, 7vw, 130px); letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 30px #000, 0 0 8px #000, 0 0 60px rgba(157, 255, 176, 0.5); white-space: nowrap; }
 .big-word { position: fixed; z-index: 8; left: 50%; top: 24%; translate: -50% -50%; pointer-events: none; animation: bigWord 1.5s both; } @keyframes bigWord { 0% { opacity: 0; transform: scale(0.5); } 15% { opacity: 1; transform: scale(1.12); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.big-word.slow.long { animation-duration: 4.7s; }
 .big-word.slow { animation-duration: 3.3s; font-size: clamp(30px, 4.6vw, 62px); text-align: center; width: 92vw; } .big-word.slow small { display: block; font-size: 0.6em; color: var(--glow); margin-top: 0.3em; }
 
 /* How to play: the opening's pictures */

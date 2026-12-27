@@ -178,7 +178,7 @@ function tell(S, app, b, h, go, dt) {
   else if (S.phase === 'dead') newBodies(S, app, b, h, dt, go, out);
   else if (S.phase === 'word') {
     m.look(b.host.pos.x - m.pos.x, 0); m.mode = 'idle';
-    if (!S.eye) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5); if (!LOOK25) S.eye.position.y -= 1.3; S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
+    if (!S.eye) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5, true); if (!LOOK25) S.eye.position.y -= 1.3; S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
     if (!S.say && S.t > 0.5) S.say = add(S, 'mage-say under', `<b>${LINE[0]}</b><b>${LINE[1]}<i>${GLYPH.bell.repeat(3)}</i></b>`);
     if (S.say) atFeet(S.say, m);
     if (S.t > 2.5 && S.say && !S.two) { S.two = true; S.say.classList.add('two'); S.say.forW = 0; } // (wider now: measured again)
@@ -231,7 +231,8 @@ function newBodies(S, app, b, h, dt, go, out) {
   });
   if (S.t < 3.6 || N.length < 3 || N.some(a => a.pos.y > 0)) return;
   S.worm = null;
-  startCrawl(app, { pick: true, worm: w, bodies: N.map(a => ({ a, data: a.data })), cx: (N[0].pos.x - out * 2.5 + m.pos.x + out) / 2, zoom: (LOOK25 ? 0.94 : 0.8) * clamp(innerWidth / innerHeight / 1.75, 0.6, 1), dir: -out,
+  startCrawl(app, { pick: true, worm: w, bodies: N.map(a => ({ a, data: a.data })), cx: (N[0].pos.x - out * 2.5 + m.pos.x + out) / 2, zoom: (LOOK25 ? 0.94 : 0.8) * clamp(Math.max(innerWidth / innerHeight, LOOK25 ? 1.6 : 0) / 1.75, 0.6, 1), dir: -out, // (a window narrower than 1.6 already has a wider lens)
+   
     onFrame: (d, C) => { m.mode = 'idle'; m.body.animate(d, { mode: 'idle', facing: m.facing, speed: 1, t: 0 }); m.sync(); overHead(S.tell, m); if (C.target) S.tell.classList.add('out'); },
     onEnter: ({ a, data }) => {
       b.fallen = [h, ...N.filter(o => o !== a)]; b.host = a; S.down = false; a.mode = 'idle'; a.fall = 0;

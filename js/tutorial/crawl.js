@@ -1,4 +1,5 @@
-// PARAXITICAL — the worm outside a body: it crawls left and right along the line of the fight after the mouse, and leaps into a body that lies there.
+// PARAXITICAL — the worm outside a body: it crawls left and right along the line of the fight after the mouse, and a click on a body that lies there
+// sends it in. It never goes in by itself: that step is the player's own (December 27, Ofek).
 // Used twice in the opening (js/tutorial/opening.js): the very first thing a new player does (one body, no words), and
 // when that body is dead (giant.js): three bodies with a tag over each. A click picks one, and the worm crawls in by itself.
 // The scene runs on its own (App state 'crawl'), beside any battle: nothing fights while the worm is outside.
@@ -87,13 +88,23 @@ export function startCrawl(app, o) {
   });
   return C;
 }
-// what a body is good at, over it: who it was and three bars, its best one in gold
-const SHOWN = ['might', 'vigor', 'grace'];
+// what a body is good at, over it: who it was, three marks from 1 to 10 with a bar each (its best one in gold), and the years it has left
+const SHOWN = ['might', 'vigor', 'grace'], mark = (v) => clamp(Math.round(v / 2), 1, 10); // (a stat of the game goes to 20)
 function tagFor(C, b) {
-  const s = b.data.stats, most = Math.max(...SHOWN.map(k => s[k] - (k === 'grace' ? 0 : 3))), el = b.tag = document.createElement('button'); el.className = 'body-tag';
-  el.innerHTML = `<b>${b.data.title}</b>${SHOWN.map(k => `<span class="${s[k] - (k === 'grace' ? 0 : 3) === most ? 'best' : ''}">${GLYPH[k]}<em>${STAT_WORD[k][0]}</em><i><u style="width:${clamp((s[k] - 5) / 14, 0.08, 1) * 100}%"></u></i></span>`).join('')}`;
+  const s = b.data.stats, most = Math.max(...SHOWN.map(k => s[k] - (k === 'grace' ? 0 : 3))), left = b.data.lifespan - b.data.age, el = b.tag = document.createElement('button'); el.className = 'body-tag';
+  el.innerHTML = `<b>${b.data.title}</b>${SHOWN.map(k => `<span class="${s[k] - (k === 'grace' ? 0 : 3) === most ? 'best' : ''}">${GLYPH[k]}<em>${STAT_WORD[k][0]}</em><i><u style="width:${mark(s[k]) * 10}%"></u></i><q>${mark(s[k])}</q></span>`).join('')}<small>${GLYPH.hourglass}<q>${left}</q> years left</small>`;
   el.addEventListener('pointerdown', (e) => { e.stopPropagation(); choose(C, b); }); el.addEventListener('pointerenter', () => { C.over = b; }); el.addEventListener('pointerleave', () => { if (C.over === b) C.over = null; });
   document.body.appendChild(el); C.dom.push(el);
+}
+// Each tag over its body, and never one over another: in a narrow window they stand further apart than the bodies do, and each arrow still points at its own
+function placeTags(C) {
+  const L = C.bodies.filter(b => b.tag).map(b => ({ b, p: worldToScreen(chest(b.a).setY(1.25), { x: 0, y: 0 }) })).sort((p, q) => p.p.x - q.p.x); if (!L.length) return;
+  if (C.tagFor !== innerWidth) { C.tagFor = innerWidth; C.tagW = L[0].b.tag.offsetWidth; }
+  const step = C.tagW + 10, half = C.tagW / 2 + 10, X = L.map(o => o.p.x), m = X.length >> 1;
+  for (let i = m + 1; i < X.length; i++) X[i] = Math.max(X[i], X[i - 1] + step);
+  for (let i = m - 1; i >= 0; i--) X[i] = Math.min(X[i], X[i + 1] - step);
+  const push = Math.max(0, half - X[0]) || Math.min(0, innerWidth - half - X.at(-1));
+  L.forEach(({ b, p }, i) => { const x = X[i] + push, s = b.tag.style; s.left = x + 'px'; s.top = p.y + 'px'; s.setProperty('--at', clamp(p.x - x, 22 - C.tagW / 2, C.tagW / 2 - 22) + 'px'); });
 }
 function choose(C, b) { if (C.phase !== 'free' || C.target) return; C.target = b; SFX.good?.(); ring(chest(b.a).setY(0.08), 0x9dffb0, 3.4, 0.6); document.body.classList.add('picked'); b.tag?.classList.add('mine'); }
 export function newWorm(x, z, dir) { return new FloorWorm(x, z, dir); }
@@ -108,11 +119,14 @@ export function endCrawl(app) {
 // the worm is at the body: beside the chest or the head, in front of it or behind it
 function touches(a, p) { const c = chest(a); return (Math.abs(p.x - c.x) < 1.15 && Math.abs(p.z - c.z) < 1.7) || headOf(a).distanceTo(p) < 1.05; }
 
+// a spot on the line, but no further than the near end of the body
+function beside(a, from, to) { const E = [headOf(a).x, a.pos.x + (a.facing > 0 ? 0.9 : -0.9) * a.scale], l = Math.min(...E) - 0.75, r = Math.max(...E) + 0.75; return V(from.x < a.pos.x ? Math.min(to.x, l) : Math.max(to.x, r), 0, to.z); }
+
 // a click: on a body the worm goes there by itself
 export function crawlClick(app, sx, sy) {
   const C = app.crawl; if (C?.phase === 'born') C.hurry = C.t > 0.6;
   if (!C || C.phase !== 'free') return;
-  const b = bodyUnder(C, sx, sy); if (!b) return; if (C.pick) choose(C, b); else C.target = b;
+  const b = bodyUnder(C, sx, sy) || (C.by ? C.bodies[0] : null); if (b) choose(C, b); // (one body, and the worm is beside it: any click means it)
 }
 // on one line, the way to a body can lead over another one
 const climb = (C, x) => Math.max(0, ...[...C.bodies, ...(C.shed && !C.worm.eaten ? [{ a: C.shed }] : [])].filter(b => !b.falling && b !== C.target).map(b => 0.55 * clamp(2.2 - Math.abs(x - b.a.pos.x + 0.9 * b.a.facing), 0, 1)));
@@ -143,17 +157,18 @@ export function updateCrawl(app, dt) {
   const beat = (Math.sin(C.t * 3.4) + 1) / 2;
   C.beacons.forEach((s, i) => { const b = C.bodies[i], on = C.phase === 'free' && !b.falling; s.material.opacity += ((on ? (b === C.hot ? 0.8 : 0.2 + beat * 0.35) * GLOW : 0) - s.material.opacity) * Math.min(1, dt * 6); s.position.x = chest(b.a).x; });
   C.onFrame?.(dt, C);
-  for (const b of C.bodies) if (b.tag) { const p = worldToScreen(chest(b.a).setY(1.25)); b.tag.style.left = p.x + 'px'; b.tag.style.top = p.y + 'px'; }
+  placeTags(C);
 
   if (C.phase === 'free') {
-    const hot = C.pick ? C.target || C.over || bodyUnder(C, M.x, M.y) : null;
+    const hot = C.target || C.over || bodyUnder(C, M.x, M.y);
     if (hot !== C.hot) { C.hot?.tag?.classList.remove('hot'); hot?.tag?.classList.add('hot'); C.hot = hot; document.body.classList.toggle('crawl-hot', !!hot); if (hot) SFX.hover?.(); }
-    // a pointer on the body means the body: read as a spot on the line it can lie past the chest, and the worm would crawl past
-    const over = C.target || (C.pick ? null : bodyUnder(C, M.x, M.y)), to = over ? chest(over.a) : C.pick ? W.pos : lineAt(M.x, M.y, C.cx); // (between three it waits for the click)
+    // it follows the mouse as far as the body and waits there for the click; between three it waits where it is
+    const to = C.target ? chest(C.target.a) : C.pick ? W.pos : beside(near.a, W.pos, lineAt(M.x, M.y, C.cx));
+    C.by = !C.pick && Math.abs(W.pos.x - beside(near.a, W.pos, near.a.pos).x) < 0.35;
     if (!C.locked) W.crawl(to, dt, C.target ? (C.pick ? 7 : 9) : 5.2, climb(C, W.pos.x));
     if (!C.pick && (C.callT = (C.callT ?? 0.8) - dt) <= 0) { C.callT = 1.85; ring(chest(near.a).setY(0.08), 0x7dff9a, 2.2, 0.9); SFX.heartbeat?.(0.55); }
     // close enough: it leaps
-    const hit = C.locked ? null : C.bodies.find(b => (b === C.target || !C.pick) && touches(b.a, W.pos));
+    const hit = C.locked ? null : C.target && touches(C.target.a, W.pos) ? C.target : null;
     if (hit) {
       C.into = hit; go('leap'); C.from = W.pos.clone(); C.hot = null;
       SFX.squelch(0.9); SFX.whisper?.(); C.ghost?.remove(); C.ghost = null;
@@ -192,14 +207,14 @@ export function updateCrawl(app, dt) {
 // the worm that already sits in a finished body (its tail shows at the neck) stays hidden until this one has crawled in
 export function wormShown(body, on) { if (body.wormTail && body.wormTail !== body.torso && body.wormTail !== body.head) body.wormTail.visible = on; for (const o of body.wormParts || []) o.visible = on; }
 
-// no words: if the worm gets no nearer for a while, a ghost of a mouse pointer runs from it to the body
+// no words: if the worm gets no nearer for a while, or waits beside the body, a ghost of a mouse pointer runs from it to the body and clicks
 function guide(C, W, near, dt) {
   const d = chest(near.a).distanceTo(W.pos);
   if (d < C.best - 0.6) { C.best = d; C.idle = 0; } else C.idle += dt;
-  if (C.idle < (C.ghosted ? 3.4 : 1.8) || C.target || C.locked) return;
+  if (C.idle < (C.ghosted ? 3.4 : C.by ? 0.7 : 1.8) || C.target || C.locked) return;
   C.idle = 0; C.ghosted = true;
   const a = worldToScreen(W.pos.clone()), b = worldToScreen(chest(near.a)), el = document.createElement('div');
-  el.className = 'crawl-ghost'; el.innerHTML = `<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg>${C.pick ? '<i></i>' : ''}`;
+  el.className = 'crawl-ghost'; el.innerHTML = `<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg><i></i>`;
   document.body.appendChild(el); C.dom.push(el); C.ghost?.remove(); C.ghost = el;
   const at = (p) => `translate(${p.x}px, ${p.y}px)`;
   el.animate([{ transform: at(a), opacity: 0 }, { transform: at(a), opacity: 1, offset: 0.15 }, { transform: at(b), opacity: 1, offset: 0.75 }, { transform: at(b), opacity: 0 }], { duration: 1700, iterations: 2, easing: 'ease-in-out' }).onfinish = () => el.remove();

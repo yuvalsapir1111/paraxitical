@@ -1,6 +1,6 @@
 // PARAXITICAL — the App, the opening: about three minutes of play that a child can follow without reading
 // (December 25, Omer: "clear for anyone, even a 5 year old kid"; it replaces the longer one of December 24).
-//   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: crawl in, it gets up.
+//   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: click it, and it gets up.
 //   Fight 1   the body hits and hits, and nobody dies: it can only push. The world stops and a picture of a mouse shows the
 //             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in
 //             and calls up a swarm the body can't hold; a mage ends it, throws down three new bodies, a click takes one, and he says who sent him (giant.js).
@@ -33,7 +33,7 @@ import { tearFalls } from './tear.js';
 // the foes of the two fights (light ones only, nothing here is too heavy). First two at a time: one is thrown into the other. Then four at once, for the keg
 const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul', 'ghoul', 'grunt']] };
 const SOFT = 16;        // their health: one good throw ends both
-const WATCH = 4.5;      // seconds the body fights alone before the player's part is shown
+const WATCH = 4.8;      // seconds the body fights alone before the player's part is shown
 const STUCK = 4;        // seconds of nothing before the picture comes back
 const KEG = 3.2, CROWD = 6.2; // how far from the body the keg stands, and the foes that wait behind it
 // how near the lens comes: over the crawling worm, and back for the new bodies
@@ -132,8 +132,8 @@ export class AppOpening {
     if (F.beat === 'teach' && held) b.host.pos.x = F.at ??= b.host.pos.x; else F.at = null;
     if (F.beat === 'watch') {
       if (F.t > 2 && b.enemies.filter(e => !e.dead).length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.4, type: 'grunt', side: 1 }); // slammed or dropped to death: another one, so there is somebody to learn on
-      // it fights by itself: seen, and said once (December 27: new players tried to walk and to swing the sword)
-      if (!F.told && foes[0] && near(foes[0]) < 3) { F.told = true; F.t = Math.min(F.t, WATCH - 3.4); this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow', 'You use the worm\'s powers'); }
+      // it fights by itself, and what the player is for: said once, the moment the first body stands (December 27: new players tried to walk and to swing the sword)
+      if (!F.told && F.t > 0.2) { F.told = true; this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow long', 'You can help it with the worm\'s spells'); }
       if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); document.getElementById('hud')?.classList.add('gifted'); }
       return;
     }
