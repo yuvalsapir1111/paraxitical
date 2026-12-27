@@ -82,7 +82,7 @@ export class BattleInput {
   }
   sayHeavy() {
     const P = this.pointer, e = P.heavyE; P.heavyE = null;
-    floatText(e.center.add(V(0, 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
+    floatText(e.center.add(V(0, this.heavyWatch && e.weight === 'heavy' && !this.game.meta.seenTips?.liftedHeavy ? 0.2 : 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
   }
 
   pointerMove(sx, sy) {

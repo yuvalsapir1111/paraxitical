@@ -56,6 +56,7 @@
 .combo .w { font-size: 16px; letter-spacing: 0.3em; color: var(--red2); text-shadow: 0 2px 4px #000; }
 .lord-say { position: absolute; top: 150px; left: 50%; transform: translateX(-50%); font-family: var(--f-head); font-size: 28px; letter-spacing: 0.3em; color: #d8f0d8; text-shadow: 0 0 20px rgba(157, 255, 176, 0.6), 0 2px 4px #000; pointer-events: none; opacity: 0; white-space: nowrap; }
 .lord-say.show { animation: lordIn 2.6s forwards; }
+body.practice .lord-say { top: 262px; } /* (in the practice yard the sign with the gesture stands above it) */
 @keyframes lordIn { 0% { opacity: 0; filter: blur(6px); } 15% { opacity: 1; filter: blur(0); } 80% { opacity: 1; } 100% { opacity: 0; filter: blur(4px); } }
 .hint { position: absolute; top: 160px; left: 50%; transform: translateX(-50%); max-width: 560px; padding: 14px 22px; display: flex; gap: 16px; align-items: center; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
 .hint.show { opacity: 1; }

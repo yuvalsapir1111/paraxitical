@@ -11,7 +11,7 @@ import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 // which cry a kind of foe gives (recorded CC0 voices, see assets/sfx)
 const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
 const at = (x) => sfxAt(x, R.camX || 0);
-import { glow, lordEye } from '../engine/textures.js';
+import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
 import { Ragdoll } from './ragdoll.js';
 import { BattleMoves, MOVE } from './moves.js';
@@ -123,7 +123,7 @@ export class Battle {
     return a;
   }
 
-  // the opening's rescuer: a robed human caster (not an enemy model), with the Lord's eye floating over his head.
+  // the opening's rescuer: a robed human caster (not an enemy model). The Lord's Eye that sent him opens in the sky (js/tutorial/giant.js).
   // Fights as an ally of the worm.
   spawnChampion(x = -13) {
     const d = ENEMIES.knight;
@@ -134,11 +134,6 @@ export class Battle {
     const a = new Actor(body, { x, z: 0, facing: 1, team: 'enemy', kind: 'knight', def: d, hp: 5000, dmg: d.dmg * 3, speed: d.speed * 1.8, range: d.range, cd: d.cd, weight: 'heavy', armor: 0.4 });
     a.ally = 999; a.champion = true;
     body.setEyes?.('green');
-    const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: lordEye(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-    eye.scale.set(2.5, 1.56, 1); eye.position.set(0, 4.1, 0.2); eye.renderOrder = 20;
-    const beam = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
-    beam.scale.set(0.5, 2.6, 1); beam.position.set(0, 2.7, 0.1);
-    body.root.add(beam); body.root.add(eye); a.lordEye = eye;
     this.enemies.push(a);
     return a;
   }
@@ -560,7 +555,7 @@ export class Battle {
     h.body.setFlash(0.8, 0xff3030);
     hurtFx(h.center.clone().add(V(0, 0.2, 0.6)), src ? Math.sign(h.pos.x - src.pos.x) : 1);
     blood(h.center, 8, V(src ? Math.sign(h.pos.x - src.pos.x) : 0, 0.4, 0), 5, 0.6);
-    floatText(h.center.add(V(0, 0.6, 0)), Math.round(dmg).toString(), 'red');
+    if (dmg >= 1) floatText(h.center.add(V(0, 0.6, 0)), Math.round(dmg).toString(), 'red'); // (never a red 0)
     this.game.ui.hurtFlash(clamp(dmg / h.hpMax * 4, 0.2, 1));
     if (dmg >= h.hpMax * 0.1) this.game.ui.bigHurt?.(clamp(dmg / h.hpMax * 3, 0.5, 1)); // a heavy blow: the edges of sight flash red
     addShake(0.15 + dmg / h.hpMax);
@@ -839,7 +834,7 @@ export class Battle {
     this.props = this.props.filter(p => !p.gone);
     // until the worm has blown one up, the kegs call out to it
     const meta = this.game.meta;
-    if (!meta.seenTips?.prop && !this.mission.lesson && !this.grab && !this.game.devAllSpells && (this.propCueT = (this.propCueT ?? 2) - dt) <= 0) {
+    if (!meta.seenTips?.prop && !this.mission.lesson && !this.game.ui.app?.training && !this.grab && !this.game.devAllSpells && (this.propCueT = (this.propCueT ?? 2) - dt) <= 0) {
       this.propCueT = 4;
       for (const p of this.props) if (p.prop === 'keg' && !p.airborne) { floatText(p.center.add(V(0, 1.1, 0)), 'GRAB · THROW', 'green'); ring(V(p.pos.x, 0.1, p.pos.z + p.body.zOff), 0xff7a2a, 1.4, 0.5); }
     }
@@ -929,9 +924,8 @@ export class Battle {
             const oHeavy = o.weight === 'heavy';
             if (!o.dead && (!oHeavy || eHeavy) && !reLaunch) { /* hurt only */ }
             else if (!o.dead && (!oHeavy || eHeavy)) { o.knockN = (o.knockN || 0) + 1; this.launch(o, V(e.vel.x * 0.6, Math.abs(e.vel.y) * 0.4 + 5, e.vel.z * 0.6)); if (oHeavy) { floatText(o.center.add(V(0, o.scale * 1.2, 0)), 'HEAVY DOWN', 'green big'); if (e.heavyScored === false) { e.heavyScored = true; this.game.ui.app?.trainingCast?.('heavyHurl'); } } } // knocked down
-            else if (!o.dead) { // only a heavy can drop a heavy: this one staggers and stands
+            else if (!o.dead) { // only a heavy can drop a heavy: this one staggers and stands. (No TOO HEAVY over it: the number says that it hurt)
               o.pos.x += dir.x * 0.5; o.pos.z += dir.z * 0.5; o.body.setFlash?.(0.6, 0xffffff);
-              if (!this.staged) floatText(o.center.add(V(0, o.scale * 1.2, 0)), 'TOO HEAVY', 'grey');
               stop = true;
             }
             else if (o.dead && o.corpse && reLaunch) { o.knockN = (o.knockN || 0) + 1; this.launch(o, V(e.vel.x * 0.6, 5, e.vel.z * 0.6)); }
@@ -1145,6 +1139,8 @@ export class Battle {
   }
 
   // ---------- contracts ----------
+  // a count went up that may have woken a new parasite: it is told at that very blow
+  earned() { this.game.checkUnlocks(); if (this.run.unlockNews?.length) this.game.ui.app?.tellUnlocks(); }
   contractKill(e, cause, caught = false) {
     const c = this.contract; if (!c) return;
     if (cause === 'vortex' && !caught) return; // the Vortex contract counts foes caught, not killed
@@ -1185,7 +1181,7 @@ export class Battle {
     this.releaseGrab(true);
     for (const e of this.enemies) e.remove();
     for (const p of this.props || []) p.remove();
-    this.host.remove();
+    this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
     for (const a of this.arrows) a.m.parent?.remove(a.m);
     for (const v of this.vortexes) v.g.parent?.remove(v.g);
     for (const c of this.chains) c.rb.dispose();

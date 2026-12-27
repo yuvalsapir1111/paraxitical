@@ -59,7 +59,8 @@ export function youMark(app) {
   const r = app.game.run, b = app.battle, C = app.crawl, S = app.giant;
   let p = null, host = null;
   if (r?.tutorial && !app.held) {
-    if (app.state === 'crawl' && C && !C.old) p = C.phase === 'free' || C.phase === 'leap' && !C.into ? C.worm.pos.clone().setY(1.0) : null;
+    if (app.state === 'crawl' && C?.phase === 'born') p = C.you || null; // (over the tear it falls in, then over the worm that lies there)
+    else if (app.state === 'crawl' && C && !C.old) p = C.phase === 'free' || C.phase === 'leap' && !C.into ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'crawl' && C) p = C.phase === 'free' && !C.locked ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'battle' && b && !b.result && !(b.host.fall > 0.3)) { host = b.host; p = host.pos.clone(); p.y += 2.75 * host.scale; }
     else if (S?.worm && S.worm.eaten < 1.5) p = S.worm.pos.clone().setY(1.0); // out of its broken body (giant.js)

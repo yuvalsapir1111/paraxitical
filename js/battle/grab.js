@@ -290,7 +290,7 @@ export class BattleGrab {
     const b = e.body;
     const dir = V((Math.random() - 0.5) * 2, 1, 0);
     if (tier >= 3 || (!b.nextLimb() || ['legL', 'legR', 'armL', 'armR'].filter(n => b.attached[n]).length === 0)) {
-      this.stats.rends++; this.run.stats.rends++;
+      this.stats.rends++; this.run.stats.rends++; this.earned();
       this.damage(e, 9999, { cause: 'rend', dir, source: 'spell' });
       this.kill(e, 'rend', dir, 99);
     } else {
@@ -298,7 +298,7 @@ export class BattleGrab {
       b.sever(limb, V((Math.random() - 0.5) * 12, 8, 2), 18);
       // each tear takes a big bite: a light body comes apart in two or three shakes
       const bite = Math.max(18, e.hpMax * 0.45) * this.spellMul();
-      this.stats.rends++; this.run.stats.rends++;
+      this.stats.rends++; this.run.stats.rends++; this.earned();
       floatText(e.center.add(V(0, 1.2, 0)), 'REND', 'green');
       if (e.hp - bite <= 0) { this.damage(e, 9999, { cause: 'rend', dir, source: 'spell' }); if (!e.dead) this.kill(e, 'rend', dir, 99); }
       else this.damage(e, bite, { cause: 'rend', dir, source: 'spell' });

@@ -187,7 +187,6 @@ class App {
     }
     this.setMusic('town');
     this.ui.town();
-    if (g.run.tutorial) SFX.say('weapon', 0.4); // the opening's one visit: WEAPONS is lit
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
   }
@@ -226,13 +225,14 @@ class App {
     const refund = g.leaveHost();
     this.ui.toast(`You crawl out. +${refund} LE`);
     SFX.possess();
-    this.tellUnlocks(() => this.chart());
+    this.chart();
+    this.tellUnlocks(0.6);
   }
-  // what the last fight, floor or body unlocked, and what the player did for it; then on
-  tellUnlocks(next) { const ids = this.game.takeUnlocks(); if (!ids.length) return next(); this.ui.clear(); this.ui.unlockPopup(ids, next); }
+  // what was just unlocked, and what the player did for it: a small note in the corner, over whatever is on the screen
+  tellUnlocks(wait = 0) { this.ui.unlockNote(this.game.takeUnlocks(this.state !== 'battle').map(u => this.ui.parasiteNote(u)), wait); }
 
   // a first run's FIGHT button before the Mission Board has opened: the easiest job, straight away
-  quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; SFX.say('fight'); this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
+  quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
 
   // contract: a wager card from the mission board (or null). It costs its stake up front; the fight itself is not made harder,
   // except that an elite contract adds one elite foe to the last wave.
@@ -287,7 +287,7 @@ class App {
     if (this.freezeT > 0) { this.freezeT -= dt; return; } // a lesson stops the world for a moment
     b.update(dt);
     if (this.firstFight) this.updateOpeningFight(dt);
-    this.heavyTeach(); // until a heavy foe has once been lifted, a weight hangs over every one (js/tutorial/opening.js)
+    this.heavyTeach(dt); // until a heavy foe has once been lifted, a weight shows over the one the player reaches for (js/tutorial/opening.js)
     if (!b.entrance) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
@@ -331,9 +331,10 @@ class App {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';
         this.ui.clear(); this.ui.lordSpeech(rep.cause === 'age' ? [pick(LORD.hostDied)] : [`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
       }
+      else if (this.game.run.slow && rep.won && rep.years && !this.game.meta.seenTips.bodyTale) { this.game.meta.seenTips.bodyTale = true; this.game.saveMeta(); this.ui.clear(); this.ui.bodyTale(() => this.town()); } // (told once)
       else this.town();
     };
-    const board = () => this.ui.results(rep, () => rep.runEnd ? after() : this.tellUnlocks(after)); // (the end of the run tells of its own)
+    const board = () => { this.ui.results(rep, after); this.tellUnlocks(2); };
     if (rep.cause === 'age') { this.ui.clear(); this.ui.lordSpeech(['THIS HOST HAS WITHERED.'], board); } else board();
   }
 
@@ -357,7 +358,8 @@ class App {
       this.setMusic('menu');
       const cause = { battle: 'FELL IN THE TOWER' }[rep.cause] || 'DIED IN THE TOWER', end = () => this.ui.towerEnd(false, rep.lost, () => {
         if (rep.runEnd) return this.endRun(rep.runEnd);
-        this.tellUnlocks(() => rep.cause === 'age' ? this.chart() : this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart()));
+        if (rep.cause === 'age') this.chart(); else this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart());
+        this.tellUnlocks(0.6);
       });
       if (rep.cause === 'age') this.ui.lordSpeech(['THIS HOST HAS WITHERED.'], end); else end();
       return;
@@ -365,7 +367,8 @@ class App {
     if (rep.runEnd) return this.endRun(rep.runEnd);
     const cash = () => { const t = g.cashOutTower(); SFX.pour(1.2); this.ui.towerEnd(true, t, () => this.town()); };
     if (g.run.tower.floor >= TOWER.floors) return cash();
-    this.tellUnlocks(() => this.ui.towerBreak(rep, () => this.towerEmbark(g.towerFloor()), cash));
+    this.ui.towerBreak(rep, () => this.towerEmbark(g.towerFloor()), cash);
+    this.tellUnlocks(0.6);
   }
 
   endRun(result) {

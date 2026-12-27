@@ -1,16 +1,16 @@
 // PARAXITICAL — the App, the opening: about three minutes of play that a child can follow without reading
 // (December 25, Omer: "clear for anyone, even a 5 year old kid"; it replaces the longer one of December 24).
-//   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: crawl in, it gets up.
+//   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: click it, and it gets up.
 //   Fight 1   the body hits and hits, and nobody dies: it can only push. The world stops and a picture of a mouse shows the
 //             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in
-//             and calls up a swarm the body can't hold; a mage ends it, wakes the body again and says who the worm will be (giant.js).
-//   Fight 2   straight away: four foes and a powder keg. Their green fire flies into the player's purse.
+//             and calls up a swarm the body can't hold; a mage ends it, throws down three new bodies, a click takes one, and he says who sent him (giant.js).
+//   Fight 2   straight away: four foes gather, too many for one throw, and a powder keg stands before them: HOLD it, THROW! it into
+//             the middle (December 27). Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
 //   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
-// each of them once, for whoever can't read.
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
 // armour, the Cathedral, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
@@ -18,7 +18,7 @@
 // These methods are part of the App class (js/main.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, worldToScreen, addShake } from '../engine/render.js';
-import { clearFX } from '../engine/fx.js';
+import { clearFX, ring } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { Actor, PropBody, flat, LANE } from '../battle/parts.js';
@@ -28,12 +28,14 @@ import { youGone } from './coach.js';
 import { BAKED } from '../sculpt/dress25.js';
 import { startGiant, stopGiant } from './giant.js';
 import { startCrawl, endCrawl, wormShown } from './crawl.js';
+import { tearFalls } from './tear.js';
 
-// the foes of the two fights, two at a time: one is thrown into the other (light ones only, nothing here is too heavy)
-const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul'], ['ghoul', 'grunt']] };
+// the foes of the two fights (light ones only, nothing here is too heavy). First two at a time: one is thrown into the other. Then four at once, for the keg
+const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul', 'ghoul', 'grunt']] };
 const SOFT = 16;        // their health: one good throw ends both
-const WATCH = 4.5;      // seconds the body fights alone before the player's part is shown
+const WATCH = 4.8;      // seconds the body fights alone before the player's part is shown
 const STUCK = 4;        // seconds of nothing before the picture comes back
+const KEG = 3.2, CROWD = 6.2; // how far from the body the keg stands, and the foes that wait behind it
 // how near the lens comes: over the crawling worm, and back for the new bodies
 const NEAR = LOOK25 ? { start: 1.6, crawl: 1.3, pick: 0.95 } : { start: BATTLE_ZOOM * 1.9, crawl: BATTLE_ZOOM * 1.55, pick: BATTLE_ZOOM * 1.02 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -94,7 +96,9 @@ export class AppOpening {
     b.spawnEnemy = (type, side, x) => { const e = spawn(type, side, x); e.hp = e.hpMax = SOFT; e.speed *= 1.25; return e; };
     for (const p of b.props) p.remove(); b.props = [];
     if (n === 1) return this.openingCrawl(); // a bare floor: nothing between the worm and the body
-    const keg = new Actor(new PropBody('keg'), { x: b.host.pos.x + 4.5, z: LANE, team: 'prop', kind: 'keg', hp: 1, weight: 'light' }); keg.prop = 'keg'; keg.mode = 'idle'; b.props.push(keg);
+    const keg = new Actor(new PropBody('keg'), { x: b.host.pos.x + KEG, z: LANE, team: 'prop', kind: 'keg', hp: 1, weight: 'light' }); keg.prop = 'keg'; keg.mode = 'idle'; b.props.push(keg);
+    const blast = b.kegBlast.bind(b); // one keg, all four: that is the lesson
+    b.kegBlast = (p) => { if (p.gone) return; blast(p); for (const e of [...b.enemies]) if (!e.dead && !e.grabbed && flat(e.pos, p.pos) < 8) b.damage(e, 99, { cause: 'impact', dir: V(Math.sign(e.pos.x - p.pos.x), 0.8, 0), source: 'spell' }); };
     this.openingBeat('free'); this.nextPair();
   }
   openingBeat(beat) {
@@ -119,7 +123,7 @@ export class AppOpening {
     if (b.throwN > F.throws) {
       F.throws = b.throwN; F.idle = 0; F.help = false; C.clear(); SFX.good?.();
       // (one that throws before it is shown how needs no showing. It used to stay in 'watch', and with both foes dead nobody else ever came: December 27)
-      if (F.beat !== 'free') { SFX.say('yes'); b.lessonSlow = 0; document.getElementById('hud')?.classList.add('gifted'); this.openingBeat('free'); F.first = true; }
+      if (F.beat !== 'free') { b.lessonSlow = 0; document.getElementById('hud')?.classList.add('gifted'); this.openingBeat('free'); F.first = true; }
       return;
     }
     // while the player's part is shown the second foe keeps its distance: there has to be somebody to throw at
@@ -128,13 +132,13 @@ export class AppOpening {
     if (F.beat === 'teach' && held) b.host.pos.x = F.at ??= b.host.pos.x; else F.at = null;
     if (F.beat === 'watch') {
       if (F.t > 2 && b.enemies.filter(e => !e.dead).length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.4, type: 'grunt', side: 1 }); // slammed or dropped to death: another one, so there is somebody to learn on
-      // it fights by itself: seen, and said once (December 27: new players tried to walk and to swing the sword)
-      if (!F.told && foes[0] && near(foes[0]) < 3) { F.told = true; F.t = Math.min(F.t, WATCH - 3.4); this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow', 'You use the worm\'s powers'); }
-      if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); SFX.say('hold'); document.getElementById('hud')?.classList.add('gifted'); }
+      // it fights by itself, and what the player is for: said once, the moment the first body stands (December 27: new players tried to walk and to swing the sword)
+      if (!F.told && F.t > 0.2) { F.told = true; this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow long', 'You can help it with the worm\'s spells'); }
+      if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); document.getElementById('hud')?.classList.add('gifted'); }
       return;
     }
     if (F.beat === 'teach') { // the world all but stops until the player has thrown one
-      if (held && !F.held) { F.held = true; SFX.good?.(); SFX.say('throw'); }
+      if (held && !F.held) { F.held = true; SFX.good?.(); }
       if (!held) F.held = false;
       const lying = foes.some(e => e.airborne || e.down > 0 || e.getup > 0);
       b.lessonSlow = held ? 0.45 : lying ? 0.7 : 0.04;
@@ -142,6 +146,7 @@ export class AppOpening {
       if (foes.length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.2, type: 'grunt', side: 1 });
       return;
     }
+    if (F.n === 2 && !F.boom && this.kegBeat(F, b, C, held, foes, dt)) return;
     // the rest of the fight is the player's. The picture comes back after a while of nothing, or when a foe hangs in the hand
     const waiting = !held && foes.length > 0 && near(foes[0]) < 8 && b.ready('grasp', true);
     F.idle = waiting || held ? F.idle + dt : 0;
@@ -152,16 +157,32 @@ export class AppOpening {
     if (!dead) { F.clear = 0; return; }
     if ((F.clear = (F.clear || 0) + dt) < (F.left.length ? 0.5 : 1.1)) return;
     F.clear = 0;
-    if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); SFX.say('again'); } return; }
+    if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); } return; }
     if (F.n === 1) startGiant(this, () => this.bodyRose()); else { this.firstFight = null; C.clear(); b.win(); }
+  }
+  // a crowd that is too many for one throw, and a keg to throw into it. The world waits until it has burst; whoever throws a foe instead may
+  kegBeat(F, b, C, held, foes, dt) {
+    const keg = b.props.find(p => p.prop === 'keg' && !p.gone), h = b.host;
+    if (!keg || !b.spawnQueue.length && !b.enemies.some(e => !e.dead)) { F.boom = true; b.lessonSlow = 0; C.clear(); return false; }
+    if (keg.airborne) { b.lessonSlow = 0; C.clear(); return true; }
+    h.pos.x = F.home ??= h.pos.x; h.mode = 'idle'; if (held !== keg) keg.pos.x = F.home + KEG;
+    foes.forEach((e, i) => { if (e !== held && !e.airborne && e.pos.x > h.pos.x) e.pos.x = Math.max(e.pos.x, F.home + CROWD + i * 0.7); }); // they gather, to come all at once
+    if (held) { if (!F.held) { F.held = true; SFX.good?.(); } b.lessonSlow = 0.25; C.show('throw', held, foes.find(e => e !== held && e !== foes[0]) || foes.find(e => e !== held) || foes[0]); return true; }
+    F.held = false;
+    if (!F.shown && b.spawnQueue.length + b.enemies.filter(e => !e.dead && e.entering > 0.3).length && F.t < 8) return true;
+    if (!F.shown) { F.shown = true; }
+    if ((F.ringT = (F.ringT || 0) - dt) <= 0) { F.ringT = 0.5; ring(V(keg.pos.x, 0.1, LANE), 0xffa24a, 1.6, 0.5); }
+    b.lessonSlow = foes.some(e => e.airborne) ? 0.7 : 0.05; C.show('hold', keg);
+    return true;
   }
   // a foe was clicked and let go at once: show again that the button STAYS down (js/battle/grab.js)
   tapped() { const F = this.firstFight; if (!F) return; F.help = true; F.idle = STUCK; this.coach.again(); log('tap', { fight: F.n, beat: F.beat }); }
 
   // ---------- too heavy: a weight hangs over every foe the worm can't lift ----------
-  // In every fight, not only the opening's, until the player has once lifted one. A worm that has learned Ground sees an
+  // In every fight, not only the opening's, until the player has once lifted one. The weight shows when the player reaches for the
+  // foe, and the world slows for a picture of what does work: a light one, thrown into it (heavyAnswer). A worm that has learned Ground sees an
   // arrow under the weight; the first heavy it knocks down is held up as a lesson: now it can be thrown like the rest.
-  heavyTeach() {
+  heavyTeach(dt = 0) {
     const b = this.battle, g = this.game, tips = g.meta.seenTips, T = this.teach;
     if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.intro || this.giant) return this.clearMarks();
     if (!b.heavyWatch) { // reaching for one: its weight shakes, so "not this one" needs no reading
@@ -169,13 +190,13 @@ export class AppOpening {
       b.pointerDown = (x, y, btn) => { down(x, y, btn); const e = b.pointer.downOn; if (b.pointer.down && e && !e.dead && e.weight === 'heavy' && !e.grabbable()) this.tooHeavy(e); };
     }
     if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); return; }
-    this.heavyMarks(b);
+    this.heavyAnswer(b, dt); this.heavyMarks(b, dt);
     const id = 'grasp';
     if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has(id) || !b.canUse(id)) return;
     const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
     if (k) b.liftAsked = T.lesson(id, { words: 'NOW THROW IT', target: k, again: false });
   }
-  heavyMarks(b) {
+  heavyMarks(b, dt) {
     const seen = new Set(), ground = b.has('ground'), M = this.marks = this.marks || new Map();
     for (const e of b.enemies) {
       if (e.dead || e.boss || e.weight !== 'heavy' || e.ally > 0 || e.entering > 0) continue;
@@ -184,13 +205,29 @@ export class AppOpening {
       if (!el) { el = document.createElement('div'); el.className = 'heavy-mark'; el.innerHTML = this.ui.weightSVG(); document.body.appendChild(el); M.set(e, el); }
       const p = worldToScreen(e.center.clone().add(V(0, 1.45 * e.scale, 0)));
       el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
-      el.classList.toggle('off', e.grabbable() || e.grabbed); el.classList.toggle('down', ground && b.ready('ground', true));
+      const down = ground && b.ready('ground', true); if (e.reachT > 0) e.reachT -= dt;
+      el.classList.toggle('off', e.grabbable() || e.grabbed || !(down || e.reachT > 0)); el.classList.toggle('down', down);
     }
     for (const [e, el] of M) if (!seen.has(e)) { el.remove(); M.delete(e); }
   }
-  clearMarks() { if (!this.marks?.size) return; for (const el of this.marks.values()) el.remove(); this.marks.clear(); }
+  // the answer to "too heavy" is something the player can already do. Shown until it has once been done, and twice in one fight at most
+  heavyAnswer(b, dt) {
+    const H = this.heavyHelp, C = this.coach; if (!H) return;
+    const over = () => { this.heavyHelp = null; b.lessonSlow = 0; C.clear(); };
+    H.t += dt;
+    if (H.b !== b) { this.heavyHelp = null; return; }
+    if ((b.throwN || 0) > H.n) { this.game.meta.seenTips.heavyAnswer = true; this.game.saveMeta(); return over(); }
+    if (H.e.dead || H.t > 9) return over();
+    if (this.teach.lessonNow) { if (H.shown) C.clear(); this.heavyHelp = null; return; } // (one lesson at a time)
+    if (H.t < 0.7) return; // (first the shake of the weight)
+    const held = b.grab?.actors[0], light = held || b.enemies.filter(e => !e.dead && e.light && !(e.ally > 0) && !e.airborne && !(e.entering > 0.3)).sort((a, c) => flat(a.pos, H.e.pos) - flat(c.pos, H.e.pos))[0];
+    if (!light || light === H.e || (!held && !b.ready('grasp', true))) return H.shown ? over() : undefined;
+    H.shown = true; H.e.reachT = Math.max(H.e.reachT || 0, 0.5); b.lessonSlow = 0.12; C.show('throw', light, H.e);
+  }
+  clearMarks() { if (this.heavyHelp) { this.heavyHelp = null; this.coach.clear(); if (this.battle) this.battle.lessonSlow = 0; } if (!this.marks?.size) return; for (const el of this.marks.values()) el.remove(); this.marks.clear(); }
   tooHeavy(e) {
-    const el = this.marks?.get(e); SFX.deny(); addShake(0.12);
+    const el = this.marks?.get(e), b = this.battle; SFX.deny(); addShake(0.12); e.reachT = 2.5;
+    if (!this.game.meta.seenTips.heavyAnswer && !this.heavyHelp && !(b.has('ground') && b.ready('ground', true)) && (b.answers = (b.answers || 0) + 1) < 3) this.heavyHelp = { b, e, t: 0, n: b.throwN || 0 };
     if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     log('too_heavy', { missionsDone: this.game.run?.missionsDone });
   }
@@ -203,8 +240,7 @@ export class AppOpening {
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
     R.camX = R.camTargetX = -1.5; R.lift = R.liftNow = -1; R.camZoom = NEAR.start; R.camY = -2.6; R.camLook = 2;
     log('opening', { fight: 1, beat: 'crawl' });
-    SFX.say('you', 0.5);
-    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -5.2, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl,
+    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -4.4, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl, born: tearFalls(-4.4),
       onEnter: () => { this.intro = null; this.state = 'battle'; h.mode = 'idle'; h.fall = 0; SFX.good?.(); this.openingBeat('watch'); } });
   }
 
@@ -226,7 +262,7 @@ export class AppOpening {
   }
 
   // ---------- after the mage (giant.js) ----------
-  // the mage has given the broken body back to the worm: it is the body the real run begins with, and the next fight comes at once
+  // the worm sits in the body the player picked: it is the one the real run begins with, and the next fight comes at once
   bodyRose() {
     const g = this.game, h = g.host, b = this.battle;
     log('opening', { fight: 1, beat: 'risen' });

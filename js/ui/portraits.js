@@ -6,6 +6,8 @@ import { makeHostBody, makeBossBody } from '../battle/actors.js';
 import { ART } from '../art/art.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { BAKED } from '../sculpt/dress25.js';
+import { WormBody } from '../tutorial/wormbody.js';
+import { lordEyeMesh } from '../world/set25.js';
 
 const cache = new Map();
 let scene = null, cam = null, rt = null, canvas = null;
@@ -75,7 +77,30 @@ export function bossPortrait(id, world) {
   cache.set(key, url);
   return url;
 }
-function shoot(body) {
+// the crawling worm of the opening, from the side: one whole wave of its crawl, n pictures beside each other (a strip to step through)
+export function wormStrip(n = 8) {
+  if (!LOOK25) return '';
+  if (cache.has('worm')) return cache.get('worm');
+  setup();
+  const w = { g: new THREE.Group(), length: 2.8, eaten: 0, t: 0.4, speed: 3, path: Array.from({ length: 60 }, (_, i) => new THREE.Vector3(1.4 - i * 0.05, 0.18, 0)) }, B = new WormBody(w);
+  B.slime.removeFromParent(); // (it leaves no trail in a picture)
+  const h = 210, sheet = document.createElement('canvas'), g = sheet.getContext('2d'); sheet.width = W * n; sheet.height = h;
+  cam.position.set(0, 0.8, 9.2); cam.lookAt(0.05, 0.42, 0);
+  for (let i = 0; i < n; i++) { B.layout(Math.PI * 2 / n / 10.2); w.gone = 0; scene.add(w.g); shoot({ root: w.g }, false); g.drawImage(canvas, 0, (H - h) / 2, W, h, W * i, 0, W, h); }
+  B.remove();
+  const url = sheet.toDataURL('image/png'); cache.set('worm', url); return url;
+}
+// the Lord's own Eye, the same one that opens in the sky: how far it is open, and how much it hurts (0..1)
+export function eyePicture(lid = 1, pain = 0) {
+  if (!LOOK25) return '';
+  const key = `eye:${lid}:${pain}`; if (cache.has(key)) return cache.get(key);
+  setup();
+  const e = lordEyeMesh(4, 2.17, 0), h = 262, cut = document.createElement('canvas'); e.hold = { lid, pain }; e.tick(0, 0); cut.width = W; cut.height = h;
+  cam.position.set(0, 0, 4 / (2 * Math.tan(cam.fov / 360 * Math.PI) * cam.aspect)); cam.lookAt(0, 0, 0); scene.add(e); shoot({ root: e }, false); e.leave();
+  cut.getContext('2d').drawImage(canvas, 0, (H - h) / 2, W, h, 0, 0, W, h);
+  const url = cut.toDataURL('image/png'); cache.set(key, url); return url;
+}
+function shoot(body, url = true) {
   const prevTarget = R.renderer.getRenderTarget();
   const prevClear = R.renderer.getClearAlpha();
   R.renderer.setRenderTarget(rt);
@@ -99,5 +124,5 @@ function shoot(body) {
   }
   g.clearRect(0, 0, W, H);
   g.putImageData(img, 0, 0);
-  return canvas.toDataURL('image/png');
+  return url ? canvas.toDataURL('image/png') : '';
 }

@@ -81,8 +81,7 @@ body .hlabel .hn.plaque { font-size: inherit; } #ui .hspot ~ .hlabel .hn { font-
   background: linear-gradient(115deg, transparent 38%, rgba(255, 250, 215, 0.75) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 160% 0; mix-blend-mode: screen; animation: shineSweep 1.3s ease-out 0.1s 2; }
 @keyframes shineSweep { to { background-position: -60% 0; } }
-.power-pop .pp-ic { position: relative; } /* .hspot is already absolute, so its ::after sits inside it */
-.power-pop .pp-ic::after, .hspot.coach::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+.hspot.coach::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(115deg, transparent 38%, rgba(255, 250, 215, 0.7) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 160% 0; mix-blend-mode: screen; animation: shineSweep 1.6s ease-out 0.4s infinite; }
 .hspot.coach::after { animation-duration: 2.4s; animation-delay: 0.2s; }

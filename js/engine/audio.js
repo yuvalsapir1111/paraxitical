@@ -406,8 +406,6 @@ const NEW = {
   vortex(dur) { C.vortex(dur); play('swish', { vol: 0.6, rate: 0.45 }); },
   puppet() { C.puppet(); play('slime', { vol: 0.3, rate: 0.6, delay: 0.05 }); },
   victory() { C.victory(); duck(0.6, 1.5, 2); },
-  // the opening's friendly voice: one word or two, once (assets/sfx/say_*.ogg)
-  say(id, delay = 0) { if (play('say_' + id, { vol: 1.5, vary: 0, delay })) duck(0.6, delay + 1, 0.8); },
   // the Bell Abbot speaks into the silence of his song: 'silence', 'god', then 'laugh' (assets/sfx/abbot_*.ogg)
   abbot(line) { play('abbot_' + line, { vol: ABBOT[line], vary: 0, pan: 0 }); if (line === 'silence') duck(0.7, 4, 0.35); },
   // that was right: the same little sound every time
