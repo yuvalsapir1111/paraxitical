@@ -203,9 +203,14 @@ export class Game {
     c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats };
     return c;
   }
-  // the opening's body: the swarm breaks it, the mage wakes it, and the real run begins with it. Young, and good enough for that.
-  // No foe of the opening wears anything like its wide hat
+  // the opening's first body: the swarm breaks it for good. No foe of the opening wears anything like its wide hat
   openingBody() { return this.scriptedBody('gravedigger', { age: 20, lifespan: 64, cost: 0, stats: { might: 15, vigor: 16 } }); }
+  // the three the mage throws down in its place: the player takes one, and the real run begins with it (js/tutorial/giant.js). As young as the
+  // first, and each worth the same as it was (blows x health within 3%): what one has more of, it has less of something else
+  newBodies() {
+    return [['butcher', { might: 17, vigor: 14 }, 'axe'], ['guard', { might: 13, vigor: 18 }, 'sword'], ['squire', { might: 13, vigor: 15, grace: 13 }, 'spear']]
+      .map(([kind, stats, weapon]) => { const c = this.scriptedBody(kind, { age: 20, lifespan: 64, cost: 0, stats, weapon }); this.gearOf(c); return c; });
+  }
 
   advisorCost(id) { return Math.round(ADVISORS[id].cost * (this.parasiteMods().advisorCost || 1)); }
   consult(host, id) {

@@ -107,7 +107,7 @@ export class UIStory {
   bodyTale(done) {
     this.stopStory();
     const g = this.game, h = g.host, span = h.lifespan, from = Math.max(0, h.age - 2), pic = (x) => portrait(x, g.world, null, true);
-    const old = { ...h, name: h.name + ' old', age: span - 1 }, next = { ...h, name: 'the next one', archetype: 'butcher', look: 2, weapon: 'cleaver', gear: {}, age: 20 };
+    const old = { ...h, name: h.name + ' old', age: span - 1 }, next = { ...h, name: 'the next one', archetype: h.archetype === 'butcher' ? 'guard' : 'butcher', look: 2, weapon: 'cleaver', gear: {}, age: 20 };
     const el = document.createElement('div'); el.className = 'tale';
     el.innerHTML = `<div class="tl-body one"><img class="young" src="${pic(h)}" alt=""><img class="aged" src="${pic(old)}" alt=""><div class="tl-candle"></div></div><div class="tl-body two"><img src="${pic(next)}" alt=""><div class="tl-candle"></div></div>
       <i class="tl-worm" style="background-image:url(${wormStrip()})"></i><div class="tl-line"></div><div class="ob-tap">${TAP}</div>`;

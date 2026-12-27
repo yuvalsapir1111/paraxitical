@@ -1,6 +1,6 @@
 // PARAXITICAL — the worm outside a body: it crawls left and right along the line of the fight after the mouse, and leaps into a body that lies there.
 // Used twice in the opening (js/tutorial/opening.js): the very first thing a new player does (one body, no words), and
-// the first change of body, when the old one has died of age (three bodies; a click picks one).
+// when that body is dead (giant.js): three bodies with a tag over each. A click picks one, and the worm crawls in by itself.
 // The scene runs on its own (App state 'crawl'), beside any battle: nothing fights while the worm is outside.
 import * as THREE from 'three';
 import { R, worldToScreen, screenToWorld, addShake } from '../engine/render.js';
@@ -10,6 +10,7 @@ import { SFX } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { LANE } from '../battle/parts.js';
 import { WormBody } from './wormbody.js';
+import { GLYPH, STAT_WORD } from '../ui/glyphs.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -72,25 +73,34 @@ const lineAt = (sx, sy, cx) => { const p = screenToWorld(sx, sy, V(), LANE); ret
 const chest = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.15 * a.scale, 0.35, a.pos.z); // of a body lying on its back
 const headOf = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.8 * a.scale, 0.35, a.pos.z);
 
-// o: { bodies: [{ a: Actor, data }], from: {x, z}, dir, cx: the middle of the view, pick: more than one lies there: a click chooses, or crawling into the one the mouse is on,
+// o: { bodies: [{ a: Actor, data }], from: {x, z}, dir, cx: the middle of the view, pick: more than one lies there, each under its tag: a click on either chooses,
 //      born: how the worm comes into the world, a scene before the crawl (tear.js), worm: one that is already out, shed: the dead body it came out of, zoom, onLeap(body), onEnter(body) }
 export function startCrawl(app, o) {
   const C = app.crawl = { pick: false, zoom: BATTLE_ZOOM * 1.5, phase: 'free', t: 0, pt: 0, idle: 0, best: 1e9, dom: [], ...o };
   if (C.born) C.phase = 'born';
   C.worm = o.worm || new FloorWorm(o.from.x, o.from.z, o.dir ?? 1);
   app.state = 'crawl'; app.mouse = app.mouse || { x: innerWidth * 0.3, y: innerHeight * 0.6 };
-  document.body.classList.add('crawling');
+  document.body.classList.add('crawling'); document.body.classList.toggle('picking', C.pick); if (C.pick) C.bodies.forEach(b => tagFor(C, b));
   C.beacons = C.bodies.map(b => { // the body calls: a slow green pulse under it
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     s.scale.set(5.5, 2.6, 1); s.position.copy(chest(b.a)).setY(0.75); s.position.z -= 0.7; R.fx.add(s); return s;
   });
   return C;
 }
+// what a body is good at, over it: who it was and three bars, its best one in gold
+const SHOWN = ['might', 'vigor', 'grace'];
+function tagFor(C, b) {
+  const s = b.data.stats, most = Math.max(...SHOWN.map(k => s[k] - (k === 'grace' ? 0 : 3))), el = b.tag = document.createElement('button'); el.className = 'body-tag';
+  el.innerHTML = `<b>${b.data.title}</b>${SHOWN.map(k => `<span class="${s[k] - (k === 'grace' ? 0 : 3) === most ? 'best' : ''}">${GLYPH[k]}<em>${STAT_WORD[k][0]}</em><i><u style="width:${clamp((s[k] - 5) / 14, 0.08, 1) * 100}%"></u></i></span>`).join('')}`;
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); choose(C, b); }); el.addEventListener('pointerenter', () => { C.over = b; }); el.addEventListener('pointerleave', () => { if (C.over === b) C.over = null; });
+  document.body.appendChild(el); C.dom.push(el);
+}
+function choose(C, b) { if (C.phase !== 'free' || C.target) return; C.target = b; SFX.good?.(); ring(chest(b.a).setY(0.08), 0x9dffb0, 3.4, 0.6); document.body.classList.add('picked'); b.tag?.classList.add('mine'); }
 export function newWorm(x, z, dir) { return new FloorWorm(x, z, dir); }
 
 export function endCrawl(app) {
   const C = app.crawl; if (!C) return;
-  app.crawl = null; document.body.classList.remove('crawling', 'crawl-hot');
+  app.crawl = null; document.body.classList.remove('crawling', 'crawl-hot', 'picking', 'picked');
   C.worm.remove(); for (const s of C.beacons) s.parent?.remove(s);
   for (const el of C.dom) el.remove();
 }
@@ -98,15 +108,15 @@ export function endCrawl(app) {
 // the worm is at the body: beside the chest or the head, in front of it or behind it
 function touches(a, p) { const c = chest(a); return (Math.abs(p.x - c.x) < 1.15 && Math.abs(p.z - c.z) < 1.7) || headOf(a).distanceTo(p) < 1.05; }
 
-// a click: on a body (or its card) the worm goes there by itself
+// a click: on a body the worm goes there by itself
 export function crawlClick(app, sx, sy) {
   const C = app.crawl; if (C?.phase === 'born') C.hurry = C.t > 0.6;
   if (!C || C.phase !== 'free') return;
-  const b = bodyUnder(C, sx, sy); if (b) C.target = b;
+  const b = bodyUnder(C, sx, sy); if (!b) return; if (C.pick) choose(C, b); else C.target = b;
 }
 // on one line, the way to a body can lead over another one
 const climb = (C, x) => Math.max(0, ...[...C.bodies, ...(C.shed && !C.worm.eaten ? [{ a: C.shed }] : [])].filter(b => !b.falling && b !== C.target).map(b => 0.55 * clamp(2.2 - Math.abs(x - b.a.pos.x + 0.9 * b.a.facing), 0, 1)));
-export function crawlTo(app, i) { const C = app.crawl; if (C?.phase === 'free' && C.bodies[i]) C.target = C.bodies[i]; }
+export function crawlTo(app, i) { const C = app.crawl; if (C?.phase === 'free' && C.bodies[i]) choose(C, C.bodies[i]); }
 function bodyUnder(C, sx, sy) {
   let best = null, bd = 1e9; const s = { x: 0, y: 0 };
   for (const b of C.bodies) for (const p of [chest(b.a), b.a.pos]) { worldToScreen(p, s); const d = Math.hypot((sx - s.x) * 0.7, sy - s.y); if (d < bd) { bd = d; best = b; } } // (the chest and the feet)
@@ -133,18 +143,17 @@ export function updateCrawl(app, dt) {
   const beat = (Math.sin(C.t * 3.4) + 1) / 2;
   C.beacons.forEach((s, i) => { const b = C.bodies[i], on = C.phase === 'free' && !b.falling; s.material.opacity += ((on ? (b === C.hot ? 0.8 : 0.2 + beat * 0.35) * GLOW : 0) - s.material.opacity) * Math.min(1, dt * 6); s.position.x = chest(b.a).x; });
   C.onFrame?.(dt, C);
+  for (const b of C.bodies) if (b.tag) { const p = worldToScreen(chest(b.a).setY(1.25)); b.tag.style.left = p.x + 'px'; b.tag.style.top = p.y + 'px'; }
 
   if (C.phase === 'free') {
-    const hot = C.pick ? C.target || bodyUnder(C, M.x, M.y) : null;
-    if (hot !== C.hot) { C.hot = hot; document.body.classList.toggle('crawl-hot', !!hot); if (hot) SFX.hover?.(); }
+    const hot = C.pick ? C.target || C.over || bodyUnder(C, M.x, M.y) : null;
+    if (hot !== C.hot) { C.hot?.tag?.classList.remove('hot'); hot?.tag?.classList.add('hot'); C.hot = hot; document.body.classList.toggle('crawl-hot', !!hot); if (hot) SFX.hover?.(); }
     // a pointer on the body means the body: read as a spot on the line it can lie past the chest, and the worm would crawl past
-    const over = C.target || C.hot || (C.pick ? null : bodyUnder(C, M.x, M.y));
-    if (C.pick && !C.locked) { C.m0 ??= { x: M.x, y: M.y }; C.moved = C.moved || Math.hypot(M.x - C.m0.x, M.y - C.m0.y) > 12; } // a mouse nobody touches chooses nothing
-    const to = over ? chest(over.a) : lineAt(M.x, M.y, C.cx);
-    if (!C.locked) W.crawl(to, dt, C.target ? 9 : C.pick && !C.moved ? 0 : 5.2, climb(C, W.pos.x));
+    const over = C.target || (C.pick ? null : bodyUnder(C, M.x, M.y)), to = over ? chest(over.a) : C.pick ? W.pos : lineAt(M.x, M.y, C.cx); // (between three it waits for the click)
+    if (!C.locked) W.crawl(to, dt, C.target ? (C.pick ? 7 : 9) : 5.2, climb(C, W.pos.x));
     if (!C.pick && (C.callT = (C.callT ?? 0.8) - dt) <= 0) { C.callT = 1.85; ring(chest(near.a).setY(0.08), 0x7dff9a, 2.2, 0.9); SFX.heartbeat?.(0.55); }
     // close enough: it leaps
-    const hit = C.locked ? null : C.bodies.find(b => (b === C.target || !C.pick || C.moved && b === C.hot) && touches(b.a, W.pos));
+    const hit = C.locked ? null : C.bodies.find(b => (b === C.target || !C.pick) && touches(b.a, W.pos));
     if (hit) {
       C.into = hit; go('leap'); C.from = W.pos.clone(); C.hot = null;
       SFX.squelch(0.9); SFX.whisper?.(); C.ghost?.remove(); C.ghost = null;
@@ -190,7 +199,7 @@ function guide(C, W, near, dt) {
   if (C.idle < (C.ghosted ? 3.4 : 1.8) || C.target || C.locked) return;
   C.idle = 0; C.ghosted = true;
   const a = worldToScreen(W.pos.clone()), b = worldToScreen(chest(near.a)), el = document.createElement('div');
-  el.className = 'crawl-ghost'; el.innerHTML = `<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg>`;
+  el.className = 'crawl-ghost'; el.innerHTML = `<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg>${C.pick ? '<i></i>' : ''}`;
   document.body.appendChild(el); C.dom.push(el); C.ghost?.remove(); C.ghost = el;
   const at = (p) => `translate(${p.x}px, ${p.y}px)`;
   el.animate([{ transform: at(a), opacity: 0 }, { transform: at(a), opacity: 1, offset: 0.15 }, { transform: at(b), opacity: 1, offset: 0.75 }, { transform: at(b), opacity: 0 }], { duration: 1700, iterations: 2, easing: 'ease-in-out' }).onfinish = () => el.remove();

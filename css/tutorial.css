@@ -158,8 +158,18 @@ body.practice [id^="sp-"].tr-off { display: none !important; }
 /* ================= the opening (js/tutorial/opening.js, crawl.js; js/ui/story.js) ================= */
 /* the worm outside a body: nothing on screen but the floor, the worm and what it wants */
 body:is(.crawling, .withering) #hud { visibility: hidden; }
-body.crawling, body.crawling #gl { cursor: none; }
+body.crawling:not(.picking), body.crawling:not(.picking) #gl { cursor: none; }
 body.crawl-hot #gl { cursor: pointer; }
+/* a tag over each of three bodies: who it was, and what it is good at */
+.body-tag { position: fixed; z-index: 8; translate: -50% -100%; width: clamp(170px, 16.5vw, 330px); padding: 0.55em 0.8em 0.7em; border: 2px solid #8a744a; border-radius: 6px; cursor: pointer; text-align: left; color: #e8dcc0; font: 700 clamp(15px, 1.35vw, 27px)/1.2 var(--f-head); letter-spacing: 0.04em;
+  background: linear-gradient(rgba(30, 25, 19, 0.94), rgba(10, 8, 6, 0.96)); box-shadow: 0 0 0 1px #000, 0 10px 26px rgba(0, 0, 0, 0.8); animation: tagIn 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both; transition: border-color 0.15s, box-shadow 0.15s, opacity 0.25s, scale 0.15s; }
+@keyframes tagIn { from { opacity: 0; transform: translateY(24px); } }
+.body-tag::after { content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -11px; border: 11px solid transparent; border-bottom: 0; border-top-color: #8a744a; }
+.body-tag b { display: block; text-align: center; font-size: 1.22em; margin-bottom: 0.3em; color: #fff2d0; } .body-tag span { display: grid; grid-template-columns: 1.3em 4.4em 1fr; align-items: center; gap: 0.35em; margin-top: 0.22em; }
+.body-tag svg { width: 1.3em; height: 1.3em; display: block; } .body-tag em { font-style: normal; font-size: 0.9em; } .body-tag i { height: 0.62em; background: #000; border: 1px solid #5c4c30; } .body-tag u { display: block; height: 100%; background: #97875f; }
+.body-tag .best { color: #ffd873; } .body-tag .best u { background: linear-gradient(#ffe48c, #c8902c); }
+.body-tag:is(.hot, .mine) { border-color: var(--glow); box-shadow: 0 0 0 1px #000, 0 0 30px rgba(125, 255, 154, 0.55); scale: 1.05; } .body-tag.hot::after, .body-tag.mine::after { border-top-color: var(--glow); }
+body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine) { opacity: 0; } body.picked .body-tag.mine { opacity: 0; transition-delay: 0.7s; }
 .tear-say { position: fixed; z-index: 8; left: 0; right: 0; bottom: 9vh; text-align: center; pointer-events: none; opacity: 0; font: 700 min(7vh, 5vw) var(--f-head); letter-spacing: 0.1em; color: #fff; text-shadow: 0 0 26px rgba(157, 255, 176, 0.55), 0 0 8px #000, 0 0 3px #000; }
 .tear-say.in { opacity: 1; animation: osLine 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); } .tear-say.out { opacity: 0; animation: none; transition: opacity 0.3s; }
 .crawl-ghost { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; opacity: 0; }

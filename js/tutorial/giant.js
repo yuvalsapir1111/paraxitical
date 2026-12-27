@@ -8,22 +8,25 @@
 //   5 purge   USE MY POWER. CLICK! CLICK! CLICK!: every click of the player drops another of the high gifts, never the same twice
 //             running, on the very spot that was clicked, and more dead keep climbing out to be hit (December 27, Ofek). Then a last
 //             blow ends them all. The giant runs off to the left. Whoever doesn't click watches the mage do it himself
-//   6 revive  he walks to the broken body and lights it; the worm crawls back in and the body gets up
+//   6 dead    THAT BODY IS DEAD: it burns to ash. TAKE A NEW ONE: three fall out of the light, each under a tag that says what it is
+//             good at. A click picks one, the worm crawls in by itself (crawl.js) and it gets up (December 27, Ofek; Omer agreed)
 //   7 word    the big Eye opens in the sky behind him: THE EYE SENT ME. KILL THE THREE BELL RINGERS. (December 27, Ofek; Omer agreed: who
 //             sent him and what for, instead of "you are the chosen one"). Time to read it, and he is gone in a flash of light
 // The giant gets away: it is the first of the three great ones the run is about, and BEAT ALL 3 shows it again.
 import { BAKED } from '../sculpt/dress25.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { R, addShake, addKick, screenToWorld, worldToScreen } from '../engine/render.js';
-import { FX, blood, bossAuraFx, dustFx, groundFx, groundShockFx, magicFx, possessFx, ring, spikes } from '../engine/fx.js';
+import { FX, blood, bossAuraFx, clearFX, dustFx, groundFx, groundShockFx, magicFx, possessFx, ring, spikes } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
-import { V, ARENA, LANE, flat } from '../battle/parts.js';
+import { V, ARENA, LANE, flat, Actor } from '../battle/parts.js';
+import { makeHostBody } from '../battle/actors.js';
 import { Battle } from '../battle/combat.js';
-import { newWorm, wormShown, skyBeam } from './crawl.js';
+import { newWorm, wormShown, skyBeam, startCrawl } from './crawl.js';
 import { glowOf } from './coach.js';
 import { skyEye } from './tear.js';
 import { GLYPH } from '../ui/glyphs.js';
 
+const DEAD = ['THAT BODY IS DEAD.', 'TAKE A NEW ONE.'], NEAR = 2.4, APART = 3.4; // the first of the three lies this far from the worm, and they lie this far from each other
 const LINE = ['THE EYE SENT ME.', 'KILL THE THREE BELL RINGERS.'];
 const PACE = 3;            // the giant's walk
 const AWAY = 7.5;          // how far from the body it stops
@@ -58,7 +61,7 @@ export function startGiant(app, done) {
   const frame = b.frameFight.bind(b);
   b.frameFight = () => {
     frame(); if (!S.worm && !S.mage) return;
-    const at = [S.mage && S.phase !== 'gone' ? S.mage.pos.x : S.at ?? S.out, h.pos.x]; if (!S.flee) at.push(S.boss.pos.x);
+    const at = [S.mage && S.phase !== 'gone' ? S.mage.pos.x : S.at ?? S.out, b.host.pos.x]; if (!S.flee) at.push(S.boss.pos.x);
     R.camTargetX = clamp((Math.min(...at) + Math.max(...at)) / 2, -9, 9); R.spread = S.flee ? 1.31 : 1.39; if (S.flee) R.lift = 1.1;
   };
   g.ui.bossBar = () => {}; // (back in stopGiant)
@@ -66,6 +69,7 @@ export function startGiant(app, done) {
 
 // ---------- who moves how ----------
 function hostTurn(S, b, h, uh, dt) {
+  if (b.host !== h) { b.host.mode = 'idle'; b.host.fall = 0; b.host.attackT = -1; b.host.look(S.mage.pos.x - b.host.pos.x, 0); return; } // the new body, and nobody left to fight
   if (S.down) { // on the floor, until the worm is back in it
     b.hostCast = 0; h.slide = (h.slide || 0) * Math.max(0, 1 - dt * 5); h.pos.x += h.slide * dt; h.keepIn(1.5); S.lies = h.pos.x;
     if (S.up == null) { h.fall = Math.min(1, h.fall + dt * 2.8); h.mode = 'down'; } else { const k = S.up; h.fall = 1 - ease(k); h.mode = k < 0.75 ? 'stun' : 'idle'; if (k >= 1 && S.mage) h.look(S.mage.pos.x - h.pos.x, 0); }
@@ -107,6 +111,7 @@ export function updateGiant(app, dt) {
   const h = b.host, go = (p) => { S.phase = p; S.t = 0; };
   tell(S, app, b, h, go, dt);
   if (S.boss) S.boss.at = S.boss.pos.x; if (S.mage) S.stands = S.mage.pos.x;
+  if (!LOOK25 && S.mage && ['dead', 'word'].includes(S.phase)) R.camTargetX = (S.mage.pos.x + b.host.pos.x) / 2; // (the classic look has no camera of its own for this)
 }
 function tell(S, app, b, h, go, dt) {
   S.t += dt; S.worm?.layout(dt);
@@ -170,33 +175,13 @@ function tell(S, app, b, h, go, dt) {
       go('purge');
     }
   } else if (S.phase === 'purge') purge(S, app, b, dt, go);
-  else if (S.phase === 'revive') { // he walks over, and lights the body; the worm goes home
-    const spot = clamp(h.pos.x + out * 2.4, -ARENA - 0.6, ARENA + 0.6), dx = spot - m.pos.x, w = S.worm;
-    if (!S.lit && Math.abs(dx) > 0.15) { m.look(dx, 0); m.pos.x += Math.sign(dx) * Math.min(Math.abs(dx), 2.4 * dt); m.mode = 'walk'; m.speed = 2.2; S.t = 0; }
-    else {
-      m.look(chestX - m.pos.x, 0);
-      if (!S.lit) { S.lit = true; S.t = 0; skyBeam(chestX, LANE, 2.4); SFX.whisper?.(); }
-      m.mode = S.t < 2.2 ? 'cast' : 'idle';
-      if (S.t < 2.2 && (S.glowT = (S.glowT || 0) - dt) <= 0) { S.glowT = 0.28; magicFx(V(chestX, 0.7, 0.8), 0x9dffb0, 1.2); ring(V(chestX, 0.1, 0), 0x9dffb0, 2, 0.6); }
-      R.spellLight.position.set(chestX, 1.6, 2.2); R.spellLight.intensity = Math.max(R.spellLight.intensity, 26 * Math.max(0, 1 - Math.abs(S.t - 1.2) / 1.6));
-    }
-    if (w && S.t > 0.3) { // back the way it came, onto the chest and in
-      const d = Math.abs(w.pos.x - chestX);
-      if (d > 0.12 && !w.home) w.crawl(V(chestX, 0, LANE), dt, 3.4, d < 0.9 ? 0.45 : 0);
-      else { if (!w.home) { w.home = true; SFX.squelch(1); SFX.chomp?.(); } w.eaten += dt * 4.6; }
-      if (w.eaten >= w.length) {
-        w.remove(); S.worm = null; S.up = 0;
-        h.body.setEyes('green'); h.body.setFlash(1, 0x9dffb0); wormShown(h.body, true);
-        const c = V(chestX, 1, 0); possessFx(c, 0.45); ring(c.clone().setY(0.1), 0x9dffb0, 3, 0.7); SFX.possess(); addShake(0.4);
-      }
-    }
-    if (S.up != null) { S.up = Math.min(1, S.up + dt / 1.25); if (S.up >= 1 && (S.stood = (S.stood || 0) + dt) > 0.5) go('word'); }
-  } else if (S.phase === 'word') {
-    m.look(h.pos.x - m.pos.x, 0); m.mode = 'idle';
-    if (!S.eye) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5); S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
+  else if (S.phase === 'dead') newBodies(S, app, b, h, dt, go, out);
+  else if (S.phase === 'word') {
+    m.look(b.host.pos.x - m.pos.x, 0); m.mode = 'idle';
+    if (!S.eye) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5); if (!LOOK25) S.eye.position.y -= 1.3; S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
     if (!S.say && S.t > 0.5) S.say = add(S, 'mage-say under', `<b>${LINE[0]}</b><b>${LINE[1]}<i>${GLYPH.bell.repeat(3)}</i></b>`);
     if (S.say) atFeet(S.say, m);
-    if (S.t > 2.5) S.say?.classList.add('two');
+    if (S.t > 2.5 && S.say && !S.two) { S.two = true; S.say.classList.add('two'); S.say.forW = 0; } // (wider now: measured again)
     if (S.t > 6.2) { S.say.classList.add('out'); go('gone'); }
   } else if (S.phase === 'gone') { // a flash of light, and nobody stands there any more
     if (S.t > 0.3 && !S.left) { S.left = true; possessFx(m.center.clone().setZ(0.8), 0.9); ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 5, 0.6); R.spellLight.position.copy(m.center).add(V(0, 0, 3)); R.spellLight.intensity = 70; SFX.possess(); m.body.setFlash(1, 0xeafff0); }
@@ -208,6 +193,50 @@ function tell(S, app, b, h, go, dt) {
     bossWalk(S, e, -1, 6, dt);
     if (e.pos.x < screenToWorld(0, innerHeight * 0.6, V(), LANE).x - 3.5) { S.fled = true; e.body.root.visible = e.body.shadow.visible = false; }
   }
+}
+
+// ---------- a new body, and the player's own choice ----------
+function newBodies(S, app, b, h, dt, go, out) {
+  const m = S.mage, w = S.worm, g = app.game, N = S.fresh ??= [];
+  if (!S.room) { // where they will lie: on the side the giant came from. If the field ends too soon there, the worm and the mage make room
+    S.room = true; const far = S.out - out * (NEAR + 2 * APART + 2.4); S.out += out * Math.max(0, 1 - ARENA - far * out); S.at = S.out + out * 1.9;
+    S.tell = add(S, 'mage-say', `<b>${DEAD[0]}</b>`); SFX.lord?.();
+  }
+  overHead(S.tell, m); w.crawl(V(S.out, 0, LANE), dt, 3.4);
+  const dx = S.at - m.pos.x; if (Math.abs(dx) > 0.12) { m.look(dx, 0); m.pos.x += Math.sign(dx) * Math.min(Math.abs(dx), 3.2 * dt); m.mode = 'walk'; m.speed = 3; } else { m.look(-out, 0); m.mode = S.t > 1.5 && S.t < 3.6 ? 'cast' : 'idle'; }
+  // the old one burns black and falls to ash
+  const k = ease((S.t - 0.4) / 1.1), down = ease((S.t - 1.3) / 1);
+  if (!S.ash) {
+    h.body.setFlash(k, 0x070504); h.pos.y = -0.9 * down; if (k > 0.4 && (S.ashT = (S.ashT || 0) - dt) <= 0) { S.ashT = 0.12; dustFx(V(h.pos.x + (Math.random() - 0.5) * 2.4, 0, LANE), 2, 1.1, 0x2a2622); }
+    if (down >= 1) { S.ash = true; h.body.root.visible = h.body.shadow.visible = false; }
+  }
+  if (S.t > 1.7 && !S.swept) { // a wave of his light, and nothing is left lying on the field
+    S.swept = true; clearFX(); addShake(0.4); SFX.possess?.();
+    ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 18, 0.8); magicFx(m.center.clone().setZ(0.8), 0x9dffb0, 2.4); R.spellLight.position.copy(m.center).add(V(0, 0, 3)); R.spellLight.intensity = 60;
+  }
+  if (S.swept) { for (const c of b.corpses) c.remove(); b.corpses.length = 0; for (const e of b.enemies) if (e.dead && !e.gone) { e.gone = true; e.remove(); e.removeT = 99; } } // (the last ones may still be in the air)
+  // three others, one after the other, down a beam each
+  if (N.length < 3 && S.t > 0.2 + N.length * 0.3) { // (made ahead of time, one at a time, high out of the picture)
+    const i = N.length, data = (S.cands ??= g.newBodies())[i], body = makeHostBody(data, b.world, b.run.parasite);
+    const a = new Actor(body, { x: S.out - out * (NEAR + (2 - i) * APART), z: 0, facing: out, team: 'host', kind: 'host', hp: h.hpMax, dmg: h.dmg, speed: h.speed, range: h.range, cd: h.cd, weight: 'heavy' });
+    a.data = data; a.pos.y = 40; a.fall = 1; a.mode = 'down'; body.setEyes(null); wormShown(body, false); N.push(a); (b.fallen ??= []).push(a);
+  }
+  if (S.t > 2.1 && !S.asked) { S.asked = true; S.tell.innerHTML = `<b>${DEAD[1]}</b>`; S.tell.forW = 0; }
+  N.forEach((a, i) => {
+    const t = S.t - 2.2 - i * 0.3; if (t > 0 && a.pos.y > 0) {
+      if (!a.falls) { a.falls = true; a.pos.y = 11; skyBeam(a.pos.x - out * 1.1, LANE, 1.3); }
+      a.pos.y = Math.max(0, a.pos.y - dt * 17); if (!a.pos.y) { dustFx(a.pos, 7, 1.7); addShake(0.3); SFX.thud?.(1); }
+    }
+    a.fall = 1; a.body.animate(dt, { mode: 'down', facing: a.facing, speed: 1, t: 0 }); a.sync();
+  });
+  if (S.t < 3.6 || N.length < 3 || N.some(a => a.pos.y > 0)) return;
+  S.worm = null;
+  startCrawl(app, { pick: true, worm: w, bodies: N.map(a => ({ a, data: a.data })), cx: (N[0].pos.x - out * 2.5 + m.pos.x + out) / 2, zoom: (LOOK25 ? 0.94 : 0.8) * clamp(innerWidth / innerHeight / 1.75, 0.6, 1), dir: -out,
+    onFrame: (d, C) => { m.mode = 'idle'; m.body.animate(d, { mode: 'idle', facing: m.facing, speed: 1, t: 0 }); m.sync(); overHead(S.tell, m); if (C.target) S.tell.classList.add('out'); },
+    onEnter: ({ a, data }) => {
+      b.fallen = [h, ...N.filter(o => o !== a)]; b.host = a; S.down = false; a.mode = 'idle'; a.fall = 0;
+      g.host = Object.assign(data, { hp: null, possessedYear: g.run.year }); app.state = 'battle'; b.pointer.mode = 'none'; go('word');
+    } });
 }
 
 // ---------- the mage's power, in the player's hand ----------
@@ -271,7 +300,7 @@ function purge(S, app, b, dt, go) {
   }
   S.over += dt;
   if (S.over > 0.25 && (S.lastT = (S.lastT || 0) - dt) <= 0) { S.lastT = 0.07; const o = L.sort((p, q) => flat(p.pos, m.pos) - flat(q.pos, m.pos))[0]; if (o) { ring(o.center, 0x9dffb0, 3, 0.4, false); b.kill(o, 'smite', V(Math.sign(o.pos.x - m.pos.x), 1, 0), 120); } } // from him outwards
-  if (S.over > 1.3 && !L.length) { b.vortexes.forEach(v => { v.t = Math.max(v.t, v.dur); }); go('revive'); }
+  if (S.over > 1.3 && !L.length) { b.vortexes.forEach(v => { v.t = Math.max(v.t, v.dur); }); go('dead'); }
 }
 // so many die here in so few seconds that what is left of the first ones goes at once: the pieces that still fly are the show
 function clearDead(b) {

@@ -1185,7 +1185,7 @@ export class Battle {
     this.releaseGrab(true);
     for (const e of this.enemies) e.remove();
     for (const p of this.props || []) p.remove();
-    this.host.remove();
+    this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
     for (const a of this.arrows) a.m.parent?.remove(a.m);
     for (const v of this.vortexes) v.g.parent?.remove(v.g);
     for (const c of this.chains) c.rb.dispose();

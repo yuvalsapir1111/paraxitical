@@ -956,7 +956,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | The tear | Nothing: about six seconds, and a click hurries it on. The Lord's Eye opens in the sky, two bells far away hurt it, and it weeps. The worm lies curled up inside the tear with the YOU arrow over it; the tear falls and bursts, and the same worm lies there under the same arrow (December 27, `js/tutorial/tear.js`) | YOU ARE MY TEAR. |
 | Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | The player fights a swarm that can't be held, falls, and is saved by a mage who lends them his power. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THE EYE SENT ME. KILL THE THREE BELL RINGERS. |
+| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE EYE SENT ME. KILL THE THREE BELL RINGERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
 | The goal | The giant again and two dark shapes, photographed from their 3D bodies, each under its bell. Three tolls, and each one shuts the Eye above them in pain (December 27) | BEAT ALL 3 |
@@ -970,12 +970,17 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   (December 27, Ofek). Every click drops another one right where it was clicked, at random and never the same twice running: Ground, Vortex,
   Smite, Sever, Boil, Rend, Hurl. More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
   Whoever doesn't click sees him do it himself after four seconds. Smite, the white flash, comes at most once a second. The giant
-  runs off to the left. (5) He lights the body, the worm crawls back in and it stands up. (6) The Lord's big Eye opens in the sky behind
+  runs off to the left. (5) "That body is dead": the first body burns to ash, a wave of his light sweeps
+  the field clean, and three others fall out of the sky: "Take a new one" (December 27, Ofek; Omer agreed). Over each hangs a tag with who it
+  was and three bars, Power, Health and Speed, its best one in gold. The mouse stays visible; one click on a body or its tag, and the worm
+  crawls into it by itself. Nobody clicks for two seconds: a ghost of a pointer shows it. (6) The Lord's big Eye opens in the sky behind
   him: "The Eye sent me. Kill the three bell ringers", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
   spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
-  keeps the body (20 years old, 64 to live), so the choice of two bodies (PICK ONE) is gone from the opening.
+  keeps the new body. **The choice changes nothing about how fast the game goes:** all three are 20 years old with 64 to live, carry a plain
+  starting weapon, and are worth what the first body was (blows a second x damage x health within 2.5%): `Game.newBodies`. Butcher: Power.
+  Guard: Health. Squire: Speed.
 - **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
   can't fall below half (the swarm above is the one exception, and it can't be lost for good). The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
