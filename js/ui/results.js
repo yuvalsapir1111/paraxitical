@@ -43,7 +43,7 @@ export class UIResults {
       ${stake ? `<div class="po-table">
         <div class="po-stake"><div class="chips">${Array.from({ length: chips }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div class="po-lbl">Staked</div><div class="po-num">${stake}</div></div>
         <div class="po-reel"><div class="po-win"><div class="po-strip">${strip.map(s => `<div>${s}</div>`).join('')}</div></div><div class="po-lbl">The Lord's ${won ? 'favour' : 'judgement'}</div></div>
-        <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? (rep.wagerReturn ?? stake) : '0'}</div></div>
+        <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? (rep.wagerReturn ?? stake) : stake}</div></div>
       </div>` : ''}
       <div class="prs">${rows.join('')}</div>${next && !early ? `<div class="pr-next">${next}</div>` : ''}
       <div class="acts"><button class="btn big ${won ? 'green' : ''}" data-act="cont">${rep.runEnd ? 'The end' : rep.hostDied ? '✚ New body' : '⌂ Home'}</button></div></div></div>`;
