@@ -5,14 +5,16 @@
 //             (the grip works), but they are too many: the body goes down
 //   3 worm    the worm crawls out of it, away from the giant. The swarm shrinks back from the green light, then closes in on it
 //   4 mage    before they reach it, a mage comes down in a beam of light and throws them back
-//   5 purge   he ends them all in a few seconds with the high gifts: GROUND, VORTEX, SMITE, SEVER. The giant runs off to the left
+//   5 purge   USE MY POWER. CLICK! CLICK! CLICK!: every click of the player drops another of the high gifts, never the same twice
+//             running, on the very spot that was clicked, and more dead keep climbing out to be hit (December 27, Ofek). Then a last
+//             blow ends them all. The giant runs off to the left. Whoever doesn't click watches the mage do it himself
 //   6 revive  he walks to the broken body and lights it; the worm crawls back in and the body gets up
 //   7 word    YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. Time to read it, and he is gone in a flash of light
 // The giant gets away: it is the first of the three great ones the run is about, and BEAT ALL 3 shows it again.
 import { BAKED } from '../sculpt/dress25.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { R, addShake, addKick, screenToWorld, worldToScreen } from '../engine/render.js';
-import { blood, bossAuraFx, dustFx, floatText, groundShockFx, magicFx, possessFx, ring } from '../engine/fx.js';
+import { FX, blood, bossAuraFx, dustFx, groundFx, groundShockFx, magicFx, possessFx, ring, spikes } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
 import { V, ARENA, LANE, flat } from '../battle/parts.js';
 import { Battle } from '../battle/combat.js';
@@ -25,6 +27,7 @@ const AWAY = 7.5;          // how far from the body it stops
 const RISERS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
 const MOST = 13;           // of the swarm on their feet at once
 const HOLD_OUT = 6;        // seconds of swarm before the body can fall
+const POWER = 6.5;         // seconds the mage's power is in the player's hand, from the first click
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 export function startGiant(app, done) {
@@ -159,10 +162,11 @@ function tell(S, app, b, h, go, dt) {
       ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 8, 0.7); ring(m.center, 0x9dffb0, 4, 0.5, false); magicFx(m.center.clone().setZ(0.8), 0x9dffb0, 2.4); dustFx(m.pos, 8, 2); addShake(1); b.hitstop = 0.08; SFX.slam?.(1.2);
       for (const o of swarm(S, b)) { o.hp = o.hpMax = 60; o.rise = 0; o.pos.y = Math.max(0, o.pos.y); const d = o.pos.x - m.pos.x, k = Math.max(0.35, 1 - Math.abs(d) / 9); b.launch(o, V((Math.sign(d) || 1) * 9 * k, 6 * k, 0)); }
       b.staged = true; // (no tips over a storm that is not the player's)
-      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = () => 3; // all the gifts there are, at their highest
-      go('purge'); S.step = 0;
+      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ smite: 2, vortex: 1 }[id] || 3); // all the gifts there are (one bolt for one click, and a whirl that leaves room for the rest)
+      b.castFlourish = () => {}; // (the sign of the player's own worm: ten of them a second are only a green fog)
+      go('purge');
     }
-  } else if (S.phase === 'purge') purge(S, b, dt, go);
+  } else if (S.phase === 'purge') purge(S, app, b, dt, go);
   else if (S.phase === 'revive') { // he walks over, and lights the body; the worm goes home
     const spot = clamp(h.pos.x + out * 2.4, -ARENA - 0.6, ARENA + 0.6), dx = spot - m.pos.x, w = S.worm;
     if (!S.lit && Math.abs(dx) > 0.15) { m.look(dx, 0); m.pos.x += Math.sign(dx) * Math.min(Math.abs(dx), 2.4 * dt); m.mode = 'walk'; m.speed = 2.2; S.t = 0; }
@@ -187,7 +191,7 @@ function tell(S, app, b, h, go, dt) {
   } else if (S.phase === 'word') {
     m.look(h.pos.x - m.pos.x, 0); m.mode = 'idle';
     if (!S.say && S.t > 0.2) { S.say = add(S, 'mage-say', `<b>${LINE[0]}</b><b>${LINE[1]}</b>`); SFX.say('chosen', 0.1); }
-    if (S.say) { const p = worldToScreen(m.pos.clone().setY(3.9 * m.scale)), w = S.say.offsetWidth / 2 + 16; S.say.style.left = clamp(p.x, w, innerWidth - w - 110) + 'px'; S.say.style.top = Math.max(p.y, S.say.offsetHeight + 12) + 'px'; }
+    if (S.say) overHead(S.say, m);
     if (S.t > 2.5) S.say?.classList.add('two');
     if (S.t > 6.2) { S.say.classList.add('out'); go('gone'); }
   } else if (S.phase === 'gone') { // a flash of light, and nobody stands there any more
@@ -201,26 +205,78 @@ function tell(S, app, b, h, go, dt) {
   }
 }
 
-// every blow a different high gift, each where most of them stand
-function purge(S, b, dt, go) {
-  const m = S.mage, e = S.boss, L = swarm(S, b), side = (s) => { const A = L.filter(o => (o.pos.x - m.pos.x) * s > 0); return A.length ? A : L; }, big = L.filter(o => o.pos.x < m.pos.x).length * 2 >= L.length ? -1 : 1;
-  const G = [
-    [0.55, 'GROUND', () => { const A = side(-big).slice().sort((p, q) => flat(p.pos, m.pos) - flat(q.pos, m.pos)); b.castGround(A.slice(0, 3)); return A; }],
-    [1.35, 'VORTEX', () => { const A = side(big); b.castVortex(mid(A)); const v = b.vortexes.at(-1); if (v) v.dur = 2.2; return A; }],
-    [2.7, 'SMITE', () => { const A = side(-big); b.castSmite(mid(A)); return A; }],
-    [3.9, 'SEVER', () => { const x = L.map(o => o.pos.x); b.castSever(V(Math.min(...x) - 3, 1.5, LANE), V(Math.max(...x) + 3, 1.2, LANE)); return L; }],
-  ];
-  S.castT = (S.castT || 0) - dt; m.mode = S.castT > 0 ? 'cast' : 'idle';
-  if (!S.flee) { e.mode = S.t < 0.5 ? 'stun' : 'idle'; e.facing = Math.sign(m.pos.x - e.pos.x) || 1; }
-  while (S.step < G.length && S.t >= G[S.step][0]) {
-    const [, name, cast] = G[S.step++]; if (!L.length) continue;
-    const at = cast(); S.castT = 0.75; m.look(mid(at).x - m.pos.x, 0);
-    magicFx(m.center.clone().add(V(m.facing * 0.5, 0.8, 0.6)), 0x9dffb0, 2); floatText(m.center.add(V(0, 2.4, 0)), name, 'green big');
+// ---------- the mage's power, in the player's hand ----------
+const MOUSE = '<svg viewBox="-60 -60 120 130"><circle class="mc-ring" r="52"/><g class="mc-m"><rect x="-19" y="-29" width="38" height="58" rx="19" fill="#10160f" stroke="#f2ecd8" stroke-width="3.4"/><path class="mc-l" d="M-1.6 -27 V-6 H-17 V-10 A17 17 0 0 1 -1.6 -27 Z" fill="#9dffb0"/><path d="M0 -29 V-5 M-19 -5 H19" stroke="#f2ecd8" stroke-width="2.6"/></g></svg>';
+const near = (L, x, r) => L.filter(o => !o.dead && Math.abs(o.pos.x - x) < r).sort((p, q) => Math.abs(p.pos.x - x) - Math.abs(q.pos.x - x));
+// each gift where it was clicked, and something to see there even when nobody stands on the spot. False: not now, take another
+const GIFTS = {
+  GROUND: (S, b, p, L) => { const at = V(p.x, 0, LANE); groundFx(at); spikes(at, 9, 2.2, 1.6); dustFx(at, 7, 2); SFX.slam?.(); addShake(0.4); for (const o of near(L, p.x, 2.6)) { b.damage(o, 55, { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' }); if (!o.dead) b.launch(o, V(0, 9, 0)); } },
+  VORTEX: (S, b, p) => { if (b.vortexes.length) return false; b.castVortex(p); b.vortexes.at(-1).dur = 1.5; },
+  SMITE: (S, b, p) => { if (S.t < (S.boltT || 0)) return false; S.boltT = S.t + 1; b.castSmite(p); }, // (a white flash: never more than one a second)
+  SEVER: (S, b, p) => { const a = (Math.random() - 0.5) * 0.9, d = V(Math.cos(a), Math.sin(a), 0), at = V(p.x, clamp(p.y, 0.6, 1.8), LANE); b.castSever(at.clone().sub(d), at.clone().add(d), true); },
+  BOIL: (S, b, p, L) => { const o = near(L, p.x, 4)[0]; if (!o) return false; b.boilBurst(o); SFX.boil?.(); },
+  REND: (S, b, p, L) => { const A = near(L, p.x, 3).slice(0, 2); if (!A.length) return false; for (const o of A) b.kill(o, 'rend', V(0, 1, 0), 99); ring(A[0].center, 0xff4a3a, 3, 0.4, false); },
+  HURL: (S, b, p, L) => { const A = near(L, p.x, 4.5); if (!A.length) return false; for (const o of A) { const s = Math.sign(o.pos.x - p.x) || (Math.random() < 0.5 ? -1 : 1); b.launch(o, V(s * (10 + Math.random() * 9), 9 + Math.random() * 8, 0)); o.spin = (o.spin || 0) + s * 6; } ring(V(p.x, 0.1, LANE), 0xd8cba8, 5, 0.35); dustFx(V(p.x, 0, LANE), 10, 2.4); SFX.slam?.(1.1); },
+};
+// a bag of all of them in a random order, and a new bag when it is empty: always a surprise, and never the same one twice running
+function nextGift(S, b, p, L) {
+  for (let i = 0; i < 2; i++) {
+    if (!S.bag?.length) { S.bag = Object.keys(GIFTS); for (let k = S.bag.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [S.bag[k], S.bag[j]] = [S.bag[j], S.bag[k]]; } }
+    for (const name of S.bag) if (name !== S.last && GIFTS[name](S, b, p, L) !== false) { S.bag.splice(S.bag.indexOf(name), 1); return S.last = name; }
+    S.bag = null;
   }
-  if (S.t > 3 && !S.flee) { S.flee = true; S.stepT = 0; SFX.bossRoar(); e.body.setFlash(0.7, 0x9dffb0); }
-  if (S.t > 4.5) for (const o of L) if ((S.lastT = (S.lastT || 0) - dt) <= 0) { S.lastT = 0.1; ring(o.center, 0x9dffb0, 3, 0.4, false); b.kill(o, 'smite', V(Math.sign(o.pos.x - m.pos.x), 1, 0), 120); } // whoever is left
-  if (S.t > 5.4 && !L.length) { b.vortexes.forEach(v => { v.t = Math.max(v.t, v.dur); }); go('revive'); }
+  S.last = null; GIFTS.GROUND(S, b, p, L); return 'GROUND';
 }
+function cast(S, b, p, L) {
+  const m = S.mage; nextGift(S, b, p, L); S.casts++; S.castT = 0.5; S.idle = 0; m.look(p.x - m.pos.x, 0);
+  magicFx(m.center.clone().add(V(m.facing * 0.5, 0.8, 0.6)), 0x9dffb0, 0.9);
+}
+function purge(S, app, b, dt, go) {
+  const m = S.mage, e = S.boss, L = swarm(S, b);
+  if (!S.hand) {
+    S.casts = S.idle = S.since = 0; S.taps = []; S.moreT = 0.6;
+    S.ask = add(S, 'mage-say', '<b>USE MY POWER.</b>'); SFX.lord?.();
+    S.hand = add(S, 'mage-click off', `${MOUSE}<b>CLICK! CLICK! CLICK!</b>`);
+    const down = (ev) => { if (S.phase === 'purge' && S.t > 0.5 && !ev.target.closest?.('button, .btn, [data-act], #dev') && S.taps.length < 4) S.taps.push(screenToWorld(ev.clientX, ev.clientY, V(), LANE)); };
+    addEventListener('pointerdown', down); document.body.classList.add('mage-storm'); // (no numbers over the storm)
+    S.dom.push({ remove() { removeEventListener('pointerdown', down); document.body.classList.remove('mage-storm'); } });
+  }
+  if (!S.casts) overHead(S.ask, m); clearDead(b);
+  S.castT = (S.castT || 0) - dt; m.mode = S.castT > 0 ? 'cast' : 'idle'; b.hitstop = Math.min(b.hitstop || 0, 0.03); // (a storm of blows must not freeze into one long stop)
+  if (!S.flee) { e.mode = S.t < 0.5 ? 'stun' : 'idle'; e.facing = Math.sign(m.pos.x - e.pos.x) || 1; }
+  const crowd = L.length ? mid(L).x : S.crowd ?? m.pos.x - 4; S.crowd = (S.crowd ?? crowd) + (crowd - (S.crowd ?? crowd)) * Math.min(1, dt * 3);
+  if (S.over == null) {
+    S.idle += dt; if (S.casts) S.since += dt;
+    if (S.taps.length) { S.byHand = true; cast(S, b, S.taps.shift(), L); }
+    else if (S.idle > (S.byHand || !S.casts ? 4 : 0.8)) cast(S, b, V((L[Math.floor(Math.random() * L.length)]?.pos.x ?? S.crowd), 1.2, LANE), L); // nobody is ever stuck here
+    if (S.casts) S.ask.classList.add('out');
+    const p = worldToScreen(V(S.crowd, 1.6, LANE)), w = sizeOf(S.hand).w2 + 12;
+    if (!S.casts || S.idle > 1) S.hand.style.left = clamp(p.x, w, innerWidth - w) + 'px', S.hand.style.top = clamp(p.y, innerHeight * 0.4, innerHeight * 0.72) + 'px'; S.hand.classList.toggle('off', S.t < 0.5 || (S.casts > 0 && S.idle < 1.3));
+    // and there is always somebody to hit: the dead go on climbing out, in the middle of the picture
+    if ((S.moreT -= dt) <= 0 && S.casts && S.since < POWER - 1.4 && L.length < 9) {
+      S.moreT = 0.2; const f = b.spawnEnemy(RISERS[S.n++ % RISERS.length], 1); b.riseFrom(f); f.hp = f.hpMax = 50;
+      f.pos.x = clamp(R.camTargetX + (Math.random() - 0.5) * 13, -ARENA + 1, ARENA - 1); if (Math.abs(f.pos.x - m.pos.x) < 1.6) f.pos.x -= 3; f.look(m.pos.x - f.pos.x, 0);
+    }
+    if (!S.flee && (S.casts > 7 || S.since > 2.8)) { S.flee = true; S.stepT = 0; SFX.bossRoar(); e.body.setFlash(0.7, 0x9dffb0); } // it has seen enough
+    if (S.since > POWER) { // the last blow is the mage's own
+      S.over = 0; S.hand.classList.add('off'); S.castT = 1.2; SFX.lord?.(); addShake(0.9);
+      ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 18, 0.9); ring(m.center, 0xe8ffe8, 6, 0.5, false); magicFx(m.center.clone().setZ(0.8), 0x9dffb0, 3);
+    }
+    return;
+  }
+  S.over += dt;
+  if (S.over > 0.25 && (S.lastT = (S.lastT || 0) - dt) <= 0) { S.lastT = 0.07; const o = L.sort((p, q) => flat(p.pos, m.pos) - flat(q.pos, m.pos))[0]; if (o) { ring(o.center, 0x9dffb0, 3, 0.4, false); b.kill(o, 'smite', V(Math.sign(o.pos.x - m.pos.x), 1, 0), 120); } } // from him outwards
+  if (S.over > 1.3 && !L.length) { b.vortexes.forEach(v => { v.t = Math.max(v.t, v.dur); }); go('revive'); }
+}
+// so many die here in so few seconds that what is left of the first ones goes at once: the pieces that still fly are the show
+function clearDead(b) {
+  while (b.corpses.length > 7) { const c = b.corpses.shift(); c.remove(); c.corpse = false; }
+  for (const e of b.enemies) if (e.dead && !e.corpse && !e.gone && (e.goneT = (e.goneT || 0) + 1) > 20) { e.gone = true; e.remove(); e.removeT = 99; }
+  while (FX.gibs.length > 70) { const g = FX.gibs.shift(); g.obj.parent?.remove(g.obj); }
+}
+// (a box is measured once for each window size: asking every frame makes the browser lay the whole page out again)
+function sizeOf(el) { if (el.forW !== innerWidth) { el.forW = innerWidth; el.w2 = el.offsetWidth / 2; el.h1 = el.offsetHeight; } return el; }
+function overHead(el, m) { const p = worldToScreen(m.pos.clone().setY(3.9 * m.scale)), w = sizeOf(el).w2 + 16; el.style.left = clamp(p.x, w, innerWidth - w - 110) + 'px'; el.style.top = Math.max(p.y, el.h1 + 12) + 'px'; }
 function add(S, cls, html) { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; document.body.appendChild(el); S.dom.push(el); return el; }
 
 function finish(app) { const S = app.giant; stopGiant(app); S.done?.(); }

@@ -954,7 +954,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 |---|---|---|
 | Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | The player fights a swarm that can't be held, falls, and is saved. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. |
+| The giant and the mage | The player fights a swarm that can't be held, falls, and is saved by a mage who lends them his power. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. |
 | Fight 2 | At once, in the same body: four foes and a keg. Their fire flies into the purse | none |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
 | The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
@@ -964,7 +964,10 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   from the left edge of the picture and stops 7.5 units away. (2) It raises the dead out of the ground, a few more each time. The player still
   plays and every throw kills, but it is never enough: no blow can end the body in the first 6 seconds, after 9 it falls quickly.
   (3) The worm crawls out, away from the giant; the swarm shrinks back from its light, then closes in. (4) Before they reach it a mage comes
-  down in a beam and throws them back, and ends them all in about four seconds with GROUND, VORTEX, SMITE and SEVER, all at rank 3. The giant
+  down in a beam and throws them back. USE MY POWER. CLICK! CLICK! CLICK!: for six and a half seconds his gifts are in the player's hand
+  (December 27, Ofek). Every click drops another one right where it was clicked, at random and never the same twice running: Ground, Vortex,
+  Smite, Sever, Boil, Rend, Hurl. More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
+  Whoever doesn't click sees him do it himself after four seconds. Smite, the white flash, comes at most once a second. The giant
   runs off to the left. (5) He lights the body, the worm crawls back in and it stands up. (6) "You are the chosen one. You will surpass my
   powers", written and spoken (`say_chosen`), about six seconds to read, and he is gone in a flash.
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
