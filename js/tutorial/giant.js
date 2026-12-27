@@ -1,7 +1,7 @@
 // PARAXITICAL — the giant, the swarm and the mage, at the end of the opening's first fight (js/tutorial/opening.js).
 // The story is Omer's (December 25; the three traitors are the film's, December 27), and nothing in it may jump: everybody walks, crawls, rises or falls to where they are.
 //   1 enter   the body stands where it killed its last foe. A giant walks in from the left, at a giant's pace, stops, and its name
-//             lands: the Mother of Hooks, with the worm of the Lord's soul on her chest, as the film showed her; it digs itself into her as she roars
+//             lands: the Mother of Hooks
 //   2 swarm   it lifts its hook, and the dead climb out of the ground, more and more. The player fights on with all it has
 //             (the grip works), but they are too many: the body goes down
 //   3 worm    the worm crawls out of it, away from the giant. The swarm shrinks back from the green light, then closes in on it
@@ -22,7 +22,6 @@ import { SFX } from '../engine/audio.js';
 import { V, ARENA, LANE, flat, Actor } from '../battle/parts.js';
 import { makeHostBody } from '../battle/actors.js';
 import { Battle } from '../battle/combat.js';
-import { giveSoul } from '../battle/soul.js';
 import { newWorm, wormShown, skyBeam, startCrawl } from './crawl.js';
 import { glowOf } from './coach.js';
 import { skyEye } from './tear.js';
@@ -126,14 +125,14 @@ function tell(S, app, b, h, go, dt) {
       const ui = app.ui, keep = [ui.banner, ui.hint], brood = b.motherBrood; ui.banner = ui.hint = () => {}; b.motherBrood = () => {}; // quietly: no name, no tip, no brood
       try {
         const x = screenToWorld(0, innerHeight * 0.6, V(), LANE).x - 3.2; // just out of sight, whatever the screen
-        const a = S.boss = b.spawnBoss(S.id, { x: Math.min(x, h.pos.x - AWAY) }); a.entering = 0; a.pos.z = LANE; a.facing = 1; a.boss.quiet = true; giveSoul(a); a.hp = a.hpMax = 1e6;
+        const a = S.boss = b.spawnBoss(S.id, { x: Math.min(x, h.pos.x - AWAY) }); a.entering = 0; a.pos.z = LANE; a.facing = 1; a.boss.quiet = true; a.hp = a.hpMax = 1e6;
       } finally { [ui.banner, ui.hint] = keep; b.motherBrood = brood; }
       return;
     }
     const stop = Math.min(Math.max(-ARENA + 1.5, h.pos.x - AWAY), h.pos.x - 4.8); // (never on top of a body that stands far to the left)
     if (e.pos.x < stop) return bossWalk(S, e, 1, PACE, dt);
     if (!S.roar) { S.roar = true; S.t = 0; e.mode = 'idle'; e.facing = Math.sign(h.pos.x - e.pos.x) || 1; }
-    if (S.t > 0.35) { SFX.bossRoar(); e.soul?.dig(); go('swarm'); call(S, b, 3); const d = app.game.decree.steps[0]; app.ui.bigWord(d.name.toUpperCase(), 'slow', d.kin); } // (the first name the film said)
+    if (S.t > 0.35) { SFX.bossRoar(); go('swarm'); call(S, b, 3); const d = app.game.decree.steps[0]; app.ui.bigWord(d.name.toUpperCase(), 'slow', d.kin); } // (the first name the film said)
     return;
   }
 

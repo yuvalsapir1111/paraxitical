@@ -41,9 +41,8 @@ the hearts out, and be the herald of his new world. (Yuval's text and voice. Pla
 all of it is told at the start.)
 
 1. **The film** (65 seconds, `js/tutorial/film.js`): the Lord says all of this himself and names the three. "Go, worm! And find your host."
-2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. One of
-   the Lord's worms beats on her chest as she walks in, and digs itself into her when she roars. A mage saves you: "The Eye sent me. Kill the three traitors."
-3. **BEAT ALL 3** (`goalScene`): the three stand under the Eye, each with the curled worm in the chest and a green thread from it to the Eye.
+2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. A mage saves you: "The Eye sent me. Kill the three traitors."
+3. **BEAT ALL 3** (`goalScene`): the three stand under the Eye, each with a green light beating deep in the chest, where the worm is, and a thread from it to the Eye.
    "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body.
 4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
 5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
@@ -52,10 +51,10 @@ all of it is told at the start.)
 6. **The end** answers the start. Won: "The Lord has his whole soul back, and you are the herald of the new world that is to come." Out of time:
    his traitor children still hold his soul, and he takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
 
-**The sign of it, everywhere:** a worm curled into a ring, glowing green and beating like a heart: in the film, on the chests of the three as they walk in, over the mage's
+**The sign of it, everywhere:** a worm curled into a ring, glowing green and beating like a heart: in the film, over the mage's
 words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
-**In the fight itself the worm is not seen** (December 27, Yuval): it is inside the body, and winning is what tears it out. It digs in at the roar (`dig` in
-`js/battle/soul.js`); from then until the belly is cut open nothing of it shows on the boss.
+**The worm is inside them, always** (December 27, Yuval): only the film shows it in their chests. Everywhere else (a boss's entrance, the fight, the giant of the
+opening, BEAT ALL 3) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
 **Planned, not built:** a short film of its own before each of the three fights, in the Lord's voice, telling who that child was (Yuval has the texts).
 
 Rules that keep it straight:
@@ -516,8 +515,8 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
 - **Bosses:** dark smoke spirals into them while they wind up a special (red for the Rival Parasite), and their death
   is a flash, three shock rings, a burst, dust and a cloud of blood.
 - **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music stops. Black bars close in,
-  the camera finds the boss as it walks in with heavy steps, it roars, the worm on its chest digs itself in, its name lands and the boss music starts (it no
-  longer plays from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
+  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and the boss music starts (it no longer plays
+  from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
   Space, Enter or Esc skips it. Nothing can be hurt meanwhile, and a held body is let go. The tutorial's great ones don't do this.
 - **A great one's death (December 27, `js/battle/harvest.js`):** the last blow ends the fight. The boss reels, sinks to its knees
   (every foe still standing drops dead with it), and falls on its back. The player's body leaps onto it, drives its weapon in, cuts
@@ -987,7 +986,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. THE EYE SENT ME. KILL THE THREE TRAITORS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Then a new power, Ground: two more foes come one by one, and the mouse is drawn pulling a line down over each (December 27, `drawBeat`). Their fire flies into the purse | HOLD, THROW!, A NEW POWER, DRAW!, AGAIN! |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
-| The goal | The giant again and two dark shapes, photographed from their 3D bodies, each with the Lord's worm in its chest. Three beats, a green thread from each chest to the Eye (December 27) | BEAT ALL 3. RIP MY SOUL OUT OF THEIR HEARTS |
+| The goal | The giant again and two dark shapes, photographed from their 3D bodies, a green light beating in each chest. Three beats, a green thread from each chest to the Eye (December 27) | BEAT ALL 3. RIP MY SOUL OUT OF THEIR HEARTS |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in

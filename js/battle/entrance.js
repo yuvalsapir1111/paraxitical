@@ -62,7 +62,7 @@ export class BattleEntrance {
     SFX.bossRoar();
     addShake(1.2); addImpact(0.9);
     groundShockFx(V(e.pos.x, 0, e.pos.z), e.scale || 1);
-    dustFx(e.pos, 8, 1.8); e.soul?.dig(); // the worm on its chest goes into it, and stays there for the whole fight
+    dustFx(e.pos, 8, 1.8);
     ring(e.center, 0xc43a3a, LOOK25 ? 6 : 11, 0.9, false);
     this.game.ui.bossNamed(S.id);
     this.game.ui.app?.setMusic(S.id); // each has a song of its own (js/engine/audio.js)
@@ -80,7 +80,7 @@ export class BattleEntrance {
     const S = this.entrance, d = BOSSES[S.id];
     this.entrance = null;
     R.punchTarget = 0;
-    S.e.mode = 'idle'; S.e.soul?.dig(true);
+    S.e.mode = 'idle';
     this.game.ui.bossStageEnd();
     this.game.ui.bossBar(d.name, d.title, 1, !S.met); // the painted card says what it does, the first time
     this.game.ui.hint(d.hint, 6);

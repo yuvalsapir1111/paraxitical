@@ -49,7 +49,7 @@ export class BattleHarvest {
     const h = this.host, z = e.scale || 1;
     // whatever the worm holds, whatever still flies or burns: the fight is over
     this.releaseGrab(true); Object.assign(this.pointer, { down: false, mode: 'none', stroke: [], hist: [] });
-    for (const c of this.chains) c.alive = false; e.soul?.drop(); e.soul = null; // (it is deep inside; what is pulled out is made there)
+    for (const c of this.chains) c.alive = false;
     for (const a of this.arrows) a.m.removeFromParent(); for (const v of this.vortexes) v.g.removeFromParent(); for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }
     this.arrows.length = this.vortexes.length = this.tethers.length = this.burnLines.length = this.spawnQueue.length = 0; this.hostCast = 0; this.slowmo = this.hitstop = 0;
     if (this.cocoonMesh) { this.cocoonMesh.removeFromParent(); this.cocoonMesh = null; } this.cocoon = 0;

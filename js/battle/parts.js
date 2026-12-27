@@ -123,7 +123,7 @@ export class Actor {
     sh.material.opacity = 0.35 * k;
   }
   remove() {
-    this.body.rag?.dispose(); dropStreak(this.body); this.soul?.drop();
+    this.body.rag?.dispose(); dropStreak(this.body);
     this.body.root.parent?.remove(this.body.root);
     this.body.shadow.parent?.remove(this.body.shadow);
   }

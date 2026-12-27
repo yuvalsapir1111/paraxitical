@@ -1,13 +1,13 @@
 // PARAXITICAL — UI, the story told in pictures: the fire of the dead that fills the purse, and the goal (BEAT ALL 3): the three children of
 // the Lord who betrayed him, and the worms of his soul in their chests, both of the opening (js/tutorial/opening.js). Then the Lord's
 // own words, a few fights into the first run, and the three again every time one of them dies and its worm goes home.
-// They go on from the opening film (js/tutorial/film.js) and look like it: the Eye, the green threads, the curled worm that beats like a heart.
+// They go on from the opening film (js/tutorial/film.js) and look like it: the Eye, the green threads, the light in the chest that beats like a heart.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, BOSSES } from '../game/data.js';
 import { eyeSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
-import { bossPortrait, chestIn, eyePicture, portrait, soulPicture, wormStrip } from './portraits.js';
+import { bossPortrait, chestIn, eyePicture, portrait, wormStrip } from './portraits.js';
 import { lifeCandle } from './bodypage.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP } from './common.js';
@@ -21,14 +21,14 @@ const lordsEye = () => {
 
 export class UIStory {
   // ---------- the three traitors ----------
-  // The Eye, and under it the three who carry his soul, each with one of his worms in the chest and a green thread from it to the Eye.
+  // The Eye, and under it the three who carry his soul, each with one of his worms deep in the chest: a light that beats in there, and a green thread from it to the Eye.
   // Both scenes of them are made of this. words: what stands between the Eye and the three
   threeScene(cls, words, done) {
     this.stopStory();
-    const steps = this.game.decree.steps, el = document.createElement('div'), E = lordsEye(), worm = soulPicture(); el.className = 'goal-scene ' + cls;
+    const steps = this.game.decree.steps, el = document.createElement('div'), E = lordsEye(); el.className = 'goal-scene ' + cls;
     const figure = (id) => { // the same body as in the fights, not a painting of it; the paintings stand in until the models are here
       const body = bossPortrait(id, this.game.world), src = body || (ART.has('boss_' + id) ? ART.get('boss_' + id) : ''), at = body && chestIn(id) || { x: 50, y: 42 };
-      return `<div class="gs-fig ${body ? 'body' : ''}">${src ? `<img src="${src}" alt="">` : GLYPH.boss}<i class="gs-soul" style="left:${at.x}%;top:${at.y}%">${worm ? `<img src="${worm}" alt="">` : GLYPH.soul}</i></div>`;
+      return `<div class="gs-fig ${body ? 'body' : ''}">${src ? `<img src="${src}" alt="">` : GLYPH.boss}<i class="gs-soul" style="left:${at.x}%;top:${at.y}%"></i></div>`;
     };
     el.innerHTML = `<div class="ob-eye">${E.open}</div><div class="gs-t">${words}</div><div class="gs-row">${steps.map(s => `<div class="gs-boss">${figure(s.boss)}<b>${esc(BOSSES[s.boss]?.name || s.name)}</b></div>`).join('')}</div>
       <svg class="gs-ties" aria-hidden="true">${steps.map(() => '<g><path/><path/></g>').join('')}</svg><div class="ob-tap">${TAP}</div>`;
@@ -103,7 +103,7 @@ export class UIStory {
   }
 
   // ---------- the goal, in one picture ----------
-  // and why: one after the other the three stand up under the Eye, a worm lights up in each chest, and the thread to it drains the Eye.
+  // and why: one after the other the three stand up under the Eye, a light begins to beat in each chest, where the worm is, and the thread to it drains the Eye.
   // Then BEAT ALL 3, and the first of them is lit: the giant that broke the player's first body
   goalScene(done) {
     const n = this.game.decree.steps.length, { el, boss, ties, at, again, look, leave, wait } = this.threeScene('', `BEAT ALL ${n}<small>RIP MY SOUL OUT OF THEIR HEARTS</small>`, done);
