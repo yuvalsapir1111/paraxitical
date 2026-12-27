@@ -169,11 +169,12 @@ export function lordEyeMesh(w, h, glass = 1) {
   const u = { uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: glass }, uPain: { value: 0 } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), eyeMat(u));
   let wait = 4, lid = 1; const look = u.uLook.value, drift = new THREE.Vector2(); let dT = 0;
-  R.animated.push((t, dt) => {
+  const tick = (t, dt) => {
     if ((dT -= dt) < 0) { dT = 1.2 + Math.random() * 3; drift.set((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.6); }
     look.x += (Math.max(-1, Math.min(1, LORD_EYE.look.x + drift.x)) - look.x) * Math.min(1, dt * 5); look.y += (Math.max(-1, Math.min(1, LORD_EYE.look.y + drift.y)) - look.y) * Math.min(1, dt * 5);
     if ((wait -= dt) < 0) { lid = Math.abs(1 - (-wait / 0.16)); if (wait < -0.32) { wait = 3 + Math.random() * 7; lid = 1; } }
     u.uLid.value = Math.max(0.02, m.hold ? m.hold.lid : lid); u.uPain.value = m.hold?.pain || 0;
-  });
+  };
+  R.animated.push(tick); m.tick = tick; m.leave = () => { m.removeFromParent(); m.material.dispose(); m.geometry.dispose(); const i = R.animated.indexOf(tick); if (i >= 0) R.animated.splice(i, 1); };
   return m;
 }

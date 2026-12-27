@@ -36,11 +36,12 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
 Yuval: "the story must be made precise". One thread from the first minute to the last, a few words at a time:
 
 1. **You are a worm.** A giant breaks your first body. A mage saves you: "The Eye sent me. Kill the three bell ringers." (December 27; Omer agreed)
-2. **The Lord** (the Eye) speaks after three fights: "WORM. I AM YOUR LORD." "MY MAGE SAVED YOU. NOW SERVE ME." "THE BELLS BURN ME."
-   "KILL THE THREE WHO RING THEM." "250 YEARS. NO MORE." (`bellsScene`, about 14 seconds; a click skips it). The three are shown as their
-   3D bodies, so the first is plainly the giant that broke the player's body.
-3. **Each one that dies** breaks its bell: "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "SILENCE."
-4. **The end** answers the start. Won: "The three bells are silent. The Lord can rest, and no mage is stronger than you." Out of time: the
+2. **BEAT ALL 3** shows why: each of the three giants stands under its bell, every toll burns the Eye above them, and then the first is
+   lit: the one that broke the player's body (`goalScene`). The three are told here and nowhere else (December 27, Ofek).
+3. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "WORM. I AM YOUR LORD." "250 YEARS TO BEAT ALL 3."
+   (`bellsScene`; a click skips it). It is the same Eye that wept the worm, opened behind the mage and was burned by the bells.
+4. **Each one that dies** breaks its bell: "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "SILENCE."
+5. **The end** answers the start. Won: "The three bells are silent. The Lord can rest, and no mage is stronger than you." Out of time: the
    bells still ring, and the Lord takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
 
 Rules that keep it straight:
@@ -958,7 +959,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | The giant and the mage | The player fights a swarm that can't be held, falls, and is saved by a mage who lends them his power. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THE EYE SENT ME. KILL THE THREE BELL RINGERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
-| The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
+| The goal | The giant again and two dark shapes, photographed from their 3D bodies, each under its bell. Three tolls, and each one shuts the Eye above them in pain (December 27) | BEAT ALL 3 |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in

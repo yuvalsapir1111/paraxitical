@@ -33,8 +33,7 @@ function tearMesh() {
 }
 // the Lord's Eye, open in the sky behind the field; also behind the mage, who comes from it (giant.js). `hold` = { lid, pain }
 export function skyEye(x) {
-  const e = lordEyeMesh(SKY.w, SKY.h, 0); e.position.set(x, SKY.y, SKY.z); e.hold = { lid: 0.02, pain: 0 }; R.world.add(e);
-  e.leave = () => { e.removeFromParent(); e.material.dispose(); e.geometry.dispose(); }; return e;
+  const e = lordEyeMesh(SKY.w, SKY.h, 0); e.position.set(x, SKY.y, SKY.z); e.hold = { lid: 0.02, pain: 0 }; R.world.add(e); return e;
 }
 export const tearSample = tearMesh; // (js/engine/warm.js builds its program ahead of time)
 
