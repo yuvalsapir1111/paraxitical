@@ -99,7 +99,7 @@ export class UIStory {
     const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000));
     let left = false; const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 420); done && done(); };
     el.querySelectorAll('.gs-boss').forEach((n, i) => at(0.5 + i * 0.45, () => { n.classList.add('in'); SFX.slam?.(0.6 + i * 0.2); }));
-    at(1.9, () => { el.classList.add('say'); SFX.say('beat'); SFX.lord(); });
+    at(1.9, () => { el.classList.add('say'); SFX.lord(); });
     at(5.2, leave);
     const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1200) leave(); });
   }

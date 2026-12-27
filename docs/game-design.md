@@ -969,14 +969,14 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   Smite, Sever, Boil, Rend, Hurl. More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
   Whoever doesn't click sees him do it himself after four seconds. Smite, the white flash, comes at most once a second. The giant
   runs off to the left. (5) He lights the body, the worm crawls back in and it stands up. (6) "You are the chosen one. You will surpass my
-  powers", written and spoken (`say_chosen`), about six seconds to read, and he is gone in a flash.
+  powers", about six seconds to read, and he is gone in a flash.
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
   spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
   keeps the body (20 years old, 64 to live), so the choice of two bodies (PICK ONE) is gone from the opening.
 - **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
   can't fall below half (the swarm above is the one exception, and it can't be lost for good). The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
-- **A friendly voice** says each word once, for whoever can't read (`SFX.say`).
+- **No narrator** (December 27, Ofek): the words are only written. The Bell Abbot still speaks in his own fight.
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
   Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the bells and the counters after 3,
   Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".

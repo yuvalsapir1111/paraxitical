@@ -187,7 +187,6 @@ class App {
     }
     this.setMusic('town');
     this.ui.town();
-    if (g.run.tutorial) SFX.say('weapon', 0.4); // the opening's one visit: WEAPONS is lit
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
   }
@@ -233,7 +232,7 @@ class App {
   tellUnlocks(wait = 0) { this.ui.unlockNote(this.game.takeUnlocks(this.state !== 'battle').map(u => this.ui.parasiteNote(u)), wait); }
 
   // a first run's FIGHT button before the Mission Board has opened: the easiest job, straight away
-  quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; SFX.say('fight'); this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
+  quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
 
   // contract: a wager card from the mission board (or null). It costs its stake up front; the fight itself is not made harder,
   // except that an elite contract adds one elite foe to the last wave.

@@ -10,8 +10,7 @@
 //   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
-// each of them once, for whoever can't read.
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
 // armour, the Cathedral, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
@@ -121,7 +120,7 @@ export class AppOpening {
     // a real throw, not a click and not a drop: that is what counts
     if (b.throwN > F.throws) {
       F.throws = b.throwN; F.idle = 0; F.help = false; C.clear(); SFX.good?.();
-      if (F.beat === 'teach') { SFX.say('yes'); b.lessonSlow = 0; this.openingBeat('free'); F.first = true; }
+      if (F.beat === 'teach') { b.lessonSlow = 0; this.openingBeat('free'); F.first = true; }
       return;
     }
     // while the player's part is shown the second foe keeps its distance: there has to be somebody to throw at
@@ -130,11 +129,11 @@ export class AppOpening {
     if (F.beat === 'teach' && held) b.host.pos.x = F.at ??= b.host.pos.x; else F.at = null;
     if (F.beat === 'watch') { // it fights by itself: seen, and said once (December 27: new players tried to walk and to swing the sword)
       if (!F.told && foes[0] && near(foes[0]) < 3) { F.told = true; F.t = Math.min(F.t, WATCH - 3.4); this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow', 'You use the worm\'s powers'); }
-      if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); SFX.say('hold'); document.getElementById('hud')?.classList.add('gifted'); }
+      if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); document.getElementById('hud')?.classList.add('gifted'); }
       return;
     }
     if (F.beat === 'teach') { // the world all but stops until the player has thrown one
-      if (held && !F.held) { F.held = true; SFX.good?.(); SFX.say('throw'); }
+      if (held && !F.held) { F.held = true; SFX.good?.(); }
       if (!held) F.held = false;
       const lying = foes.some(e => e.airborne || e.down > 0 || e.getup > 0);
       b.lessonSlow = held ? 0.45 : lying ? 0.7 : 0.04;
@@ -153,7 +152,7 @@ export class AppOpening {
     if (!dead) { F.clear = 0; return; }
     if ((F.clear = (F.clear || 0) + dt) < (F.left.length ? 0.5 : 1.1)) return;
     F.clear = 0;
-    if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); SFX.say('again'); } return; }
+    if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); } return; }
     if (F.n === 1) startGiant(this, () => this.bodyRose()); else { this.firstFight = null; C.clear(); b.win(); }
   }
   // a crowd that is too many for one throw, and a keg to throw into it. The world waits until it has burst; whoever throws a foe instead may
@@ -163,10 +162,10 @@ export class AppOpening {
     if (keg.airborne) { b.lessonSlow = 0; C.clear(); return true; }
     h.pos.x = F.home ??= h.pos.x; h.mode = 'idle'; if (held !== keg) keg.pos.x = F.home + KEG;
     foes.forEach((e, i) => { if (e !== held && !e.airborne && e.pos.x > h.pos.x) e.pos.x = Math.max(e.pos.x, F.home + CROWD + i * 0.7); }); // they gather, to come all at once
-    if (held) { if (!F.held) { F.held = true; SFX.good?.(); SFX.say('throw'); } b.lessonSlow = 0.25; C.show('throw', held, foes.find(e => e !== held && e !== foes[0]) || foes.find(e => e !== held) || foes[0]); return true; }
+    if (held) { if (!F.held) { F.held = true; SFX.good?.(); } b.lessonSlow = 0.25; C.show('throw', held, foes.find(e => e !== held && e !== foes[0]) || foes.find(e => e !== held) || foes[0]); return true; }
     F.held = false;
     if (!F.shown && b.spawnQueue.length + b.enemies.filter(e => !e.dead && e.entering > 0.3).length && F.t < 8) return true;
-    if (!F.shown) { F.shown = true; SFX.say('hold'); }
+    if (!F.shown) { F.shown = true; }
     if ((F.ringT = (F.ringT || 0) - dt) <= 0) { F.ringT = 0.5; ring(V(keg.pos.x, 0.1, LANE), 0xffa24a, 1.6, 0.5); }
     b.lessonSlow = foes.some(e => e.airborne) ? 0.7 : 0.05; C.show('hold', keg);
     return true;
@@ -235,7 +234,6 @@ export class AppOpening {
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
     R.camX = R.camTargetX = -1.5; R.lift = R.liftNow = -1; R.camZoom = NEAR.start; R.camY = -2.6; R.camLook = 2;
     log('opening', { fight: 1, beat: 'crawl' });
-    SFX.say('you', 0.5);
     startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -5.2, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl,
       onEnter: () => { this.intro = null; this.state = 'battle'; h.mode = 'idle'; h.fall = 0; SFX.good?.(); this.openingBeat('watch'); } });
   }

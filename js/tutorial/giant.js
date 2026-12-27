@@ -190,7 +190,7 @@ function tell(S, app, b, h, go, dt) {
     if (S.up != null) { S.up = Math.min(1, S.up + dt / 1.25); if (S.up >= 1 && (S.stood = (S.stood || 0) + dt) > 0.5) go('word'); }
   } else if (S.phase === 'word') {
     m.look(h.pos.x - m.pos.x, 0); m.mode = 'idle';
-    if (!S.say && S.t > 0.2) { S.say = add(S, 'mage-say', `<b>${LINE[0]}</b><b>${LINE[1]}</b>`); SFX.say('chosen', 0.1); }
+    if (!S.say && S.t > 0.2) { S.say = add(S, 'mage-say', `<b>${LINE[0]}</b><b>${LINE[1]}</b>`); }
     if (S.say) overHead(S.say, m);
     if (S.t > 2.5) S.say?.classList.add('two');
     if (S.t > 6.2) { S.say.classList.add('out'); go('gone'); }
