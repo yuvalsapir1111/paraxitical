@@ -11,6 +11,7 @@ import { GFX } from './gfx.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { depthMat, casterMat } from '../sculpt/fuse.js';
 import { sculptMat } from '../sculpt/look.js';
+import { litMat } from '../sculpt/dress25.js';
 import { wormMat } from '../battle/actors.js';
 import { streakSample } from '../battle/motion.js';
 import { meat } from './flesh.js';
@@ -50,7 +51,7 @@ const shadow = () => mesh(depthMat({ value: [] }), painted);
 const herdShadow = () => new THREE.InstancedMesh(plane, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }), 1); // the bones Ground raises
 const picture = () => R.composer?.readBuffer ?? null; // (the one of the two that is drawn into: the other never takes up any memory)
 
-const fight = () => [...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(toon(0xffffff)), mesh(new THREE.MeshStandardMaterial()), ...swarmSamples(), spriteSample(), ...(LOOK25 ? [meat(), streakSample()] : []), ...R.fx.children.slice(),
+const fight = () => [...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(toon(0xffffff)), mesh(new THREE.MeshStandardMaterial()), ...swarmSamples(), spriteSample(), ...(LOOK25 ? [meat(), streakSample(), mesh(litMat(), painted)] : []), ...R.fx.children.slice(),
   mesh(casterMat()), basic({}), basic({ ...T }), basic({ map: grunge(), ...T }), basic({ map: grunge(), ...T, fog: false }), basic(FLAT)];
 let fights = null;
 export function warmFights() {

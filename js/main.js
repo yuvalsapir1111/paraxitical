@@ -29,6 +29,7 @@ import { portraitRoom } from './ui/portraits.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
+import { preloadFilm } from './tutorial/film.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -62,6 +63,7 @@ class App {
     this.menuFight = this.menuFight || new MenuFight(this);
     if (!this.menuFight.alive) this.menuFight.start();
     document.body.classList.add('menu-fight');
+    const m = this.game.meta; if (!m.tutorialDone && !m.skipLessons) BAKED.promise?.then(preloadFilm); // a first run opens with the film
   }
 
   // A profile's first run is the opening (js/tutorial/opening.js): the player is put straight on the floor as a worm.
@@ -383,11 +385,12 @@ class App {
     this.ui.runEnd(summary, () => this.title());
   }
 
-  setMusic(m) { this.music = m; if (this.audioOn) playMusic(m); }
+  setMusic(m) { this.music = m; if (this.audioOn && !(this.film && !this.film.over)) playMusic(m); } // (the film has its own sound)
 
   // ---------- frame ----------
   frame(dt) {
     this.t += dt;
+    if (this.film?.tick(dt)) return; // the film before the opening plays, and the field behind it is ready
     if (this.menuFight?.alive && this.state !== 'title') { this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
     if (this.state !== 'battle') this.clearMarks();
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm

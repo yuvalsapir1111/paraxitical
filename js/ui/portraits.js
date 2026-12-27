@@ -61,6 +61,17 @@ export function portrait(host, world, parasite = null, full = false) {
   cache.set(key, url);
   return url;
 }
+// how much room a body really takes as it stands. The parts of a sculpted one are placed by the graphics card (js/sculpt/fuse.js): three.js
+// itself only knows them all in one heap, and a crown of hooks or a row of organ pipes would be cut off
+function extents(body) {
+  const f = body.fused?.[0], box = new THREE.Box3(), v = new THREE.Vector3(); if (!f) return box.setFromObject(body.root);
+  const P = f.geometry.attributes.position, F = f.geometry.attributes.aFx, d = f.uB.value;
+  for (let i = 0; i < P.count; i += 3) {
+    const o = F.getY(i) * 12, x = P.getX(i), y = P.getY(i), z = P.getZ(i), at = (r) => d[o + r] * x + d[o + r + 1] * y + d[o + r + 2] * z + d[o + r + 3];
+    box.expandByPoint(v.set(at(0), at(4), at(8)));
+  }
+  return box;
+}
 // a great one from head to foot, on nothing: the same body that walks in the fights. '' while its model is still on its way
 export function bossPortrait(id, world) {
   if (LOOK25 && !BAKED.lazyReady && BAKED.lazy) return '';
@@ -70,8 +81,9 @@ export function bossPortrait(id, world) {
   body.animate(0.016, { mode: 'idle', facing: 1 });
   body.yaw.rotation.y = -0.45;
   scene.add(body.root); body.root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(body.root), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const box = extents(body), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
   const d = Math.max(s.y, s.x * H / W) * 0.52 / Math.tan(cam.fov * Math.PI / 360) + s.z / 2;
+  c.y = box.min.y + d * Math.tan(cam.fov * Math.PI / 360) * 0.94; // (its feet near the lower edge, however wide it is: they all stand on one line)
   cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c);
   const url = shoot(body);
   cache.set(key, url);

@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
+**Last meaningful update:** 2026-12-27 (a film before the opening; the four great ones sculpted anew) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -45,6 +45,11 @@ Yuval: "the story must be made precise". One thread from the first minute to the
    bells still ring, and the Lord takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
 
 Rules that keep it straight:
+- **What the great ones look like** (sculpted anew on December 27, Ofek; `tools/bosses`): the Mother of Hooks, hair over a gaunt face, a halo of
+  hooks, four more arms that end in hooks, a skirt of dead heads and hands; the Choir Colossus, a heap of singing faces with organ pipes on its
+  back and monks in its robe; the Bell Abbot, his head inside a bell with a crown of candles, in a bishop's cope; the Rival, a knight whose own
+  worm has burst out of his back and does the looking. Their extra arms, pipes and worm sway while they stand and swing with the blow. Nothing
+  about how they fight has changed. The film, the menus and BEAT ALL 3 show the same bodies.
 - **One name per great one, everywhere:** Mother of Hooks, The Choir Colossus, The Bell Abbot, The Rival. The Decrees used to call
   them something else on the board and the Goal page ("The Hook-Choir").
 - **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it, because killing them breaks no bell.
@@ -948,7 +953,8 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 
 | Step | What the player does | Words on screen |
 |---|---|---|
-| The tear | Nothing: about ten seconds, and a click hurries it on. The Lord's Eye opens in the sky; three bells far away hurt it, and it goes on hurting between them. "I'VE HAD ENOUGH." It weeps: "COME, MY CHILD. I NEED YOUR HELP." The worm lies curled up inside the tear with the YOU arrow over it: "YOU ARE MY TEAR." The tear falls and bursts, and the same worm lies there under the same arrow. Written on the screen, not spoken (December 27, Ofek, `js/tutorial/tear.js`) |
+| The film | Nothing: 17 seconds, once in a run, with a Skip. The Lord's Eye opens over the hamlet. The Mother of Hooks, the Choir Colossus and the Bell Abbot each strike a bell, and every toll burns the Eye. After the third: "I'VE HAD ENOUGH." It calms down, turns green and fills, and the picture shrinks into the Eye that hangs in the game's own sky (December 27, Ofek, `js/tutorial/film.js`, made with `tools/film`). It has no voice, and follows the volume settings. If it cannot be played, the Eye in the sky hears three bells far away and says the same words |
+| The tear | Nothing: about six seconds, and a click hurries it on. The same Eye weeps: "COME, MY CHILD. I NEED YOUR HELP." The worm lies curled up inside the tear with the YOU arrow over it: "YOU ARE MY TEAR." The tear falls and bursts, and the same worm lies there under the same arrow. Written on the screen, not spoken (December 27, Ofek, `js/tutorial/tear.js`) |
 | Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
 | The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE EYE SENT ME. KILL THE THREE BELL RINGERS. |

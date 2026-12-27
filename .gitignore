@@ -7,3 +7,8 @@ assets/generated/
 # tool dependencies (npm install in tools/art3d)
 node_modules/
 __pycache__/
+
+# what the boss and film tools make on the way
+tools/bosses/raw/
+tools/film/frames/
+tools/film/tolls.wav

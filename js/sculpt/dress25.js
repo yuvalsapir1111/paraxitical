@@ -245,6 +245,15 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
     holder(p, geo[k], k, 0.006); pivots[k] = p;
   }
   if (opts.wings) flapWings(body, [pivots.wingN, pivots.wingF].filter(Boolean), opts.wings);
+  // the great ones (tools/bosses): a staff tilted in the hand, parts that are light and not surface, soft glows on any joint, parts that live
+  for (const [k, z] of Object.entries(opts.tilt || {})) if (pivots[k]) pivots[k].rotation.x = -z;
+  if (pivots.worm && body.wormTail) { body.wormTail.removeFromParent(); body.wormTail = null; } // the Rival's worm is sculpted now: no string of beads
+  for (const [k, [joint, at, gain]] of Object.entries(opts.lit || {})) {
+    const on = J[joint] || pivots[joint]; if (!geo[k] || !on) continue;
+    const m = new THREE.Mesh(geo[k], litMat(gain)); m.rotation.y = -Math.PI / 2; m.position.copy(B(...at)); on.add(m);
+  }
+  for (const [joint, x, y, z, c, s] of opts.glow || []) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); g.material.opacity = 0.55; (J[joint] || pivots[joint])?.add(g); }
+  if (boss) stirParts(body, pivots, BOW[kind]);
   // candle flames and other lights on the torso
   for (const [x, y, z] of opts.flames || []) {
     for (const [c, s] of [[0xffc070, 0.09], [0xff7a30, 0.16]]) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); body.torso.add(g); }
@@ -281,6 +290,28 @@ function flapWings(body, wings, how) {
       if (!g.parent) return;
       g.rotation.x = base[i] + (how === 'fly' && live ? Math.sin(body._wt * 46 + i * 1.7) * 0.5 : st.mode === 'walk' && live ? Math.sin(body._wt * 30 + i) * 0.1 : 0);
     });
+  };
+}
+
+// flames and glowing eyes sculpted into a great one: drawn as light, in their own colours
+const LIT = new Map();
+export function litMat(gain = 1) { if (!LIT.has(gain)) { const m = new THREE.MeshBasicMaterial({ vertexColors: true }); m.color.setScalar(gain); LIT.set(gain, m); } return LIT.get(gain); }
+// what moves by itself on a great one: the four hooked arms and the crown of hooks of the Mother, the organ on the Colossus's back, the
+// Rival's worm. Slowly while it stands; drawn back and thrown forward with a blow (it lands at 0.55, js/battle/motion.js); up while it casts.
+// x, y: how far each part goes with the blow. Only looks: nothing here hits anybody
+const STIR = { xaN: [0.55, 0.75, 0.10], xaF: [0.55, -0.75, 0.10], xbN: [0.6, 0.9, 0.09], xbF: [0.6, -0.9, 0.09], halo: [0.1, 0, 0.03], organ: [0.08, 0, 0.012], worm: [0.5, 0, 0.12] };
+const BOW = { bellAbbot: 0.3, choirColossus: 0.34 }; // these two carry too much on their backs to bend further: the cape and the pipes would stand on end
+function stirParts(body, pivots, bow = 0) {
+  const L = Object.entries(STIR).filter(([k]) => pivots[k]).map(([k, s], i) => ({ g: pivots[k], s, p: i * 1.9, own: pivots[k].rotation.clone() }));
+  if (!L.length && !bow) return;
+  const an = body.animate.bind(body); let t = Math.random() * 9, hit = 0;
+  body.animate = (dt, st) => {
+    an(dt, st); if (st.mode === 'dead' || st.mode === 'down') return;
+    if (bow && body.torso.rotation.x > bow) body.torso.rotation.x = bow + (body.torso.rotation.x - bow) * 0.25;
+    t += dt;
+    const a = st.mode === 'attack' ? st.t || 0 : -1, to = a >= 0 ? (a < 0.46 ? -0.8 * Math.min(1, a / 0.36) : a < 0.75 ? 1 : 0.3) : st.mode === 'cast' ? -1.1 : 0;
+    hit += (to - hit) * Math.min(1, dt * (to > 0.5 ? 26 : 7));
+    for (const { g, s, p, own } of L) if (g.parent) g.rotation.set(own.x + s[0] * hit + Math.sin(t * 1.1 + p) * s[2], own.y + s[1] * hit + Math.sin(t * 0.8 + p * 1.7) * s[2], own.z + Math.sin(t * 0.9 + p * 0.6) * s[2] * 0.6);
   };
 }
 
