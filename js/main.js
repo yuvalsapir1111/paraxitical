@@ -111,19 +111,22 @@ class App {
     if (this.audioOn) preloadMusic('town'); // the town comes next: its song is on its way before the door opens
     this.offers = g.offerWorlds();
     if (!g.canAffordAny(this.offers)) return this.endRun({ win: false, cause: 'host' }); // not even half a body's price anywhere
+    const first = g.simplePick() && g.simpleOffer(this.offers);
+    if (first) return this.chooseWorld(this.offers.indexOf(first.offer), first.cands);
     this.ui.chart(this.offers);
     // (the HINTS LIE card that popped up here was removed on December 18 at the player's request)
   }
   backToChart() { this.state = 'chart'; this.ui.chart(this.offers); buildVoid(MENU_PALETTE); setView('box', EYE_SHOT); }
 
-  chooseWorld(i) {
+  // simple: the three bodies of a first run, already chosen (Game.simpleOffer)
+  chooseWorld(i, simple = null) {
     const offer = this.offers[i];
     this.state = 'vessel';
     this.offer = offer;
-    this.cands = this.game.makeCandidates(offer);
+    this.cands = simple || this.game.makeCandidates(offer);
     const w = WORLDS.find(x => x.id === offer.id);
     buildVoid(w.palette);
-    this.ui.vessel(offer, this.cands);
+    if (simple) this.ui.vesselSimple(this.cands); else this.ui.vessel(offer, this.cands);
     SFX.whisper();
   }
 
@@ -439,6 +442,7 @@ class App {
       this.wakeAudio();
       if (k === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !this.game.devAllSpells) { this.ui.toggleFullscreen(); return; }
       if (this.state === 'wither') { if (['escape', 'enter', ' '].includes(k)) skipWither(this); return; }
+      this.movesByKey(e, k);
       if (this.state === 'battle' && this.battle && !this.intro) this.battle.key(k, true);
       else if (this.state === 'town') {
         if (k === 'escape' && this.ui.panelOpen) this.ui.actions.closeOver?.();
@@ -453,6 +457,15 @@ class App {
       if (this.state === 'battle' && this.battle) this.battle.key(k, false);
     });
     window.addEventListener('blur', () => { this.keys = {}; lost(); });
+  }
+  // a player who tries to walk with the keys is told once more what the hand is for (December 27 playtest): three times at most
+  movesByKey(e, k) {
+    const b = this.battle, crawl = this.state === 'crawl' && this.crawl?.phase === 'free', t = performance.now();
+    if (!['w', 'a', 's', 'd', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) || e.ctrlKey || e.metaKey || e.altKey || this.game.devAllSpells) return;
+    if (!crawl && !(this.state === 'battle' && b && !b.result && !b.entrance && !b.harvest && !this.intro)) return;
+    if ((this.keyTries || 0) >= 3 || t < (this.keyTryT || 0)) return;
+    this.keyTries = (this.keyTries || 0) + 1; this.keyTryT = t + 6000;
+    this.ui.mouseOnly(crawl ? 'The worm follows it' : 'The body walks and fights by itself');
   }
   wakeAudio() {
     if (this.audioOn) { initAudio(); return; } // wakes the sound again if the browser put it to sleep

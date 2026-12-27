@@ -96,6 +96,17 @@ export class UIPanels {
     el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); if (k === 'y') go(); });
   }
 
+  // before a purchase that leaves the worm next to nothing: essence is its life, and what buys the next body
+  warnThin(left, go) {
+    document.querySelector('.hard-warn')?.remove();
+    const el = document.createElement('div'); el.className = 'tut-skip-ask hard-warn';
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">This takes almost all your life</div>
+      <div class="hw-row"><i><span class="flame"></span></i><span>Only ${left} will be left</span></div><div class="hw-row"><i>${GLYPH.skull}</i><span>If this body dies, that may not pay for a new one, and the run ends</span></div>
+      <div class="tc-btns"><button class="btn" data-k="n">◂ Keep it</button><button class="btn red" data-k="y">Buy</button></div></div>`;
+    document.body.appendChild(el); SFX.lord?.();
+    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); if (k === 'y') go(); });
+  }
+
   // The shops: an armourer's wall. The goods hang on iron hooks or stand on a shelf, each a photograph of its real model with its
   // price tag; what the body has on carries a wax seal. The host stands in its niche wearing whatever is picked. Numbers stay
   // hidden: a name, up/down marks, one price. The wall is built once per kind of goods and then only changed in place.
@@ -115,7 +126,7 @@ export class UIPanels {
     // the opening's one shop, and each shop's first visit in a first run: a hand shows the way, one click on the piece and one
     // on the price. It points at the shop's own simple piece (Game.OPENING), and never at one the body already has or can't
     // pay for: then at the first that can be bought. The shop counts as done once something is bought, or nothing can be
-    const tut = r.tutorial, O = g.constructor.OPENING, can = (id) => !state(id) && GEAR[id].cost <= r.le;
+    const tut = r.tutorial, O = g.constructor.OPENING, can = (id) => !state(id) && !g.gearLocked(id) && GEAR[id].cost <= r.le;
     const own = slots.flatMap(([s]) => goods(s)), rec = [{ weaponsmith: O.weapon, armourer: O.armour, apothecary: O.potion }[seller], ...own].find(id => own.includes(id) && can(id));
     let demo = !!rec && (tut || r.fresh === seller) && g.needsCoach(seller);
     if (!demo) g.touch(seller);
@@ -125,7 +136,7 @@ export class UIPanels {
       ${slots.length < 2 ? '' : `<div class="ar-tabs">${slots.map(([s, name]) => `<button data-act="mslot" data-arg="${s}">${name}</button>`).join('')}</div>`}
       <div class="ar-wall"></div><div class="ar-niche"><div class="ar-doll"></div></div><div class="ar-info"></div><i class="ar-candle"></i>`);
     const box = this.over.firstChild, $m = (q) => box.querySelector(q), all = (q) => box.querySelectorAll(q); box.classList.add('armoury');
-    const tag = (id) => { const st = state(id), x = GEAR[id]; return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
+    const tag = (id) => { const st = state(id), x = GEAR[id], n = st ? 0 : g.gearLocked(id); return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : n ? `<div class="ar-tag shut">${GLYPH.soul.repeat(n)}</div>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
     const wall = () => {
       const list = goods(slot); sel = demo && !sel ? null : list.find(id => state(id)) || list[0];
       $m('.ar-wall').className = `ar-wall ${slot === 'weapon' || slot === 'chest' || slot === 'legs' ? 'hang' : 'shelf'} k-${slot}`;
@@ -139,9 +150,10 @@ export class UIPanels {
       const marks = !it ? '' : Object.entries(it.stats).map(([k, v]) => `<span class="ar-mark ${v > 0 ? 'up' : 'down'}"><i></i>${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="ar-mark">1 fight</span>' : '');
       const other = it?.slot === 'potion' && !it.stats.cure && !st && GEAR[h.potion]; // the body holds one potion at a time
       $m('.ar-info').innerHTML = !it ? '' : `<div class="ar-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="ar-marks">${marks}</div>${st ? `<div class="ar-own">${OWN[st]}</div>`
+        : g.gearLocked(sel) ? `<div class="ar-own">For sale after ${g.gearLocked(sel) > 1 ? `${g.gearLocked(sel)} bosses` : 'your first boss'}</div>`
         : `<button class="ar-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}><b>${it.slot === 'potion' ? 'Drink' : 'Take it'}</b><span>${F}${it.cost}</span></button>${other ? `<div class="ar-swap">Replaces your ${esc(other.name)}. Only one potion at a time</div>` : ''}`}`;
       const list = goods(slot); // (the plain weapon a body came with is thrown away for a bought one, not for sale)
-      all('.ar-item').forEach(e => { e.classList.toggle('sel', e.dataset.arg === sel); e.classList.toggle('gone', !list.includes(e.dataset.arg)); e.querySelector('.ar-t').innerHTML = tag(e.dataset.arg); });
+      all('.ar-item').forEach(e => { e.classList.toggle('sel', e.dataset.arg === sel); e.classList.toggle('gone', !list.includes(e.dataset.arg)); e.classList.toggle('shut', !state(e.dataset.arg) && !!g.gearLocked(e.dataset.arg)); e.querySelector('.ar-t').innerHTML = tag(e.dataset.arg); });
       box.classList.toggle('demo', demo); box.classList.toggle('lost', !!lost); all('.hand').forEach(e => e.remove());
       if (demo) $m(lost ? `.ar-item[data-arg="${rec}"]` : '.ar-buy')?.insertAdjacentHTML('beforeend', `<div class="hand">${TAP}</div>`);
       // the host itself, alive in the niche, in the picked piece (the same body as in battle)
@@ -149,7 +161,8 @@ export class UIPanels {
     };
     this.act('mslot', (s) => { if (s === slot) return; slot = this.marketSlot[seller] = s; sel = null; SFX.thunk?.(); wall(); });
     this.act('mpick', (id) => { if (id !== sel) SFX.thunk?.(); sel = id; show(); });
-    this.act('mbuy', (id) => {
+    this.act('mbuy', (id) => { if (g.thinPurse(GEAR[id].cost)) this.warnThin(Math.round(r.le - GEAR[id].cost), () => buy(id)); else buy(id); });
+    const buy = (id) => {
       const had = Math.round(r.le);
       if (!g.buyGear(id)) return SFX.deny();
       const lit = demo; demo = false; g.touch(seller);
@@ -158,7 +171,7 @@ export class UIPanels {
       const n = $m('.ar-niche'); n.classList.remove('hit'); void n.offsetWidth; n.classList.add('hit'); $m('.ar-item.sel .ar-seal')?.classList.add('stamp');
       // the opening: a moment to see it on the body, then out, where the next place is lit
       if (lit) setTimeout(() => { if (this.over.firstChild === box) this.actions.closeOver(); }, 1500);
-    });
+    };
     wall();
   }
 

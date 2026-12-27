@@ -15,7 +15,7 @@ export class UIHud {
     this.clear();
     const g = this.game;
     const img = portrait(g.host, g.world, g.run.parasite, 'face');
-    const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => `<div class="spell" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`).join('');
+    const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => this.spellSlot(s)).join('');
     this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : g.isOpen('ledger') ? '' : 'op'}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
@@ -34,6 +34,14 @@ export class UIHud {
     this.hudEl = { hp: $('#h-hp'), hpb: $('#h-hpb'), lag: $('#h-lag'), le: $('#h-le'), seg: $('#h-seg'), satn: $('#h-satn') };
     this.hudSpells = SPELL_ORDER.map(s => [s, document.getElementById('sp-' + s)]).filter(x => x[1]);
     this._cdEls = null;
+  }
+
+  spellSlot(s, cls = '') { return `<div class="spell ${cls}" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`; }
+  // a gift that comes in the middle of a fight gets its place on the bar (the opening's Ground)
+  hudGift(s) {
+    const bar = this.root.querySelector('.spellbar'); if (!bar || document.getElementById('sp-' + s)) return;
+    bar.insertAdjacentHTML('beforeend', this.spellSlot(s, 'newgift'));
+    this.hudSpells = SPELL_ORDER.map(x => [x, document.getElementById('sp-' + x)]).filter(x => x[1]); this._cdEls = null;
   }
 
   contractLine(c) {

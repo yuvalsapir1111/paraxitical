@@ -747,6 +747,14 @@ export class Game {
     return null;
   }
   // When choosing a new host: can we afford any?
+  // a player's first run picks its next body from three simple cards, with no world to choose first (December 27 playtest: too much at once)
+  simplePick() { return !this.meta.runs; }
+  // the world those three come from: the cheapest one whose bodies can all be paid for, or else at least one, or half of one.
+  // null: nothing here can be bought, and the full choice of worlds decides
+  simpleOffer(offers) {
+    const L = offers.slice().sort((a, b) => a.cost - b.cost).map(offer => ({ offer, cands: this.makeCandidates(offer) })), le = this.run.le;
+    return L.find(o => o.cands.every(c => c.cost <= le)) || L.find(o => o.cands.some(c => c.cost <= le)) || L.find(o => o.cands.some(c => this.lastChance(c, o.cands))) || null;
+  }
   canAffordAny(offers) { return offers.some(o => this.run.le >= Math.ceil(o.cost * 0.5)); } // half a body's price buys a last chance
 
   // ---------- the opening: the hamlet opens one place at a time ----------
@@ -867,10 +875,16 @@ export class Game {
   gearItems(h = this.host) { const g = this.gearOf(h); return [...Object.values(g), h?.potion].filter(id => id && GEAR[id]).map(id => GEAR[id]); }
   gearStat(k, h = this.host) { return this.gearItems(h).reduce((a, it) => a + (it.stats[k] || 0), 0); }
   curePlague(h) { h.traits = h.traits.filter(t => t !== 'plague'); h.revealedTraits = h.traits.slice(); }
+  // the strong weapons wait for the great ones, or the first purse buys the best of them at once and nothing is left to want
+  // (December 27 playtest). How many great ones it takes, or 0 when it is for sale
+  gearLocked(id) { const n = GEAR[id]?.after || 0; return n > this.run.decreeStep ? n : 0; }
+  // less than this after buying: hardly the price of another body, so the shop asks first
+  static THIN_PURSE = 100;
+  thinPurse(cost) { const left = this.run.le - cost; return this.run.le >= Game.THIN_PURSE && left < Game.THIN_PURSE; }
   // buy and put on at once; the piece it replaces is thrown away. Potions wait for the next mission.
   buyGear(id) {
     const it = GEAR[id], h = this.host;
-    if (!it || !h || this.run.le < it.cost) return false;
+    if (!it || !h || this.run.le < it.cost || this.gearLocked(id)) return false;
     const g = this.gearOf(h);
     if (it.slot === 'potion') {
       if (it.stats.cure) { if (!h.traits.includes('plague')) return false; h.cured = true; this.curePlague(h); }
