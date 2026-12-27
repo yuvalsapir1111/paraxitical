@@ -1,70 +1,87 @@
-// PARAXITICAL — UI, the story told in pictures: the fire of the dead that fills the purse, and the goal (BEAT ALL 3): the three bells
-// that burn the Lord, and who rings them, both of the opening (js/tutorial/opening.js). Then the Lord's own first words, a few
-// fights into the first run, and the bells again every time one of the great ones dies.
+// PARAXITICAL — UI, the story told in pictures: the fire of the dead that fills the purse, and the goal (BEAT ALL 3): the three children of
+// the Lord who betrayed him, and the worms of his soul in their chests, both of the opening (js/tutorial/opening.js). Then the Lord's
+// own words, a few fights into the first run, and the three again every time one of them dies and its worm goes home.
+// They go on from the opening film (js/tutorial/film.js) and look like it: the Eye, the green threads, the curled worm that beats like a heart.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, BOSSES } from '../game/data.js';
 import { eyeSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
-import { bossPortrait, eyePicture, portrait, wormStrip } from './portraits.js';
+import { bossPortrait, chestIn, eyePicture, portrait, soulPicture, wormStrip } from './portraits.js';
 import { lifeCandle } from './bodypage.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP } from './common.js';
 
-const BELL = `<svg viewBox="0 0 120 140" aria-hidden="true">
-  <path class="ob-chain" d="M60 0 V20" stroke-width="5"/>
-  <g class="ob-body"><path d="M60 14 C36 14 30 36 29 66 C28 88 20 98 12 106 L108 106 C100 98 92 88 91 66 C90 36 84 14 60 14 Z"/>
-    <path class="ob-shine" d="M44 30 C38 44 38 66 36 84" fill="none" stroke-width="5" stroke-linecap="round"/>
-    <path class="ob-rim" d="M10 106 H110 V114 H10 Z"/><circle class="ob-tongue" cx="60" cy="122" r="9"/>
-    <path class="ob-crack" d="M66 14 L58 36 L70 52 L55 74 L68 90 L60 114" fill="none" stroke-width="5" stroke-linejoin="bevel"/></g></svg>`;
-
-// the Lord's Eye over a scene, with three faces: open, shut by a toll, and still sore from it
+// the Lord's Eye over a scene, with its faces: open, shut by pain, still sore from it, and wide open with rage
 const lordsEye = () => {
   const face = (lid, pain, color) => { const u = eyePicture(lid, pain); return u ? `<img src="${u}" alt="">` : eyeSVG(lid, color); };
-  return { open: face(1, 0), hurt: face(0.22, 1, '#c43a3a'), sore: face(0.7, 0.45, '#c46a4a') };
+  return { open: face(1, 0), hurt: face(0.22, 1, '#c43a3a'), sore: face(0.7, 0.45, '#c46a4a'), rage: face(1, 1, '#e0602a') };
 };
 
 export class UIStory {
-  // ---------- the three bells ----------
-  // o.fell: which bell has just fallen silent (a great one died). Without it, three fights into the first run, the Lord speaks for the
-  // first time: who it is, and how long the worm has. Who the three are and why they must die is told once, by BEAT ALL 3 (December 27).
-  bellsScene(o, done) {
+  // ---------- the three traitors ----------
+  // The Eye, and under it the three who carry his soul, each with one of his worms in the chest and a green thread from it to the Eye.
+  // Both scenes of them are made of this. words: what stands between the Eye and the three
+  threeScene(cls, words, done) {
     this.stopStory();
-    const g = this.game, r = g.run, steps = g.decree.steps, fell = o.fell ?? -1;
-    const el = document.createElement('div'); el.className = 'bells-scene ' + (fell >= 0 ? 'short' : 'first');
-    // the same bodies as in the fights and in BEAT ALL 3; the paintings stand in until the models are here
-    const pic = (id) => { const body = bossPortrait(id, g.world), src = body || (ART.has('boss_' + id) ? ART.get('boss_' + id) : ''); return src ? `<img ${body ? 'class="body" ' : ''}src="${src}" alt="">` : GLYPH.boss; };
-    const bells = steps.map((s, i) => `<div class="ob-bell ${i < fell ? 'dead' : ''}" style="--i:${i}"><div class="ob-swing">${BELL}</div><i class="ob-wave"></i>
-      <div class="ob-boss">${pic(s.boss)}</div><div class="ob-name">${esc(BOSSES[s.boss]?.name || s.name)}</div></div>`).join('');
-    const E = lordsEye();
-    el.innerHTML = `<div class="ob-eye">${E.open}</div><div class="ob-line"></div>${fell >= 0 ? `<div class="ob-bells">${bells}</div>` : ''}<div class="ob-tap">${TAP}</div>`;
+    const steps = this.game.decree.steps, el = document.createElement('div'), E = lordsEye(), worm = soulPicture(); el.className = 'goal-scene ' + cls;
+    const figure = (id) => { // the same body as in the fights, not a painting of it; the paintings stand in until the models are here
+      const body = bossPortrait(id, this.game.world), src = body || (ART.has('boss_' + id) ? ART.get('boss_' + id) : ''), at = body && chestIn(id) || { x: 50, y: 42 };
+      return `<div class="gs-fig ${body ? 'body' : ''}">${src ? `<img src="${src}" alt="">` : GLYPH.boss}<i class="gs-soul" style="left:${at.x}%;top:${at.y}%">${worm ? `<img src="${worm}" alt="">` : GLYPH.soul}</i></div>`;
+    };
+    el.innerHTML = `<div class="ob-eye">${E.open}</div><div class="gs-t">${words}</div><div class="gs-row">${steps.map(s => `<div class="gs-boss">${figure(s.boss)}<b>${esc(BOSSES[s.boss]?.name || s.name)}</b></div>`).join('')}</div>
+      <svg class="gs-ties" aria-hidden="true">${steps.map(() => '<g><path/><path/></g>').join('')}</svg><div class="ob-tap">${TAP}</div>`;
     document.body.appendChild(el);
-    const S = this._story = { el, timers: [] }, bell = [...el.querySelectorAll('.ob-bell')], line = el.querySelector('.ob-line');
-    const at = (t, f) => S.timers.push(setTimeout(f, t * 1000));
-    const again = (n, c) => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
-    const say = (t) => { line.innerHTML = t; again(line, 'in'); };
-    let left = false;
-    const leave = () => { if (left) return; left = true; el.classList.add('out'); this.stopTimers(S); setTimeout(() => this.stopStory(S), 420); done && done(); };
-    if (fell >= 0) { // one of them is dead: its bell cracks and goes dark
-      bell.forEach(b => b.classList.add('up', 'who'));
-      at(0.7, () => { again(bell[fell], 'break'); bell[fell].classList.add('dead'); SFX.slam(); SFX.bell(0.5); again(el, 'jolt'); });
-      at(1.5, () => { const n = steps.length - fell - 1; SFX.lord(); say(n > 1 ? `${['', 'ONE', 'TWO', 'THREE', 'FOUR'][n] || n} MORE.` : n === 1 ? 'ONE MORE.' : 'SILENCE.'); });
-      at(4, leave);
-    } else {
-      at(0.4, () => { SFX.lord(); say('WORM. I AM YOUR LORD.'); });
-      at(3, () => { SFX.lord(); el.classList.add('time'); say(`<span class="ob-years">${GLYPH.hourglass}<b>${RULES.runYears - Math.floor(r.year)}</b></span> YEARS TO BEAT ALL ${steps.length}.`); });
-      at(6.6, leave);
-    }
-    const born = performance.now();
-    el.addEventListener('click', () => { if (performance.now() - born > 500) leave(); });
+    const S = this._story = { el, timers: [] }, eye = el.querySelector('.ob-eye'), boss = [...el.querySelectorAll('.gs-boss')], ties = [...el.querySelectorAll('.gs-ties g')], line = el.querySelector('.gs-t');
+    const at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), again = (x, c) => { x.classList.remove(c); void x.offsetWidth; x.classList.add(c); };
+    const mid = (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    // the threads hang from the Eye to the three chests, wherever the window puts them
+    const tie = () => { const [x0, y0] = mid(eye); boss.forEach((b, i) => { const [x, y] = mid(b.querySelector('.gs-soul')), d = `M${x0} ${y0} Q${x0 + (x - x0) * 0.75} ${y0 + (y - y0) * 0.25} ${x} ${y}`; for (const p of ties[i].children) { p.setAttribute('d', d); p.setAttribute('pathLength', 1); } }); };
+    tie(); new ResizeObserver(tie).observe(el);
+    const look = (face, c) => { eye.innerHTML = E[face]; eye.classList.remove('pain', 'fed'); if (c) again(eye, c); };
+    let left = false; const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 420); done && done(); };
+    const wait = (sec) => { const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > sec * 1000) leave(); }); };
+    return { el, eye, boss, ties, line, at, again, look, leave, wait };
+  }
+  // One of them is dead: its worm tears itself out of the chest and climbs its thread, home into the Eye
+  soulHome(fell, done) {
+    const steps = this.game.decree.steps, n = steps.length - fell - 1, { el, boss, ties, line, at, again, look, leave, wait } = this.threeScene('short', '', done);
+    el.classList.add('say'); look('sore');
+    boss.forEach((b, i) => { b.classList.add('in', i < fell ? 'dead' : 'met'); if (i >= fell) { b.classList.add('tied'); ties[i].classList.add('on'); } });
+    at(0.5, () => { boss[fell].classList.add('torn'); SFX.heartbeat(1.2); });
+    at(1.1, () => {
+      const b = boss[fell], strip = wormStrip(), fly = document.createElement('i'), way = `path('${ties[fell].firstChild.getAttribute('d')}')`; b.classList.remove('tied', 'torn', 'met'); b.classList.add('dead');
+      SFX.rip(); SFX.splatter(0.9); again(el, 'jolt'); fly.className = 'gs-fly'; if (strip) fly.style.backgroundImage = `url(${strip})`; else fly.innerHTML = GLYPH.soul; el.append(fly); fly.style.offsetPath = way;
+      fly.animate([['100%', 1, 1, 0], ['88%', 1, 1.25, 0.25], ['6%', 1, 0.5, 0.94], ['0%', 0, 0.3, 1]].map(([offsetDistance, opacity, k, offset]) => ({ offsetDistance, opacity, transform: `scale(${k})`, offset })), { duration: 1300, easing: 'cubic-bezier(0.5, 0, 0.7, 1)', fill: 'both' });
+    });
+    at(1.9, () => SFX.whisper?.());
+    at(2.4, () => { ties[fell].classList.remove('on'); look('open', 'fed'); SFX.possess(); });
+    at(2.8, () => { SFX.lord(); line.innerHTML = n > 1 ? `${['', 'ONE', 'TWO', 'THREE', 'FOUR'][n] || n} MORE.` : n === 1 ? 'ONE MORE.' : 'I AM WHOLE AGAIN.'; again(line, 'in'); });
+    at(n ? 5.4 : 6.2, leave); wait(0.5);
+  }
+  // Three fights into the first run the Lord speaks again: why there is a clock. Who the three are is told by the film and by BEAT ALL 3.
+  // o.fell: which of the three has just died; then their scene plays instead
+  soulScene(o, done) {
+    if (o.fell != null) return this.soulHome(o.fell, done);
+    this.stopStory();
+    const g = this.game, el = document.createElement('div'), E = lordsEye(); el.className = 'soul-scene';
+    el.innerHTML = `<div class="ob-eye">${E.sore}</div><div class="ob-line"></div><div class="ob-tap">${TAP}</div>`;
+    document.body.appendChild(el);
+    const S = this._story = { el, timers: [] }, line = el.querySelector('.ob-line'), at = (t, f) => S.timers.push(setTimeout(f, t * 1000));
+    const say = (t) => { line.innerHTML = t; line.classList.remove('in'); void line.offsetWidth; line.classList.add('in'); };
+    let left = false; const leave = () => { if (left) return; left = true; el.classList.add('out'); this.stopTimers(S); setTimeout(() => this.stopStory(S), 420); done && done(); };
+    at(0.4, () => { SFX.lord(); say('I AM FADING, MY SON.'); });
+    at(3, () => { SFX.lord(); el.querySelector('.ob-eye').innerHTML = E.open; say(`<span class="ob-years">${GLYPH.hourglass}<b>${RULES.runYears - Math.floor(g.run.year)}</b></span> YEARS TO KILL ALL ${g.decree.steps.length}.`); });
+    at(6.6, leave);
+    const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 500) leave(); });
   }
   stopTimers(S) { S?.timers.forEach(clearTimeout); }
   stopStory(S = this._story) { if (!S) return; this.stopTimers(S); S.el.remove(); if (this._story === S) this._story = null; }
 
-  // the goal, small enough to be always on screen: one bell for each great one, dark once it is dead
-  bellPips() {
-    const g = this.game, r = g.run, ic = r.decreeId === 'bells' ? GLYPH.bell : GLYPH.boss;
-    return `<span class="bell-pips">${g.decree.steps.map((s, i) => `<i class="${i < r.decreeStep ? 'dead' : i === r.decreeStep ? 'next' : ''}" title="${esc(s.name)}">${ic}</i>`).join('')}</span>`;
+  // the goal, small enough to be always on screen: one worm of the Lord's soul for each great one, struck out once it is dead
+  goalPips() {
+    const g = this.game, r = g.run, ic = r.decreeId === 'bells' ? GLYPH.soul : GLYPH.boss;
+    return `<span class="goal-pips ${r.decreeId === 'bells' ? 'soul' : ''}">${g.decree.steps.map((s, i) => `<i class="${i < r.decreeStep ? 'dead' : i === r.decreeStep ? 'next' : ''}" title="${esc(s.name)}">${ic}</i>`).join('')}</span>`;
   }
 
   // ---------- the opening's pay: green fire out of the dead, into the purse ----------
@@ -85,22 +102,19 @@ export class UIStory {
   }
 
   // ---------- the goal, in one picture ----------
-  // and why: every great one stands under its bell, and every toll burns the Eye above them. Then BEAT ALL 3, and the first of them is
-  // lit: the giant that broke the player's first body. The only place where the three are told (December 27, Ofek)
+  // and why: one after the other the three stand up under the Eye, a worm lights up in each chest, and the thread to it drains the Eye.
+  // Then BEAT ALL 3, and the first of them is lit: the giant that broke the player's first body
   goalScene(done) {
-    this.stopStory();
-    const pic = (id) => { const body = bossPortrait(id, this.game.world), src = body || (ART.has('boss_' + id) ? ART.get('boss_' + id) : ''); return src ? `<img ${body ? 'class="body" ' : ''}src="${src}" alt="">` : GLYPH.boss; }; // (the same body that broke theirs, not a painting of it)
-    const E = lordsEye(), steps = this.game.decree.steps, n = steps.length, el = document.createElement('div'); el.className = 'goal-scene';
-    el.innerHTML = `<div class="ob-eye">${E.open}</div><b class="gs-t">BEAT ALL ${n}</b><div class="gs-row">${steps.map((s, i) => `<div class="gs-boss dark"><div class="ob-swing">${BELL}</div><i class="ob-wave"></i>${pic(s.boss)}<b>${i + 1}</b></div>`).join('')}</div><div class="ob-tap">${TAP}</div>`;
-    document.body.appendChild(el);
-    const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), boss = [...el.querySelectorAll('.gs-boss')], eye = el.querySelector('.ob-eye'), again = (x, c) => { x.classList.remove(c); void x.offsetWidth; x.classList.add(c); };
-    let left = false; const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 420); done && done(); };
-    // a bell tolls: it swings, the sound goes out as a ring, and the Eye above shuts in pain
-    const toll = (i) => { boss[i].classList.add('in'); again(boss[i], 'toll'); SFX.bell(1 + i * 0.08); again(el, 'jolt'); eye.innerHTML = E.hurt; again(eye, 'pain'); at(0.55, () => { eye.innerHTML = E.sore; }); };
-    boss.forEach((b, i) => at(0.7 + i * 0.95, () => toll(i)));
-    const say = 0.7 + n * 0.95 + 0.15; at(say, () => { eye.innerHTML = E.open; eye.classList.remove('pain'); el.classList.add('say'); boss[0].classList.replace('dark', 'met'); SFX.slam?.(1); SFX.lord(); });
-    at(say + 3.3, leave);
-    const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1200) leave(); });
+    const n = this.game.decree.steps.length, { el, boss, ties, at, again, look, leave, wait } = this.threeScene('', `BEAT ALL ${n}<small>RIP MY SOUL OUT OF THEIR HEARTS</small>`, done);
+    boss.forEach((b, i) => {
+      b.classList.add('dark');
+      at(0.7 + i * 1.1, () => { b.classList.add('in'); SFX.thud?.(1); ties[i].classList.add('on'); });
+      at(1.05 + i * 1.1, () => { b.classList.add('tied'); SFX.heartbeat(1.3); again(el, 'jolt'); look('hurt', 'pain'); });
+      at(1.55 + i * 1.1, () => look('sore'));
+    });
+    const say = 0.7 + n * 1.1 + 0.25; at(say, () => { look('rage'); el.classList.add('say'); boss[0].classList.replace('dark', 'met'); SFX.slam?.(1); SFX.lord(); });
+    for (let i = 0; i < 3; i++) at(say + 1 + i * 0.87, () => SFX.heartbeat(0.8));
+    at(say + 4.2, leave); wait(1.2);
   }
   // ---------- a body is a candle ----------
   // once, after the first job: the body has grown older, its candle burns down to the end, and the worm crawls on into the next one

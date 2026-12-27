@@ -75,7 +75,7 @@ class App {
     g.clearRun();
     this.ui.missions = null; this.news = [];
     this.ui.clear();
-    if (opening) { // the story is about the bells, so it is always that decree
+    if (opening) { // the story is about the three traitors, so it is always that decree
       g.newRun(parasite, 'bells', true);
       return this.startOpening();
     }
@@ -206,9 +206,9 @@ class App {
     const opened = this.opened; this.opened = null;
     if (opened === 'all') this.ui.townOpen(); // the last place has opened: the town is the player's
     else if (opened) { SFX.good?.(); SFX.lord?.(); }
-    if (opened === 'ledger' && this.bellFell == null) return this.ui.bellsScene({}, speak); // the Lord says what the bells and the years are
-    // a great one is dead: its bell falls silent (the same three bells the opening began with)
-    if (this.bellFell != null) { const fell = this.bellFell; this.bellFell = null; this.ui.bellsScene({ fell }, speak); } else speak();
+    if (opened === 'ledger' && this.fellNow == null) return this.ui.soulScene({}, speak); // the Lord says what the hearts and the years are
+    // a great one is dead: its worm goes back to the Lord
+    if (this.fellNow != null) { const fell = this.fellNow; this.fellNow = null; this.ui.soulScene({ fell }, speak); } else speak();
   }
   teardownTown() { document.getElementById('labels').innerHTML = ''; R.camLook = 4; } // the 3D hamlet looks higher (town)
   rebuildHost() { if (this.state === 'town') this.ui.refreshTown(); }
@@ -313,7 +313,7 @@ class App {
     const lesson = g.run.tutorial ? this.mission.lesson || 0 : 0;
     if (lesson && !rep.hostDied && !rep.runEnd) return this.openingWon(b);
     const fell = g.run.decreeStep > before.step && g.run.decreeId === 'bells';
-    if (fell && !rep.runEnd) this.bellFell = before.step;
+    if (fell && !rep.runEnd) this.fellNow = before.step;
     // (the years are on the results screen; the body's numbers are on its own page)
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
@@ -327,7 +327,7 @@ class App {
     this.state = 'results';
     if (rep.hostDied) this.setMusic('menu');
     const after = () => {
-      if (rep.runEnd && fell) { this.ui.clear(); return this.ui.bellsScene({ fell: before.step }, () => this.endRun(rep.runEnd)); } // the bell that ends the run falls silent too
+      if (rep.runEnd && fell) { this.ui.clear(); return this.ui.soulScene({ fell: before.step }, () => this.endRun(rep.runEnd)); } // the last worm goes back too, before the end screen
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';

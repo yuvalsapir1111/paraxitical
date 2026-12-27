@@ -35,6 +35,8 @@ export const GLYPH = {
   dodge: S(`<path ${ink} d="M4 24 C10 24 12 8 20 8 M14 26 C20 26 22 14 28 12"/><circle cx="24" cy="6" r="3" fill="currentColor"/>`),
   shield: S(`<path fill="currentColor" d="M16 3 L27 7 C27 18 23 25 16 29 C9 25 5 18 5 7 Z"/><path d="M16 8 V24 M10 13 H22" stroke="#1a120c" stroke-width="2"/>`),
   faith: S(`<circle cx="16" cy="16" r="6" fill="currentColor"/><path ${ink} d="M16 3 V7 M16 25 V29 M3 16 H7 M25 16 H29 M7 7 L10 10 M22 22 L25 25 M25 7 L22 10 M10 22 L7 25"/>`),
+  // one of the Lord's worms, curled up: what each of his three traitor children carries in the chest
+  soul: S(`<path d="M20.4 17.6 C19.4 14.2 14.4 14.6 13.4 18.2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M13.1 18.6 C12.6 24.4 20.4 27.4 24.8 22.4 C30.4 15.4 25.4 5.6 15.4 6.4" fill="none" stroke="currentColor" stroke-width="5.8" stroke-dasharray="3.6 0.8"/><circle cx="12.6" cy="7.2" r="4.1" fill="currentColor"/><circle cx="11.3" cy="6.9" r="1.4" fill="#0c0f0d"/><path d="M9.8 4.2 L6 1.8 M8.8 8.8 L4.6 9.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`),
   bell: S(`<path fill="currentColor" d="M16 4 C10 4 8 9 8 15 L8 20 L5 24 L27 24 L24 20 L24 15 C24 9 22 4 16 4 Z"/><circle cx="16" cy="27" r="2.5" fill="currentColor"/>`),
   focus: S(`<circle cx="16" cy="16" r="11" ${ink}/><circle cx="16" cy="16" r="6" ${ink}/><circle cx="16" cy="16" r="2" fill="currentColor"/>`),
   mercy: S(`<path ${ink} d="M6 26 L22 10 M18 6 L26 14"/><path fill="currentColor" d="M22 10 C26 4 30 4 29 3 C30 8 28 12 24 12 Z"/>`),

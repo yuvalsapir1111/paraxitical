@@ -111,7 +111,7 @@
   background: rgba(6, 14, 9, 0.9); border: 2px solid rgba(157, 255, 176, 0.6); box-shadow: 0 0 28px rgba(125, 255, 154, 0.3); transition: opacity 0.35s; animation: mageSay 0.35s ease-out both; }
 .mage-say b + b { display: none; } .mage-say.two b + b { display: block; animation: mageSay 0.4s ease-out both; } .mage-say.out { opacity: 0; }
 .mage-say.under { transform: translate(-50%, 0); } .mage-say.under::after { bottom: auto; top: -13px; border: 12px solid transparent; border-top: 0; border-bottom-color: rgba(157, 255, 176, 0.6); }
-.mage-say i { display: flex; justify-content: center; gap: 0.5em; margin-top: 0.15em; color: var(--gold2); } .mage-say i svg { width: 1.5em; height: 1.5em; }
+.mage-say i { display: flex; justify-content: center; gap: 0.5em; margin-top: 0.15em; color: var(--glow); } .mage-say i svg { width: 1.5em; height: 1.5em; }
 /* his power in the player's hand: a mouse that clicks and clicks */
 .mage-click { position: fixed; z-index: 41; translate: -50% -50%; pointer-events: none; text-align: center; white-space: nowrap; transition: opacity 0.2s; } .mage-click.off { opacity: 0; }
 .mage-click svg { width: clamp(120px, 13vw, 230px); height: auto; display: block; margin: auto; overflow: visible; filter: drop-shadow(0 0 6px #000); }
@@ -174,8 +174,10 @@ body.crawl-hot #gl { cursor: pointer; }
 body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine) { opacity: 0; } body.picked .body-tag.mine { opacity: 0; transition-delay: 0.7s; }
 .tear-say { position: fixed; z-index: 8; left: 0; right: 0; bottom: 9vh; text-align: center; pointer-events: none; opacity: 0; font: 700 min(7vh, 5vw) var(--f-head); letter-spacing: 0.1em; color: #fff; text-shadow: 0 0 26px rgba(157, 255, 176, 0.55), 0 0 8px #000, 0 0 3px #000; }
 .tear-say.in { opacity: 1; animation: osLine 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); } .tear-say.out { opacity: 0; animation: none; transition: opacity 0.3s; }
-/* the film before the opening (js/tutorial/film.js): over everything but the message that the 3D view is lost */
-.film { position: fixed; inset: 0; z-index: 9000; overflow: hidden; background: #000; } .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 0 0; }
+/* the film before the opening (js/tutorial/film.js): over everything but the message that the 3D view is lost. Its words are written here, not in the picture: sharp, and never cut off */
+.film { position: fixed; inset: 0; z-index: 9000; overflow: hidden; background: #000; } .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film-say { position: absolute; left: 4vw; right: 4vw; bottom: 7vh; text-align: center; pointer-events: none; opacity: 0; font: 700 clamp(17px, min(4.4vh, 4.6vw), 64px)/1.25 var(--f-head); letter-spacing: 0.05em; color: #e4f2e6; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 2px 10px #000, 0 0 22px rgba(0, 0, 0, 0.8); }
+.film-say.in { opacity: 1; transition: opacity 0.12s; } .film-say.big { font-size: clamp(22px, min(6.4vh, 6.6vw), 92px); letter-spacing: 0.08em; color: #fff; text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 26px rgba(106, 28, 16, 0.95), 0 0 40px rgba(106, 28, 16, 0.8); }
 .film-skip { position: absolute; right: 16px; top: 112px; opacity: 0; pointer-events: none; transition: opacity 0.4s; background: rgba(6, 8, 7, 0.75); border: 1px solid #5a5040; color: var(--bone2); font-family: var(--f-head); font-size: 14px; padding: 6px 14px; cursor: pointer; letter-spacing: 0.1em; }
 .film-skip.in { opacity: 1; pointer-events: auto; } .film-skip:hover { color: #fff; border-color: var(--gold2); }
 .crawl-ghost { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; opacity: 0; }
@@ -192,11 +194,11 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .heavy-mark.shake { color: #ff6a50; animation: hmShake 0.55s; }
 @keyframes hmShake { 0% { transform: translateY(0) scale(1.7); } 15% { transform: translateY(10px) scale(1.7) rotate(-9deg); } 35% { transform: translateY(6px) scale(1.6) rotate(8deg); } 55% { transform: rotate(-6deg) scale(1.4); } 75% { transform: rotate(4deg) scale(1.2); } 100% { transform: none; } }
 
-/* the three bells */
-.bells-scene { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(16px * var(--z, 1)); cursor: pointer; background: radial-gradient(ellipse at 50% 24%, #10261a 0%, #060b08 48%, #010201 100%); animation: osIn 0.45s both; }
-.bells-scene.out { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+/* the Lord speaks: his Eye, and a line under it */
+.soul-scene { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(16px * var(--z, 1)); cursor: pointer; background: radial-gradient(ellipse at 50% 24%, #10261a 0%, #060b08 48%, #010201 100%); animation: osIn 0.45s both; }
+.soul-scene.out { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
 @keyframes osIn { from { opacity: 0; } }
-:is(.bells-scene, .goal-scene).jolt > * { animation: osJolt 0.45s; }
+.goal-scene.jolt > :not(svg, i) { animation: osJolt 0.45s; }
 @keyframes osJolt { 0%, 100% { translate: 0 0; } 15% { translate: -9px 5px; } 35% { translate: 8px -4px; } 60% { translate: -5px 2px; } }
 .ob-eye { width: calc(360px * var(--z, 1)); height: calc(180px * var(--z, 1)); filter: drop-shadow(0 0 30px rgba(125, 255, 154, 0.45)); }
 .ob-eye :is(svg, img) { width: 100%; height: 100%; object-fit: contain; }
@@ -207,37 +209,16 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 @keyframes osLine { from { opacity: 0; transform: scale(1.35); } }
 .ob-years { display: inline-flex; align-items: center; gap: 0.2em; color: var(--gold2); font-size: 1.5em; } .ob-years svg { width: 0.95em; height: 0.95em; animation: osTurn 0.9s 0.1s cubic-bezier(0.5, 0, 0.3, 1.3) both; }
 @keyframes osTurn { from { transform: rotate(-180deg); } to { transform: none; } }
-.ob-bells { display: flex; gap: calc(70px * var(--z, 1)); align-items: flex-end; height: calc(430px * var(--z, 1)); }
-.ob-bell { position: relative; width: calc(290px * var(--z, 1)); height: 100%; opacity: 0; transform: translateY(calc(-60px * var(--z, 1))); transition: opacity 0.18s, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.ob-bell.up { opacity: 1; transform: none; }
-.ob-swing { position: absolute; left: 50%; top: 0; width: calc(170px * var(--z, 1)); margin-left: calc(-85px * var(--z, 1)); transform-origin: 50% 0; z-index: 2; transition: width 0.5s, margin 0.5s; }
-.ob-swing svg { width: 100%; display: block; overflow: visible; }
-:is(.ob-bell, .gs-boss) .ob-body > path, :is(.ob-bell, .gs-boss) .ob-tongue { fill: #a98235; } :is(.ob-bell, .gs-boss) .ob-rim { fill: #d9b45e; } :is(.ob-bell, .gs-boss) .ob-tongue { fill: #6b4f1d; } :is(.ob-bell, .gs-boss) .ob-chain { stroke: #6b6550; } :is(.ob-bell, .gs-boss) .ob-shine { stroke: #f0d590; fill: none; opacity: 0.8; } :is(.ob-bell, .gs-boss) .ob-crack { fill: none; stroke: #0a0604; opacity: 0; }
-:is(.ob-bell, .gs-boss) .ob-body > .ob-shine, :is(.ob-bell, .gs-boss) .ob-body > .ob-crack { fill: none; }
-:is(.ob-bell, .gs-boss).toll .ob-swing { animation: osSwing 1.6s ease-in-out; }
-@keyframes osSwing { 0% { transform: rotate(0); } 12% { transform: rotate(20deg); } 34% { transform: rotate(-16deg); } 56% { transform: rotate(10deg); } 76% { transform: rotate(-5deg); } 100% { transform: rotate(0); } }
-.ob-wave { position: absolute; left: 50%; top: calc(110px * var(--z, 1)); width: calc(900px * var(--z, 1)); height: calc(900px * var(--z, 1)); border-radius: 50%; border: 4px solid #ffcf70; opacity: 0; transform: translate(-50%, -50%); }
-:is(.ob-bell, .gs-boss).toll .ob-wave { animation: osWave 1s ease-out; }
-@keyframes osWave { 0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.08); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
-.ob-boss { position: absolute; left: 0; right: 0; bottom: calc(34px * var(--z, 1)); height: calc(280px * var(--z, 1)); display: flex; justify-content: center; align-items: flex-end; opacity: 0; transform: translateY(20%) scale(0.9); transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1); }
-.ob-boss img { height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; filter: brightness(0.62) contrast(1.1) drop-shadow(0 0 16px rgba(255, 80, 50, 0.65)); }
-.ob-boss img.body { transform: scale(1.14); transform-origin: 50% 100%; } /* (a photographed body has air around it) */
-.ob-bell.who .ob-boss { opacity: 1; transform: none; }
-.ob-bell.who .ob-swing { width: calc(84px * var(--z, 1)); margin-left: calc(-42px * var(--z, 1)); }
-.ob-name { position: absolute; left: -20px; right: -20px; bottom: 0; text-align: center; font-family: var(--f-head); font-size: calc(17px * var(--z, 1)); letter-spacing: 0.08em; color: #ffb49a; opacity: 0; transition: opacity 0.4s 0.2s; white-space: nowrap; }
-.ob-bell.who .ob-name { opacity: 1; }
-.ob-bell.dead .ob-swing { filter: grayscale(1) brightness(0.45); } .ob-bell.dead .ob-crack { opacity: 1; }
-.ob-bell.dead .ob-boss img { filter: grayscale(1) brightness(0.3); } .ob-bell.dead .ob-name { text-decoration: line-through; color: var(--dim); }
-.ob-bell.break .ob-swing { animation: osBreak 0.7s cubic-bezier(0.3, 0, 0.6, 1); }
-@keyframes osBreak { 0% { transform: scale(1.5); } 25% { transform: scale(1.1) rotate(14deg); } 60% { transform: rotate(-8deg); } 100% { transform: none; } }
 .ob-tap { position: absolute; right: calc(30px * var(--z, 1)); bottom: calc(24px * var(--z, 1)); opacity: 0.55; } .ob-tap svg { width: calc(46px * var(--z, 1)); height: calc(46px * var(--z, 1)); }
 
-/* the goal, always on screen: one small bell for each great one */
-.bell-pips { display: inline-flex; gap: 5px; vertical-align: middle; } .bell-pips i { display: block; width: 22px; height: 22px; color: #b48a3c; }
-.bell-pips i svg { width: 100% !important; height: 100% !important; margin: 0 !important; display: block; } .bell-pips i.next { color: #ffd070; filter: drop-shadow(0 0 5px rgba(255, 190, 80, 0.8)); }
-.bell-pips i.dead { color: #4c4a42; position: relative; } .bell-pips i.dead::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: 3px; background: #b52a2a; transform: rotate(-40deg); }
-.hud-year .bell-pips { margin-left: 18px; } .hud-year .bell-pips i { width: 26px; height: 26px; }
-/* the opening's fights show only what the player has met: the body, its gift and the waves. Purse, years and bells wait for the real run */
+/* the goal, always on screen: one worm of the Lord's soul for each great one */
+.goal-pips { display: inline-flex; gap: 5px; vertical-align: middle; } .goal-pips i { display: block; width: 22px; height: 22px; color: #b48a3c; }
+.goal-pips i svg { color: inherit !important; width: 100% !important; height: 100% !important; margin: 0 !important; display: block; } .goal-pips i.next { color: #ffd070; filter: drop-shadow(0 0 5px rgba(255, 190, 80, 0.8)); }
+.goal-pips.soul i { color: #4f9a63; } .goal-pips.soul i.next { color: #8dffa8; filter: drop-shadow(0 0 5px rgba(125, 255, 154, 0.85)); animation: soulBeat 1.7s infinite; }
+.goal-pips i.dead, .goal-pips.soul i.dead { color: #4c4a42; position: relative; } .goal-pips i.dead::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: 3px; background: #b52a2a; transform: rotate(-40deg); }
+.hud-year .goal-pips { margin-left: 18px; } .hud-year .goal-pips i { width: 26px; height: 26px; }
+@keyframes soulBeat { 0%, 45%, 100% { transform: scale(1); } 8% { transform: scale(1.16); } 18% { transform: scale(1.03); } 27% { transform: scale(1.12); } }
+/* the opening's fights show only what the player has met: the body, its gift and the waves. Purse, years and the goal wait for the real run */
 #hud.op :is(.hud-year, .hud-le, .hud-sat, .hud-wager), #hud.op-1 :is(.hud-center, .hud-brand, .wave-text) { display: none; }
 
 /* the opening's pay: the green fire of the dead flies into the purse */
@@ -246,15 +227,24 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .fire-pay > i { position: absolute; left: -7px; top: -9px; }
 .fp-purse.hit { animation: fpHit 0.18s; } @keyframes fpHit { 50% { transform: translateX(-50%) scale(1.08); } } .fp-purse.full { box-shadow: 0 0 60px rgba(157, 255, 176, 0.7); transition: box-shadow 0.4s; }
 
-/* the goal: three giants, each under its bell, and the Eye that every toll burns */
-.goal-scene { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; cursor: pointer; background: radial-gradient(ellipse at 50% 60%, #16231a, #000 75%); animation: osIn 0.4s both; } .goal-scene.out { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
-.goal-scene .ob-eye { width: 40vh; height: 21vh; } .bells-scene.first .ob-eye { width: min(76vh, 60vw); height: min(40vh, 32vw); }
-.gs-t { font: 700 min(10vh, 8vw)/1 var(--f-head); letter-spacing: 0.08em; color: #fff; text-shadow: 0 0 40px rgba(157, 255, 176, 0.6), 0 0 6px #000; opacity: 0; transform: scale(0.7); transition: opacity 0.25s, transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); z-index: 3; } .goal-scene.say .gs-t { opacity: 1; transform: none; }
-.gs-row { display: flex; align-items: flex-end; justify-content: center; gap: 1vw; height: 58vh; }
-.gs-boss { position: relative; height: 100%; width: 25vw; display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity 0.2s; } .gs-boss.in { opacity: 1; }
-.gs-boss .ob-swing { width: 10vh; margin-left: -5vh; top: -2vh; } .gs-boss .ob-wave { top: 6vh; width: 90vh; height: 90vh; }
-.gs-boss img { width: 100%; height: 80%; object-fit: contain; object-position: 50% 100%; transition: filter 0.5s; } .gs-boss img.body { height: 88%; transform: translateY(-4vh) scale(1.12); transform-origin: 50% 100%; } .gs-boss.met img { filter: drop-shadow(0 0 26px rgba(255, 90, 60, 0.75)); } .gs-boss.dark img { filter: brightness(0) drop-shadow(0 0 3px #6d8a74) drop-shadow(0 0 16px rgba(120, 170, 135, 0.55)); }
-.gs-boss > b { position: absolute; bottom: -1vh; left: 50%; translate: -50% 0; font: 700 5vh var(--f-head); color: #ffb49a; text-shadow: 0 0 10px #000, 0 0 4px #000; opacity: 0; transition: opacity 0.3s; } .gs-boss.dark > b { color: #8fa596; } .goal-scene.say .gs-boss > b { opacity: 1; }
+/* the three traitors under the Lord's Eye, a worm of his soul in each chest and a green thread from it to the Eye (js/ui/story.js) */
+.goal-scene { position: fixed; inset: 0; z-index: 30; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh; cursor: pointer; background: radial-gradient(ellipse at 50% 60%, #16231a, #000 75%); animation: osIn 0.4s both; } .goal-scene.out { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.goal-scene .ob-eye { width: 40vh; height: 21vh; } .soul-scene .ob-eye { width: min(76vh, 60vw); height: min(40vh, 32vw); }
+.ob-eye.fed { animation: osFed 1.1s ease-out; filter: drop-shadow(0 0 60px rgba(125, 255, 154, 0.95)); } @keyframes osFed { 0% { transform: scale(0.94); filter: brightness(1) drop-shadow(0 0 20px rgba(125, 255, 154, 0.6)); } 22% { transform: scale(1.22); filter: brightness(1.9) drop-shadow(0 0 90px rgba(125, 255, 154, 1)); } 100% { transform: none; } }
+.gs-t { position: relative; z-index: 3; min-height: 8vh; font: 700 min(9.4vh, 8vw)/1 var(--f-head); letter-spacing: 0.08em; text-align: center; color: #fff; text-shadow: 0 0 40px rgba(157, 255, 176, 0.6), 0 0 10px #000, 0 0 6px #000; opacity: 0; transform: scale(0.7); transition: opacity 0.25s, transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); } .goal-scene.say .gs-t { opacity: 1; transform: none; }
+.gs-t::before { content: ''; position: absolute; z-index: -1; inset: -12% -6%; background: radial-gradient(ellipse closest-side, rgba(4, 10, 6, 0.92) 40%, transparent); } .gs-t small { display: block; margin-top: 0.35em; font-size: 0.36em; letter-spacing: 0.1em; color: #b8f5c6; } .goal-scene.short .gs-t { font-size: min(7.6vh, 6.5vw); } .gs-t.in { animation: osLine 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.gs-row { display: flex; align-items: flex-end; justify-content: center; gap: 1.5vw; }
+.gs-boss { position: relative; display: flex; flex-direction: column; align-items: center; opacity: 0; transition: opacity 0.2s; } .gs-boss.in { opacity: 1; }
+.gs-fig { position: relative; height: min(52vh, 36vw); aspect-ratio: 4 / 5; display: flex; justify-content: center; } .gs-fig > :is(img, svg) { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: filter 0.5s; }
+.gs-boss.met .gs-fig > img { filter: drop-shadow(0 0 22px rgba(255, 90, 60, 0.6)); } .gs-boss.dark .gs-fig > img { filter: brightness(0) drop-shadow(0 0 3px #6d8a74) drop-shadow(0 0 16px rgba(120, 170, 135, 0.55)); } .gs-boss.dead .gs-fig > img { filter: grayscale(1) brightness(0.28); }
+.gs-boss > b { margin-top: 0.6vh; font: 700 min(3vh, 2.1vw)/1.2 var(--f-head); letter-spacing: 0.06em; white-space: nowrap; color: #8fa596; text-shadow: 0 0 10px #000, 0 0 4px #000; opacity: 0; transition: opacity 0.3s; } .goal-scene.say .gs-boss > b { opacity: 1; } .gs-boss.met > b { color: #ffb49a; } .gs-boss.dead > b { color: var(--dim); text-decoration: line-through; }
+.gs-soul { position: absolute; z-index: 2; width: 27%; aspect-ratio: 1; translate: -50% -50%; opacity: 0; transition: opacity 0.35s; color: #8dffa8; } .gs-soul :is(img, svg) { position: relative; width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 6px rgba(77, 255, 122, 0.9)); }
+.gs-soul::before { content: ''; position: absolute; inset: -75%; background: radial-gradient(circle, rgba(77, 255, 122, 0.75) 0%, rgba(77, 255, 122, 0.28) 32%, transparent 68%); mix-blend-mode: screen; }
+.gs-boss.tied .gs-soul { opacity: 1; animation: soulBeat 0.87s infinite; } .gs-boss.torn .gs-soul { animation: soulRip 0.12s linear infinite; }
+@keyframes soulRip { 0% { transform: scale(1.25) translate(-4%, 2%); } 50% { transform: scale(1.35) translate(4%, -3%); } 100% { transform: scale(1.25) translate(-2%, -2%); } }
+.gs-ties { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; } .gs-ties path { fill: none; stroke: #baffc9; stroke-width: 0.45vh; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.35s ease-in, opacity 0.25s; } .gs-ties path:first-child { stroke: rgba(77, 255, 122, 0.3); stroke-width: 1.7vh; }
+.gs-ties .on path { stroke-dashoffset: 0; opacity: 1; } .goal-scene.say .gs-ties { opacity: 0.55; transition: opacity 0.4s; }
+.gs-fly { position: absolute; z-index: 4; left: 0; top: 0; width: 24vh; aspect-ratio: 480 / 210; background-size: 800% 100%; offset-rotate: auto 180deg; color: #8dffa8; filter: drop-shadow(0 0 14px rgba(77, 255, 122, 0.95)); animation: tlWorm 0.5s steps(8) infinite; pointer-events: none; }
 
 /* YOU: the arrow over the player's worm or body, all through the opening (js/tutorial/coach.js) */
 .you-mark { position: fixed; z-index: 7; translate: -50% -100%; pointer-events: none; display: flex; flex-direction: column; align-items: center; font-family: var(--f-head); animation: youBob 0.8s ease-in-out infinite alternate; }

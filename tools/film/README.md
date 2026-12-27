@@ -1,8 +1,9 @@
-# Three Tolls, the film before the opening
+# The film before the opening
 
-`assets/film/three-tolls.mp4`: 16.9 s, 1920x1080, 30 fps, filmed with the game's own engine, sets and great ones; played by `js/tutorial/film.js`. The story, the cuts and the three blows (4.60, 8.40, 12.70 s) follow a first film by Astra. It ends on the Eye, open and wet; the tear is the game's own (`js/tutorial/tear.js`).
+The game's film is **`sons/`**: `assets/film/opening.mp4`, 67 s, 1280x720, 24 fps, played by `js/tutorial/film.js`. How to make it: `sons/README.md`.
 
-- `js/film/tolls.js`: the stages, the lens and the light, everything as a function of time. `moves.js`: poses, cameras, lights. `props.js`: bell, beam, chains, sparks, fog. `eye.js`: the Eye. `rig.js`: arms that reach.
-- To film again: copy `js/film` into the `js` folder of a copy of the game and serve that copy on port 8797; then, here: `node tt.mjs run frames 0 507 auto` (about eight minutes, needs Chrome), `python sound/sound.py`, `bash sound/encode.sh frames tolls.wav ../../assets/film/three-tolls.mp4`. `node tt.mjs still look 4.6,8.4` takes single pictures.
-- If the last picture changes, tell `film.js` where the iris is in it (`IRIS`).
-- Sounds: the game's own CC0 bank (`assets/sfx`); the organ chord is made in `sound.py`.
+Both films below are shot with the game's own engine, sets and great ones, by the pictures' code in `js/film`:
+
+- `js/film/sons.js`: the new film. `moves.js`: poses, cameras, lights. `props.js`: chains, sparks, fog. `eye.js`: the Eye. `rig.js`: arms that reach.
+- `js/film/tolls.js`, `sound/`, `tt.mjs`: *Three Tolls*, the first film (three bells that burn the Eye). It told the game's old story and is no longer in the game
+  (December 27); its file is in the git history (`assets/film/three-tolls.mp4`). The new film still uses its stages, props and lights.

@@ -14,6 +14,7 @@ const at = (x) => sfxAt(x, R.camX || 0);
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
 import { Ragdoll } from './ragdoll.js';
+import { giveSoul } from './soul.js';
 import { BattleMoves, MOVE } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
@@ -151,6 +152,7 @@ export class Battle {
     a.boss = { id, t: 0, abilityT: 5, summonT: 10, phase2: false, cracks: 0 };
     this.enemies.push(a);
     this.bossActor = a;
+    if (this.mission.decree && this.run.decreeId === 'bells') giveSoul(a); // the real one of the three traitors
     if (!staged) {
       this.game.ui.bossBar(d.name, d.title, 1);
       this.game.ui.banner(d.name, d.title);
@@ -769,6 +771,7 @@ export class Battle {
     addShake(1.6); addImpact(1);
     SFX.bossDeath();
     for (let i = 0; i < 4; i++) setTimeout(() => { const c = e.center.add(V((Math.random() - 0.5) * 2, Math.random() * 2, 0)); blood(c, 80, V((Math.random() - 0.5) * 2, 1, 0), 12, 2); organs(c, 6, null, 10); }, i * 180);
+    e.soul?.free(); e.soul = null; // what the Lord wants back tears itself out
     b.explode(V(0, 1, 0), 14);
     bossDeathFx(e.center.clone().setZ(e.pos.z + 0.6), Math.min(1.6, (e.scale || 1) * 0.7));
     ring(e.center, 0x9dffb0, 14, 1.2, false);
@@ -1103,7 +1106,7 @@ export class Battle {
       }
     }
     if (a.boss && a.bossBusy) st.mode = 'cast';
-    a.body.animate(dt, st);
+    a.body.animate(dt, st); a.soul?.tick(dt);
     a.settle(dt); a.sync();
   }
 

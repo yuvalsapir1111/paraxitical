@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-27 (a film before the opening; the four great ones sculpted anew) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
+**Last meaningful update:** 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -32,27 +32,40 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
   - Two of these: Green Fire (90 + 30 per boon taken, plus a little per year of essence), Stolen Years (the host gets 8 years
     younger), Forbidden Lore (25 + 15 per boon taken of worm XP).
 
-### The story the game tells (December 25)
+### The story the game tells (December 27; it replaces the three bells of December 25)
 Yuval: "the story must be made precise". One thread from the first minute to the last, a few words at a time:
 
-1. **You are a worm.** A giant breaks your first body. A mage saves you: "The Eye sent me. Kill the three bell ringers." (December 27; Omer agreed)
-2. **BEAT ALL 3** shows why: each of the three giants stands under its bell, every toll burns the Eye above them, and then the first is
-   lit: the one that broke the player's body (`goalScene`). The three are told here and nowhere else (December 27, Ofek).
-3. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "WORM. I AM YOUR LORD." "250 YEARS TO BEAT ALL 3."
-   (`bellsScene`; a click skips it). It is the same Eye that wept the worm, opened behind the mage and was burned by the bells.
-4. **Each one that dies** breaks its bell: "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "SILENCE."
-5. **The end** answers the start. Won: "The three bells are silent. The Lord can rest, and no mage is stronger than you." Out of time: the
-   bells still ring, and the Lord takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
+**In short:** the Lord made worms out of his own soul and sent them into the world. Three of them grew strong in the bodies they took and turned his
+power against him. Without the parts of his soul that lie in their hearts he fades to nothing. You are the last loyal one: kill the three, rip
+the hearts out, and be the herald of his new world. (Yuval's text and voice. Players did not understand what the game wants of them, so
+all of it is told at the start.)
+
+1. **The film** (65 seconds, `js/tutorial/film.js`): the Lord says all of this himself and names the three. "Go, worm! And find your host."
+2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. One of
+   the Lord's worms beats in her chest. A mage saves you: "The Eye sent me. Kill the three traitors."
+3. **BEAT ALL 3** (`goalScene`): the three stand under the Eye, each with the curled worm in the chest and a green thread from it to the Eye.
+   "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body.
+4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
+5. **Each of them that dies**: in the fight the worm tears itself out of the chest and rises (`js/battle/soul.js`), and at home it climbs its thread
+   back into the Eye (`soulHome`): "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "I AM WHOLE AGAIN."
+6. **The end** answers the start. Won: "The Lord has his whole soul back, and you are the herald of the new world that is to come." Out of time:
+   his traitor children still hold his soul, and he takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
+
+**The sign of it, everywhere:** a worm curled into a ring, glowing green and beating like a heart: in the film, in the chests of the three, over the mage's
+words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
+**Planned, not built:** a short film of its own before each of the three fights, in the Lord's voice, telling who that child was (Yuval has the texts).
 
 Rules that keep it straight:
-- **What the great ones look like** (sculpted anew on December 27, Ofek; `tools/bosses`): the Mother of Hooks, hair over a gaunt face, a halo of
-  hooks, four more arms that end in hooks, a skirt of dead heads and hands; the Choir Colossus, a heap of singing faces with organ pipes on its
+- **What the great ones look like** (sculpted anew on December 27, Ofek; `tools/bosses`): The Mother of Hooks, hair over a gaunt face, a halo of
+  hooks, four more arms that end in hooks, a skirt of dead heads and hands; The Flesh Colossus, a heap of singing faces with organ pipes on its
   back and monks in its robe; the Bell Abbot, his head inside a bell with a crown of candles, in a bishop's cope; the Rival, a knight whose own
   worm has burst out of his back and does the looking. Their extra arms, pipes and worm sway while they stand and swing with the blow. Nothing
   about how they fight has changed. The film, the menus and BEAT ALL 3 show the same bodies.
-- **One name per great one, everywhere:** Mother of Hooks, The Choir Colossus, The Bell Abbot, The Rival. The Decrees used to call
-  them something else on the board and the Goal page ("The Hook-Choir").
-- **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it, because killing them breaks no bell.
+- **One name per great one, everywhere:** The Mother of Hooks, The Flesh Colossus (The Choir Colossus until December 27: the film's voice calls him so),
+  The Bell Abbot, The Rival. The Decrees used to call them something else on the board and the Goal page ("The Hook-Choir").
+- **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it: there is no worm in their chest, and killing them gives the Lord nothing back.
+- **Only the first Decree is this story** (The Three Traitors, once Silence the Bells). The other two keep their own goals: no worms in the chests, no scenes.
+- **The Bell Abbot keeps his bell.** It is his head, his weapon and his name; it only no longer burns the Lord.
 - **Every run says its goal.** A run without the opening starts with who speaks, that Decree's goal (`speech`) and the years.
 - **The second Decree is Three Crowned Skulls**, because three are taken (it was "Seven"). The Rival is another master's worm in every Decree.
 
@@ -586,7 +599,7 @@ missions, each with a picture card.)*
 A player beat the whole decree in under 50 of the 250 years, so the run was made longer and growth dearer. The basic
 tier of everything stays cheap; everything past it costs much more.
 
-- **Favour for the great ones** is about 1.75× what it was: Silence the Bells 90 / 250 / 460, Three Crowned Skulls
+- **Favour for the great ones** is about 1.75× what it was: The Three Traitors 90 / 250 / 460, Three Crowned Skulls
   100 / 280 / 500, Drown the Saints 110 / 310 / 550. Favour fades 1.0 a year (was 0.6). A boon comes every 90 favour
   (was 60).
 - **Spells:** learning a gift costs the same as before. Deepening it is priced from the gift's own cost:
@@ -953,18 +966,18 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 
 | Step | What the player does | Words on screen |
 |---|---|---|
-| The film | Nothing: 17 seconds, once in a run, with a Skip. The Lord's Eye opens over the hamlet. The Mother of Hooks, the Choir Colossus and the Bell Abbot each strike a bell, and every toll burns the Eye. After the third: "I'VE HAD ENOUGH." It calms down, turns green and fills, and the picture shrinks into the Eye that hangs in the game's own sky (December 27, Ofek, `js/tutorial/film.js`, made with `tools/film`). It has no voice, and follows the volume settings. If it cannot be played, the Eye in the sky hears three bells far away and says the same words |
-| The tear | Nothing: about six seconds, and a click hurries it on. The same Eye weeps: "COME, MY CHILD. I NEED YOUR HELP." The worm lies curled up inside the tear with the YOU arrow over it: "YOU ARE MY TEAR." The tear falls and bursts, and the same worm lies there under the same arrow. Written on the screen, not spoken (December 27, Ofek, `js/tutorial/tear.js`) |
+| The film | Nothing: 65 seconds, once in a run, with a Skip. The Lord tells the story in his own voice, with every line written under the picture: the Eye, the three traitors by name with his worm in each chest, and the new world. It ends on the worm falling from the Eye as a tear, over the hamlet (December 27, Yuval, `js/tutorial/film.js`, made with `tools/film/sons`). It follows the volume settings. It is fetched only for a player who has not finished the opening yet, while the title is up, and plays while it loads |
+| The tear | Nothing. After the film: where the tear lands, in the same green flash, the game takes over and the same worm lies on the floor under the YOU arrow. After a skip the tear grows and falls in the game's own sky: "GO, WORM! AND FIND YOUR HOST." If there is no film, the Eye tells the story first in four short lines, and a click goes on to the next (`js/tutorial/tear.js`) |
 | Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE EYE SENT ME. KILL THE THREE BELL RINGERS. |
+| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. THE EYE SENT ME. KILL THE THREE TRAITORS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
-| The goal | The giant again and two dark shapes, photographed from their 3D bodies, each under its bell. Three tolls, and each one shuts the Eye above them in pain (December 27) | BEAT ALL 3 |
+| The goal | The giant again and two dark shapes, photographed from their 3D bodies, each with the Lord's worm in its chest. Three beats, a green thread from each chest to the Eye (December 27) | BEAT ALL 3. RIP MY SOUL OUT OF THEIR HEARTS |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
-  from the left edge of the picture and stops 7.5 units away. (2) It raises the dead out of the ground, a few more each time. The player still
+  from the left edge of the picture and stops 7.5 units away; its name lands on the screen, the first one the film named (December 27). (2) It raises the dead out of the ground, a few more each time. The player still
   plays and every throw kills, but it is never enough: no blow can end the body in the first 6 seconds, after 9 it falls quickly.
   (3) The worm crawls out, away from the giant; the swarm shrinks back from its light, then closes in. (4) Before they reach it a mage comes
   down in a beam and throws them back. USE MY POWER. CLICK! CLICK! CLICK!: for six and a half seconds his gifts are in the player's hand
@@ -976,7 +989,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each
   other, however narrow the window (`placeTags`). The mouse stays visible; one click on a body or its tag, and the worm
   crawls into it by itself. Nobody clicks for two seconds: a ghost of a pointer shows it. (6) The Lord's big Eye opens behind
-  him, before the trees, so that nothing cuts it: "The Eye sent me. Kill the three bell ringers", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
+  him, before the trees, so that nothing cuts it: "The Eye sent me. Kill the three traitors", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
   spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
@@ -986,9 +999,9 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
   can't fall below half (the swarm above is the one exception, and it can't be lost for good). The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
-- **No narrator** (December 27, Ofek): the words are only written. The Bell Abbot still speaks in his own fight.
+- **The only voice is the Lord's, in the film** (December 27). After it the words are only written (Ofek). The Bell Abbot still speaks in his own fight.
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
-  Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the bells and the counters after 3,
+  Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the three worms and the counters after 3,
   Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
 - **Your body** has a soft green edge all over it during the opening, under the YOU arrow. No circle of light around it (December 25, Omer).
 - **The Lord's gifts** (CHOOSE ONE GIFT) are big cards: about 430 units wide, 38 for the name, 30 for the text.
@@ -1003,7 +1016,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **Measured** with a script that plays fast: under two minutes. A person is expected to need two to three; not yet tested with new players.
 
 ### The opening (Dec 24)
-*(Replaced on December 25 by [the opening for everyone](#the-opening-for-everyone-dec-25). Still true: how the run starts from the top, contracts, heavy foes, New Game and Reset Memory, the bells.)*
+*(Replaced on December 25 by [the opening for everyone](#the-opening-for-everyone-dec-25). Still true: how the run starts from the top, contracts, heavy foes, New Game and Reset Memory. The bells of this older version are gone since December 27.)*
 
 First built on December 23 on the model of Swords and Sandals: you play from the first second, and the town opens as you go.
 Ofek's playtest of that version: far too much XP, too many text boxes, contracts too early; "a new player should not be swallowed
@@ -1055,8 +1068,7 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 - **Seeing it again:** New Game plays the opening only for a player who has never finished or skipped it. **Reset Memory** on
   the title (press twice) forgets the player: the run, unlocks and lessons, so the next New Game starts with the opening.
   Settings → Play it again shows it without erasing unlocks.
-- **The bells come back:** when a great one dies, the same scene plays with its bell broken. The years counter carries three
-  small bells, in fights and in town.
+- **The bells came back** when a great one died (until December 27; now its worm goes home, see [the story](#the-story-the-game-tells-december-27-it-replaces-the-three-bells-of-december-25)).
 - **Measured** with a script that plays fast and reads nothing: two and a half minutes. A person is expected to need about five;
   not yet tested with new players.
 - **Fixed on the way:** a second press while a foe was held left the first foe hanging in the air for good, and the fight could not end.
@@ -1110,7 +1122,7 @@ to each boss by a simulated player who cannot die and knows none of the boss tri
 
 | Decree | First | Second | Third |
 |---|---|---|---|
-| Silence the Bells | Mother 1.6 | Colossus 2.8 | Abbot 3.8 |
+| The Three Traitors | Mother 1.6 | Colossus 2.8 | Abbot 3.8 |
 | Three Crowned Skulls | Abbot 1.8 | Rival 2.5 | Colossus 3.6 |
 | Drown the Saints | Rival 0.8 | Mother 2.6 | Colossus 3.7 |
 
@@ -1144,7 +1156,7 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 | Title, choice of world and body | Main menu theme; goes on from where it was left |
 | Town | City theme; goes on from where it was left |
 | Every fight, the practice yard, the Tower | "Flesh Is a Leash"; each fight starts from another of four places in it |
-| Mother of Hooks, Choir Colossus, Bell Abbot | A song each, starting with the roar |
+| Mother of Hooks, Flesh Colossus, Bell Abbot | A song each, starting with the roar |
 | The Rival | No song yet: the fight's, from its loudest part |
 | The run is lost | The menu theme, slowly rising and muffled, as if from under the ground |
 

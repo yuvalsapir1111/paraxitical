@@ -214,12 +214,12 @@ export const BOSSES = {
     hint: 'Throw enemies into the bell.',
   },
   motherHooks: {
-    name: 'Mother of Hooks', title: 'She Who Reels the Drowned', hp: 950, dmg: 15, speed: 1.2, range: 3, cd: 2.0, scale: 2.1, xp: 80,
+    name: 'The Mother of Hooks', title: 'She Who Reels the Drowned', hp: 950, dmg: 15, speed: 1.2, range: 3, cd: 2.0, scale: 2.1, xp: 80,
     desc: 'Chains bind her to her brood and make her untouchable. Her hooks drag the host in.',
     hint: 'Sever the chains with a fast slash, or kill the brood.',
   },
   choirColossus: {
-    name: 'The Choir Colossus', title: 'A Thousand Fused Monks', hp: 1400, dmg: 22, speed: 0.8, range: 2.8, cd: 2.6, scale: 2.6, xp: 90,
+    name: 'The Flesh Colossus', title: 'A Thousand Fused Monks', hp: 1400, dmg: 22, speed: 0.8, range: 2.8, cd: 2.6, scale: 2.6, xp: 90,
     desc: 'A giant of fused singers. It eats corpses to heal.',
     hint: 'Vortex or throw the corpses away before it feeds.',
   },
@@ -292,7 +292,7 @@ export const MISSION_TEXTS = {
 export const BOSS_MISSION_TEXTS = {
   bellAbbot: 'The great bell tolls for you. A shade of its keeper walks here.',
   motherHooks: 'Fishermen pull up bodies with hooks in them. Her shade is near.',
-  choirColossus: 'A shade of the great choir walks here, still singing.',
+  choirColossus: 'A shade of the fused monks walks here, still singing.',
   rivalParasite: 'A shade of the Rival wears a champion here. It knows you are coming.',
 };
 
@@ -407,16 +407,16 @@ export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 's
 // stronger it is than its own numbers below; set so that the second and third of a Decree are
 // each a clear step up from the last (the Abbot and the Colossus are harder by themselves than the Rival)
 // name: the great one's own name, the same everywhere the player meets it. speech: the Lord says it when the run starts.
-// won, lost: how the end of the run tells it (js/ui/results.js)
+// won, lost: how the end of the run tells it (js/ui/results.js). kin: what it is to the Lord, over its name when it walks in
 export const DECREES = [
   {
-    id: 'bells', name: 'Silence the Bells',
-    speech: 'THREE BELLS BURN ME. KILL THE THREE WHO RING THEM.',
-    won: 'The three bells are silent. The Lord can rest, and no mage is stronger than you.', lost: 'the bells still ring',
+    id: 'bells', name: 'The Three Traitors', // (the id is older than the story: saved runs know it by this name)
+    speech: 'MY CHILDREN BETRAYED ME. RIP MY SOUL OUT OF THEIR HEARTS.',
+    won: 'The Lord has his whole soul back, and you are the herald of the new world that is to come.', lost: 'his traitor children still hold his soul',
     steps: [
-      { sat: 90,  boss: 'motherHooks',   name: 'Mother of Hooks', text: 'Cut the chains that ring the marsh-bells.' },
-      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Choir Colossus', text: 'Silence the choir that sings for the bells.' },
-      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Bell Abbot', text: 'Break the great bell and its keeper.' },
+      { sat: 90,  boss: 'motherHooks',   name: 'The Mother of Hooks', kin: 'THE FIRST TRAITOR', text: 'The Lord\'s first daughter, drowned and changed. Rip his soul out of her heart.' },
+      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Flesh Colossus', kin: 'THE SECOND TRAITOR', text: 'The Lord\'s frailest son. He swallowed a whole monastery. Cut the heart out of it.' },
+      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Bell Abbot', kin: 'THE LAST TRAITOR', text: 'The Lord\'s favourite son, who calls himself a god. Tear out his heart.' },
     ],
   },
   {
@@ -427,7 +427,7 @@ export const DECREES = [
     steps: [
       { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Bell Abbot', text: 'Take the skull of the bell-crowned abbot.' },
       { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Rival', text: 'Another master\'s worm wears a crown. Take its skull.' },
-      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Choir Colossus', text: 'Tear the crowns from the fused choir.' },
+      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Flesh Colossus', text: 'Tear the crowns from the fused choir.' },
     ],
   },
   {
@@ -437,8 +437,8 @@ export const DECREES = [
     unlock: 'Finish three runs.', did: 'You finished three runs.',
     steps: [
       { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The Rival', text: 'A rival wears a saint. Peel it off.' },
-      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'Mother of Hooks', text: 'She drags the faithful under. Drag her up.' },
-      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Choir Colossus', text: 'End the choir that sings beneath the sea.' },
+      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'The Mother of Hooks', text: 'She drags the faithful under. Drag her up.' },
+      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Flesh Colossus', text: 'End the choir that sings beneath the sea.' },
     ],
   },
 ];

@@ -297,7 +297,7 @@ export class UIPanels {
       </div>`;
     }).join('<div class="glink"></div>');
     return `<div class="goal">
-      <div class="gtime" title="Years left before the Lord loses patience"><div class="gt-ic">${GLYPH.hourglass}</div><b>${left}</b><small>years left</small></div>
+      <div class="gtime" title="Years left before the Lord fades to nothing"><div class="gt-ic">${GLYPH.hourglass}</div><b>${left}</b><small>years left</small></div>
       <div class="gtrack">${nodes}</div>
     </div>`;
   }

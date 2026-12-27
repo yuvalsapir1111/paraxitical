@@ -1,6 +1,7 @@
 // PARAXITICAL — the giant, the swarm and the mage, at the end of the opening's first fight (js/tutorial/opening.js).
-// The story is Omer's (December 25), and nothing in it may jump: everybody walks, crawls, rises or falls to where they are.
-//   1 enter   the body stands where it killed its last foe. A giant walks in from the left, at a giant's pace, and stops
+// The story is Omer's (December 25; the three traitors are the film's, December 27), and nothing in it may jump: everybody walks, crawls, rises or falls to where they are.
+//   1 enter   the body stands where it killed its last foe. A giant walks in from the left, at a giant's pace, stops, and its name
+//             lands: the Mother of Hooks, with the worm of the Lord's soul in her chest, as the film showed her
 //   2 swarm   it lifts its hook, and the dead climb out of the ground, more and more. The player fights on with all it has
 //             (the grip works), but they are too many: the body goes down
 //   3 worm    the worm crawls out of it, away from the giant. The swarm shrinks back from the green light, then closes in on it
@@ -10,7 +11,7 @@
 //             blow ends them all. The giant runs off to the left. Whoever doesn't click watches the mage do it himself
 //   6 dead    THAT BODY IS DEAD: it burns to ash. TAKE A NEW ONE: three fall out of the light, each under a tag that says what it is
 //             good at. A click picks one, the worm crawls in by itself (crawl.js) and it gets up (December 27, Ofek; Omer agreed)
-//   7 word    the big Eye opens in the sky behind him: THE EYE SENT ME. KILL THE THREE BELL RINGERS. (December 27, Ofek; Omer agreed: who
+//   7 word    the big Eye opens in the sky behind him: THE EYE SENT ME. KILL THE THREE TRAITORS. (December 27, Ofek; Omer agreed: who
 //             sent him and what for, instead of "you are the chosen one"). Time to read it, and he is gone in a flash of light
 // The giant gets away: it is the first of the three great ones the run is about, and BEAT ALL 3 shows it again.
 import { BAKED } from '../sculpt/dress25.js';
@@ -21,13 +22,14 @@ import { SFX } from '../engine/audio.js';
 import { V, ARENA, LANE, flat, Actor } from '../battle/parts.js';
 import { makeHostBody } from '../battle/actors.js';
 import { Battle } from '../battle/combat.js';
+import { giveSoul } from '../battle/soul.js';
 import { newWorm, wormShown, skyBeam, startCrawl } from './crawl.js';
 import { glowOf } from './coach.js';
 import { skyEye } from './tear.js';
 import { GLYPH } from '../ui/glyphs.js';
 
 const DEAD = ['THAT BODY IS DEAD.', 'TAKE A NEW ONE.'], NEAR = 2.4, APART = 3.4; // the first of the three lies this far from the worm, and they lie this far from each other
-const LINE = ['THE EYE SENT ME.', 'KILL THE THREE BELL RINGERS.'];
+const LINE = ['THE EYE SENT ME.', 'KILL THE THREE TRAITORS.'];
 const PACE = 3;            // the giant's walk
 const AWAY = 7.5;          // how far from the body it stops
 const RISERS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
@@ -124,14 +126,14 @@ function tell(S, app, b, h, go, dt) {
       const ui = app.ui, keep = [ui.banner, ui.hint], brood = b.motherBrood; ui.banner = ui.hint = () => {}; b.motherBrood = () => {}; // quietly: no name, no tip, no brood
       try {
         const x = screenToWorld(0, innerHeight * 0.6, V(), LANE).x - 3.2; // just out of sight, whatever the screen
-        const a = S.boss = b.spawnBoss(S.id, { x: Math.min(x, h.pos.x - AWAY) }); a.entering = 0; a.pos.z = LANE; a.facing = 1; a.boss.quiet = true; a.hp = a.hpMax = 1e6;
+        const a = S.boss = b.spawnBoss(S.id, { x: Math.min(x, h.pos.x - AWAY) }); a.entering = 0; a.pos.z = LANE; a.facing = 1; a.boss.quiet = true; giveSoul(a); a.hp = a.hpMax = 1e6;
       } finally { [ui.banner, ui.hint] = keep; b.motherBrood = brood; }
       return;
     }
     const stop = Math.min(Math.max(-ARENA + 1.5, h.pos.x - AWAY), h.pos.x - 4.8); // (never on top of a body that stands far to the left)
     if (e.pos.x < stop) return bossWalk(S, e, 1, PACE, dt);
     if (!S.roar) { S.roar = true; S.t = 0; e.mode = 'idle'; e.facing = Math.sign(h.pos.x - e.pos.x) || 1; }
-    if (S.t > 0.35) { SFX.bossRoar(); go('swarm'); call(S, b, 3); }
+    if (S.t > 0.35) { SFX.bossRoar(); go('swarm'); call(S, b, 3); const d = app.game.decree.steps[0]; app.ui.bigWord(d.name.toUpperCase(), 'slow', d.kin); } // (the first name the film said)
     return;
   }
 
@@ -179,7 +181,7 @@ function tell(S, app, b, h, go, dt) {
   else if (S.phase === 'word') {
     m.look(b.host.pos.x - m.pos.x, 0); m.mode = 'idle';
     if (!S.eye) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5, true); if (!LOOK25) S.eye.position.y -= 1.3; S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
-    if (!S.say && S.t > 0.5) S.say = add(S, 'mage-say under', `<b>${LINE[0]}</b><b>${LINE[1]}<i>${GLYPH.bell.repeat(3)}</i></b>`);
+    if (!S.say && S.t > 0.5) S.say = add(S, 'mage-say under', `<b>${LINE[0]}</b><b>${LINE[1]}<i>${GLYPH.soul.repeat(3)}</i></b>`);
     if (S.say) atFeet(S.say, m);
     if (S.t > 2.5 && S.say && !S.two) { S.two = true; S.say.classList.add('two'); S.say.forW = 0; } // (wider now: measured again)
     if (S.t > 6.2) { S.say.classList.add('out'); go('gone'); }
