@@ -156,6 +156,8 @@ body.worm-cursor .btn, body.worm-cursor button, body.worm-cursor [data-act] { cu
 #hud.staged .bs-bar { transform: none; }
 .bs-name { position: absolute; left: 6%; bottom: 17%; opacity: 0; transition: opacity 0.35s; }
 .boss-stage.named .bs-name { opacity: 1; }
+.bs-skip { position: absolute; right: 3%; bottom: 3.6%; font-family: var(--f-head); font-size: 17px; letter-spacing: 0.3em; color: var(--bone); opacity: 0; transition: opacity 0.3s; }
+.boss-stage.asked .bs-skip { opacity: 0.85; }
 .bs-k { font-family: var(--f-head); font-size: 17px; letter-spacing: 0.4em; color: #ff6a5a; text-shadow: 0 2px 6px #000; }
 .bs-n { font-family: var(--f-deco); font-size: 92px; line-height: 1.05; color: #f6e2d2; text-shadow: 0 0 44px rgba(200, 40, 40, 0.8), 0 4px 12px #000; transform-origin: 0 60%; }
 .boss-stage.named .bs-n { animation: bsSlam 0.5s cubic-bezier(.15, 1.5, .4, 1); }

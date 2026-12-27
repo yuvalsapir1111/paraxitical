@@ -1,6 +1,7 @@
 // PARAXITICAL — the piece of the Lord's soul that each of his three traitor children carries: a worm, curled up and glowing in the chest, as the
-// opening film shows it (tools/film/sons). It beats like a heart while its bearer lives. When the real one dies it tears itself out and
-// flies up to the Lord; js/ui/story.js shows it come home. Only those three have it, and not their shades.
+// opening film shows it (tools/film/sons). It beats like a heart while its bearer lives. When the real one dies it hides in the belly, the host
+// cuts it out and the Lord takes it (js/battle/harvest.js; in the classic look it tears itself out and flies up); js/ui/story.js shows it come
+// home. Only those three have it, and not their shades.
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { ring, sprite, timed } from '../engine/fx.js';
@@ -25,7 +26,7 @@ export function curledWorm() {
 
 class Soul {
   constructor(e) {
-    const C = this.at = CHEST[e.boss.id], g = this.g = new THREE.Group(); this.e = e; this.t = Math.random();
+    const C = this.at = CHEST[e.boss.id], g = this.g = new THREE.Group(); this.e = e; this.t = Math.random(); this.in = 0; // (in: how far it has crept into the body, 0..1)
     if (LOOK25) { this.c = curledWorm(); this.c.g.rotation.x = Math.PI / 2; this.c.g.traverse(o => { o.castShadow = false; }); g.add(this.c.g); }
     this.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: GREEN, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); this.halo.position.z = 0.1; g.add(this.halo);
     e.body.torso.add(g); this.tick(0);
@@ -33,8 +34,8 @@ class Soul {
   tick(dt) {
     this.t += dt; const k = beat(this.t), g = this.g, T = this.e?.body.torso, C = this.at;
     if (T) { // on the side of the chest that the player sees, whichever way its bearer turns
-      T.updateWorldMatrix(true, false); _d.set(this.e.facing * 0.55, 0.12, 0.83).normalize(); T.localToWorld(_c.copy(this.e.body.head.position).multiplyScalar(C.y)).addScaledVector(_d, C.f * T.getWorldScale(_w).x);
-      g.position.copy(T.worldToLocal(_c)); g.quaternion.copy(T.getWorldQuaternion(_p).invert()).multiply(_q.setFromUnitVectors(AHEAD, _d)); g.scale.setScalar(C.s * (1 + 0.1 * k));
+      T.updateWorldMatrix(true, false); _d.set(this.e.facing * 0.55, 0.12, 0.83).normalize(); T.localToWorld(_c.copy(this.e.body.head.position).multiplyScalar(C.y)).addScaledVector(_d, C.f * (1 - this.in * 0.8) * T.getWorldScale(_w).x);
+      g.position.copy(T.worldToLocal(_c)); g.quaternion.copy(T.getWorldQuaternion(_p).invert()).multiply(_q.setFromUnitVectors(AHEAD, _d)); g.scale.setScalar(C.s * (1 + 0.1 * k) * (1 - this.in * 0.7));
     }
     this.halo.scale.setScalar(2.7 + 0.5 * k); this.halo.material.opacity = (0.16 + 0.24 * k) * (R.composer ? 1 : 1.9);
     if (this.c) { this.c.w.t = this.t; this.c.B.ph = this.t * 2.4; this.c.B.layout(0); this.c.g.rotation.z = Math.sin(this.t * 0.6) * 0.4; }

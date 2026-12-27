@@ -122,14 +122,15 @@ export class UIHud {
     const B = BOSSES[id];
     hud.querySelector('.boss-stage')?.remove();
     hud.insertAdjacentHTML('beforeend', `<div class="boss-stage"><i class="bs-bar top"></i><i class="bs-bar bot"></i>
-      <div class="bs-name"><div class="bs-k">${this.bossKicker()}</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div></div>`);
+      <div class="bs-name"><div class="bs-k">${this.bossKicker()}</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div><div class="bs-skip">CLICK AGAIN TO SKIP</div></div>`);
     void hud.offsetWidth;
     hud.classList.add('staged');
   }
   bossNamed() { document.querySelector('#hud .boss-stage')?.classList.add('named'); }
+  bossStageAsk(on) { document.querySelector('#hud .boss-stage')?.classList.toggle('asked', on); } // (js/battle/harvest.js)
   bossStageEnd() {
     const hud = $('#hud'), s = hud?.querySelector('.boss-stage'); if (!s) return;
-    hud.classList.remove('staged'); s.classList.remove('named');
+    hud.classList.remove('staged'); s.classList.remove('named', 'asked');
     setTimeout(() => s.remove(), 600);
   }
   // Poster picture: the boss (shadowed if never met) or the mission's most common foe.

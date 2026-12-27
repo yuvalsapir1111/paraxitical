@@ -290,7 +290,7 @@ class App {
     b.update(dt);
     if (this.firstFight) this.updateOpeningFight(dt);
     this.heavyTeach(dt); // until a heavy foe has once been lifted, a weight shows over the one the player reaches for (js/tutorial/opening.js)
-    if (!b.entrance) this.teach.update(dt);
+    if (!b.entrance && !b.harvest) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
     this.ui.updateGhost(b);
@@ -322,10 +322,10 @@ class App {
     this.afterBattle(b, rep, before, fell, hostName);
   }
   afterBattle(b, rep, before, fell, hostName) {
-    b.dispose();
+    const quiet = rep.hostDied || !!b.harvest; b.dispose(); // (a great one's song ended with it: js/battle/harvest.js)
     this.ui.missions = null;
     this.state = 'results';
-    if (rep.hostDied) this.setMusic('menu');
+    if (quiet) this.setMusic('menu');
     const after = () => {
       if (rep.runEnd && fell) { this.ui.clear(); return this.ui.soulScene({ fell: before.step }, () => this.endRun(rep.runEnd)); } // the last worm goes back too, before the end screen
       if (rep.runEnd) return this.endRun(rep.runEnd);

@@ -46,7 +46,8 @@ all of it is told at the start.)
 3. **BEAT ALL 3** (`goalScene`): the three stand under the Eye, each with the curled worm in the chest and a green thread from it to the Eye.
    "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body.
 4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
-5. **Each of them that dies**: in the fight the worm tears itself out of the chest and rises (`js/battle/soul.js`), and at home it climbs its thread
+5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
+   beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then climbs its thread
    back into the Eye (`soulHome`): "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "I AM WHOLE AGAIN."
 6. **The end** answers the start. Won: "The Lord has his whole soul back, and you are the herald of the new world that is to come." Out of time:
    his traitor children still hold his soul, and he takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
@@ -515,6 +516,16 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
   the camera finds the boss as it walks in with heavy steps, it roars, its name lands and the boss music starts (it no longer plays
   from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
   Space, Enter or Esc skips it. Nothing can be hurt meanwhile, and a held body is let go. The tutorial's great ones don't do this.
+- **A great one's death (December 27, `js/battle/harvest.js`):** the last blow ends the fight. The boss reels, sinks to its knees
+  (every foe still standing drops dead with it), and falls on its back. The player's body leaps onto it, drives its weapon in, cuts
+  the belly open, reaches in, pulls twice and tears out a long worm. It holds the worm up; the Eye of the Lord opens above, a green
+  beam comes down, and the worm is drawn up it and swallowed. "DEVOURED", then the victory, with the body standing on the giant.
+  - About 9 seconds. The first click (or Space, Enter, Esc) only shows "CLICK AGAIN TO SKIP", because the player is still clicking
+    from the fight; the second goes to the victory. Nothing can hurt the body meanwhile.
+  - It plays for every boss of a Decree, the Rival Parasite too (its worm is red). The weaker great ones of Hard jobs and the
+    Tower, the tutorial's giant and the classic look keep the quick burst.
+  - The wound, the worm (a rope with weight) and the beam are in `js/battle/harvestparts.js`. The cut follows the shape of whatever
+    body has fallen, so a new boss needs nothing of its own; `BELLY` in `harvest.js` moves the cut if it lands badly.
 - **Levels:** missions titled Burning, Siege, Fall of or Storming (and sieges) have embers rising and ash falling;
   every other level has low drifting mist.
 - **Lanterns** flicker unevenly, sputter now and then, sway, and the first four in a scene throw a real point light

@@ -20,6 +20,7 @@ import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
 import { BattleBosses } from './bosses.js';
 import { BattleEntrance } from './entrance.js';
+import { BattleHarvest } from './harvest.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -194,6 +195,7 @@ export class Battle {
   update(rawDt) {
     if (this.result && this.endT > 2.4) return;
     if (this.entrance) return this.updateEntrance(rawDt); // a great one is walking in: the fight waits
+    if (this.harvest) return this.updateHarvest(rawDt); // a great one is dead: the worm is cut out of it
     let dt = rawDt * TUNE.gameSpeed;
     if (this.slowmo > 0) { this.slowmo -= rawDt; dt *= 0.25; }
     // gift recharges keep real time while a lesson slows the world: slowed, a 5 s Grasp took about 28 s to come back
@@ -547,7 +549,7 @@ export class Battle {
 
   hurtHost(dmg, src) {
     const h = this.host;
-    if (h.dead || this.result || this.game.devGod) return;
+    if (h.dead || this.result || this.harvest || this.game.devGod) return;
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
     if (this.cls === "guard" && !this.shieldUsed) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
@@ -767,6 +769,7 @@ export class Battle {
     const b = e.body;
     this.stats.bossKilled = true;
     this.stats.xp += Math.round(e.def.xp * (this.mission.shade ? SHADE.pay : 1));
+    if (this.canHarvest(e)) return this.startHarvest(e); // a real one is cut open for the worm in it
     this.slowmo = 2.0;
     addShake(1.6); addImpact(1);
     SFX.bossDeath();
@@ -1181,7 +1184,7 @@ export class Battle {
 
   dispose() {
     R.punchTarget = 0; R.punch = 0; R.hurtTarget = 0; R.impact = 0; setMuffle(0); document.body.classList.remove('dying', 'victory');
-    this.releaseGrab(true);
+    this.releaseGrab(true); this.endHarvest();
     for (const e of this.enemies) e.remove();
     for (const p of this.props || []) p.remove();
     this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
@@ -1194,4 +1197,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleHarvest, BattleInput);
