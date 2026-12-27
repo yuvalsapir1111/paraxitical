@@ -17,6 +17,7 @@ import { streakSample } from '../battle/motion.js';
 import { meat } from './flesh.js';
 import { slimeSample } from '../tutorial/wormbody.js';
 import { tearSample } from '../tutorial/tear.js';
+import { beamSample } from '../battle/harvestparts.js';
 import { setSamples, eyeSample } from '../world/set25.js';
 import { spriteSample } from './fx.js';
 import { swarmSamples } from './swarm.js';
@@ -75,7 +76,7 @@ export async function warmRest(portrait) {
   if (!LOOK25) return;
   await fights;
   const room = portrait();
-  await build([eyeSample(), slimeSample(), tearSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
+  await build([eyeSample(), slimeSample(), tearSample(), beamSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
   await build([...body(), basic({}), spr({ fog: false })], room.scene, room.target);
   warmRest.done = true;
 }
@@ -83,5 +84,5 @@ export async function warmRest(portrait) {
 // Low graphics draw straight to the screen and without shadows: another set of programs. Auto asks for them before it
 // switches over, or a slow computer would stand still for seconds in the middle of the fight that was too much for it.
 export async function warmLow() {
-  if (LOOK25) await Promise.race([Promise.all([build(fight(), lights(true, true), null), build([eyeSample()], lights(true, true), null)]), new Promise(r => setTimeout(r, 15000))]);
+  if (LOOK25) await Promise.race([Promise.all([build(fight(), lights(true, true), null), build([eyeSample(), beamSample()], lights(true, true), null)]), new Promise(r => setTimeout(r, 15000))]);
 }

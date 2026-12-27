@@ -75,7 +75,7 @@ class App {
     g.clearRun();
     this.ui.missions = null; this.news = [];
     this.ui.clear();
-    if (opening) { // the story is about the bells, so it is always that decree
+    if (opening) { // the story is about the three traitors, so it is always that decree
       g.newRun(parasite, 'bells', true);
       return this.startOpening();
     }
@@ -209,9 +209,9 @@ class App {
     const opened = this.opened; this.opened = null;
     if (opened === 'all') this.ui.townOpen(); // the last place has opened: the town is the player's
     else if (opened) { SFX.good?.(); SFX.lord?.(); }
-    if (opened === 'ledger' && this.bellFell == null) return this.ui.bellsScene({}, speak); // the Lord says what the bells and the years are
-    // a great one is dead: its bell falls silent (the same three bells the opening began with)
-    if (this.bellFell != null) { const fell = this.bellFell; this.bellFell = null; this.ui.bellsScene({ fell }, speak); } else speak();
+    if (opened === 'ledger' && this.fellNow == null) return this.ui.soulScene({}, speak); // the Lord says what the hearts and the years are
+    // a great one is dead: its worm goes back to the Lord
+    if (this.fellNow != null) { const fell = this.fellNow; this.fellNow = null; this.ui.soulScene({ fell }, speak); } else speak();
   }
   teardownTown() { document.getElementById('labels').innerHTML = ''; R.camLook = 4; } // the 3D hamlet looks higher (town)
   rebuildHost() { if (this.state === 'town') this.ui.refreshTown(); }
@@ -293,7 +293,7 @@ class App {
     b.update(dt);
     if (this.firstFight) this.updateOpeningFight(dt);
     this.heavyTeach(dt); // until a heavy foe has once been lifted, a weight shows over the one the player reaches for (js/tutorial/opening.js)
-    if (!b.entrance) this.teach.update(dt);
+    if (!b.entrance && !b.harvest) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
     this.ui.updateGhost(b);
@@ -316,7 +316,7 @@ class App {
     const lesson = g.run.tutorial ? this.mission.lesson || 0 : 0;
     if (lesson && !rep.hostDied && !rep.runEnd) return this.openingWon(b);
     const fell = g.run.decreeStep > before.step && g.run.decreeId === 'bells';
-    if (fell && !rep.runEnd) this.bellFell = before.step;
+    if (fell && !rep.runEnd) this.fellNow = before.step;
     // (the years are on the results screen; the body's numbers are on its own page)
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
@@ -325,12 +325,12 @@ class App {
     this.afterBattle(b, rep, before, fell, hostName);
   }
   afterBattle(b, rep, before, fell, hostName) {
-    b.dispose();
+    const quiet = rep.hostDied || !!b.harvest; b.dispose(); // (a great one's song ended with it: js/battle/harvest.js)
     this.ui.missions = null;
     this.state = 'results';
-    if (rep.hostDied) this.setMusic('menu');
+    if (quiet) this.setMusic('menu');
     const after = () => {
-      if (rep.runEnd && fell) { this.ui.clear(); return this.ui.bellsScene({ fell: before.step }, () => this.endRun(rep.runEnd)); } // the bell that ends the run falls silent too
+      if (rep.runEnd && fell) { this.ui.clear(); return this.ui.soulScene({ fell: before.step }, () => this.endRun(rep.runEnd)); } // the last worm goes back too, before the end screen
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';
@@ -462,7 +462,7 @@ class App {
   movesByKey(e, k) {
     const b = this.battle, crawl = this.state === 'crawl' && this.crawl?.phase === 'free', t = performance.now();
     if (!['w', 'a', 's', 'd', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) || e.ctrlKey || e.metaKey || e.altKey || this.game.devAllSpells) return;
-    if (!crawl && !(this.state === 'battle' && b && !b.result && !b.entrance && !this.intro)) return;
+    if (!crawl && !(this.state === 'battle' && b && !b.result && !b.entrance && !b.harvest && !this.intro)) return;
     if ((this.keyTries || 0) >= 3 || t < (this.keyTryT || 0)) return;
     this.keyTries = (this.keyTries || 0) + 1; this.keyTryT = t + 6000;
     this.ui.mouseOnly(crawl ? 'The worm follows it' : 'The body walks and fights by itself');

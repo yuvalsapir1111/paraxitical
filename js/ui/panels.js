@@ -136,7 +136,7 @@ export class UIPanels {
       ${slots.length < 2 ? '' : `<div class="ar-tabs">${slots.map(([s, name]) => `<button data-act="mslot" data-arg="${s}">${name}</button>`).join('')}</div>`}
       <div class="ar-wall"></div><div class="ar-niche"><div class="ar-doll"></div></div><div class="ar-info"></div><i class="ar-candle"></i>`);
     const box = this.over.firstChild, $m = (q) => box.querySelector(q), all = (q) => box.querySelectorAll(q); box.classList.add('armoury');
-    const tag = (id) => { const st = state(id), x = GEAR[id], n = st ? 0 : g.gearLocked(id); return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : n ? `<div class="ar-tag shut">${GLYPH.bell.repeat(n)}</div>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
+    const tag = (id) => { const st = state(id), x = GEAR[id], n = st ? 0 : g.gearLocked(id); return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : n ? `<div class="ar-tag shut">${GLYPH.soul.repeat(n)}</div>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
     const wall = () => {
       const list = goods(slot); sel = demo && !sel ? null : list.find(id => state(id)) || list[0];
       $m('.ar-wall').className = `ar-wall ${slot === 'weapon' || slot === 'chest' || slot === 'legs' ? 'hang' : 'shelf'} k-${slot}`;
@@ -310,7 +310,7 @@ export class UIPanels {
       </div>`;
     }).join('<div class="glink"></div>');
     return `<div class="goal">
-      <div class="gtime" title="Years left before the Lord loses patience"><div class="gt-ic">${GLYPH.hourglass}</div><b>${left}</b><small>years left</small></div>
+      <div class="gtime" title="Years left before the Lord fades to nothing"><div class="gt-ic">${GLYPH.hourglass}</div><b>${left}</b><small>years left</small></div>
       <div class="gtrack">${nodes}</div>
     </div>`;
   }

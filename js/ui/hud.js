@@ -20,7 +20,7 @@ export class UIHud {
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
-      <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord ends the run.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))}${this.bellPips()}</div><div class="hud-le" title="Life essence is the worm's own life, and its only money. At 0 the run is over."><span class="flame"></span><b id="h-le">0</b><small>YOUR LIFE</small></div></div>
+      <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord fades to nothing, and the run is over.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))}${this.goalPips()}</div><div class="hud-le" title="Life essence is the worm's own life, and its only money. At 0 the run is over."><span class="flame"></span><b id="h-le">0</b><small>YOUR LIFE</small></div></div>
       <div class="hud-sat"><div class="eye-icon">${eyeSVG(1)}</div><div class="sat-wrap"><div class="sat-label"><span>FAVOUR</span><small id="h-satn"></small></div><div class="segbar" id="h-seg">${'<i></i>'.repeat(12)}</div></div></div>
       <div class="boss-bar hidden" id="bossbar"><img class="bb-img" id="bb-img" alt=""><div class="bn" id="bb-n"></div><div class="bt" id="bb-t"></div><div class="bar"><i id="bb-b" style="width:100%"></i></div></div>
       <div class="wave-text" id="wave"></div>
@@ -120,8 +120,8 @@ export class UIHud {
     requestAnimationFrame(() => card.classList.add('show'));
     setTimeout(() => { card.classList.remove('show'); setTimeout(() => card.remove(), 700); }, 4200);
   }
-  // the real one, or the shade of it that walks in Hard jobs and in the Tower (killing that breaks no bell)
-  bossKicker() { return this.app.battle?.mission.decree ? 'A GREAT ONE STIRS' : 'THE SHADE OF'; }
+  // the real one, or the shade of it that walks in Hard jobs and in the Tower (killing that gives back no soul)
+  bossKicker() { const g = this.game; return this.app.battle?.mission.decree ? g.decree.steps[g.run.decreeStep]?.kin || 'A GREAT ONE STIRS' : 'THE SHADE OF'; }
   bossMet(id) { const m = this.game.meta; if (!m.bossesSeen.includes(id)) { m.bossesSeen.push(id); this.game.saveMeta(); } }
   // A staged entrance (js/battle/entrance.js): the HUD steps aside, black bars close in, then the name lands with the roar.
   bossStage(id) {
@@ -130,14 +130,15 @@ export class UIHud {
     const B = BOSSES[id];
     hud.querySelector('.boss-stage')?.remove();
     hud.insertAdjacentHTML('beforeend', `<div class="boss-stage"><i class="bs-bar top"></i><i class="bs-bar bot"></i>
-      <div class="bs-name"><div class="bs-k">${this.bossKicker()}</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div></div>`);
+      <div class="bs-name"><div class="bs-k">${this.bossKicker()}</div><div class="bs-n">${esc(B.name)}</div><div class="bs-t">${esc(B.title)}</div></div><div class="bs-skip">CLICK AGAIN TO SKIP</div></div>`);
     void hud.offsetWidth;
     hud.classList.add('staged');
   }
   bossNamed() { document.querySelector('#hud .boss-stage')?.classList.add('named'); }
+  bossStageAsk(on) { document.querySelector('#hud .boss-stage')?.classList.toggle('asked', on); } // (js/battle/harvest.js)
   bossStageEnd() {
     const hud = $('#hud'), s = hud?.querySelector('.boss-stage'); if (!s) return;
-    hud.classList.remove('staged'); s.classList.remove('named');
+    hud.classList.remove('staged'); s.classList.remove('named', 'asked');
     setTimeout(() => s.remove(), 600);
   }
   // Poster picture: the boss (shadowed if never met) or the mission's most common foe.

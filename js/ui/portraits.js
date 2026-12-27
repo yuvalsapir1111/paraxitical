@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { makeHostBody, makeBossBody } from '../battle/actors.js';
+import { chestOf, curledWorm } from '../battle/soul.js';
 import { ART } from '../art/art.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { BAKED } from '../sculpt/dress25.js';
@@ -84,10 +85,24 @@ export function bossPortrait(id, world) {
   const box = extents(body), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
   const d = Math.max(s.y, s.x * H / W) * 0.52 / Math.tan(cam.fov * Math.PI / 360) + s.z / 2;
   c.y = box.min.y + d * Math.tan(cam.fov * Math.PI / 360) * 0.94; // (its feet near the lower edge, however wide it is: they all stand on one line)
-  cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c);
+  cam.position.set(c.x, c.y, c.z + d); cam.lookAt(c); cam.updateMatrixWorld();
+  const at = body.torso.localToWorld(chestOf(id, body)).project(cam); CHESTS.set(id, { x: (at.x + 1) * 50, y: (1 - at.y) * 50 });
   const url = shoot(body);
   cache.set(key, url);
   return url;
+}
+// where the middle of its chest is in that picture, in percent of the picture's width and height (null: no picture yet)
+const CHESTS = new Map();
+export const chestIn = (id) => CHESTS.get(id) || null;
+// the worm that each of the Lord's traitor children carries there (js/battle/soul.js), curled up, on nothing
+export function soulPicture() {
+  if (!LOOK25) return '';
+  if (cache.has('soul')) return cache.get('soul');
+  setup();
+  const { g, B } = curledWorm(), h = W, cut = document.createElement('canvas'); cut.width = cut.height = 256; g.rotation.x = Math.PI / 2; g.position.y = 0.02;
+  cam.position.set(0, 0, 0.92 / Math.tan(cam.fov * Math.PI / 360) / cam.aspect); cam.lookAt(0, 0, 0); scene.add(g); shoot({ root: g }, false); B.remove();
+  cut.getContext('2d').drawImage(canvas, 0, (H - h) / 2, W, h, 0, 0, 256, 256);
+  const url = cut.toDataURL('image/png'); cache.set('soul', url); return url;
 }
 // the crawling worm of the opening, from the side: one whole wave of its crawl, n pictures beside each other (a strip to step through)
 export function wormStrip(n = 8) {

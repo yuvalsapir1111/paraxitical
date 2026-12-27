@@ -14,6 +14,7 @@ export class BattleInput {
   pointerDown(sx, sy, button) {
     if (this.result) return;
     if (this.entrance) return this.skipEntrance();
+    if (this.harvest) return this.skipHarvest();
     if (this.grab) return; // a second finger, or a release the window never saw: a new grip would leave the first foe hanging in the air for good
     const P = this.pointer;
     P.x = sx; P.y = sy;
@@ -242,7 +243,7 @@ export class BattleInput {
 
   key(k, down) {
     if (this.result) return;
-    if (this.entrance) { if (down && [' ', 'enter', 'escape'].includes(k)) this.skipEntrance(); return; }
+    if (this.entrance || this.harvest) { if (down && [' ', 'enter', 'escape'].includes(k)) this.entrance ? this.skipEntrance() : this.skipHarvest(); return; }
     const P = this.pointer;
     const hover = () => this.pickActor(P.x, P.y, (o) => !o.boss) ;
     if (!down) {

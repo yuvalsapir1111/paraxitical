@@ -275,7 +275,7 @@ export class AppOpening {
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
     R.camX = R.camTargetX = -1.5; R.lift = R.liftNow = -1; R.camZoom = NEAR.start; R.camY = -2.6; R.camLook = 2;
     log('opening', { fight: 1, beat: 'crawl' });
-    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -4.4, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl, born: tearFalls(-4.4, this.film || (this.game.run.film ? { over: true, skipped: true, melt: () => 1 } : null)),
+    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -4.4, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl, born: tearFalls(-4.4, this.film || (this.game.run.film ? { over: true, skipped: true } : null)),
       onEnter: () => { this.intro = null; this.state = 'battle'; h.mode = 'idle'; h.fall = 0; SFX.good?.(); this.openingBeat('watch'); } });
   }
 

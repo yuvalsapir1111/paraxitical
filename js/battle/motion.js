@@ -116,7 +116,7 @@ class Streak {
   }
 }
 function streak(b, dt, st, S) {
-  if (st.mode === 'attack' && st.t > 0.45 && st.t < 0.7 && b.weapon && b.weapon25 && b.attached.armR) {
+  if ((st.trail || st.mode === 'attack' && st.t > 0.45 && st.t < 0.7) && b.weapon && b.weapon25 && b.attached.armR) {
     const tip = weaponTip(b);
     if (tip) {
       if (!S.streak) { S.streak = IDLE.pop() || new Streak(); R.fx.add(S.streak.mesh); }
@@ -149,6 +149,7 @@ export function livePose(b, dt, st) {
   if (st.mode === 'walk' && S.v > 0.12) { walk(b, dt, S); rate = 16; }
   else if (st.mode === 'walk' || st.mode === 'idle') { stand(b, S); rate = 9; } // (held back on the spot, it stands)
   else if (st.mode === 'attack') { if (st.t < S.last) S.swing++; S.last = st.t; attack(b, st.t, S); rate = 60; }
+  else if (st.mode === 'act') { const p = st.pose; for (const n of K) T[n] = p[n] || 0; feet(b.sp25, p.fL ?? 0.17, p.yL || 0, p.fR ?? -0.17, p.yR || 0); rate = st.rate || 12; } // a scene poses it by hand (js/battle/harvest.js)
   if (st.mode !== 'attack' && S.last >= 0) { S.swing++; S.last = -1; }
   if (st.reach && st.mode !== 'grip') { T.lx = lx; T.lz = lz; T.el = -0.2; } // the off hand is busy with a gift
   if (!S.cur) S.cur = { ...T };

@@ -111,7 +111,7 @@ js/
   game/               the rules: data.js (every number, spell, enemy, item, world) and game.js (a run: money,
                       missions, hosts, ageing, favour, saving)
   battle/             a fight. combat.js is its core (setup, update loop, host, enemies, damage, thrown bodies);
-                      grab.js, spells.js, bosses.js, entrance.js (a boss walks in), input.js and moves.js (who strikes,
+                      grab.js, spells.js, bosses.js, entrance.js (a boss walks in), harvest.js and harvestparts.js (a boss dies and its worm is cut out), soul.js (the Lord's worm in the chest of each traitor), input.js and moves.js (who strikes,
                       who circles) add to the same Battle class; parts.js has
                       Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; bugs.js the
                       bug-men; menufight.js the silent fight behind the title
@@ -119,10 +119,11 @@ js/
                       and sky, and the Lord's Eye; hamlet25.js: the clickable places of the hamlet
   ui/                 every screen. ui.js is the core (title, Settings, How to Play); setup.js (run start, the
                       Lord, boons), lessons.js, chart.js (worlds and bodies), town.js, panels.js (jobs and contracts,
-                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, worldmap.js (the map: the road to the great ones and the jobs on it), results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: bells, spoils, old age), stations.js (each town place's first-visit intro) add to the
+                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, worldmap.js (the map: the road to the great ones and the jobs on it), results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: the three traitors, spoils, old age), stations.js (each town place's first-visit intro) add to the
                       same UI class; common.js has shared helpers; icons, glyphs, portraits, doll, shopview and
                       spellscenes draw pictures
-  tutorial/           opening.js (the first five minutes, step by step), crawl.js (the worm on the floor), giant.js (the
+  tutorial/           film.js (plays the film before the opening), tear.js (the worm falls out of the Lord's Eye),
+                      opening.js (the first five minutes, step by step), crawl.js (the worm on the floor), giant.js (the
                       giant and the mage after the first fight), teach.js (lessons in a fight), practice.js (the practice yard)
   art/                loaders for painted art (portraits, backgrounds; the 2D bodies of the classic look)
   sculpt/             the 3D models: sculpting, baking, the look (also used by tools/art3d)

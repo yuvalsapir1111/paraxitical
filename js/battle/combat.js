@@ -14,11 +14,13 @@ const at = (x) => sfxAt(x, R.camX || 0);
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
 import { Ragdoll } from './ragdoll.js';
+import { giveSoul } from './soul.js';
 import { BattleMoves, MOVE } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
 import { BattleBosses } from './bosses.js';
 import { BattleEntrance } from './entrance.js';
+import { BattleHarvest } from './harvest.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -151,6 +153,7 @@ export class Battle {
     a.boss = { id, t: 0, abilityT: 5, summonT: 10, phase2: false, cracks: 0 };
     this.enemies.push(a);
     this.bossActor = a;
+    if (this.mission.decree && this.run.decreeId === 'bells') giveSoul(a); // the real one of the three traitors
     if (!staged) {
       this.game.ui.bossBar(d.name, d.title, 1);
       this.game.ui.banner(d.name, d.title);
@@ -192,6 +195,7 @@ export class Battle {
   update(rawDt) {
     if (this.result && this.endT > 2.4) return;
     if (this.entrance) return this.updateEntrance(rawDt); // a great one is walking in: the fight waits
+    if (this.harvest) return this.updateHarvest(rawDt); // a great one is dead: the worm is cut out of it
     let dt = rawDt * TUNE.gameSpeed;
     if (this.slowmo > 0) { this.slowmo -= rawDt; dt *= 0.25; }
     // gift recharges keep real time while a lesson slows the world: slowed, a 5 s Grasp took about 28 s to come back
@@ -545,7 +549,7 @@ export class Battle {
 
   hurtHost(dmg, src) {
     const h = this.host;
-    if (h.dead || this.result || this.game.devGod) return;
+    if (h.dead || this.result || this.harvest || this.game.devGod) return;
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
     if (this.cls === "guard" && !this.shieldUsed) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
@@ -765,10 +769,12 @@ export class Battle {
     const b = e.body;
     this.stats.bossKilled = true;
     this.stats.xp += Math.round(e.def.xp * (this.mission.shade ? SHADE.pay : 1));
+    if (this.canHarvest(e)) return this.startHarvest(e); // a real one is cut open for the worm in it
     this.slowmo = 2.0;
     addShake(1.6); addImpact(1);
     SFX.bossDeath();
     for (let i = 0; i < 4; i++) setTimeout(() => { const c = e.center.add(V((Math.random() - 0.5) * 2, Math.random() * 2, 0)); blood(c, 80, V((Math.random() - 0.5) * 2, 1, 0), 12, 2); organs(c, 6, null, 10); }, i * 180);
+    e.soul?.free(); e.soul = null; // what the Lord wants back tears itself out
     b.explode(V(0, 1, 0), 14);
     bossDeathFx(e.center.clone().setZ(e.pos.z + 0.6), Math.min(1.6, (e.scale || 1) * 0.7));
     ring(e.center, 0x9dffb0, 14, 1.2, false);
@@ -1103,7 +1109,7 @@ export class Battle {
       }
     }
     if (a.boss && a.bossBusy) st.mode = 'cast';
-    a.body.animate(dt, st);
+    a.body.animate(dt, st); a.soul?.tick(dt);
     a.settle(dt); a.sync();
   }
 
@@ -1178,7 +1184,7 @@ export class Battle {
 
   dispose() {
     R.punchTarget = 0; R.punch = 0; R.hurtTarget = 0; R.impact = 0; setMuffle(0); document.body.classList.remove('dying', 'victory');
-    this.releaseGrab(true);
+    this.releaseGrab(true); this.endHarvest();
     for (const e of this.enemies) e.remove();
     for (const p of this.props || []) p.remove();
     this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
@@ -1191,4 +1197,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleHarvest, BattleInput);

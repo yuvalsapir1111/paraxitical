@@ -145,7 +145,7 @@ const eyeMat = (u) => new THREE.ShaderMaterial({ uniforms: u, transparent: true,
         float fib = n(vec2(a * 26.0, r * 7.0)) * 0.6 + n(vec2(a * 60.0, r * 3.0)) * 0.4;
         vec3 iris = mix(vec3(0.75, 1.5, 0.45), vec3(0.03, 0.30, 0.09), smoothstep(0.05, 0.29, r)) * (0.45 + 0.95 * fib);
         vec3 col = mix(iris, white, smoothstep(0.285, 0.30, r)); col *= 1.0 - 0.75 * smoothstep(0.235, 0.295, r) * step(r, 0.30);
-        float pup = 0.045 + 0.02 * sin(uT * 0.7); col *= smoothstep(pup, pup + 0.02, abs(c.x) + max(0.0, abs(c.y) - 0.17) * 1.1);
+        float pup = 0.05 + 0.012 * sin(uT * 0.7), slit = sqrt(max(0.0, 1.0 - pow(abs(c.y) / 0.25, 1.7))); col *= smoothstep(pup - 0.004, pup + 0.018, abs(c.x) + (1.0 - slit) * pup + max(0.0, abs(c.y) - 0.25)); // the slit of the opening film
         col += vec3(0.9, 0.95, 0.8) * smoothstep(0.045, 0.0, length(c - vec2(-0.09, 0.10))) * 1.2; // wet
         col *= 0.45 + 0.55 * smoothstep(0.0, 0.18, top - q.y); // the shadow of the lid
         float smoke = fb(p * 2.4 + vec2(uT * 0.05, -uT * 0.09)), smoke2 = fb(p * 4.0 - vec2(uT * 0.07, uT * 0.12));
