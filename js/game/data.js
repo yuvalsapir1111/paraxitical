@@ -497,15 +497,15 @@ export const SELLERS = {
   apothecary:  { name: 'The Apothecary', short: 'Potions', icon: '⚗', verb: 'Drink for one mission', sub: 'Draughts for', slots: ['potion'] },
 };
 export const GEAR = {
-  // weapons: kind is what the host swings in battle
+  // weapons: kind is what the host swings in battle; after: how many great ones must be dead before it is sold (Game.gearLocked)
   rustSword:  { slot: 'weapon', kind: 'sword', name: 'Rusted Sword', cost: 0, starter: true, desc: 'Whatever the body was holding.', stats: {}, look: { blade: '#8a8478', hilt: '#5a4632' } },
   woodAxe:    { slot: 'weapon', kind: 'axe', name: 'Woodsman\'s Axe', cost: 0, starter: true, desc: 'Notched from honest work.', stats: {}, look: { blade: '#7d7a72', hilt: '#6b4a2a' } },
   oldSpear:   { slot: 'weapon', kind: 'spear', name: 'Old Spear', cost: 0, starter: true, desc: 'A long stick with a point.', stats: { reach: 0.4 }, look: { blade: '#8a8478', hilt: '#6b4a2a' } },
   cleaver:    { slot: 'weapon', kind: 'axe', name: 'Butcher\'s Cleaver', cost: 150, desc: 'Heavy and square. Bites deep.', stats: { dmg: 0.2 }, look: { blade: '#a9a59a', hilt: '#3e2a1c', wide: true } },
   pike:       { slot: 'weapon', kind: 'spear', name: 'Pilgrim\'s Pike', cost: 250, desc: 'Keeps them at a distance.', stats: { dmg: 0.12, reach: 0.7 }, look: { blade: '#b8b4aa', hilt: '#4b3520', tassel: '#7a1e1e' } },
-  longsword:  { slot: 'weapon', kind: 'sword', name: 'Templar Longsword', cost: 625, desc: 'Fine steel. Finds the gaps in armour.', stats: { dmg: 0.3, crit: 0.05 }, look: { blade: '#d6d4cc', hilt: '#b89a52', long: true } },
-  bloodDrinker: { slot: 'weapon', kind: 'sword', name: 'The Blood-Drinker', cost: 730, desc: 'Every cut it makes feeds the one who holds it.', stats: { dmg: 0.2, lifesteal: 0.06 }, look: { blade: '#5a0d10', hilt: '#2a1a14', veins: '#c43a3a' } },
-  maul:       { slot: 'weapon', kind: 'maul', name: 'Gravel Maul', cost: 870, desc: 'Slow. Hits everyone standing near.', stats: { dmg: 0.45, atk: -0.15, cleave: 1 }, look: { blade: '#5e5a52', hilt: '#4b3520' } },
+  longsword:  { slot: 'weapon', kind: 'sword', name: 'Templar Longsword', cost: 625, after: 1, desc: 'Fine steel. Finds the gaps in armour.', stats: { dmg: 0.3, crit: 0.05 }, look: { blade: '#d6d4cc', hilt: '#b89a52', long: true } },
+  bloodDrinker: { slot: 'weapon', kind: 'sword', name: 'The Blood-Drinker', cost: 730, after: 1, desc: 'Every cut it makes feeds the one who holds it.', stats: { dmg: 0.2, lifesteal: 0.06 }, look: { blade: '#5a0d10', hilt: '#2a1a14', veins: '#c43a3a' } },
+  maul:       { slot: 'weapon', kind: 'maul', name: 'Gravel Maul', cost: 870, after: 2, desc: 'Slow. Hits everyone standing near.', stats: { dmg: 0.45, atk: -0.15, cleave: 1 }, look: { blade: '#5e5a52', hilt: '#4b3520' } },
   // helmets
   leatherCap: { slot: 'head', name: 'Leather Cap', cost: 40, desc: 'Better than nothing. Barely.', stats: { guard: 0.05 }, look: { kind: 'cap', c: '#6b4a2a', c2: '#4a3020' } },
   sallet:     { slot: 'head', name: 'Sallet', cost: 230, desc: 'A swept steel helm with a narrow eye-slit.', stats: { guard: 0.1 }, look: { kind: 'sallet', c: '#8f969c', c2: '#5d6368' } },

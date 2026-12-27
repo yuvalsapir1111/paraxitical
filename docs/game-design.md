@@ -217,6 +217,7 @@ an item, not stacking percentages.
   - It breathes in its idle pose, and now and then swings its weapon. Picking a new weapon plays a swing at once.
   - It shows the painted frames once that art exists, and until then the puppet with drawn-on gear.
 - **The Cathedral stays as it is for now** (spells, spell tiers and passives, paid with XP).
+- **The strongest weapons are sold only after great ones have fallen** (December 27, see [the fixes from two new players' feedback](#fixes-from-two-new-players-feedback-december-27)).
 - **Gear is lost when the host dies.** Every new host starts fresh. A host late in life, with more essence and
   better gear, is the one that can take on harder missions. *(Creator's current vision. Revisit after more
   playtesting.)*
@@ -949,7 +950,7 @@ Omer, December 25: "the tutorial should be clear for anyone, even a 5 year old k
 the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js/tutorial/coach.js` (the pictures and the YOU arrow),
 `js/tutorial/giant.js`, `js/tutorial/crawl.js`, the town in `Game.SLOW` / `Game.openNext`.
 
-**It teaches three things and nothing else:** you are the worm, HOLD and THROW, beat all three giants.
+**It teaches four things and nothing else:** you are the worm, HOLD and THROW, DRAW (December 27), beat all three giants.
 
 | Step | What the player does | Words on screen |
 |---|---|---|
@@ -958,7 +959,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
 | The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE EYE SENT ME. KILL THE THREE BELL RINGERS. |
-| Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
+| Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Then a new power, Ground: two more foes come one by one, and the mouse is drawn pulling a line down over each (December 27, `drawBeat`). Their fire flies into the purse | HOLD, THROW!, A NEW POWER, DRAW!, AGAIN! |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
 | The goal | The giant again and two dark shapes, photographed from their 3D bodies, each under its bell. Three tolls, and each one shuts the Eye above them in pain (December 27) | BEAT ALL 3 |
 | The town | One button is lit and it starts the first real fight | FIGHT |
@@ -1227,6 +1228,21 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   a dry hiss when it is not. Skip is always there. Grasp, Hurl, Rend and Boil are only shown, as before.
 - **A won run shows what is still to play**: the other Decrees and the sleeping parasites, each with what opens it.
 - **Leech: the blood of a foe that dies on a line flies into the body** (`bloodFlight` in `js/battle/spells.js`). Only a picture: the health comes at once.
+
+### Fixes from two new players' feedback (December 27)
+
+Two players' notes: too much at once, the strongest weapon bought at the start, drawing is the best part and it comes too late, and keys that do nothing.
+
+- **The strong weapons wait for the great ones** (`after` in `GEAR`, `Game.gearLocked`). The purse after the opening (900) used to buy the Gravel Maul (870) at once.
+  Now the Cleaver and the Pike are always for sale, the Longsword and the Blood-Drinker after the first great one, the Maul after the second. They hang on the wall
+  from the start, dark, with one bell for each great one that must fall. Weapons only; armour and potions are as before. A new run begins again from none.
+- **A purchase that leaves less than 100 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
+- **The opening teaches drawing.** After the keg the worm keeps one power for good, Ground, free (it costs 90 XP in the Cathedral in any run that skips the opening). While it is
+  being taught nothing else works, so a press on a foe draws too, and a click or a wrong line only shakes the picture. (`startDraw`, `drawBeat` in `js/tutorial/opening.js`)
+  *Playtest:* does a new player draw in the first real fight without being told?
+- **The first run's choice of a body is simple** (`Game.simplePick`, `vesselSimple` in `js/ui/chart.js`): no world to pick, three cards with Power, Health and Speed, the
+  years left, the price, and any bad trait. The bodies come from the cheapest world that can be paid for. One line says why the player is here. From the second run on: worlds and full cards, as before.
+- **A movement key shows a mouse:** PLAY WITH THE MOUSE, "The body walks and fights by itself". Three times at most (`movesByKey` in `js/main.js`).
 
 ### How a body dies of old age (December 27)
 

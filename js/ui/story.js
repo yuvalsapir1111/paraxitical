@@ -10,6 +10,7 @@ import { bossPortrait, eyePicture, portrait, wormStrip } from './portraits.js';
 import { lifeCandle } from './bodypage.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP } from './common.js';
+import { MOUSE } from '../tutorial/coach.js';
 
 const BELL = `<svg viewBox="0 0 120 140" aria-hidden="true">
   <path class="ob-chain" d="M60 0 V20" stroke-width="5"/>
@@ -126,6 +127,14 @@ export class UIStory {
   }
   // one big word in the middle of the fight, gone in a moment
   bigWord(t, cls = '', small = '') { const el = document.createElement('div'); el.className = 'big-word ' + cls; el.textContent = t; if (small) el.appendChild(document.createElement('small')).textContent = small; document.body.appendChild(el); setTimeout(() => el.remove(), cls.includes('long') ? 4700 : cls ? 3300 : 1500); }
+
+  // a movement key was pressed: a picture of the mouse, and that it is all there is
+  mouseOnly(small) {
+    document.querySelector('.mouse-only')?.remove();
+    const el = document.createElement('div'); el.className = 'mouse-only';
+    el.innerHTML = `<svg viewBox="-24 -34 48 68">${MOUSE}</svg><div><b>PLAY WITH THE MOUSE</b><small>${small}</small></div>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3200);
+  }
 
   // a weight, for a foe the worm can't lift; the arrow says how to change that, once the worm knows
   weightSVG() { return `<svg viewBox="0 0 60 78"><circle cx="30" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="5"/><path d="M14 22 H46 L56 54 H4 Z" fill="currentColor"/><path class="hm-x" d="M20 31 L40 46 M40 31 L20 46" stroke="#1a0c08" stroke-width="5" stroke-linecap="round"/><path class="hm-down" d="M30 58 V72 M22 65 L30 74 L38 65" fill="none" stroke="#f0c860" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }

@@ -1,24 +1,25 @@
 // PARAXITICAL — the opening's pictures: a computer mouse that shows what the hand does, drawn right on the foe it is about,
 // and the arrow that says YOU over the player's worm or body (docs/game-design.md, "The opening").
 // One picture and at most one word at a time: HOLD (the button goes down and stays down), then THROW! (the way to a second
-// foe, and where to let go). Nobody has to read them.
+// foe, and where to let go), and DRAW! (a line down over a foe). Nobody has to read them.
 import { worldToScreen } from '../engine/render.js';
 
 const GOLD = '#f0c860', GREEN = '#9dffb0', BONE = '#f2ecd8';
-const MOUSE = `<rect x="-19" y="-29" width="38" height="58" rx="19" fill="#10160f" stroke="${BONE}" stroke-width="3.4"/>
+export const MOUSE = `<rect x="-19" y="-29" width="38" height="58" rx="19" fill="#10160f" stroke="${BONE}" stroke-width="3.4"/>
   <path class="cm-l" d="M-1.6 -27 V-6 H-17 V-10 A17 17 0 0 1 -1.6 -27 Z" fill="${GREEN}"/><path d="M0 -29 V-5 M-19 -5 H19" stroke="${BONE}" stroke-width="2.6"/>`;
 const HAND = `<path d="M-15 2 V-22 a4.6 4.6 0 0 1 9.2 0 V-6 a4.4 4.4 0 0 1 8.8 0 a4.4 4.4 0 0 1 8.6 1 a4.2 4.2 0 0 1 8.2 1.4 V8 c0 13 -6 20 -17 20 c-9 0 -13 -4 -17 -12 L-24 6 c-3 -6 4 -9 9 -4 Z" fill="${BONE}" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>`;
 const MAN = `<path d="M0 -26 a8 8 0 1 1 0.1 0 M-10 -6 L10 -6 L8 16 L12 34 L4 34 L0 20 L-4 34 L-12 34 L-8 16 Z" fill="${GOLD}" stroke="#111" stroke-width="2"/>`;
 
 export class Coach {
   constructor() { this.el = null; this.kind = null; this.t = 0; }
-  // kind: 'hold' (on foe) or 'throw' (from the held foe to `to`)
+  // kind: 'hold' (on foe), 'throw' (from the held foe to `to`) or 'draw' (a line down over the foe)
   show(kind, foe, to = null) {
     if (this.kind !== kind) {
       this.clear(); this.kind = kind; this.t = 0;
       const el = this.el = document.createElement('div'); el.className = 'coach-pic k-' + kind;
       el.innerHTML = kind === 'hold'
         ? `<svg><g class="cp-at"><circle class="cp-ring" r="70"/><circle class="cp-fill" r="70" pathLength="100"/><g class="cp-mouse">${MOUSE}<g class="cp-hand" transform="translate(4 34)">${HAND}</g></g></g></svg><b>HOLD</b>`
+        : kind === 'draw' ? `<svg><path class="cp-back"/><path class="cp-way"/><path class="cp-tip"/><path class="cp-line"/><g class="cp-mouse">${MOUSE}<g class="cp-hand" transform="translate(4 34)">${HAND}</g></g></svg><b>DRAW!</b>`
         : `<svg><path class="cp-back"/><path class="cp-way"/><g class="cp-goal"><circle r="58"/><circle r="30"/></g><g class="cp-man">${MAN}</g><g class="cp-mouse">${MOUSE}<g class="cp-hand" transform="translate(4 34)">${HAND}</g><path class="cp-pop" d="M-32 -34 L-42 -44 M0 -42 V-56 M32 -34 L42 -44" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/></g></svg><b>THROW!</b>`;
       document.body.appendChild(el);
     }
@@ -39,6 +40,14 @@ export class Coach {
       q('.cp-hand').style.opacity = 1; el.classList.toggle('down', down);
       q('.cp-fill').style.strokeDashoffset = 100 - 100 * Math.max(0, Math.min(1, (k - 0.18) / 0.55));
       word.style.left = a.x + 30 * z + 'px'; word.style.top = a.y + 178 * z + 'px'; // (under the foe: the space above belongs to YOU)
+      return;
+    }
+    if (this.kind === 'draw') { // the button goes down over the foe's head, and the hand pulls a line straight down through it
+      const T = 1.9, k = (this.t % T) / T, u = Math.max(0, Math.min(1, (k - 0.2) / 0.4)), down = k > 0.12 && k < 0.7, top = a.y - 190 * z, end = a.y + 70 * z, y = top + (end - top) * u * u * (3 - 2 * u), d = `M${a.x} ${top} V${end}`;
+      q('.cp-back').setAttribute('d', d); q('.cp-way').setAttribute('d', d); q('.cp-tip').setAttribute('d', `M${a.x - 26 * z} ${end - 22 * z} L${a.x} ${end + 6 * z} L${a.x + 26 * z} ${end - 22 * z}`);
+      q('.cp-line').setAttribute('d', `M${a.x} ${top} V${Math.max(top + 0.1, y)}`); q('.cp-line').style.opacity = down ? 1 : 0;
+      at(q('.cp-mouse'), a.x + 34 * z, y + 30 * z, down ? 1.1 : 1.2); el.classList.toggle('down', down);
+      word.style.left = a.x + 'px'; word.style.top = a.y + 178 * z + 'px';
       return;
     }
     // throw: the mouse runs along the way with its button down, lets go, and the little man flies on into the other foe

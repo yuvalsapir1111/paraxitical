@@ -90,6 +90,13 @@ body.portrait .cards, body.portrait .advisors-strip { left: 24px; right: 24px; }
 body.portrait .adv .arev span { display: none; }
 body.portrait .cards { top: 180px; }
 
+/* the choice of a first run: three cards and nothing else (vesselSimple in js/ui/chart.js) */
+.first-pick .screen-title .t { font-size: 38px; white-space: nowrap; } .first-pick .cards { left: 160px; right: 160px; top: 166px; bottom: 100px; gap: 40px; } .vs-say { position: absolute; top: 98px; left: 0; right: 0; text-align: center; font-size: 22px; color: var(--bone); text-shadow: 0 0 8px #000; }
+.vs-bar { display: grid; grid-template-columns: 28px 84px 1fr; align-items: center; gap: 10px; margin: 7px 0; font: 600 20px var(--f-head); color: #2a1e16; } .vs-bar svg { width: 28px !important; height: 28px !important; margin: 0 !important; display: block; } .vs-bar em { font-style: normal; }
+.vs-bar i { height: 15px; border: 1px solid #4a3a2a; background: rgba(20, 14, 10, 0.25); } .vs-bar u { display: block; height: 100%; background: #5a4630; } .vs-bar.best u { background: linear-gradient(#d8a83a, #94661a); }
+.vs-left { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(74, 58, 42, 0.5); font: 600 20px var(--f-head); color: #2a1e16; } .vs-left svg { width: 22px !important; height: 22px !important; margin: 0 !important; } .first-pick .vtraits { justify-content: center; } .first-pick .chip { font-size: 15px; }
+body.portrait .first-pick .cards { left: 24px; right: 24px; top: 200px; }
+
 /* ---------- possession close-up (portrait until frame-by-frame host art exists) ---------- */
 .possess-pic { position: absolute; left: 50%; top: 56%; width: min(42vh, 420px); aspect-ratio: 1; transform: translate(-50%, -50%);
   border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgba(157, 255, 176, 0.25), 0 0 60px rgba(0, 0, 0, 0.8);
