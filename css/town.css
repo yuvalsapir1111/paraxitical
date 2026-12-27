@@ -148,6 +148,13 @@
 @keyframes nodeReady { from { box-shadow: 0 0 4px rgba(217, 189, 114, 0.3); } to { box-shadow: 0 0 22px rgba(217, 189, 114, 0.85); } }
 .snode:hover { transform: translate(-50%, -50%) scale(1.06); }
 .snode.sel { outline: 2px solid var(--bone); outline-offset: 3px; transform: translate(-50%, -50%) scale(1.08); }
+/* Grasp's two paths: beside it in the tree, and with their prices on its page */
+.spath { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 7px; padding: 6px 10px; cursor: pointer; background: #0d100e; border: 1px solid #3a3a30; border-radius: 22px; color: var(--bone2); }
+.spath svg { width: 24px; height: 24px; flex: none; } .spath b { display: block; font-family: var(--f-head); font-size: 13px; font-weight: normal; letter-spacing: 0.1em; text-transform: uppercase; } .spath span { font-size: 12px; color: var(--dim); }
+.spath.on { border-color: var(--glow); } .spath.on svg, .spath.on span { color: var(--glow); } .spath.can { border-color: var(--gold2); animation: nodeReady 1.2s ease-in-out infinite alternate; } .spath:hover { filter: brightness(1.25); }
+.gpath { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 10px; padding: 8px 10px; border: 1px solid rgba(107, 101, 80, 0.55); background: var(--panel2); }
+.gp-h { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; } .gp-h svg { width: 24px; height: 24px; color: var(--glow); } .gp-h b { font-family: var(--f-head); font-weight: normal; font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; } .gp-h span { margin-left: auto; color: var(--glow); }
+.gp-n { font-size: 16px; color: var(--bone2); } .gpath.can { border-color: var(--gold2); } .gpath.can .gp-n { color: var(--bone); }
 .sdetail { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
 .sdh { font-family: var(--f-head); font-size: 22px; letter-spacing: 0.1em; display: flex; align-items: center; gap: 8px; }
 .sdh svg { width: 30px; height: 30px; }
@@ -363,7 +370,7 @@ body.portrait .armoury .panel { zoom: 0.72; }
 /* Cathedral: passives sit in a slim third column, so the whole panel fits on one screen */
 .skillwrap { --sh: min(500px, calc(86cqh - 150px)); }
 .skillwrap .stree { height: var(--sh); }
-.skillwrap .sdetail { max-height: var(--sh); overflow: hidden auto; } .sdetail .btn.big { min-width: 0; padding: 12px 6px; font-size: 21px; letter-spacing: 0.1em; white-space: nowrap; }
+.skillwrap .sdetail { max-height: var(--sh); overflow: hidden auto; } .skillwrap .sdetail > * { flex-shrink: 0; } .sdetail .btn.big { min-width: 0; padding: 12px 6px; font-size: 21px; letter-spacing: 0.1em; white-space: nowrap; }
 .skillwrap.with-pas { grid-template-columns: 1fr 290px 320px; gap: 14px; }
 .pas-col { height: var(--sh); padding: 10px 12px; border-color: rgba(201, 162, 74, 0.7); box-shadow: inset 0 0 22px rgba(201, 162, 74, 0.12); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .pas-h { font-family: var(--f-head); font-size: 19px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold2); }

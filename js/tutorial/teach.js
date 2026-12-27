@@ -15,7 +15,6 @@ const GOLD = '#f0c860';
 // path in a 90x70 box; anchor = the point that sits on the foe; words = what the prompt says
 export const GESTURE = {
   grasp:  { d: 'M30 46 Q40 14 84 18', dur: 1.8, hold: true, anchor: [30, 46], words: 'HOLD · THROW', verb: 'hold' }, // (every worm can throw)
-  hurl:   { d: 'M30 46 Q40 14 84 18', dur: 1.8, hold: true, anchor: [30, 46], words: 'GRAB · THROW', verb: 'flick' },
   ground: { d: 'M45 4 L45 62', dur: 1.0, anchor: [45, 33], words: 'SWIPE DOWN', verb: 'swipe down', arrow: 'down' },
   leech:  { d: 'M45 62 L45 6', dur: 1.0, anchor: [45, 33], words: 'SWIPE UP', verb: 'swipe up', arrow: 'up' },
   sever:  { d: 'M6 62 L84 8', dur: 0.9, anchor: [45, 35], words: 'SLASH THROUGH', verb: 'slash' },
@@ -38,7 +37,7 @@ export function traceSVG(id, scale = 1) {
     ? `<circle cx="${ax}" cy="${ay}" r="6" fill="none" stroke="${GOLD}" stroke-width="2.5"><animate attributeName="r" values="3;12;3" dur="${G.dur / G.taps}s" ${rep}/><animate attributeName="opacity" values="1;0;1" dur="${G.dur / G.taps}s" ${rep}/></circle>`
     : `<circle cx="${pathStart(G.d)[0]}" cy="${pathStart(G.d)[1]}" r="4" fill="${GOLD}"><animate attributeName="r" values="3;6;3" dur="0.8s" ${rep}/></circle>`;
   const hold = G.hold ? `<circle cx="${ax}" cy="${ay}" r="9" fill="none" stroke="${GOLD}" stroke-width="2" stroke-dasharray="57" stroke-dashoffset="57" transform="rotate(-90 ${ax} ${ay})"><animate attributeName="stroke-dashoffset" values="57;0;0;57" keyTimes="0;0.3;0.9;1" dur="${G.dur}s" ${rep}/></circle>` : '';
-  return `<svg viewBox="0 0 90 70" width="${Math.round(90 * scale * 1.9)}" height="${Math.round(70 * scale * 1.9)}">${guide}${draw}${tip}${hold}${start}${id === 'hurl' || id === 'grasp' ? thrown(G) : ''}${G.taps ? '' : pointer(G)}</svg>`;
+  return `<svg viewBox="0 0 90 70" width="${Math.round(90 * scale * 1.9)}" height="${Math.round(70 * scale * 1.9)}">${guide}${draw}${tip}${hold}${start}${id === 'grasp' ? thrown(G) : ''}${G.taps ? '' : pointer(G)}</svg>`;
 }
 // a mouse pointer runs along the path, pressed while it draws: the hand's part, shown instead of explained
 function pointer(G) {
@@ -68,7 +67,7 @@ export function log(ev, data = {}) {
 }
 
 // which spells' gestures are taught in what order (simplest first)
-export const TEACH_ORDER = ['grasp', 'hurl', 'ground', 'leech', 'boil', 'sever', 'rend', 'vortex', 'smite', 'puppet'];
+export const TEACH_ORDER = ['grasp', 'ground', 'leech', 'boil', 'sever', 'rend', 'vortex', 'smite', 'puppet'];
 
 export class Teacher {
   constructor(app) { this.app = app; this.lessonNow = null; this.hintId = null; this.ghost = null; this.fails = 0; this.idleT = 0; this.lessonsThisFight = 0; }
@@ -105,7 +104,7 @@ export class Teacher {
     const h = b.host;
     const foes = b.enemies.filter(e => !e.dead && !(e.ally > 0) && !e.grabbed && !e.boss && !(e.entering > 0.3) && Math.abs(e.pos.x) < 15);
     let pool = foes;
-    if (['grasp', 'hurl', 'rend'].includes(id)) pool = foes.filter(e => e.grabbable() && e.light);
+    if (['grasp', 'rend'].includes(id)) pool = foes.filter(e => e.grabbable() && e.light);
     if (id === 'ground') pool = foes.filter(e => e.weight === 'heavy').length ? foes.filter(e => e.weight === 'heavy') : foes;
     if (id === 'puppet') pool = foes.filter(e => e.weight !== 'light').length ? foes.filter(e => e.weight !== 'light') : foes;
     pool.sort((a, c) => flat(a.pos, h.pos) - flat(c.pos, h.pos));
@@ -157,10 +156,10 @@ export class Teacher {
     log('cast', { id, helped });
     if (this.hintId) { this.clear(); }
     const L = this.lessonNow;
-    if (!L || (id !== L.id && !(L.id === 'grasp' && id === 'hurl'))) return;
+    if (!L || id !== L.id) return;
     // "again" only for a gift that is ready again at once: a long recharge (Leech, Vortex...) would leave the player
     // stuck on AGAIN with nothing that works, while the gold path keeps asking (December 19 playtest, Amit)
-    const cdLong = (SPELLS[id].cd || 0) > 4 && !['grasp', 'hurl', 'rend'].includes(id);
+    const cdLong = (SPELLS[id].cd || 0) > 4 && !['grasp', 'rend'].includes(id);
     if (L.phase === 'show' && L.again && !cdLong) {
       L.phase = 'again'; L.stall = 0; L.wait = 1.1; // let the first one play out before asking again
       this.clearGhost();
@@ -201,8 +200,7 @@ export class Teacher {
     const byReason = { 'CLOSE THE LOOP': 'vortex', 'ONE MORE TURN': 'puppet', 'STRAIGHT DOWN': 'ground', 'STRAIGHT UP': 'leech', 'FASTER': null, 'LONGER': null };
     const want = byReason[reason];
     if (want && owned(want)) return want;
-    // (a worm that can throw is shown the throw, never the bare hold: it is the same stroke, finished)
-    return TEACH_ORDER.find(id => owned(id) && !this.known(id) && !(id === 'grasp' && this.usable('hurl'))) || null;
+    return TEACH_ORDER.find(id => owned(id) && !this.known(id)) || null;
   }
 
   // ---------- every frame of a fight ----------

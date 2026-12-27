@@ -170,7 +170,7 @@ function tell(S, app, b, h, go, dt) {
       ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 8, 0.7); ring(m.center, 0x9dffb0, 4, 0.5, false); magicFx(m.center.clone().setZ(0.8), 0x9dffb0, 2.4); dustFx(m.pos, 8, 2); addShake(1); b.hitstop = 0.08; SFX.slam?.(1.2);
       for (const o of swarm(S, b)) { o.hp = o.hpMax = 60; o.rise = 0; o.pos.y = Math.max(0, o.pos.y); const d = o.pos.x - m.pos.x, k = Math.max(0.35, 1 - Math.abs(d) / 9); b.launch(o, V((Math.sign(d) || 1) * 9 * k, 6 * k, 0)); }
       b.noTips = true; // (no tips over a storm that is not the player's; not `staged`, which is for the body's own death and stops drawing it)
-      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ smite: 2, vortex: 1 }[id] || 3); // all the gifts there are (one bolt for one click, and a whirl that leaves room for the rest)
+      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ smite: 2, vortex: 1 }[id] || 3); b.throwTier = () => 3; // all the gifts there are (one bolt for one click, and a whirl that leaves room for the rest)
       b.castFlourish = () => {}; // (the sign of the player's own worm: ten of them a second are only a green fog)
       go('purge');
     }

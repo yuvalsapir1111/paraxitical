@@ -62,8 +62,7 @@ export function towerArt(open) {
 export function gestureSVG(kind, demo = false) {
   const g = '#9dffb0';
   const G = {
-    grasp: { d: 'M45 38 L45 10 L45 56', dur: 2.2, hold: true },
-    hurl: { d: 'M22 48 Q40 10 82 20', dur: 1.4, hold: true },
+    grasp: { d: 'M22 48 Q40 10 82 20', dur: 1.4, hold: true },
     ground: { d: 'M45 4 L45 58', dur: 1.0 },
     vortex: { d: 'M67 35 A22 22 0 1 1 66.9 34.2', dur: 1.6 },
     rend: { d: 'M45 36 L26 36 L64 36 L26 36 L64 36 L45 36', dur: 1.6, hold: true },
@@ -76,7 +75,7 @@ export function gestureSVG(kind, demo = false) {
   if (!G) return '<svg viewBox="0 0 90 70"></svg>';
   const len = 260, rep = 'repeatCount="indefinite"';
   const trail = G.taps ? '' : `<path d="${G.d}" stroke="${g}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}"><animate attributeName="stroke-dashoffset" values="${len};0;0" keyTimes="0;0.75;1" dur="${G.dur}s" ${rep}/></path>`;
-  const tail = kind === 'leech' ? `<path d="M38 16 L45 6 L52 16" stroke="${g}" stroke-width="3" fill="none"/>` : kind === 'ground' ? `<path d="M38 50 L45 60 L52 50" stroke="${g}" stroke-width="3" fill="none"/>` : kind === 'hurl' ? `<path d="M74 14 L84 20 L74 27" stroke="${g}" stroke-width="3" fill="none"/>` : '';
+  const tail = kind === 'leech' ? `<path d="M38 16 L45 6 L52 16" stroke="${g}" stroke-width="3" fill="none"/>` : kind === 'ground' ? `<path d="M38 50 L45 60 L52 50" stroke="${g}" stroke-width="3" fill="none"/>` : kind === 'grasp' ? `<path d="M74 14 L84 20 L74 27" stroke="${g}" stroke-width="3" fill="none"/>` : '';
   if (!demo) return `<svg viewBox="0 0 90 70">${trail}${tail}</svg>`;
   // the cursor: a white arrow; a green ring under it means the button is held down
   const ring = G.taps

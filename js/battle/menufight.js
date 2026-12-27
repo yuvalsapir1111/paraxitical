@@ -59,7 +59,7 @@ export class MenuFight {
     c.gear = { weapon: pick(['pike', 'rustSword']), head: 'thornCrown', chest: 'templarPlate', shoulders: 'spikedPauldrons', legs: 'chausses', feet: 'sabatons' };
     g.possess(c);
     g.world = world;
-    g.run.spells = { grasp: 2, hurl: 2, rend: 1, ground: 1, vortex: 1, leech: 1, smite: 1, sever: 1, boil: 1, puppet: 1 };
+    g.run.spells = { grasp: 2, rend: 1, ground: 1, vortex: 1, leech: 1, smite: 1, sever: 1, boil: 1, puppet: 1 }; g.run.throwLv = 2;
     const mission = g.makeMission({ type: 'purge', tier: 'easy', difficulty: 1 });
     mission.waves = [[]]; mission.title = 'The Worm Feeds'; mission.boss = null; mission.elite = null;
     clearFX(); buildArena(world);
@@ -131,7 +131,7 @@ export class MenuFight {
     if (!all.length) return;
     const ok = (id) => b.has(id) && b.canUse(id);
     const opts = [];
-    if (light.length) { if (ok('hurl')) opts.push('hurl', 'hurl'); if (ok('grasp')) opts.push('slam'); if (ok('rend')) opts.push('rend'); }
+    if (light.length) { if (ok('grasp')) opts.push('throw', 'throw', 'slam'); if (ok('rend')) opts.push('rend'); }
     if (heavy.length && ok('ground')) opts.push('ground');
     if (all.length >= 2 && ok('vortex')) opts.push('vortex');
     if (all.length >= 2 && ok('leech') && !b.tethers.length) opts.push('leech');
@@ -142,7 +142,7 @@ export class MenuFight {
     if (!opts.length) return;
     const k = pick(opts);
     const near = (list) => list.slice().sort((a, b2) => Math.abs(a.pos.x - b.host.pos.x) - Math.abs(b2.pos.x - b.host.pos.x))[0];
-    const tgt = k === 'ground' ? near(heavy) : ['hurl', 'slam', 'rend', 'boil'].includes(k) ? near(light) : near(all);
+    const tgt = k === 'ground' ? near(heavy) : ['throw', 'slam', 'rend', 'boil'].includes(k) ? near(light) : near(all);
     if (!tgt) return;
     this.script = this.plan(k, tgt, all);
     this.planned = (this.planned || 0) + 1; this.lastKind = k;
@@ -154,7 +154,7 @@ export class MenuFight {
     const mid = all.reduce((a, o) => a + o.center.x, 0) / all.length;
     const midS = this.sc(new THREE.Vector3(mid, e.center.y, e.pos.z));
     if (kind === 'boil') return { kind, e, t: 0, clicks: 0 };
-    if (kind === 'hurl' || kind === 'slam' || kind === 'rend') {
+    if (kind === 'throw' || kind === 'slam' || kind === 'rend') {
       const dir = Math.sign(e.pos.x - this.battle.host.pos.x) || 1;
       return { kind, e, t: 0, start: c, dir, grab: true };
     }
@@ -213,7 +213,7 @@ export class MenuFight {
         if (S.t < 1.0) { S.y += 2200 * dt; b.pointerMove(S.x, S.y); return; }
         b.pointerUp(S.x, S.y); return done();
       }
-      // hurl: a fast fling toward the crowd on the far side
+      // throw: a fast fling toward the crowd on the far side
       if (S.t < 0.6) { S.x += S.dir * 2600 * dt; S.y += 260 * dt; b.pointerMove(S.x, S.y); return; }
       b.pointerUp(S.x, S.y); return done();
     }

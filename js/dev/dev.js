@@ -92,7 +92,7 @@ export function initDev(app) {
   function draw() {
     const rows = Object.entries(VALUES).map(([k, V]) => `<div class="d-val"><label>${V.label}</label><input type="number" data-val="${k}"><small data-of="${k}"></small>
       <span>${V.add.map(n => btn('add', '+' + n, `${k}:${n}`)).join('')}${k === 'sat' ? btn('favour', '→ boss', '', 'hot') : btn('zero', '0', k)}</span></div>`).join('');
-    const gifts = SPELL_ORDER.map(s => { const t = G.run?.spells[s] || 0; return btn('gift', `${SPELLS[s].name}<i>${'●'.repeat(t)}${'○'.repeat(3 - t)}</i>`, s, t ? 'on' : ''); }).join('');
+    const gifts = SPELL_ORDER.map(s => { const t = G.run?.spells[s] || 0; return btn('gift', `${SPELLS[s].name}<i>${'●'.repeat(t)}${'○'.repeat(3 - t)}</i>`, s, t ? 'on' : ''); }).join('') + btn('throwLv', `Grasp: throw<i>${'●'.repeat(G.run?.throwLv || 0)}${'○'.repeat(3 - (G.run?.throwLv || 0))}</i>`, '', G.run?.throwLv ? 'on' : '');
     const steps = G.run ? G.decree.steps : [];
     const sliders = TUNE_SPEC.map(([k, label, min, max, st, unit]) => `<div class="dr"><label>${label}</label>
       <input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${TUNE[k]}"><span class="dv" id="dv-${k}">${fmt(TUNE[k], unit)}</span></div>`).join('');
@@ -140,7 +140,8 @@ export function initDev(app) {
     zero: (k) => { needRun(); VALUES[k].set(0); refresh(); },
     favour: () => { needRun(); freeRun(); if (G.run.decreeStep) G.run.jobsSinceBoss = Math.max(3, G.run.jobsSinceBoss || 0); VALUES.sat.set(Math.max(G.bossGoal().have, step().sat)); refresh(); toast(`Favour ${Math.round(G.run.sat)}: ${step().name} is on the Mission Board`); },
     gift: (s) => { needRun(); const t = ((G.run.spells[s] || 0) + 1) % 4; if (t) G.run.spells[s] = t; else delete G.run.spells[s]; refresh(); hudAgain(); },
-    spells: (lv) => { needRun(); for (const s of SPELL_ORDER) if (+lv || s !== 'grasp') { if (+lv) G.run.spells[s] = Math.max(G.run.spells[s] || 0, +lv); else delete G.run.spells[s]; } if (!+lv) G.run.spells.grasp = 1; refresh(); hudAgain(); toast(+lv ? `All gifts, level ${lv}` : 'Only Grasp'); },
+    throwLv: () => { needRun(); G.run.throwLv = ((G.run.throwLv || 0) + 1) % 4; refresh(); },
+    spells: (lv) => { needRun(); G.run.throwLv = +lv ? Math.max(G.run.throwLv || 0, +lv) : 0; for (const s of SPELL_ORDER) if (+lv || s !== 'grasp') { if (+lv) G.run.spells[s] = Math.max(G.run.spells[s] || 0, +lv); else delete G.run.spells[s]; } if (!+lv) G.run.spells.grasp = 1; refresh(); hudAgain(); toast(+lv ? `All gifts, level ${lv}` : 'Only Grasp'); },
     nocd: () => { G.devNoCd = !G.devNoCd; toast(G.devNoCd ? 'No recharge' : 'Recharge is back'); },
     keys: () => { G.devAllSpells = !G.devAllSpells; hudAgain(); toast(G.devAllSpells ? 'All gifts are cast by their letter keys' : 'Gifts are gestures again'); },
     god: () => { G.devGod = !G.devGod; toast(G.devGod ? 'The body can\'t be hurt' : 'The body can be hurt'); },

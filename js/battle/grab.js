@@ -1,16 +1,16 @@
-// PARAXITICAL — Battle, grab, hurl, rend: holding bodies with the mind, flinging them, tearing limbs, dropped rocks.
+// PARAXITICAL — Battle, grab, throw, rend: holding bodies with the mind, flinging them, tearing limbs, dropped rocks.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, worldToScreen, screenToWorld, pxPerUnit, addShake, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { propMesh } from '../sculpt/dress25.js';
 import { blood, decal, ring, floatText, hitFx, dustFx, graspFx, graspStartFx, graspHoldFx, hurlReleaseFx, rendFx } from '../engine/fx.js';
-import { TUNE } from '../game/data.js';
+import { TUNE, THROW } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
 import { V, clamp, ARENA, flat, Ribbon } from './parts.js';
 
 export class BattleGrab {
-  // ---------- grab, hurl, rend ----------
+  // ---------- grab, throw, rend ----------
   pickActor(sx, sy, pred) {
     let best = null, bd = 1e9;
     const out = { x: 0, y: 0 };
@@ -27,15 +27,16 @@ export class BattleGrab {
     return best;
   }
 
-  // ---------- three gifts share one hold ----------
-  // Grasp (slam, or only lift and let go), Hurl (throw) and Rend (tear) all begin by lifting a foe, and each has its own
-  // recharge. The lift itself is Grasp's: while Grasp recharges nothing can be picked up, whatever else is ready (December 25,
-  // Omer; it used to need any one of the three). Nothing is spent while the body is held: when the grip ends, only the
-  // gifts that were really used in that hold (grab.did) start to recharge, and a Hurl throw also spends Grasp. One that is still recharging does nothing.
+  // ---------- two gifts share one hold ----------
+  // Grasp (lift, slam, throw) and Rend (tear) both begin by lifting a foe, and each has its own recharge. The lift is Grasp's:
+  // while Grasp recharges nothing can be picked up, even with Rend ready (December 25, Omer). Nothing is spent while the body
+  // is held: when the grip ends, only the gifts that were really used in that hold (grab.did) start to recharge.
   canLift() { return this.ready('grasp', true); }
   liftDenied() { this.ready('grasp'); } // no lift now: show Grasp's clock
-  // could the player use this gift right now? Hurl and Rend begin with a lift, so they need Grasp ready too
-  canUse(id) { return this.ready(id, true) && (!['hurl', 'rend'].includes(id) || this.canLift()); }
+  // could the player use this gift right now? Rend begins with a lift, so it needs Grasp ready too
+  canUse(id) { return this.ready(id, true) && (id !== 'rend' || this.canLift()); }
+  // Grasp did something in this hold (a throw or a slam): that is its lesson learned, once a hold
+  graspDone() { const g = this.grab; if (!g || g.told) return; g.told = true; this.game.ui.tutorialDone('grasp'); }
   // the hold is over. `free`: a bare tap, which costs nothing
   endGrip(v = V(), free = false) {
     const g = this.grab;
@@ -43,7 +44,6 @@ export class BattleGrab {
     for (const t of g.tendrils) t.dispose();
     this.grab = null;
     if (!g.did.size && !free) g.did.add('grasp');
-    if (g.did.has('hurl')) g.did.add('grasp'); // a Hurl throw uses up the lift too (December 25, Omer): no second foe right after it
     for (const id of g.did) this.startCd(id);
     this.dropRocks(v);
   }
@@ -58,7 +58,7 @@ export class BattleGrab {
       actors.push(...near);
     }
     const offsets = actors.map(a => V(a.pos.x - e.pos.x, 0, a.pos.z - e.pos.z).multiplyScalar(0.6));
-    for (const a of actors) { a.grabbed = true; a.weakToss = false; a.plainThrow = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
+    for (const a of actors) { a.grabbed = true; a.weakToss = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
     const tendrils = actors.map(() => [new Ribbon(22, 0.07), new Ribbon(22, 0.04), new Ribbon(22, 0.03)]).flat();
     this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z, did: new Set() };
     this.replane();
@@ -66,7 +66,6 @@ export class BattleGrab {
     for (const a of actors) graspStartFx(a.center.clone().setZ(a.pos.z + 0.8), a.pos);
     SFX.grab();
     R.spellLight.intensity = 30;
-    this.game.ui.tutorialDone('grasp');
     return true;
   }
 
@@ -149,13 +148,12 @@ export class BattleGrab {
   // Slamming a held body into the floor, again and again.
   gripSlam(a, speed) {
     if (!this.ready('grasp')) return; // still recharging: the body only touches the floor
-    this.grab.did.add('grasp');
+    this.grab.did.add('grasp'); this.graspDone();
     if (a.prop === 'keg') { this.kegBlast(a); return; }
     const g = this.grab;
     const k = clamp(speed / 30, 0.4, 1.6);
-    const tierHurl = this.spellTier('hurl') || 1;
     const n = (g.slams = (g.slams || 0) + 1);
-    const dmg = (10 + 18 * k) * (1 + Math.min(4, n - 1) * 0.12) * (tierHurl >= 2 ? 1.3 : 1) * this.spellMul();
+    const dmg = (10 + 18 * k) * (1 + Math.min(4, n - 1) * 0.12) * THROW.slam[this.throwTier()] * this.spellMul();
     const at = V(a.pos.x, 0.1, a.pos.z);
     const dir = V((Math.random() - 0.5) * 0.6, 1, 0);
     if (a.dead) {
@@ -185,13 +183,11 @@ export class BattleGrab {
     this.game.ui.tutorialDone('slam');
   }
 
-  // let a held stone go into a foe at the speed it was swept, at least fast enough to count as a hurled one
+  // let a held stone go into a foe at the speed it was swept, at least fast enough to count as a thrown one
   strikeFromGrip(a, o) {
     const g = this.grab;
-    // it flies off like a throw, so it is Hurl's; a worm without Hurl ready strikes with what it holds, and that is Grasp's
-    const gift = this.has('hurl') && this.ready('hurl', true) ? 'hurl' : this.ready('grasp', true) ? 'grasp' : null;
-    if (!gift) return;
-    g.did.add(gift);
+    if (!this.ready('grasp', true)) return;
+    g.did.add('grasp'); this.graspDone();
     const v = V(a.vel.x, a.vel.y, (o.pos.z - a.pos.z) * 6);
     if (Math.abs(v.x) < 2) v.x = (Math.sign(o.pos.x - a.pos.x) || 1) * 2;
     const len = v.length(), want = clamp(len * 1.15, 14, 40);
@@ -201,7 +197,7 @@ export class BattleGrab {
     a.grabbed = false;
     a.pos.x -= Math.sign(v.x) * 0.25; // a step back, so the flight's own crash test meets the foe next frame
     this.launch(a, v);
-    a.thrownT = this.t; a.weakToss = false; a.plainThrow = gift === 'grasp'; a.spent = false; a.heavyScored = false;
+    a.thrownT = this.t; a.weakToss = false; a.spent = false; a.heavyScored = false;
     hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
     SFX.hurl();
     if (!g.actors.length) { this.endGrip(v); this.pointer.mode = 'none'; }
@@ -221,16 +217,12 @@ export class BattleGrab {
     const g = this.grab;
     if (!g) return;
     const v = drop ? V(0, 0, 0) : this.pointerVelocity();
-    // every worm can throw (December 25): with Grasp alone, about two thirds as hard; Hurl is the strong throw, on its own clock.
-    // While Hurl recharges a throw is Grasp's, and carries none of Hurl's upgrades (plainThrow, read by hurlTier in combat.js).
-    // With neither ready the worm can only let go: the body tumbles out with a weak toss that knocks no one down.
-    // easyThrow (the opening): a small flick counts too, it finds a foe from further off its line, and it always lands hard
-    const easy = this.easyThrow, flick = v.length() > (easy ? 2.5 : 6), hard = !drop && this.has('hurl') && this.ready('hurl', true);
-    const plain = !drop && !hard && this.ready('grasp', true), weak = !drop && !hard && !plain;
-    if (weak) { v.multiplyScalar(0.25); if (flick) this.ready(this.has('hurl') ? 'hurl' : 'grasp'); } // (and its clock says why)
-    else if (plain && flick && !easy) v.multiplyScalar(0.65);
-    const speed = v.length(), thrown = flick && !drop && !weak, least = easy ? 18 : hard ? 14 : 10;
-    if (thrown) { g.did.add(hard ? 'hurl' : 'grasp'); this.throwN = (this.throwN || 0) + 1; }
+    // how hard is Grasp's Throw path (THROW in js/game/data.js). easyThrow (the opening): a small flick counts too, it finds a foe from further off its line, and it always lands hard
+    const easy = this.easyThrow, flick = v.length() > (easy ? 2.5 : 6), lv = this.throwTier(), weak = !drop && !this.ready('grasp', true);
+    if (weak) { v.multiplyScalar(0.25); if (flick) this.ready('grasp'); } // still recharging: it only tumbles out (and the clock says why)
+    else if (!drop && flick && !easy) v.multiplyScalar(THROW.speed[lv]);
+    const speed = v.length(), thrown = flick && !drop && !weak, least = easy ? 18 : THROW.least[lv];
+    if (thrown) { g.did.add('grasp'); this.graspDone(); this.throwN = (this.throwN || 0) + 1; }
     const maxS = 48;
     if (speed > maxS) v.multiplyScalar(maxS / speed);
     if (thrown && speed < least) v.setLength(least);
@@ -240,11 +232,11 @@ export class BattleGrab {
       a.grabbed = false; a.doomed = thrown && easy;
       this.launch(a, v.clone().add(V((Math.random() - 0.5) * 2, 0, 0)));
       if (!weak && !drop) hurlReleaseFx(a.center.clone().setZ(a.pos.z + 0.9), v);
-      a.thrownT = this.t; a.weakToss = weak; a.plainThrow = !hard; a.heavyScored = false;
+      a.thrownT = this.t; a.weakToss = weak; a.heavyScored = false;
     }
     const tap = !(drop || thrown || g.t > 0.22 || speed > 8);
     this.endGrip(v, tap);
-    if (thrown) { SFX.hurl(); if (hard) this.game.ui.tutorialDone('hurl'); }
+    if (thrown) SFX.hurl();
     else if (!drop) this.game.ui.app?.teach?.noThrow(tap);
   }
 
