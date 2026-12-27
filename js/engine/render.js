@@ -141,7 +141,7 @@ export function initRenderer(canvas) {
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     key.castShadow = !GFX.low;
     const sc = key.shadow.camera; sc.left = -17; sc.right = 17; sc.top = 9; sc.bottom = -9; sc.near = 4; sc.far = 50;
-    key.shadow.mapSize.set(2048, 1024); key.shadow.radius = 3; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.03;
+    shadowSize(); key.shadow.radius = 3; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.03;
     // bloom and the grade cost a full-screen pass each: Low skips them (made on demand if the player turns High on)
     R.makeComposer = () => R.noFilm ? Promise.resolve() : import('../sculpt/post.js').then(m => { R.composer ||= m.makeComposer(renderer, scene, camera); resize(); });
     if (!GFX.low) R.makeComposer();
@@ -164,11 +164,17 @@ export function initRenderer(canvas) {
 const pixelRatio = () => {
   if (GFX.low) return Math.min(window.devicePixelRatio || 1, 1) * 0.8;
   const px = window.innerWidth * window.innerHeight, cap = Math.sqrt((LOOK25 ? 2.3e6 : 4.2e6) / Math.max(1, px));
-  return Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, cap) * (GFX.res || 1));
+  const r = Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, cap) * (GFX.pref === 'auto' ? GFX.res : 1));
+  return GFX.mid ? Math.max(0.5, Math.min(r, cap * 0.72) * 0.85) : r;
 };
 GFX.onRes = () => { if (R.renderer) resize(); };
 // switch quality without a reload: resolution, shadows and post-processing (antialiasing changes on the next load)
+const shadowSize = () => { // Medium: a quarter of the shadow's pixels
+  const s = R.keyLight.shadow, w = GFX.mid ? 1024 : 2048; if (s.mapSize.x === w) return;
+  s.mapSize.set(w, w / 2); s.map?.dispose(); s.map = null;
+};
 function applyGfx(low) {
+  if (R.keyLight && LOOK25) shadowSize();
   R.renderer.setPixelRatio(pixelRatio());
   if (R.keyLight) R.keyLight.castShadow = LOOK25 && !low;
   if (low) R.composer = null; else if (R.makeComposer) R.makeComposer();
@@ -320,6 +326,7 @@ export function render() {
   R.impact = Math.max(0, (R.impact || 0) - dt * 4.5);
   R.hurtLook = (R.hurtLook || 0) + ((R.hurtTarget || 0) - (R.hurtLook || 0)) * Math.min(1, dt * 3);
   R.beforeRender?.();
+  const sm = R.renderer.shadowMap; sm.autoUpdate = !GFX.mid; if (GFX.mid && (R.odd = !R.odd)) sm.needsUpdate = true; // Medium: the shadows move every second frame
   R.camera.updateMatrixWorld(); aimLook(R.camera);
   if (R.composer) {
     const u = R.composer.grade.uniforms;

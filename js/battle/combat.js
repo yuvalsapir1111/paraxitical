@@ -56,7 +56,7 @@ export class Battle {
     this.comboT = 0;
     this.grab = null;     // { actors: [], offsets: [], tendrils: [] }
     this.pointer = { x: 0, y: 0, down: false, world: V(), hist: [], stroke: [], downT: 0, shakeDir: 0, shakeX: 0, rev: [] };
-    this.clicks = [];
+    this.clicks = { id: null, n: 0, t: 0 }; // fast clicks on one foe (Boil)
     this.cocoonUsed = false;
     this.cocoon = 0;
     this.hostCast = 0;

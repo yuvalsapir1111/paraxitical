@@ -19,7 +19,7 @@ export const GESTURE = {
   ground: { d: 'M45 4 L45 62', dur: 1.0, anchor: [45, 33], words: 'SWIPE DOWN', verb: 'swipe down', arrow: 'down' },
   leech:  { d: 'M45 62 L45 6', dur: 1.0, anchor: [45, 33], words: 'SWIPE UP', verb: 'swipe up', arrow: 'up' },
   sever:  { d: 'M6 62 L84 8', dur: 0.9, anchor: [45, 35], words: 'SLASH THROUGH', verb: 'slash' },
-  boil:   { d: 'M45 36 L45.1 36', dur: 1.5, taps: 5, anchor: [45, 36], words: 'CLICK 5 TIMES', verb: 'click ×5' },
+  boil:   { d: 'M45 36 L45.1 36', dur: 1.5, taps: 5, anchor: [45, 36], words: 'CLICK FAST', verb: 'click fast' },
   rend:   { d: 'M45 36 L24 36 L66 36 L24 36 L66 36 L45 36', dur: 1.6, hold: true, anchor: [45, 36], words: 'HOLD · SHAKE', verb: 'shake' },
   vortex: { d: 'M67 35 A22 22 0 1 1 66.9 34.2', dur: 1.6, anchor: [45, 35], words: 'DRAW A CIRCLE', verb: 'circle' },
   smite:  { d: 'M14 12 L76 12 L14 58 L76 58', dur: 1.4, anchor: [45, 35], words: 'DRAW A Z', verb: 'zigzag' },

@@ -6,6 +6,7 @@ import { blood, floatText } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
 import { V, LANE } from './parts.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { BOIL } from '../game/data.js';
 import { classifyStroke, distSeg } from './strokes.js';
 
 export class BattleInput {
@@ -36,22 +37,38 @@ export class BattleInput {
       SFX.squelch(1.2);
       P.down = false; return;
     }
-    // rapid clicks → Boil
+    // rapid clicks → Boil: as many as its health asks for (boilClicks), none more than BOIL.gap after the one before
     if (e && !e.dead) {
-      const now = performance.now();
-      this.clicks = this.clicks.filter(c => now - c.t < 1300 && c.id === e.id);
-      this.clicks.push({ t: now, id: e.id });
-      if (this.clicks.length >= 5 && this.has('boil') && !e.prop) { this.clicks = []; this.castBoil(e); P.down = false; return; }
-      if (this.has('boil') && this.ready('boil', true) && this.clicks.length >= 2 && !e.boss) { e.pump = this.clicks.length * 0.09; e.body.setFlash(0.35, 0xff5050); SFX.squelch(0.4 + this.clicks.length * 0.12); }
+      const now = performance.now(), C = this.clicks;
+      if (C.id !== e.id || now - C.t > BOIL.gap) C.n = 0;
+      C.id = e.id; C.t = now; C.n++;
+      if (this.has('boil') && !e.prop) {
+        const left = this.boilClicks(e) - C.n;
+        if (left <= 0) { C.n = 0; this.castBoil(e); P.down = false; return; }
+        if (this.ready('boil', true) && C.n >= 2) { // it swells, and a number says how many more
+          e.pump = 0.45 * C.n / (C.n + left); e.body.setFlash(0.35, 0xff5050); SFX.squelch(0.4 + 0.6 * C.n / (C.n + left));
+          if (C.text) C.text.t = C.text.dur; // one number at a time
+          C.text = floatText(e.center.add(V(0, 1.25 * e.scale, 0)), ` ${left} `, 'green big');
+        }
+      }
     }
     P.downOn = e && !e.dead && !e.prop ? e : null;
     if (e && e.grabbable() && this.has('grasp')) {
       // a worm with Boil clicks fast on a foe: a click is not a hold. The lift waits until the button has stayed down a moment or the mouse moves
       if (this.has('boil') && !e.prop && this.canLift()) { P.mode = 'press'; P.pressE = e; P.pressN = 0; } else this.liftNow(e);
     } else if (e && !e.grabbable() && this.has('grasp') && !e.dead) {
-      floatText(e.center.add(V(0, 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
+      if (!(this.clicks.n > 1 && e.pump > 0)) floatText(e.center.add(V(0, 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
       P.mode = 'stroke';
     } else P.mode = 'stroke';
+  }
+
+  // the press was cut off (pointercancel, the window lost focus): whatever is held is let go, a half-drawn stroke is forgotten
+  pointerLost() {
+    const P = this.pointer; if (!P.down && !this.grab) return;
+    if (P.mode === 'stroke' && P.stroke) this.game.ui.trailEnd(P.stroke);
+    P.down = P.sawed = P.graspDenied = false; P.pressE = P.stirV = null;
+    if (this.grab) this.releaseGrab(true);
+    P.mode = 'none';
   }
 
   liftNow(e) {

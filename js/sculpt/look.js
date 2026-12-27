@@ -4,6 +4,7 @@
 // light, a cold rim from the fog behind, and nothing green unless it is magic.
 import * as THREE from 'three';
 import { BONES_GLSL } from './fuse.js';
+import { getBytes } from '../engine/load.js';
 
 // per surface, in the order of PAT in tools/blender/kit.py:
 // none mail quilt wood metal skin cloth stone leather hair chitin bone fur wet gold
@@ -27,7 +28,7 @@ export const U = {
   uRimStr: { value: 0.6 },
 };
 export async function loadSurfaces(url) {
-  const bmp = await createImageBitmap(await (await fetch(url)).blob());
+  const bmp = await createImageBitmap(new Blob([await getBytes(url)]));
   const c = document.createElement('canvas'); c.width = SIZE; c.height = SIZE * LAYERS;
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0); bmp.close?.();
   const t = new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0, 0, SIZE, SIZE * LAYERS).data.buffer), SIZE, SIZE, LAYERS);

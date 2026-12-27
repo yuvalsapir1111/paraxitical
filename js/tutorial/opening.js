@@ -25,6 +25,7 @@ import { Actor, PropBody, flat, LANE } from '../battle/parts.js';
 import { TRAINING } from '../game/data.js';
 import { log } from './teach.js';
 import { youGone } from './coach.js';
+import { BAKED } from '../sculpt/dress25.js';
 import { startGiant, stopGiant } from './giant.js';
 import { startCrawl, endCrawl, wormShown } from './crawl.js';
 
@@ -117,14 +118,17 @@ export class AppOpening {
     // a real throw, not a click and not a drop: that is what counts
     if (b.throwN > F.throws) {
       F.throws = b.throwN; F.idle = 0; F.help = false; C.clear(); SFX.good?.();
-      if (F.beat === 'teach') { SFX.say('yes'); b.lessonSlow = 0; this.openingBeat('free'); F.first = true; }
+      // (one that throws before it is shown how needs no showing. It used to stay in 'watch', and with both foes dead nobody else ever came: December 27)
+      if (F.beat !== 'free') { SFX.say('yes'); b.lessonSlow = 0; document.getElementById('hud')?.classList.add('gifted'); this.openingBeat('free'); F.first = true; }
       return;
     }
     // while the player's part is shown the second foe keeps its distance: there has to be somebody to throw at
     if (F.beat !== 'free' && other && foes.length > 1 && !other.airborne) { const o = held ? other : foes[1], x = b.host.pos.x + 4.2; if (o.pos.x > b.host.pos.x) o.pos.x = Math.max(o.pos.x, x); }
     // and the body stands still while a foe hangs in the hand: the way to throw it doesn't run off
     if (F.beat === 'teach' && held) b.host.pos.x = F.at ??= b.host.pos.x; else F.at = null;
-    if (F.beat === 'watch') { // it fights by itself: seen, and said once (December 27: new players tried to walk and to swing the sword)
+    if (F.beat === 'watch') {
+      if (F.t > 2 && b.enemies.filter(e => !e.dead).length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.4, type: 'grunt', side: 1 }); // slammed or dropped to death: another one, so there is somebody to learn on
+      // it fights by itself: seen, and said once (December 27: new players tried to walk and to swing the sword)
       if (!F.told && foes[0] && near(foes[0]) < 3) { F.told = true; F.t = Math.min(F.t, WATCH - 3.4); this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow', 'You use the worm\'s powers'); }
       if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); SFX.say('hold'); document.getElementById('hud')?.classList.add('gifted'); }
       return;
@@ -194,6 +198,7 @@ export class AppOpening {
   // ---------- the first thing a player does: a worm, a floor, a body ----------
   openingCrawl() {
     const b = this.battle, h = b.host;
+    BAKED.first = this.game.decree.steps[0].boss; // the giant of this fight is downloaded before the other late models
     this.intro = { crawl: true }; // no gifts, no fight, no HUD
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
     R.camX = R.camTargetX = -1.5; R.lift = R.liftNow = -1; R.camZoom = NEAR.start; R.camY = -2.6; R.camLook = 2;

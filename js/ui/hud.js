@@ -156,7 +156,7 @@ export class UIHud {
   // Battle teaching: a few words, the gesture drawn as a ghost over a real enemy, and the spell icon pulsing.
   tutorialHint(id) {
     // one or two words; the hand over the enemy shows the rest
-    const H = { watch: 'WATCH', grasp: 'HOLD · THROW', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK ×5', puppet: 'SPIRAL' }[id];
+    const H = { watch: 'WATCH', grasp: 'HOLD · THROW', hurl: 'GRAB · THROW', ground: 'SWIPE DOWN', vortex: 'DRAW A CIRCLE', rend: 'HOLD + SHAKE', sever: 'SLASH', leech: 'SWIPE UP', smite: 'ZIGZAG', boil: 'CLICK FAST', puppet: 'SPIRAL' }[id];
     if (!H) return;
     if (id === 'watch') { this.hint(`<b>${H}</b>`, 5, `<div class="hwatch">${GLYPH.might}</div>`); this.hintFor = id; return; }
     // the shape to trace, drawn in gold on the foe itself (js/tutorial/teach.js); nothing slows here

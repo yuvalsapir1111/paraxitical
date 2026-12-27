@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';
 import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilBurstFx, puppetFx } from '../engine/fx.js';
-import { TUNE, LEECH } from '../game/data.js';
+import { TUNE, LEECH, BOIL } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
@@ -503,12 +503,14 @@ export class BattleSpells {
   }
 
   // ---------- Boil ----------
+  // one click for every BOIL.per health it has left, never fewer than min nor more than max. A full count always kills
+  boilClicks(e) { return clamp(Math.ceil(e.hp / (BOIL.per * this.spellMul())), BOIL.min, BOIL.max); }
   castBoil(e) {
     if (!this.has('boil') || !e || e.dead || e.boil > 0) return;
     if (!this.ready('boil')) return;
     this.startCd('boil');
     if (e.boss) { this.damage(e, 70 * this.spellMul(), { cause: 'boil', dir: V(0, 1, 0), source: 'spell' }); SFX.boil(); return; }
-    e.boil = 1.6;
+    e.boil = 1.6; e.boilCaught = false;
     e.body.setFlash(0.6, 0xff4040);
     this.castFlourish(e.center);
     SFX.boil();
@@ -517,7 +519,9 @@ export class BattleSpells {
   boilBurst(e) {
     const tier = this.spellTier('boil') || 1;
     e.body.swell = 0;
-    if (e.weight === 'heavy' && e.hp > 90 * this.spellMul()) {
+    // one that only caught it from a neighbour (Boil spreads) was not clicked: a heavy one is scalded, not burst
+    if (e.boilCaught && e.weight === 'heavy' && e.hp > 90 * this.spellMul()) {
+      e.boilCaught = false;
       this.damage(e, 90 * this.spellMul(), { cause: 'boil', dir: V(0, 1, 0), source: 'spell' });
       blood(e.center, 60, V(0, 1, 0), 10, 2);
       return;
@@ -529,7 +533,7 @@ export class BattleSpells {
     addShake(0.6);
     if (tier >= 2) {
       const near = this.enemies.filter(o => !o.dead && o !== e && !o.boss && o.boil <= 0 && o.center.distanceTo(c) < 4).slice(0, 2);
-      for (const o of near) { o.boil = 1.6; o.body.setFlash(0.6, 0xff4040); }
+      for (const o of near) { o.boil = 1.6; o.boilCaught = true; o.body.setFlash(0.6, 0xff4040); }
     }
     if (tier >= 3) for (const o of this.enemies) if (!o.dead && o !== e && o.center.distanceTo(c) < 3.5) this.damage(o, 45 * this.spellMul(), { cause: 'boil', dir: V(Math.sign(o.pos.x - c.x), 1, 0), source: 'spell' });
   }

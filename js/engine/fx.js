@@ -133,7 +133,7 @@ function updateBlood(dt) {
 export function addGib(obj, vel, ang, radius = 0.2, bleed = 1.2) {
   if (obj.parent !== R.fx) R.fx.attach(obj);
   FX.gibs.push({ obj, vel: vel.clone(), ang: ang.clone(), radius, bleed, life: 0, rest: 0, bounced: 0 });
-  while (FX.gibs.length > (GFX.low ? 50 : MAX_GIBS)) {
+  while (FX.gibs.length > (GFX.low ? 50 : GFX.mid ? MAX_GIBS * 0.65 : MAX_GIBS)) {
     const g = FX.gibs.shift();
     g.obj.parent?.remove(g.obj);
   }
@@ -275,8 +275,9 @@ export function floatText(pos, text, cls = '') {
   el.style.display = ''; el.style.opacity = '0';
   if (!el.parentNode) document.getElementById('ftexts')?.appendChild(el);
   const num = /^[0-9]+$/.test(text), crit = cls.includes('crit');
-  FX.texts.push({ el, pos: pos.clone(), t: 0, dur: cls.includes('big') ? 1.6 : num ? 0.85 : 1.0, num,
-    side: num ? (textSide = -textSide) : 0, big: !num ? 1 : crit ? 1.5 : 1.15, pop: crit ? 1.0 : num ? 0.65 : 0.4 });
+  const T = { el, pos: pos.clone(), t: 0, dur: cls.includes('big') ? 1.6 : num ? 0.85 : 1.0, num,
+    side: num ? (textSide = -textSide) : 0, big: !num ? 1 : crit ? 1.5 : 1.15, pop: crit ? 1.0 : num ? 0.65 : 0.4 };
+  FX.texts.push(T); return T;
 }
 
 const _sc = { x: 0, y: 0 };
@@ -432,7 +433,7 @@ function makeSprite(a) {
 }
 // cell: a CELL name. o: size (or w/h), color, add (additive glow, default true), opacity, life, grow, rot, spin, vel, drag, gravity
 export function sprite(cell, pos, o = {}) {
-  if (!atlas || FX.sprites.length >= (GFX.low ? 180 : MAX_SPRITES)) return null;
+  if (!atlas || FX.sprites.length >= (GFX.low ? 180 : GFX.mid ? MAX_SPRITES * 0.65 : MAX_SPRITES)) return null;
   const ci = cell === 'splat' ? 32 + Math.floor(Math.random() * 16) : CELL[cell] ?? 0, a = ci >> 4, i = ci & 15;
   const obj = SPRITE_POOL[a].pop() || makeSprite(a);
   const m = obj.material;

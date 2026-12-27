@@ -181,7 +181,7 @@ export class UI {
         <div class="k">Effects volume</div>${this.dial('s-sfx', 'sfx')}
         ${this.fsSupported() ? `<div class="k">Full screen</div><label class="fs-row" title="F key or the corner button"><input type="checkbox" id="s-fs" ${this.isFullscreen() ? 'checked' : ''}></label>` : ''}
         <div class="k">Gore</div>${pickOne('s-gore', TUNE.gore >= 1 ? '1' : TUNE.gore > 0 ? '0.4' : '0', [['1', drops(3) + 'Full'], ['0.4', drops(1) + 'Less'], ['0', drops(0) + 'Off']])}
-        <div class="k">Graphics</div><div>${pickOne('s-gfx', GFX.pref, [['auto', 'Auto'], ['high', 'High'], ['low', 'Low']])}<div class="gfx-note" id="s-gfx-note"></div></div>
+        <div class="k">Graphics</div><div>${pickOne('s-gfx', GFX.pref, [['auto', 'Auto'], ['high', 'High'], ['mid', 'Medium'], ['low', 'Low']])}<div class="gfx-note" id="s-gfx-note"></div></div>
         ${title ? `<div class="k">The opening</div><div><button class="btn" data-act="replayOpening">▶ Play it again</button></div>
         <div class="k">Speed test</div><div><button class="btn" type="button" id="s-speed" title="F2 shows the frame rate at any time">Run it</button><div class="gfx-note">Seven fights by themselves, about two minutes, then the frame rate.</div></div>` : ''}
       </div>
@@ -190,7 +190,7 @@ export class UI {
     this.bindDials(this.over);
     $('#s-fs')?.addEventListener('change', (e) => { if (e.target.checked !== this.isFullscreen()) this.toggleFullscreen(); });
     const choose = (id, fn) => $('#' + id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; SFX.thunk?.(); b.parentNode.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); fn(b.dataset.v); });
-    const note = () => { $('#s-gfx-note').textContent = GFX.pref === 'auto' ? `Now: ${GFX.low ? 'Low' : 'High'}. Auto picks Low on slow computers, or when fights run slowly.` : GFX.low ? 'Lower resolution, no shadows or glow, fewer particles.' : 'Shadows, glow and full detail.'; };
+    const note = () => { $('#s-gfx-note').textContent = GFX.pref === 'auto' ? `Now: ${{ high: 'High', mid: 'Medium', low: 'Low' }[GFX.level]}. When fights run slowly, Auto goes down to Medium, and to Low only if it must.` : GFX.mid ? 'The full look with fewer pixels, softer shadows and fewer particles.' : GFX.low ? 'Lower resolution, no shadows or glow, fewer particles.' : 'Shadows, glow and full detail.'; };
     choose('s-gore', (v) => { TUNE.gore = +v; }); choose('s-gfx', (v) => { GFX.set(v); note(); }); note();
     $('#s-speed')?.addEventListener('click', () => { this.over.innerHTML = ''; this.app.speed.start(); });
   }
