@@ -12,6 +12,7 @@ export class UIResults {
   // The end of a mission is played like the house settling a bet: the stake on the table,
   // the reel spins to the Lord's multiplier, then the essence pours in. Click to skip ahead.
   results(rep, cont) {
+    if (this.plainPay(rep)) return this.plainResults(rep, cont);
     this.clear();
     const m = rep.mission, won = !!rep.won;
     const stake = Math.round(rep.stake || 0), tier = rep.tier;
@@ -153,6 +154,27 @@ export class UIResults {
       const le = el.querySelector('.po-le');
       count(le, Math.round(rep.leBefore ?? 0), Math.round(rep.leAfter ?? 0), 900).then(() => { if (!done) { el.classList.add('counted'); if (won) SFX.coin(); done = true; } });
     });
+  }
+
+  // The first three jobs of a new player, won and with nothing staked: three things only, one after the other and large. The fire, the XP,
+  // and the years it took. Favour and the great one come in once the Lord has spoken of them. (What a job pays is the same on both screens)
+  plainPay(rep) {
+    const g = this.game, r = g.run, st = r && g.decree?.steps[r.decreeStep];
+    return !!(rep.won && r?.slow && r.missionsDone <= 3 && rep.years && g.host && !rep.hostDied && !rep.runEnd && !rep.tier && !rep.broken && !rep.stake && st && (g.bossGoal()?.have ?? 0) < (st.sat || 1));
+  }
+  plainResults(rep, cont) {
+    this.clear();
+    const h = this.game.host, from = h.age - rep.years, T = [], at = (t, f) => T.push(setTimeout(f, t * 1000)), row = (c, icon, v, x = '') => `<div class="pr ${c}">${icon}<b>${v}</b>${x}</div>`;
+    this.act('cont', () => { T.forEach(clearTimeout); cont(); });
+    this.root.innerHTML = `<div class="panel-wrap payout-wrap won"><div class="results simple payout parchment won plain"><div class="po-eye">${eyeSVG(1, '#7fbf8a')}</div><h1>Victory</h1>
+      ${row('fire', '<span class="flame"></span>', '+' + Math.round(rep.coin ?? rep.leDelta ?? 0))}${row('xp', GLYPH.xp, '+' + Math.round(rep.xp || 0), '<em>XP</em>')}
+      ${row('age', GLYPH.hourglass, from, `<div class="pr-life"><i style="width:${from / h.lifespan * 100}%"></i></div>${GLYPH.skull}`)}
+      <div class="acts"><button class="btn big green" data-act="cont">⌂ Home</button></div></div></div>`;
+    const el = this.root.querySelector('.plain'), R = [...el.querySelectorAll('.pr')], older = () => { R[2].querySelector('b').textContent = h.age; R[2].querySelector('.pr-life i').style.width = Math.min(100, h.age / h.lifespan * 100) + '%'; R[2].classList.add('tick'); };
+    R.forEach((r, i) => at(0.5 + i * 0.85, () => { r.classList.add('in'); SFX.thunk(); if (i < 2) SFX.coin?.(); }));
+    at(2.8, () => { older(); SFX.tick(); }); at(3.3, () => el.classList.add('counted'));
+    this.settleResults = () => { T.forEach(clearTimeout); R.forEach(r => r.classList.add('in')); older(); el.classList.add('counted'); };
+    this.root.firstElementChild.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-act]')) this.settleResults(); });
   }
 
   // something was unlocked: a small note at the bottom right says what, and what the player did for it. It never stops the

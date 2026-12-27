@@ -164,3 +164,21 @@ body.eye-near .runend .rsub { color: var(--bone); }
 .unote span { display: block; margin-top: 3px; font-size: 17px; line-height: 1.3; }
 @keyframes unoteIn { from { opacity: 0; transform: translateX(60px); } } @keyframes unoteOut { to { opacity: 0; transform: translateX(60px); } }
 @media (prefers-reduced-motion: reduce) { .unote, .unote.out { animation-duration: 0.01s; } }
+
+/* the first jobs' victory: three things, one after the other, large */
+.plain { min-height: 0 !important; } .plain h1 { margin-bottom: 14px; }
+.pr { display: flex; align-items: center; justify-content: center; gap: 22px; height: 84px; opacity: 0; transform: scale(1.5); transition: opacity 0.15s, transform 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); font: 700 58px var(--f-head); color: #234f2e; } .pr.in { opacity: 1; transform: none; }
+.pr > * { flex: none; } .pr > svg { width: 54px !important; height: 54px !important; } .pr em { font: 700 26px var(--f-head); } .pr .flame { zoom: 2.9; filter: drop-shadow(0 0 1px #0b2412) saturate(1.4) brightness(0.8); }
+.pr.xp { color: #3c6a2a; } .pr.age { color: #6b2a18; } .pr.age b { min-width: 1.4em; text-align: center; } .pr.tick b { animation: prTick 0.5s; } @keyframes prTick { 30% { transform: scale(1.35); color: #c4301a; } }
+.pr-life { width: 200px; height: 20px; background: #2a1c10; border-radius: 4px; overflow: hidden; } .pr-life i { display: block; height: 100%; background: linear-gradient(90deg, #7a9a5a, #d98a3a 60%, #c43a1a); background-size: 200px 100%; transition: width 0.6s; }
+.plain .acts { opacity: 0; margin-top: 16px; transition: opacity 0.3s; } .plain.counted .acts { opacity: 1; }
+
+/* a body is a candle: told once, after the first job (js/ui/story.js) */
+.tale { position: fixed; inset: 0; z-index: 30; cursor: pointer; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #2a1c10 0%, #0c0806 55%, #020101 100%); animation: osIn 0.45s both; } .tale.out { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.tl-line { position: absolute; left: 0; right: 0; top: 7vh; text-align: center; font: 700 min(5.6vh, 3.6vw) var(--f-head); letter-spacing: 0.08em; color: #fff; text-shadow: 0 0 26px rgba(255, 190, 110, 0.5), 0 0 4px #000; } .tl-line.in { animation: osLine 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.tl-body { position: absolute; bottom: 5vh; height: 72vh; width: 42vw; transition: opacity 0.5s, left 1s cubic-bezier(0.4, 0, 0.2, 1); } .tl-body.one { left: 29vw; --old: 0; } .crawl .tl-body.one { left: 5vw; } .tl-body.two { left: 55vw; opacity: 0; } .crawl .tl-body.two { opacity: 1; }
+.tl-body img { position: absolute; left: 0; bottom: 0; width: 64%; height: 100%; object-fit: cover; object-position: 50% 100%; transform: scale(1.22); transform-origin: 50% 96%; transition: filter 0.5s; } .tl-body .aged { opacity: var(--old); } .tl-body .young { opacity: calc(1 - var(--old) * 0.9); }
+.tl-body.dead img { filter: grayscale(1) brightness(0.35); } .tl-body.two img { filter: brightness(0.6); } .tl-body.two.mine img { filter: drop-shadow(0 0 22px rgba(125, 255, 154, 0.8)); }
+.tl-candle { position: absolute; left: 60%; bottom: 0; width: 170px; height: 740px; transform-origin: 0 100%; transform: scale(var(--k, 0.6)); } .tl-candle .lc { left: 0; top: 0; } .tl-body.dead :is(.lc-fire, .lc-glow) { display: none; }
+.tl-worm { position: absolute; left: 0; bottom: 5vh; width: 26vw; aspect-ratio: 480 / 210; background-size: 800% 100%; opacity: 0; filter: drop-shadow(0 0 12px rgba(125, 255, 154, 0.55)); } .crawl .tl-worm { animation: tlWorm 0.62s steps(8) infinite, tlGo 2s linear both; }
+@keyframes tlWorm { to { background-position: 114.2857% 0; } } @keyframes tlGo { 0% { opacity: 0; left: 12vw; } 12%, 88% { opacity: 1; } 100% { opacity: 0; left: 55vw; } }
