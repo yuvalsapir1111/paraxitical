@@ -1,4 +1,4 @@
-// PARAXITICAL — Battle, how a great one dies: it sinks to its knees, what is left of the Lord's soul creeps into its belly, and it falls. The host
+// PARAXITICAL — Battle, how a great one dies: it sinks to its knees, the Lord's worm stirs and glows in its belly, and it falls. The host
 // climbs onto it, cuts the belly open and pulls the worm out; the Eye opens over them, and the Lord takes the worm up in a green beam.
 // Only the great ones of a decree: their shades have no worm, and burst (Battle.bossDeath). Two clicks (or Space, Enter, Esc) skip to the victory.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin). The wound, the worm and the beam: harvestparts.js.
@@ -12,7 +12,7 @@ import { ARENA, LANE, V, clamp } from './parts.js';
 import { Beam, Pulled, Wound, halo, lieOf } from './harvestparts.js';
 
 const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k, r1 = () => Math.random() * 2 - 1, GREEN = 0x3fe06c;
-// seconds from the last blow. The giant: on its knees, the worm hides, it topples, it lies. The host: runs, leaps, lands; the blade goes up, in, and
+// seconds from the last blow. The giant: on its knees, the worm stirs in it, it topples, it lies. The host: runs, leaps, lands; the blade goes up, in, and
 // has come all the way; down on a knee, a hand in the wound, two tugs, out with it, held up. The Lord: the Eye, the beam, it slips from the hand,
 // it is swallowed, the Eye shuts, and the fight is won
 const T = { knees: 0.85, creep: 1.0, topple: 1.6, slam: 2.25, run: 1.75, leap: 2.45, land: 2.95, raise: 3.05, stab: 3.5, torn: 4.05, kneel: 4.2, reach: 4.5, tug1: 4.8, tug2: 5.15, yank: 5.55, high: 5.9, eye: 6.05, beam: 6.8, slip: 7.5, gulp: 8.5, shut: 8.95, won: 9.3 };
@@ -49,7 +49,7 @@ export class BattleHarvest {
     const h = this.host, z = e.scale || 1;
     // whatever the worm holds, whatever still flies or burns: the fight is over
     this.releaseGrab(true); Object.assign(this.pointer, { down: false, mode: 'none', stroke: [], hist: [] });
-    for (const c of this.chains) c.alive = false;
+    for (const c of this.chains) c.alive = false; e.soul?.drop(); e.soul = null; // (it is deep inside; what is pulled out is made there)
     for (const a of this.arrows) a.m.removeFromParent(); for (const v of this.vortexes) v.g.removeFromParent(); for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }
     this.arrows.length = this.vortexes.length = this.tethers.length = this.burnLines.length = this.spawnQueue.length = 0; this.hostCast = 0; this.slowmo = this.hitstop = 0;
     if (this.cocoonMesh) { this.cocoonMesh.removeFromParent(); this.cocoonMesh = null; } this.cocoon = 0;
@@ -92,7 +92,6 @@ export class BattleHarvest {
     e.fall = t < T.topple ? 0 : Math.pow(clamp((t - T.topple) / (T.slam - T.topple), 0, 1), 2.3); // like a tree
     if (t > T.slam) { const u = t - T.slam; e.fall = 1 - 0.05 * Math.abs(Math.sin(u * 11)) * Math.exp(-u * 6.5); }
     e.body.animate(dt, { mode: 'act', pose, rate: pose === JERK ? 26 : t < T.topple ? 11 : 13, facing: e.facing, hx: e.hx, hz: 0 });
-    if (e.soul) { e.soul.in = ease((t - T.creep) / 0.5); if (e.soul.in >= 1) { e.soul.drop(); e.soul = null; } else e.soul.tick(dt * (1 + 4 * e.soul.in)); }
     e.settle(dt); e.sync();
     // what is in it beats, and shines through the skin
     const T0 = e.body.torso, k = ease((t - T.creep) / 0.5) * (1 - ease((t - T.stab) / 0.2)), b = Math.exp(-((t * 1.9) % 1) * 5); S.glow.visible = k > 0.01;
@@ -232,7 +231,7 @@ export class BattleHarvest {
     if (S.asked === undefined || S.real > S.asked + 3) { if (S.t > T.topple) { S.asked = S.real; this.game.ui.bossStageAsk(true); } return; }
     if (S.real < S.asked + 0.3) return;
     const e = S.e, h = this.host; for (const d of S.doom) if (!d.o.dead) this.kill(d.o, 'melee', V(1, 0.3, 0), 20);
-    S.worm?.remove(); S.worm = null; S.beam?.remove(); S.beam = null; if (S.eye && !S.gone) S.eye.leave(); S.eye = null; S.gone = true; S.stop = 0; R.spellLight.intensity = 0; e.soul?.drop(); e.soul = null;
+    S.worm?.remove(); S.worm = null; S.beam?.remove(); S.beam = null; if (S.eye && !S.gone) S.eye.leave(); S.eye = null; S.gone = true; S.stop = 0; R.spellLight.intensity = 0;
     e.pos.x = S.x1; e.pos.y = 0; e.fall = 1; e.body.animate(1, { mode: 'act', pose: LIE, rate: 30, facing: e.facing, hx: e.hx, hz: 0 }); e.slide = e.slideV = 0; e.sync();
     if (S.last < T.slam) this.harvestMark('slam', S); if (!S.lie) { this.harvestPlace(S); S.from = h.pos.clone(); }
     if (!S.wound) { S.wound = new Wound(CUT, GAPE); S.wound.place(S.belly, V(S.way, 0, 0), S.skin, S.lie); } Object.assign(S.wound, { cut: 1, open: 0.7 }); S.wound.shape(); S.wound.light(0.1);

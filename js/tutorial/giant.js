@@ -1,7 +1,7 @@
 // PARAXITICAL — the giant, the swarm and the mage, at the end of the opening's first fight (js/tutorial/opening.js).
 // The story is Omer's (December 25; the three traitors are the film's, December 27), and nothing in it may jump: everybody walks, crawls, rises or falls to where they are.
 //   1 enter   the body stands where it killed its last foe. A giant walks in from the left, at a giant's pace, stops, and its name
-//             lands: the Mother of Hooks, with the worm of the Lord's soul in her chest, as the film showed her
+//             lands: the Mother of Hooks, with the worm of the Lord's soul on her chest, as the film showed her; it digs itself into her as she roars
 //   2 swarm   it lifts its hook, and the dead climb out of the ground, more and more. The player fights on with all it has
 //             (the grip works), but they are too many: the body goes down
 //   3 worm    the worm crawls out of it, away from the giant. The swarm shrinks back from the green light, then closes in on it
@@ -133,7 +133,7 @@ function tell(S, app, b, h, go, dt) {
     const stop = Math.min(Math.max(-ARENA + 1.5, h.pos.x - AWAY), h.pos.x - 4.8); // (never on top of a body that stands far to the left)
     if (e.pos.x < stop) return bossWalk(S, e, 1, PACE, dt);
     if (!S.roar) { S.roar = true; S.t = 0; e.mode = 'idle'; e.facing = Math.sign(h.pos.x - e.pos.x) || 1; }
-    if (S.t > 0.35) { SFX.bossRoar(); go('swarm'); call(S, b, 3); const d = app.game.decree.steps[0]; app.ui.bigWord(d.name.toUpperCase(), 'slow', d.kin); } // (the first name the film said)
+    if (S.t > 0.35) { SFX.bossRoar(); e.soul?.dig(); go('swarm'); call(S, b, 3); const d = app.game.decree.steps[0]; app.ui.bigWord(d.name.toUpperCase(), 'slow', d.kin); } // (the first name the film said)
     return;
   }
 

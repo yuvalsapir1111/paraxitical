@@ -42,7 +42,7 @@ all of it is told at the start.)
 
 1. **The film** (65 seconds, `js/tutorial/film.js`): the Lord says all of this himself and names the three. "Go, worm! And find your host."
 2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. One of
-   the Lord's worms beats in her chest. A mage saves you: "The Eye sent me. Kill the three traitors."
+   the Lord's worms beats on her chest as she walks in, and digs itself into her when she roars. A mage saves you: "The Eye sent me. Kill the three traitors."
 3. **BEAT ALL 3** (`goalScene`): the three stand under the Eye, each with the curled worm in the chest and a green thread from it to the Eye.
    "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body.
 4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
@@ -52,8 +52,10 @@ all of it is told at the start.)
 6. **The end** answers the start. Won: "The Lord has his whole soul back, and you are the herald of the new world that is to come." Out of time:
    his traitor children still hold his soul, and he takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
 
-**The sign of it, everywhere:** a worm curled into a ring, glowing green and beating like a heart: in the film, in the chests of the three, over the mage's
+**The sign of it, everywhere:** a worm curled into a ring, glowing green and beating like a heart: in the film, on the chests of the three as they walk in, over the mage's
 words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
+**In the fight itself the worm is not seen** (December 27, Yuval): it is inside the body, and winning is what tears it out. It digs in at the roar (`dig` in
+`js/battle/soul.js`); from then until the belly is cut open nothing of it shows on the boss.
 **Planned, not built:** a short film of its own before each of the three fights, in the Lord's voice, telling who that child was (Yuval has the texts).
 
 Rules that keep it straight:
@@ -64,7 +66,7 @@ Rules that keep it straight:
   about how they fight has changed. The film, the menus and BEAT ALL 3 show the same bodies.
 - **One name per great one, everywhere:** The Mother of Hooks, The Flesh Colossus (The Choir Colossus until December 27: the film's voice calls him so),
   The Bell Abbot, The Rival. The Decrees used to call them something else on the board and the Goal page ("The Hook-Choir").
-- **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it: there is no worm in their chest, and killing them gives the Lord nothing back.
+- **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it: they carry no worm, and killing them gives the Lord nothing back.
 - **Only the first Decree is this story** (The Three Traitors, once Silence the Bells). The other two keep their own goals: no worms in the chests, no scenes.
 - **The Bell Abbot keeps his bell.** It is his head, his weapon and his name; it only no longer burns the Lord.
 - **Every run says its goal.** A run without the opening starts with who speaks, that Decree's goal (`speech`) and the years.
@@ -514,8 +516,8 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
 - **Bosses:** dark smoke spirals into them while they wind up a special (red for the Rival Parasite), and their death
   is a flash, three shock rings, a burst, dust and a cloud of blood.
 - **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music stops. Black bars close in,
-  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and the boss music starts (it no longer plays
-  from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
+  the camera finds the boss as it walks in with heavy steps, it roars, the worm on its chest digs itself in, its name lands and the boss music starts (it no
+  longer plays from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
   Space, Enter or Esc skips it. Nothing can be hurt meanwhile, and a held body is let go. The tutorial's great ones don't do this.
 - **A great one's death (December 27, `js/battle/harvest.js`):** the last blow ends the fight. The boss reels, sinks to its knees
   (every foe still standing drops dead with it), and falls on its back. The player's body leaps onto it, drives its weapon in, cuts

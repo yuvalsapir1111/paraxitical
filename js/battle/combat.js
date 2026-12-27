@@ -153,7 +153,7 @@ export class Battle {
     a.boss = { id, t: 0, abilityT: 5, summonT: 10, phase2: false, cracks: 0 };
     this.enemies.push(a);
     this.bossActor = a;
-    if (this.mission.decree && this.run.decreeId === 'bells') giveSoul(a); // the real one of the three traitors
+    if (this.mission.decree && this.run.decreeId === 'bells') { giveSoul(a); if (!staged) a.soul?.dig(true); } // the real one of the three traitors
     if (!staged) {
       this.game.ui.bossBar(d.name, d.title, 1);
       this.game.ui.banner(d.name, d.title);
