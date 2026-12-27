@@ -251,7 +251,7 @@ export class BattleInput {
     }
     if (!this.game.devAllSpells) return; // the game is played with the mouse alone; key casting is a dev shortcut only
     if (k === 'q') { const e = hover(); if (e && e.grabbable() && !this.grab) { this.startGrab(e); P.keyGrab = true; } }
-    else if (k === 'w') { // Hurl: throw the held body at the nearest foe
+    else if (k === 'w') { // throw the held body at the nearest foe
       if (this.grab) {
         const a = this.grab.actors[0];
         const foe = this.enemies.filter(o => !o.dead && !o.grabbed && o !== a).sort((x, y) => Math.abs(x.pos.x - a.pos.x) - Math.abs(y.pos.x - a.pos.x))[0];

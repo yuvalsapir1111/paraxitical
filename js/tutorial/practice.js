@@ -49,7 +49,7 @@ export class AppPractice {
       return e;
     };
     // only this gift (and what it is built on) works here
-    const allow = new Set(T.needs || [spell, ...(spell === 'hurl' || spell === 'rend' ? ['grasp'] : [])]);
+    const allow = new Set(T.needs || [spell, ...(spell === 'rend' ? ['grasp'] : [])]);
     const has0 = b.has.bind(b); b.has = (id) => allow.has(id) && has0(id);
     b.cdMul = () => 0; // no recharge while learning (December 24, Ofek): a missed try is never followed by a wait
     this.ui.battleHUD(b);
@@ -85,7 +85,7 @@ export class AppPractice {
         tr.step = step; tr.quietT = 0;
         if (step === 'ground') this.ui.tutorialHint('ground');
         else if (step === 'grab') this.ui.hint('<b>HOLD</b> the fallen big one', 999, `<div class="hspell">${SPELL_ICON.grasp}</div>`);
-        else this.ui.hint('<b>THROW</b> it at another big one', 999, `<div class="hspell">${SPELL_ICON.hurl}</div>`);
+        else this.ui.hint('<b>THROW</b> it at another big one', 999, `<div class="hspell">${SPELL_ICON.throw}</div>`);
       }
       if (!tr.laterShown && tr.t > 25) { tr.laterShown = true; this.ui.trainingBar(tr.spell, tr.n, tr.T.goal, true, this.setPos()); }
       return;
@@ -127,7 +127,7 @@ export class AppPractice {
       this.trainSet = null;
       const d = set ? set.done : tr.done; return d ? d() : this.town();
     }
-    // a gift that completes a set opens its advanced yard straight away (Ground after Hurl: heavy into heavy)
+    // a gift that completes a set opens its advanced yard straight away (Ground: heavy into heavy)
     const adv = this.nextTraining(true);
     if (set) {
       if (adv && !set.list.includes(adv)) { this.game.run.trainOffered[adv] = true; set.list.push(adv); }

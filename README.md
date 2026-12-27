@@ -32,8 +32,7 @@ Spells are cast with mouse gestures on enemies. The first run teaches each one a
 
 | Spell | Gesture |
 | --- | --- |
-| Grasp | Click and hold an enemy, drag it, drive it down to slam |
-| Hurl | While holding, flick and release |
+| Grasp | Click and hold an enemy, drag it, flick and let go to throw it, or drive it down to slam |
 | Ground | Swipe down fast on an enemy |
 | Others | Shown with a glowing guide the first time you use them |
 

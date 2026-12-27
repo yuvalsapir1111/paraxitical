@@ -3,7 +3,7 @@ const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 export const SPELL_ICON = {
   grasp: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 44c-3-6-6-12-6-18 0-2 2-3 3-1l4 7V9c0-2 3-2 3 0v13h1V5c0-2 3-2 3 0v17h1V7c0-2 3-2 3 0v15h1V11c0-2 3-2 3 0v19c2-3 4-6 6-7 2-1 3 1 2 2-3 5-6 10-8 15-1 2-2 4-3 4H14z"/><path d="M8 26l-3 2M40 20l3-2M22 3l1-2" stroke="currentColor" stroke-width="1.5"/></svg>`,
-  hurl: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M33 13l8-3-3 8c-1 6-6 11-12 11s-9-4-9-8c0-6 6-8 10-8h6z"/><path d="M4 42l16-14M6 34l12-10M12 44l12-12M3 28l10-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  throw: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M33 13l8-3-3 8c-1 6-6 11-12 11s-9-4-9-8c0-6 6-8 10-8h6z"/><path d="M4 42l16-14M6 34l12-10M12 44l12-12M3 28l10-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`,
   ground: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M24 4v14M18 12l6 7 6-7"/><path d="M4 30h40" /><path d="M24 30l-3 6 4 4-2 6M24 30l7 5 2 7M24 30l-9 3-5 6M24 30l10-1 6 4" stroke-width="2"/><path d="M14 26l-3-4M34 26l3-4M24 24v-2"/></svg>`,
   vortex: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M24 24c0-3 3-4 5-2 3 3 0 8-5 8-6 0-9-6-6-11 4-7 15-6 18 2 3 9-5 17-14 16C12 36 7 26 11 17"/></svg>`,
   rend: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M10 8l9 14-9 18 4 1 8-16 2 3 2-3 8 16 4-1-9-18 9-14-4-1-8 13-2-3-2 3-8-13z"/><circle cx="24" cy="30" r="2"/><path d="M22 36l-1 5M26 36l1 5M24 37v7" stroke="currentColor" stroke-width="1.5"/></svg>`,

@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds and whispers, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, TRAITS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
-  BOSS_MISSION_TEXTS, BOSSES, SPELLS, TOME_SPELLS, PASSIVES, UPGRADES, ADVISORS, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
+  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, UPGRADES, ADVISORS, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
@@ -69,6 +69,8 @@ export class Game {
       // saved while the advisors' secrets were still kept: they are known now
       if (this.host) Object.assign(this.host, { revealedTraits: [...(this.host.traits || [])], knowsFate: true, knowsPast: true, knowsAffinity: true });
       if (this.run.tutorial && this.run.op !== 3) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
+      // Hurl was a gift of its own until December 27: now it is Grasp's Throw path, with every level that was bought
+      if ('hurl' in this.run.spells) { this.run.throwLv = Math.max(this.run.throwLv || 0, this.run.spells.hurl || 0); delete this.run.spells.hurl; }
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
       if (this.run.decreeStep > 0 && this.run.jobsSinceBoss == null) { // saved before the jobs between great ones were counted: count them in the chronicle
         const L = this.run.log || [], i = L.findIndex(l => l.text.startsWith('Decree fulfilled'));
@@ -94,6 +96,7 @@ export class Game {
       parasite, decreeId, decreeStep: 0,
       year: 0, le: first ? Game.OPENING.le : TUNE.startLE, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0,
       xp: first ? 0 : 15, xpTotal: 0, // a returning worm remembers enough for its first gift
+      throwLv: 0, // Grasp's Throw path (THROW in data.js)
       spells: { grasp: 1 }, // the worm wakes able to grab; every other gift is learned in the Cathedral with XP
       passives: {},
       missionsDone: 0, hostsUsed: 0, tutorial: first, op: first ? 3 : 0, mediumWins: 0, upgradesBought: 0, hardOpen: false,
@@ -312,14 +315,14 @@ export class Game {
   // December 22 the body's gear counted too, so 1000 essence of gear made every job as much harder as five new gifts did
   power() {
     const r = this.run;
-    const spells = Object.values(r.spells).reduce((a, t) => a + (t > 0 ? 1 + (t - 1) * 0.5 : 0), 0);
+    const spells = [...Object.values(r.spells), r.throwLv || 0].reduce((a, t) => a + (t > 0 ? 1 + (t - 1) * 0.5 : 0), 0);
     const passives = Object.values(r.passives).reduce((a, n) => a + n, 0);
     return Math.max(0, spells - 1) * 0.4 + passives * 0.12;
   }
   // the worm's level: every gift learned and every tier and passive rank bought (a new run is 1: Grasp alone)
   wormLevel() {
     const r = this.run;
-    return Object.values(r.spells || {}).reduce((a, t) => a + Math.max(0, t || 0), 0) + Object.values(r.passives || {}).reduce((a, n) => a + (n || 0), 0);
+    return [...Object.values(r.spells || {}), r.throwLv || 0].reduce((a, t) => a + Math.max(0, t || 0), 0) + Object.values(r.passives || {}).reduce((a, n) => a + (n || 0), 0);
   }
   // heavy foes (Templars, Brutes, Carapace Brothers) grow with the worm: a young worm meets them softer, with thinner
   // armour, and never more than one a wave. 0 = a new worm, 1 = level 5 and up (December 22 playtest: armoured foes
@@ -336,10 +339,10 @@ export class Game {
   // when one is ready, one blow in four dodged; the dodge is gone since, and TUNE.blows takes the same quarter off every blow). Enemy numbers mirror Battle.enemyStats / spawnBoss.
   // ratio = 1 / the share of max health lost at the worst point: under 1 the host should die.
   // what each gift is worth in those fights: Vortex and Sever, which take a whole crowd at once, carry a strong worm
-  static GIFT_DPS = { grasp: 9.5, hurl: 4, ground: 2.2, leech: 5.5, rend: 2, vortex: 24, smite: 5.5, sever: 15.5, boil: 4, puppet: 5 };
+  static GIFT_DPS = { grasp: 9.5, throw: 4, ground: 2.2, leech: 5.5, rend: 2, vortex: 24, smite: 5.5, sever: 15.5, boil: 4, puppet: 5 };
   // what the worm itself brings to a fight: damage a second, and the share of blows its grip lets through
   wormForce(e = this.hostEffective()) {
-    const r = this.run, own = Object.entries(r.spells).filter(([, t]) => t > 0);
+    const r = this.run, own = [...Object.entries(r.spells), ['throw', r.throwLv || 0]].filter(([, t]) => t > 0);
     const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1);
     const force = own.reduce((a, [g, t]) => a + (Game.GIFT_DPS[g] || 4) * (1 + (t - 1) * 0.3), 0);
     return { dps: force * mul / e.cdMul, through: 1 / (1 + 0.072 * force) };
@@ -548,7 +551,7 @@ export class Game {
     if (!this.gate('wager') || !m || m.decree && m.boss) return [];
     const r = this.run, owned = (s) => (r.spells[s] || 0) > 0;
     const foes = m.waves.reduce((n, w) => n + w.length, 0), widest = Math.max(...m.waves.map(w => w.length));
-    const styles = CONTRACT_STYLES.filter(c => c.needs.every(owned) && (!c.minWave || widest >= c.minWave));
+    const styles = CONTRACT_STYLES.filter(c => c.needs.every(owned) && (r.throwLv || 0) >= (c.throwLv || 0) && (!c.minWave || widest >= c.minWave));
     const reward = Math.round(m.reward ?? m.plunder * 1.5);
     const price = (k) => Math.max(CONTRACT_KINDS[k].min, Math.round(reward * CONTRACT_KINDS[k].stake / 5) * 5);
     const card = (kind, extra) => { const K = CONTRACT_KINDS[kind], stake = price(kind); return { kind, name: K.name, stake, profit: Math.round(stake * K.win), fav: K.fav, ...extra }; };
@@ -753,7 +756,7 @@ export class Game {
   // there is a reason to go there. In this order, the first one whose time has come. `board`: the Mission Board with its
   // choices (before it, FIGHT starts the easiest job at once); `ledger`: the bells, the years and the counters.
   static SLOW = [
-    ['worm', (g) => Object.keys(SKILL_TREE).some(s => g.skillState(s) === 'ready')], // the first gift can be paid for
+    ['worm', (g) => g.xpBuys()], // the first gift, or a stronger throw, can be paid for
     ['leave', (g) => g.host.age / g.host.lifespan > 0.62 || g.run.missionsDone >= 7],  // the body is getting old
     ['armourer', (g) => g.run.missionsDone >= 1], ['board', (g) => g.run.missionsDone >= 2], ['ledger', (g) => g.run.missionsDone >= 3],
     ['apothecary', (g) => g.run.missionsDone >= 4], ['host', (g) => g.run.missionsDone >= 5], ['tower', (g) => g.run.missionsDone >= 6 && g.towerWait() === 0 || g.run.missionsDone >= 9],
@@ -818,6 +821,14 @@ export class Game {
     this.run.xp -= c; this.run.spells[spell]++;
     this.saveRun(); return true;
   }
+  // Grasp's second path: a stronger throw. It costs what Hurl did as a gift
+  throwCost() { const t = this.run.throwLv || 0; return t >= 3 ? null : t ? tierPrice(THROW.cost, t) : THROW.cost; }
+  upgradeThrow() {
+    const c = this.throwCost();
+    if (c == null || !this.run.spells.grasp || this.run.xp < c) return false;
+    this.run.xp -= c; this.run.throwLv = (this.run.throwLv || 0) + 1;
+    this.saveRun(); return true;
+  }
   passiveCost(id) {
     const rank = this.run.passives[id] || 0;
     const p = PASSIVES[id];
@@ -826,12 +837,13 @@ export class Game {
   // passives wait until a first-time player has met the gifts: a few fights into the first run
   passivesOpen() { const r = this.run; return !!r && !r.tutorial && (this.meta.runs > 0 || r.missionsDone >= 3); }
   // what the worm's XP can buy in the Cathedral right now: 'gift' (a new spell), 'upgrade' (a tier or a passive) or null
-  xpReady() {
-    const r = this.run; if (!r || !this.isOpen('worm')) return null;
+  xpReady() { return this.run && this.isOpen('worm') ? this.xpBuys() : null; }
+  xpBuys() {
+    const r = this.run;
     const spells = Object.keys(SKILL_TREE);
     if (spells.some(s => this.skillState(s) === 'ready')) return 'gift';
     const can = (c) => c != null && r.xp >= c;
-    return spells.some(s => r.spells[s] > 0 && can(this.tierCost(s))) || (this.passivesOpen() && Object.keys(PASSIVES).some(p => can(this.passiveCost(p)))) ? 'upgrade' : null;
+    return can(this.throwCost()) || spells.some(s => r.spells[s] > 0 && can(this.tierCost(s))) || (this.passivesOpen() && Object.keys(PASSIVES).some(p => can(this.passiveCost(p)))) ? 'upgrade' : null;
   }
   buyPassive(id) {
     const c = this.passiveCost(id);

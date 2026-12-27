@@ -68,11 +68,11 @@ export class AppOpening {
     this.ui.clear();
     this.embark(this.openingMission(), null);
   }
-  // Grasp, Hurl and Ground are taught in real fights: no practice yard for them on the way into town
+  // Grasp and Ground are taught in real fights: no practice yard for them on the way into town
   basicsTrained() {
     const g = this.game, m = g.meta, r = g.run; if (!r) return;
     m.trained = m.trained || {}; r.trainOffered = r.trainOffered || {};
-    for (const k of ['grasp', 'hurl', 'ground']) { r.trainOffered[k] = true; if (r.spells?.[k]) m.trained[k] = true; }
+    for (const k of ['grasp', 'ground']) { r.trainOffered[k] = true; if (r.spells?.[k]) m.trained[k] = true; }
     for (const k of Object.keys(TRAINING)) if (TRAINING[k].needs) r.trainOffered[k] = true;
     g.saveMeta();
   }
@@ -170,7 +170,7 @@ export class AppOpening {
     }
     if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); return; }
     this.heavyMarks(b);
-    const id = b.has('hurl') ? 'hurl' : 'grasp'; // (a worm without Hurl throws with Grasp alone)
+    const id = 'grasp';
     if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has(id) || !b.canUse(id)) return;
     const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
     if (k) b.liftAsked = T.lesson(id, { words: 'NOW THROW IT', target: k, again: false });

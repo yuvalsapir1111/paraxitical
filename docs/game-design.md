@@ -84,13 +84,13 @@ pulsing and the world slowed to 40% (`js/ui/ui.js` `tutorialHint`, `js/battle/co
 
 **Built** - `TRAINING.heavyHurl` in `js/game/data.js`; steps in `updateTraining` and chaining in `endTraining`/`nextTraining` in
 `js/main.js`; counted in the thrown-body collision in `js/battle/combat.js`.
-- It opens straight after a yard is passed once Grasp, Hurl and Ground are all owned. On the usual path that is right after
+- It opens straight after a yard is passed once Grasp and Ground are both owned. On the usual path that is right after
   the Ground yard. The Lord says "NOW, A HARDER LESSON." and then "ONLY A HEAVY CAN DROP A HEAVY. SMASH ONE DOWN, LIFT IT,
   THROW IT AT THE OTHERS."
 - The yard holds two Templars and a Brute. The hint follows the step the player is on: "SWIPE DOWN" (no heavy grounded),
   "HOLD the fallen big one", then "THROW it at another big one".
 - A heavy knocked down by a thrown heavy shows "HEAVY DOWN". Each throw counts once, and 2 complete the yard.
-- It can be replayed from the Cathedral: the Hurl and Ground pages show "Practice: Heavy into heavy".
+- It can be replayed from the Cathedral: the Grasp and Ground pages show "Practice: Heavy into heavy".
 
 ### Cooldowns
 
@@ -105,51 +105,44 @@ the gift's icon. It shows once per profile (`meta.seenTips.cooldown`).
 **Current behaviour** - After that first time, casting too early shows a draining clock under the cursor and shakes the icon, with
 no words (`js/ui/hud.js` `onCooldown`). The README and tutorial never mention cooldowns.
 
-**Grasp, Hurl and Rend each spend only themselves (December 24, Ofek).** All three begin by lifting a foe, so they used to
-share Grasp's recharge: a throw or a tear also cost Grasp, and locked the other two. Now each has its own 5 s recharge:
-
-- Nothing is spent while the body is held. When it is let go, only what was done in that hold starts to recharge.
+**Grasp and Rend each spend only themselves (December 24, Ofek; Hurl joined Grasp on December 27).** Both begin by lifting a foe,
+and each has its own 5 s recharge. Nothing is spent while the body is held. When it is let go, only what was done starts to recharge:
 
 | Done in the hold | Spends |
 |---|---|
-| Only lifted and let go, slammed, or the grip slipped | Grasp |
-| Thrown with Hurl (or a held stone swept into a foe) | Hurl and Grasp |
+| Lifted and let go, slammed, thrown, or the grip slipped | Grasp |
 | Torn, any number of times | Rend |
-| Torn, then thrown with Hurl | All three |
+| Torn, then thrown | Both |
 | A bare tap | Nothing |
 
-- **A Hurl throw also spends Grasp (December 25, Omer).** Before, it spent only Hurl, so the next foe could be picked up at once. Rend
-  still spends only itself.
-- **Picking up is Grasp's (December 25, Omer).** While Grasp recharges nothing can be lifted, even with Hurl or Rend ready; the
-  click shows Grasp's clock. Before, any one of the three was enough, which looked like a bug: Grasp was dark and still worked.
-- **The other way around:** while Hurl recharges and Grasp is ready, a foe can be lifted, and a flick is only a Grasp throw: 65% of
-  the force, none of Hurl's upgrades (harder hits, hits explode), and it starts Grasp's clock, not Hurl's. While Rend recharges a shake tears nothing.
+- **Picking up is Grasp's (December 25, Omer).** While Grasp recharges nothing can be lifted, even with Rend ready; the click shows
+  Grasp's clock.
 - **A heavy foe can only be lifted off its feet (December 25, Omer):** pinned by Ground, knocked down (by a hurled heavy), or in the air
   (Vortex, Smite). Before, one under 35% health or briefly stunned (a keg, a bell toll, a saw stroke) could be lifted too, so hurling
   bodies into a Templar soon made it liftable with nothing to show why. Rule: `grabbable()` in `js/battle/parts.js`.
-- With Grasp alone nothing changed. The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
+- The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
 
-### Grasp and Hurl
+### Grasp: one gift, two paths (December 27)
 
-**Design (agreed)** - Learning Hurl should feel like a new ability.
-- **Grasp alone keeps a weak toss on purpose.** Letting go after a flick tumbles the foe a short way.
-- **Hurl launches foes.** A hurled body flies far, and every foe it hits is damaged and
-  **knocked down**, so one good throw can bowl through a crowd.
-- *(Proposed)* The weak toss doesn't knock anyone down. That stays Hurl's job.
-- **Only a heavy can knock down a heavy.** A hurled light foe hits a Templar or Brute, deals damage and stops there.
-  A hurled heavy (one that was grounded first so it can be lifted) knocks heavies down too. Ground stays the answer to heavies, and
-  Ground + Hurl becomes an advanced combo.
-- This is taught in a **later, advanced part of the tutorial**, not in the first Hurl training. The
-  advanced part comes **right after the player learns Ground**, when "ground a heavy, then throw it" first
-  becomes possible.
+**Built** - Hurl is no longer a gift. Grasp is lifting *and* throwing, with one icon in the fight and one recharge, and it is made
+stronger along two paths. They are bought apart, in any order, and both can be mastered:
 
-**Current behaviour** - Without Hurl, a flick-release still throws the foe at 25% of the flick
-speed (`js/battle/combat.js` `releaseGrab`), and thrown bodies hit other foes. That release also marks the Hurl
-tip as seen (`tutorialDone('hurl')` fires on any release faster than 10, Hurl or not).
-A flying body crashes into at most **one** foe, then loses 55% of its speed and stops checking (`break` in
-the airborne collision loop, `js/battle/combat.js`). Light foes it hits are knocked flying. Heavy foes are
-only knocked if already stunned. The weak toss can reach crash speed (up to ~12 vs. the 7 threshold),
-so it can also knock foes over today.
+| Path | 1 | 2 | 3 |
+|---|---|---|---|
+| **Throw** (what Hurl was) | Throws fly 50% harder, 40 XP | Throws hurt 50% more (slams 30%), 330 XP | Thrown foes explode, 760 XP |
+| **Grip** (Grasp's own tiers) | Grab 3 foes at once, 280 XP | Grab 6 foes at once, 660 XP | |
+
+- Measured on one same flick into a foe: 33 damage with no Throw level, then 48, 72 and 112.
+- In the Cathedral the two paths hang at Grasp's sides, and its page has a price for each. **Throw is the first thing a new worm
+  can pay for** (40 XP). Rend, Leech and Ground all come straight after Grasp now.
+- The numbers are `THROW` in `js/game/data.js`; the level bought is `run.throwLv` (0 to 3). For the worm's level, the jobs' danger and
+  their strength it counts exactly as Hurl did, so nothing got harder or easier.
+- A run saved before keeps every Hurl level it had, as Throw levels.
+- Grasp's lesson ends when the foe is thrown or slammed, not when it is lifted. Its practice yard asks for that too, and there is
+  no Hurl yard any more.
+- The contract "flinging other foes into them" is offered from the first Throw level, as it was with Hurl.
+- **Only a heavy can knock down a heavy.** A thrown light foe hits a Templar or Brute, deals damage and stops there. A heavy that was
+  grounded first can be lifted, and thrown it knocks heavies down too. This is taught in the advanced yard, right after Ground.
 
 ### The wager: contracts
 
@@ -170,12 +163,12 @@ The bet changes how the player plays that fight.
   `vortex`, `leech`, `boil`, `smite`, `puppet`, `melee` in `js/battle/combat.js`). Draft requests, each offered only once
   its spell is owned:
   - Grasp: "Slam 3 foes into the ground" (impact)
-  - Hurl: "Kill 3 foes by flinging other foes into them" (crash)
+  - Grasp, with a Throw level: "Kill 3 foes by flinging other foes into them" (crash)
   - Ground: "Kill 2 foes on bone spikes" (spikes)
   - Rend: "Tear 2 foes apart" (rend)
   - Sever: "Cut 3 foes with one slash"
   - Vortex / Boil / Smite / Puppet: "Kill N foes with ..." in the same pattern
-  - Ground + Hurl (after the advanced tutorial): "Knock a heavy down with a hurled heavy"
+  - Ground + Grasp (after the advanced tutorial): "Knock a heavy down with a thrown heavy"
 - **Contract cards.** Before a mission, the Lord offers a few contracts of varying difficulty. A harder
   contract costs a bigger stake and pays more. The player picks one (or none). There's no separate amount to choose.
 - *(Proposed)* Bets no longer add generic extra foes or scale enemy stats. The contract supplies the
@@ -257,7 +250,7 @@ bought helmet switches the puppet to its helmed head. Other pieces don't show in
 
 **Before (for reference)** - The Smith sold 9 upgrades with 17 ranks in total (`UPGRADES` in `js/game/data.js`): +15% damage,
 +15% health, -10% damage taken, +15% attack speed, slower aging, a plague cure, thorns, lifesteal and an extra
-target per swing. They're paid with essence and lost when the host dies. With the Cathedral (10 spells × 3 tiers, 6 passives
+target per swing. They're paid with essence and lost when the host dies. With the Cathedral (9 gifts × 3 tiers, Grasp's Throw path, 6 passives
 with 17 ranks) and 4 advisors (the advisors are out of the game since December 16), a late run offers about 60 purchases in two currencies.
 
 ### Guiding progression
@@ -487,7 +480,7 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
 - **Big hits on the host:** a blow worth 10% of the host's health or more also flashes the edges of the screen red
   (`#hurt-big`), stronger for bigger blows.
 - **Drawing a spell:** the worm cursor gathers a green halo and three orbiting motes, brighter the longer the stroke.
-- **Grasp:** a green glow on each held body and motes running along the tendril. **Hurl:** a green streak behind a
+- **Grasp:** a green glow on each held body and motes running along the tendril. **A throw:** a green streak behind a
   body thrown fast, longer at higher speed.
 - **Leech:** red drops run along the sagging blood line into the host and flash red when they arrive.
 - **Boil:** steam puffs and bubble rings rise from the victim, faster as it nears bursting.
@@ -567,7 +560,7 @@ wrong weapon and did not understand an old-age death. Fixed with as little new t
   button pulses. The long guide text is gone.
 - **Practice yard** (`startTraining`): the host stands still and never attacks (`battle.hostPassive`), the dummies
   stand in fixed slots, never move or hurt, and cannot die (hp topped up). Only the gift being practised (plus Grasp
-  for Hurl and Rend) is shown and usable; the others are hidden (`.tr-off`). "PRACTICE" flashes at the start.
+  for Rend) is shown and usable; the others are hidden (`.tr-off`). "PRACTICE" flashes at the start.
 - **No recharge in the yard** (December 24): every try can follow the last one at once. "AGAIN!" shows after the first cast.
   A second Ground on a foe still pinned (a stomp) counts too. The red ON COOLDOWN scene (`cooldownLesson` in
   `js/ui/hud.js`) used to play here; it now plays once, in the first fight where a gift is cast too early.
@@ -983,7 +976,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   gambeson, Blood Cup). It never points at a piece the body already has or can't pay for, but at the first one that can be bought.
 - **Moved out of the opening** and shown when it comes: the Cathedral, armour, old age, The Black Well, contracts.
 - **Short names in town, for every run:** Fight, Learn, Weapons, Armour, Potions, Body, Goal, The Well, Tower.
-- **Throwing belongs to Grasp from the first second, in every run.** Hurl is the stronger throw (see [below](#throwing-works-before-hurl-is-learned)).
+- **Throwing belongs to Grasp from the first second, in every run.** A stronger throw is bought in the Cathedral (see [Grasp](#grasp-one-gift-two-paths-december-27)).
 - **Skip and reload:** Skip before fight 2 starts a normal run with the usual body choice; after it, the player keeps the body and the whole town
   is open. A reload goes on from the last step.
 - **How to play** is six pictures and a button that plays the opening again.
@@ -1265,13 +1258,6 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   first second and ends the whole session (it used to be "Later", shown only after 25 seconds). Nothing recharges in the yard. In-fight tips show until a spell has worked once in a real
   fight, then never again on that profile (`meta.tipCasts`; it was 3 times until playtesters found the tip
   coming back run after run). The green hand floats small, just above the foe's head, so it never hides the foe.
-
-### Throwing works before Hurl is learned
-- **Changed on December 25:** throwing is Grasp's from the start, so the first lesson is true for the whole game. A Grasp throw has 65% of the force; Hurl throws hard and far.
-- **Intended:** Grasp tosses weakly. Hurl launches a foe that knocks down everyone it hits. Only heavies drop heavies.
-- **Status:** built and checked in a headless browser. A weak toss knocked down nobody. A hurled Militia knocked down a
-  whole row of light foes. A hurled Militia hit a Templar, which staggered and stopped it. A hurled Templar knocked down a
-  Ghoul, a Templar and a Brute. The Hurl tip only counts when Hurl is owned. (`updateAirborne` / `releaseGrab` in `js/battle/combat.js`.)
 
 ### Cooldowns are explained once
 - **Player impact (observed):** a player didn't understand that spells are on a cooldown.

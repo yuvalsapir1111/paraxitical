@@ -211,7 +211,7 @@ export const BOSSES = {
   bellAbbot: {
     name: 'The Bell Abbot', title: 'Keeper of the Last Bell', hp: 1100, dmg: 20, speed: 1.0, range: 2.6, cd: 2.2, scale: 2.3, xp: 80,
     desc: 'Its bell stuns the host and breaks your grip. Only thrown bodies can crack the bell.',
-    hint: 'Hurl enemies into the bell.',
+    hint: 'Throw enemies into the bell.',
   },
   motherHooks: {
     name: 'Mother of Hooks', title: 'She Who Reels the Drowned', hp: 950, dmg: 15, speed: 1.2, range: 3, cd: 2.0, scale: 2.1, xp: 80,
@@ -221,7 +221,7 @@ export const BOSSES = {
   choirColossus: {
     name: 'The Choir Colossus', title: 'A Thousand Fused Monks', hp: 1400, dmg: 22, speed: 0.8, range: 2.8, cd: 2.6, scale: 2.6, xp: 90,
     desc: 'A giant of fused singers. It eats corpses to heal.',
-    hint: 'Vortex or hurl the corpses away before it feeds.',
+    hint: 'Vortex or throw the corpses away before it feeds.',
   },
   rivalParasite: {
     name: 'The Rival', title: 'Another Worm, Another Master', hp: 1000, dmg: 16, speed: 2.2, range: 2.0, cd: 1.3, scale: 1.5, xp: 90,
@@ -298,9 +298,9 @@ export const BOSS_MISSION_TEXTS = {
 
 // ---------- Spells ----------
 export const SPELLS = {
-  // Grasp, Hurl and Rend share one hold, and each has its own recharge; a Hurl throw starts Grasp's too (js/battle/grab.js)
-  grasp:  { name: 'Grasp',  gesture: 'Hold, flick, let go', cd: 5, hold: 6, icon: '✋', desc: 'Grab a foe and throw it.',       tiers: ['Grab 1', 'Grab 3', 'Grab 6'] },
-  hurl:   { name: 'Hurl',   gesture: 'Hold, flick, let go', cd: 5,  icon: '➶', desc: 'A much stronger throw.',         tiers: ['Strong throw', 'Harder hits', 'Hits explode'] },
+  // Grasp and Rend share one hold, and each has its own recharge (js/battle/grab.js). Grasp is lifting and throwing, and it
+  // is made stronger along two paths, bought apart: Grip (its tiers: how many foes at once) and Throw (THROW below)
+  grasp:  { name: 'Grasp',  gesture: 'Hold, flick, let go', cd: 5, hold: 6, icon: '✋', desc: 'Grab a foe and throw it.',       tiers: ['Grab 1 foe', 'Grab 3 foes at once', 'Grab 6 foes at once'] },
   ground: { name: 'Ground', gesture: 'Swipe down on a foe', cd: 6,  icon: '⤓', desc: 'Smash a foe into the ground. Now you can lift heavy enemies: ground one, then grab it while it is down.',   tiers: ['Smash', 'Bone spikes', 'Spike field'] },
   vortex: { name: 'Vortex', gesture: 'Draw a circle',       cd: 16, icon: '◎', desc: 'A whirl that lifts foes and holds them helpless. They drop out stunned.', tiers: ['Whirl', 'Bigger, longer whirl', 'Whirl bursts, stunning all'] },
   rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 5,  icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },
@@ -310,6 +310,10 @@ export const SPELLS = {
   smite:  { name: 'Smite',  gesture: 'Draw a zigzag',       cd: 14, icon: 'ϟ', desc: 'The Eye\'s green lightning blasts foes apart and throws the rest into the air.', tiers: ['Strike', 'Wider strike, longer stun', 'Three strikes'] },
   puppet: { name: 'Puppet', gesture: 'Draw a spiral',       cd: 20, icon: '꩜', desc: 'Make a foe fight for you.',      tiers: ['Control 1', 'Control 3', 'Puppets explode'] },
 };
+// Grasp's Throw path, once a gift of its own (Hurl, until December 27). run.throwLv 0..3; 0 = the throw every worm has.
+// By level: how fast a body flies (share of the flick), what a crash or a landing hurts, and what a slam hurts; the third level also explodes
+export const THROW = { name: 'Throw', cost: 40, speed: [0.65, 1, 1, 1], least: [10, 14, 14, 14], hurt: [1, 1, 1.5, 1.5], slam: [1, 1, 1.3, 1.3],
+  tiers: ['Throws fly 50% harder', 'Throws hurt 50% more', 'Thrown foes explode'] };
 // Leech. By tier: how long the lines last (s) and the share of the body's health each gives a second. foes: the most lines at any
 // moment; burst: the health a foe gives when it dies on a line, bursts: how many foes of one swipe give it; reach: how far around
 // the swipe it takes them (m); leap: how far a line jumps
@@ -317,7 +321,7 @@ export const LEECH = { foes: 4, time: [7, 9, 9], sip: [0.01, 0.014, 0.014], burs
 // Boil: one click for every `per` health, between min and max clicks, each within `gap` seconds of the last (js/battle/input.js)
 // `clicked`: how hot (0..1) the last click leaves the body; the rest of the way to bursting it goes by itself
 export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
-export const SPELL_ORDER = ['grasp', 'hurl', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet'];
+export const SPELL_ORDER = ['grasp', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet'];
 export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech', 'smite'];
 export const TIER_COST = [0, 120, 260]; // (old flat prices; see tierPrice)
 // deepening a gift costs far more than learning it: tier 2 = 250 + 2× its cost, tier 3 = 600 + 4× its cost
@@ -325,15 +329,14 @@ export const tierPrice = (learnCost, tier) => tier === 1 ? 250 + 2 * learnCost :
 // every gift is learned with worm XP in the Cathedral; each needs the ones above it
 export const SKILL_TREE = {
   grasp:  { cost: 15,  req: [],                pos: [1, 0] },
-  hurl:   { cost: 40,  req: ["grasp"],         pos: [0, 1] },
   ground: { cost: 90,  req: ["grasp"],         pos: [2, 1] },
-  rend:   { cost: 160, req: ["hurl"],          pos: [0, 2] },
+  rend:   { cost: 160, req: ["grasp"],         pos: [0, 1] },
   vortex: { cost: 220, req: ["ground"],        pos: [2, 2] },
-  leech:  { cost: 140, req: ["hurl"],          pos: [1, 2] },
-  smite:  { cost: 320, req: ["leech"],         pos: [1, 3] },
-  sever:  { cost: 280, req: ["rend"],          pos: [0, 3] },
+  leech:  { cost: 140, req: ["grasp"],         pos: [1, 1] },
+  smite:  { cost: 320, req: ["leech"],         pos: [1, 2] },
+  sever:  { cost: 280, req: ["rend"],          pos: [0, 2] },
   boil:   { cost: 300, req: ["vortex"],        pos: [2, 3] },
-  puppet: { cost: 450, req: ["sever", "boil"], pos: [1, 4] },
+  puppet: { cost: 450, req: ["sever", "boil"], pos: [1, 3] },
 };
 
 export const PASSIVES = {
@@ -449,7 +452,6 @@ export const LORD = {
   tithe: ['TAKE THIS. CONTINUE.', 'A CRUMB, FOR A GOOD WORM.'],
   teach: {
     grasp: 'REACH OUT WITH YOUR MIND, WORM. HOLD THEM.',
-    hurl: 'NOW THROW. THE FASTER THEY FLY, THE WETTER THEY LAND.',
     ground: 'STRIKE DOWN WITH A SWIFT STROKE. PRESS THEM INTO THE EARTH.',
     wager: 'WAGER YOUR ESSENCE ON A MISSION. WIN, AND MY PLEASURE MULTIPLIES.',
     aging: 'YOUR HOST AGES WITH EVERY MISSION. LEAVE IT BEFORE IT ROTS, OR RIDE IT INTO THE GRAVE.',
@@ -465,8 +467,7 @@ export const LORD = {
 // goal: clean casts needed to pass · foes: who stands in the yard (kept topped up) · say: the Lord's one line
 // Heavy foes are there on purpose, so the player sees what the gift does (and doesn't do) to them.
 export const TRAINING = {
-  grasp:  { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'knight'], say: 'HOLD THEM WITH YOUR MIND. THE BIG ONE IS TOO HEAVY.' },
-  hurl:   { goal: 3, foes: ['ghoul', 'grunt', 'ghoul', 'grunt', 'knight'], say: 'THROW ONE INTO THE OTHERS. THE BIG ONE WILL NOT FALL.' },
+  grasp:  { goal: 3, foes: ['ghoul', 'grunt', 'ghoul', 'grunt', 'knight'], say: 'HOLD ONE, THEN THROW IT INTO THE OTHERS. THE BIG ONE IS TOO HEAVY.' },
   ground: { goal: 3, foes: ['knight', 'grunt', 'brute'], say: 'SMASH THEM DOWN. EVEN THE BIG ONES.' },
   rend:   { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'zealot'], say: 'HOLD ONE, THEN SHAKE IT APART.' },
   vortex: { goal: 3, foes: ['grunt', 'ghoul', 'zealot', 'grunt', 'knight'], say: 'DRAW A CIRCLE WHERE THEY CROWD.' },
@@ -476,7 +477,7 @@ export const TRAINING = {
   smite:  { goal: 3, foes: ['grunt', 'ghoul', 'archer', 'knight'], say: 'DRAW A ZIGZAG OVER THEM.' },
   puppet: { goal: 3, foes: ['grunt', 'knight', 'ghoul', 'grunt'], say: 'DRAW A SPIRAL ON ONE. MAKE IT FIGHT FOR YOU.' },
   // advanced yards: not a gift of their own, they join gifts together. Offered once every gift in needs is owned.
-  heavyHurl: { goal: 2, name: 'Heavy into heavy', icon: 'hurl', needs: ['grasp', 'hurl', 'ground'], foes: ['knight', 'brute', 'knight'],
+  heavyHurl: { goal: 2, name: 'Heavy into heavy', icon: 'throw', needs: ['grasp', 'ground'], foes: ['knight', 'brute', 'knight'],
     say: 'ONLY A HEAVY CAN DROP A HEAVY. SMASH ONE DOWN, LIFT IT, THROW IT AT THE OTHERS.' },
 };
 export const trainName = (id) => TRAINING[id]?.name || SPELLS[id]?.name || id;
@@ -544,7 +545,7 @@ export const STARTER_WEAPON = { sword: 'rustSword', axe: 'woodAxe', spear: 'oldS
 // per: how many of the mission's foes the request may ask for (kept low so it is always possible).
 export const CONTRACT_STYLES = [
   { id: 'slam',   cause: 'impact', needs: ['grasp'],          text: (n) => `Slam ${n} foes to death`, verb: 'slammed', icon: 'grasp' },
-  { id: 'fling',  cause: 'crash',  needs: ['grasp', 'hurl'],  text: (n) => `Kill ${n} foes by flinging other foes into them`, verb: 'crushed', icon: 'hurl', minWave: 2 },
+  { id: 'fling',  cause: 'crash',  needs: ['grasp'], throwLv: 1, text: (n) => `Kill ${n} foes by flinging other foes into them`, verb: 'crushed', icon: 'throw', minWave: 2 },
   // (was "Kill N foes on bone spikes", offered with plain Ground before Bone spikes are learned: December 22, Y. Meushar)
   { id: 'pin',    cause: 'pinned', needs: ['ground'],         text: (n) => `Kill ${n} pinned foes (Ground them, then finish them)`, verb: 'pinned', icon: 'ground' },
   { id: 'rend',   cause: 'rend',   needs: ['rend'],           text: (n) => `Tear ${n} foes apart`, verb: 'torn', icon: 'rend' },

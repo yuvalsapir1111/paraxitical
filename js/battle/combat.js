@@ -6,7 +6,7 @@ import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render
 import { LOOK25 } from '../sculpt/flag.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, puppetMarkFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
-import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
+import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 // which cry a kind of foe gives (recorded CC0 voices, see assets/sfx)
 const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
@@ -70,6 +70,7 @@ export class Battle {
   }
 
   spellTier(id) { return this.run.spells[id] || 0; }
+  throwTier() { return this.run.throwLv || (this.game.devAllSpells ? 1 : 0); } // Grasp's Throw path
   has(id) { return this.spellTier(id) > 0 || this.game.devAllSpells; }
 
   // ---------- setup ----------
@@ -883,8 +884,8 @@ export class Battle {
     const sp = e.vel.length();
     // collide with other actors (bonecrash)
     // (bodies spinning in a Vortex only jostle: they don't crash into each other, or it becomes a blender)
-    // a stone or keg let go without Hurl still hurts whoever it lands on (a falling rock is a rock), it just knocks no one down.
-    // So does one hurled too slowly to crash (December 22: Omri's soft throws landed on foes for 0 and the stone looked spent)
+    // a stone or keg let go too softly still hurts whoever it lands on (a falling rock is a rock), it just knocks no one down.
+    // So does one thrown too slowly to crash (December 22: Omri's soft throws landed on foes for 0 and the stone looked spent)
     if (e.prop && (e.weakToss || sp <= 7) && !e.spent && sp > 2.5) {
       for (const o of this.enemies) {
         if (o === e || o.grabbed || o.dead || o.champion || (o.ally > 0)) continue;
@@ -906,10 +907,10 @@ export class Battle {
         const dx = o.pos.x - e.pos.x, dy = (o.pos.y + 1 * o.scale) - (e.pos.y + 1 * e.scale);
         if (Math.abs(o.pos.z - e.pos.z) > (LOOK25 ? 0.7 : 1.8) + o.scale) continue;
         if (dx * dx + dy * dy < r * r) {
-          o.lastCrash = e.id; o.lastCrashT = this.t; o.plainThrow = e.plainThrow; e.lastCrash = o.id; e.lastCrashT = this.t;
+          o.lastCrash = e.id; o.lastCrashT = this.t; e.lastCrash = o.id; e.lastCrashT = this.t;
           const reLaunch = !(o.airborne && (o.knockN || 0) >= 2); // a body already knocked twice in this flight is hurt, not thrown again
-          const hurlK = [1, 1, 1.5, 1.5][this.hurlTier(e)] || 1;
-          let dmg = sp * 1.5 * hurlK * this.spellMul() * (e.prop === "stone" ? 1.8 : 1);
+          const hurt = THROW.hurt[this.throwTier()];
+          let dmg = sp * 1.5 * hurt * this.spellMul() * (e.prop === "stone" ? 1.8 : 1);
           const dir = V(e.vel.x, 0, e.vel.z).normalize().setY(0.3);
           let stop = false; // a wall: the flying body ends its run here
           if (o.boss && o.boss.id === 'bellAbbot') {
@@ -935,7 +936,7 @@ export class Battle {
             }
             else if (o.dead && o.corpse && reLaunch) { o.knockN = (o.knockN || 0) + 1; this.launch(o, V(e.vel.x * 0.6, 5, e.vel.z * 0.6)); }
           } else if (reLaunch) { o.knockN = (o.knockN || 0) + 1; this.launch(o, V(e.vel.x * 0.6, 4, e.vel.z * 0.6)); }
-          this.damage(e, sp * 1.2 * hurlK * this.spellMul(), { cause: 'crash', dir: dir.clone().negate(), source: 'spell' });
+          this.damage(e, sp * 1.2 * hurt * this.spellMul(), { cause: 'crash', dir: dir.clone().negate(), source: 'spell' });
           if (e.prop === 'keg') { this.kegBlast(e); break; }
           // a hurled body bowls on through light foes, losing a little speed each time
           e.vel.multiplyScalar(stop ? 0.3 : 0.8);
@@ -943,7 +944,7 @@ export class Battle {
           addShake(0.25);
           blood(e.center.lerp(o.center, 0.5), 25, dir, 8, 1.2);
           this.hitstop = 0.05;
-          if (this.hurlTier(e) >= 3 && sp > 15) this.meteor(e.center);
+          if (this.throwTier() >= 3 && sp > 15) this.meteor(e.center);
           if (stop) { e.spent = true; break; } // stopped by a wall: it hits nothing more until it lands
           if (e.vel.length() <= 7) break;
         }
@@ -969,18 +970,15 @@ export class Battle {
       if (imp > 9) this.impact(e, imp, V(Math.sign(e.vel.x) * 0.5, 1, 0));
       if (Math.abs(e.vel.y) > 5) { e.vel.y = -e.vel.y * 0.22; e.vel.x *= 0.5; e.vel.z *= 0.5; }
       else {
-        e.airborne = false; e.weakToss = false; e.plainThrow = false; e.spent = false; e.vel.set(0, 0, 0); e.spin = 0; e.knockN = 0; e.airT = 0;
+        e.airborne = false; e.weakToss = false; e.spent = false; e.vel.set(0, 0, 0); e.spin = 0; e.knockN = 0; e.airT = 0;
         if (!e.dead && !e.prop) { e.down = 0.9; e.fall = 1; if (e.doomed) this.damage(e, 9999, { cause: 'impact', source: 'spell' }); }
       }
     }
   }
 
-  // Hurl's upgrades count for what Hurl threw, not for a throw made with Grasp alone
-  hurlTier(e) { return e.plainThrow ? 0 : this.spellTier('hurl'); }
   impact(e, speed, dir) {
     if (e.prop) { if (e.prop === "keg") this.kegBlast(e); else { SFX.thud(Math.min(1, speed / 30)); addShake(0.2); dustFx(e.pos, 4, 1.3); } return; }
-    const hurlK = [1, 1, 1.5, 1.5][this.hurlTier(e)] || 1;
-    const dmg = Math.pow(Math.max(0, speed - 7), 1.35) * 2.4 * hurlK * this.spellMul() * (e.weight === 'heavy' ? 0.8 : 1);
+    const dmg = Math.pow(Math.max(0, speed - 7), 1.35) * 2.4 * THROW.hurt[this.throwTier()] * this.spellMul() * (e.weight === 'heavy' ? 0.8 : 1);
     blood(e.center, 20 + dmg * 0.4, dir, 6 + dmg * 0.04, 1.2);
     decal(e.pos.x, e.pos.z, 0.8 + Math.min(2, dmg / 40));
     if (dmg > 3) { hitFx(e.center.clone().add(V(0, 0, 0.6)), dir, dmg > 40 ? 4 : dmg > 20 ? 3 : 2, false); dustFx(e.pos, dmg > 25 ? 5 : 3, 1.2 + Math.min(1, dmg / 60)); }
@@ -990,7 +988,7 @@ export class Battle {
     if (!e.dead && speed > 18 && Math.random() < 0.6 * TUNE.gore) { const l = e.body.nextLimb(); if (l && l !== 'head') e.body.sever(l, dir.clone().multiplyScalar(5).add(V(0, 4, 0))); }
     if (dmg > 25) this.hitstop = 0.07;
     if (dmg > 12) hurlImpactFx(V(e.pos.x, 0.4, e.pos.z), Math.min(1.6, 0.7 + dmg / 60));
-    if (this.hurlTier(e) >= 3 && speed > 16) this.meteor(e.center);
+    if (this.throwTier() >= 3 && speed > 16) this.meteor(e.center);
   }
 
   meteor(p) {
@@ -1127,7 +1125,7 @@ export class Battle {
   }
   cdMul(id) {
     const m = this.mods;
-    const own = id === 'grasp' || id === 'hurl' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
+    const own = id === 'grasp' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
     return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1);
   }
   startCd(id, sec = SPELLS[id].cd) {
