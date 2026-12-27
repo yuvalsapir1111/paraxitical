@@ -200,8 +200,8 @@ The bet changes how the player plays that fight.
 - **No generic extra foes and no stat scaling** from betting any more. Only the elite adds a foe.
 - In the fight, the bottom-right line tracks the contract ("Slam 4 foes to death 2 / 4"). Each counted kill shows
   "2 / 4", then "CONTRACT MET".
-- **A won fight with an unmet contract loses the stake.** The payout screen reads "Contract Broken", the reel lands on ×0
-  and the stamp says BROKEN. A death loses the stake as before.
+- **A won fight with an unmet contract loses the stake.** The payout screen reads "Contract Broken", the reel lands on ×0.
+  A death loses the stake as before.
 
 ### The hamlet market (replaces the Smith's upgrades)
 
@@ -297,6 +297,9 @@ a little per passive. The worst wave decides the result. Bosses count at 80% hea
 **Design (agreed)** - Rewards are **taught one at a time**, each one **alongside where the player uses it**.
 
 *(Since December 24 the opening shows one reward after each of its fights: essence, then XP. The usual payout shows all of them.)*
+
+**One plain screen after every fight (December 27, Ofek)** - see "One plain victory screen" below (`results` in `js/ui/results.js`). The framed cells, the
+life essence total and the stamp are gone. With a stake on the table the reel still spins first, to ×0, the skull or the Lord's multiplier.
 
 **Built** - In the first run, the payout shows XP from mission 1 (when the Cathedral opens), essence from mission 2
 (the Market) and favour from mission 4 (the goal). A reward shown for the first time is outlined, with a line saying where it goes.
@@ -727,9 +730,9 @@ a body whose price it can at least half pay (`Game.lastChance`, `Game.possess`).
 body price can be paid, the run is lost at the world choice (`Game.canAffordAny`, before: within 40 essence, or under 100).
 
 **December 18 playtest, second round:**
-- **Favour bar:** bigger in the fight HUD (420 px wide). The results screen has its own favour bar that grows from
-  before to after the mission, then says "GREAT ONE UNLOCKED: The Hook-Choir" when the goal is reached, or how many more jobs she hides for
-  (the line "Next unlock..." is gone since December 24: the bar and the face at its end say it) (`rep.satBefore`, `results` in `js/ui/ui.js`).
+- **Favour bar:** bigger in the fight HUD (420 px wide). The results screen has a favour row (what was won, a bar that grows from
+  before to after the mission, the great one's face), then says "GREAT ONE UNLOCKED: The Hook-Choir" when the goal is reached, or how many more jobs she hides for
+  (the line "Next unlock..." is gone since December 24: the bar and the face at its end say it) (`rep.satBefore`, `results` in `js/ui/results.js`).
 - **Bodies stuck in the air:** two thrown bodies could knock each other up again and again and hang out of reach (it
   locked a practice yard). Now the body that knocked another can't be knocked straight back for 0.6 s, a body already
   knocked twice in one flight is only hurt, and anything aloft over 4 s drops (bodies held by a Vortex excepted).
@@ -785,8 +788,7 @@ missions of a step-by-step town with yards and picture cards). It sits next to Y
   Once per profile (`meta.seenTips.station_<id>`); a new tutorial run shows them again. Skipping the tutorial keeps them.
 - The badge (TUTORIAL, 3 pips, Skip) shows during the tutorial fights too; Skip in a fight counts it as won and goes to
   the town.
-- **XP is big:** the Cathedral shows it in a glowing box (52 px number, "spend it to learn new gifts"), and the payout's
-  XP number is larger with "learn gifts in the Cathedral" under it.
+- **XP is big:** the Cathedral shows it in a glowing box (52 px number, "spend it to learn new gifts"). On the payout it is one of the large rows.
 - **Gesture lessons only ask for a gift the fight allows** (`Teacher.usable`, `guess` in `js/tutorial/teach.js`). Bug from
   Amit's playtest: in the Leech practice yard, two missed swipes made the hint ask for HOLD (Grasp), which is switched off
   in that yard. Now a yard's hint is always its own gift, and near-miss words only name allowed gifts. A slowed lesson no
@@ -953,8 +955,8 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 
 | Step | What the player does | Words on screen |
 |---|---|---|
-| The tear | Nothing: about six seconds, and a click hurries it on. The Lord's Eye opens in the sky, two bells far away hurt it, and it weeps. The worm lies curled up inside the tear with the YOU arrow over it; the tear falls and bursts, and the same worm lies there under the same arrow (December 27, `js/tutorial/tear.js`) | YOU ARE MY TEAR. |
-| Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
+| The tear | Nothing: about ten seconds, and a click hurries it on. The Lord's Eye opens in the sky; three bells far away hurt it, and it goes on hurting between them. "I'VE HAD ENOUGH." It weeps: "COME, MY CHILD. I NEED YOUR HELP." The worm lies curled up inside the tear with the YOU arrow over it: "YOU ARE MY TEAR." The tear falls and bursts, and the same worm lies there under the same arrow. Written on the screen, not spoken (December 27, Ofek, `js/tutorial/tear.js`) |
+| Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
 | The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE EYE SENT ME. KILL THE THREE BELL RINGERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
@@ -972,9 +974,10 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   Whoever doesn't click sees him do it himself after four seconds. Smite, the white flash, comes at most once a second. The giant
   runs off to the left. (5) "That body is dead": the first body burns to ash, a wave of his light sweeps
   the field clean, and three others fall out of the sky: "Take a new one" (December 27, Ofek; Omer agreed). Over each hangs a tag with who it
-  was and three bars, Power, Health and Speed, its best one in gold. The mouse stays visible; one click on a body or its tag, and the worm
-  crawls into it by itself. Nobody clicks for two seconds: a ghost of a pointer shows it. (6) The Lord's big Eye opens in the sky behind
-  him: "The Eye sent me. Kill the three bell ringers", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
+  was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each
+  other, however narrow the window (`placeTags`). The mouse stays visible; one click on a body or its tag, and the worm
+  crawls into it by itself. Nobody clicks for two seconds: a ghost of a pointer shows it. (6) The Lord's big Eye opens behind
+  him, before the trees, so that nothing cuts it: "The Eye sent me. Kill the three bell ringers", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
   spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
@@ -1011,7 +1014,7 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 | Step | What the player does | What it teaches |
 |---|---|---|
 | Crawl | You are a worm. Click the body on the floor; it gets up | Who you are: the worm, not the body |
-| Fight 1 | The body walks up to a foe and kills it alone | The body fights by itself |
+| Fight 1 | "THE BODY FIGHTS BY ITSELF / You can help it with the worm's spells", the moment the body stands (December 27, Ofek). It walks up to a foe and hits it alone | The body fights by itself |
 | Grasp | The world stops. A card: "Lift a foe with your mind", a looping scene, and three mouse pictures that light up in time with it: hold, lift, let go. Only then does the gift appear on the bar, and you do it | What the first power is and how it is used |
 | The saviour | A swarm beats the body to death; one of the Lord's own ends the swarm and says one line | What this worm may become |
 | New body | Three fall from the sky, free and old, five years left each | Strong or tough; how long a body has |
@@ -1039,8 +1042,9 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
   for (over all of them while Ground is ready). The first times it is refused the world slows and a picture shows what does work: a light foe,
   thrown into the heavy one (`heavyAnswer`, December 27; it ends for good once done, and what the throw does is as before). Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
   it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
-- **A plain victory for the first three jobs** (`plainResults`, December 27): the fire, the XP and the years, large, one after the other. Favour and
-  the great one come on from the fourth, once the Lord has spoken of them. What a job pays is the same on both screens.
+- **One plain victory screen** (`results`, December 27, Ofek): the fire, the XP, the years of the body and the favour, large, one after the other. It came
+  for the first three jobs and is now the screen after every fight, won or lost. A new player's first three jobs leave the favour out: the Lord has not spoken
+  of it yet. A contract's stake still spins the reel first. What a job pays has not changed.
 - **A body is a candle** (`bodyTale`, December 27): once, after the first job, the body's candle burns down to the end, and the worm (the same 3D worm
   as in the crawl) goes on into the next one. EVERY FIGHT, YOUR BODY GROWS OLD. YOU TAKE A NEW ONE.
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
@@ -1218,7 +1222,7 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **The Tower sends only great ones this run has already beaten** (`towerBosses`). Before the first of them, the relic floors are guarded by an elite foe, and the button says ELITE.
 - **"This may be the body's last job"**: the job's page says it when the body would die of old age at the end of the job, with a button to change body. The Tower says it before
   each floor too. (`lastJob` in `js/game/game.js`)
-- **The body fights by itself** is said once, over the first blows of the opening: "THE BODY FIGHTS BY ITSELF / You use the worm's powers".
+- **The body fights by itself** is said once, the moment the first body stands: "THE BODY FIGHTS BY ITSELF / You can help it with the worm's spells".
 - **A click is not a hold.** For a worm that has Boil, Grasp lifts after the button has stayed down 0.16 s, or as soon as the mouse moves 14 px. Without Boil it lifts at once, as before.
 - **"Draw a ..." is drawn by the player.** The window after learning a drawn gift reads the shape as a fight does: green line, bell and YES! when it is right, a grey line and
   a dry hiss when it is not. Skip is always there. Grasp, Hurl, Rend and Boil are only shown, as before.
