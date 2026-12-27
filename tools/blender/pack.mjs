@@ -16,7 +16,7 @@ const { MeshoptSimplifier: MS, MeshoptEncoder: ME } = await import(url(path.join
 const { lowIndex } = await import(url(path.join(root, 'tools/art3d/low.mjs')));
 await MS.ready; await ME.ready;
 const [raw = '/tmp/w/art/raw', ...want] = process.argv.slice(2);
-const BUDGET = { body: 15000, boss: 24000, gear: 1500, weapons: 1300, props: 1500, set: 60000 }; // vertices: a whole body, a whole set, or one piece
+const BUDGET = { body: 15000, boss: +(process.env.BOSS || 30000), gear: 1500, weapons: 1300, props: 1500, set: 60000 }; // vertices: a whole body, a whole set, or one piece
 const out = path.join(root, 'assets/models'), idxPath = path.join(out, 'index.json'), idx = JSON.parse(readFileSync(idxPath, 'utf8'));
 const BOSS = ['bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite'];
 for (const f of readdirSync(raw).filter(f => f.endsWith('.json'))) {
@@ -27,7 +27,7 @@ for (const f of readdirSync(raw).filter(f => f.endsWith('.json'))) {
     let o = p.o; const take = (n, T) => { const a = new T(buf, o, n); o += n * 4; return a; };
     const P = take(p.n * 3, Float32Array), N = take(p.n * 3, Float32Array), C = take(p.n * 3, Float32Array), A = take(p.n, Float32Array), I = take(p.t * 3, Uint32Array);
     const attr = new Float32Array(p.n * 7); for (let i = 0; i < p.n; i++) attr.set([C[i * 3], C[i * 3 + 1], C[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2], A[i] > 63 ? (A[i] > 127 ? A[i] - 128 : (A[i] - 64) * 2) / 60 : A[i] / 3], i * 7);
-    const isSet = name.startsWith('set_'), face = k === 'head' ? 1.7 : 1, goal = each ? each * (k.startsWith('cap:') ? 0.25 : 1) : p.n / total * (isSet ? BUDGET.set : BOSS.includes(name) ? BUDGET.boss : BUDGET.body) * face;
+    const isSet = name.startsWith('set_'), face = k === 'head' ? (BOSS.includes(name) ? 1.5 : 1.7) : (head.meta.opts.lit || {})[k] ? 0.5 : 1, goal = each ? each * (k.startsWith('cap:') ? 0.25 : 1) : p.n / total * (isSet ? BUDGET.set : BOSS.includes(name) ? BUDGET.boss : BUDGET.body) * face;
     const [ix] = MS.simplifyWithAttributes(I, P, 3, attr, 7, [0.8, 0.8, 0.8, 0.35, 0.35, 0.35, 1], null, Math.min(I.length, Math.floor(goal * 2) * 3), isSet ? 0.0012 : 0.02, isSet ? [] : ['Prune']);
     const [re, m] = MS.compactMesh(ix), pull = (s, w) => { const d = new Float32Array(m * w); for (let i = 0; i < p.n; i++) if (re[i] !== 0xffffffff) for (let c = 0; c < w; c++) d[re[i] * w + c] = s[i * w + c]; return { array: d }; };
     const g = { attributes: { position: pull(P, 3), normal: pull(N, 3), color: pull(C, 3), aPat: pull(A, 1) }, index: { array: ix } };
