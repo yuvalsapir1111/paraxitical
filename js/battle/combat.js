@@ -286,7 +286,7 @@ export class Battle {
     else R.camTargetX = clamp(this.host.dead ? this.host.pos.x : this.host.pos.x * 0.45 + (this.grab ? this.grab.actors[0].pos.x * 0.25 : 0), -4, 4);
 
     // animate all bodies and sync roots
-    this.animateActor(this.host, dt);
+    if (!this.staged) this.animateActor(this.host, dt);
     for (const e of this.enemies) this.animateActor(e, dt);
 
     // lord's eye follows the action
@@ -296,7 +296,7 @@ export class Battle {
   // ---------- host ----------
   updateHost(dt) {
     const h = this.host;
-    if (h.dead) { this.updateFall(h, dt); return; }
+    if (h.dead) { if (!this.staged) this.updateFall(h, dt); return; }
     if (this.hostCast > 0) this.hostCast -= dt;
     if (this.cls === "pilgrim" && h.hp < h.hpMax) h.hp = Math.min(h.hpMax, h.hp + h.hpMax * 0.008 * dt);
     if (h.stun > 0) { h.stun -= dt; h.mode = 'stun'; return; }
@@ -452,6 +452,7 @@ export class Battle {
       if (off) { const s = Math.min(d, 4.5 * dt) / d; e.pos.x += dx * s; e.pos.z += dz * s; e.look(dx, dz); } else e.look(this.host.pos.x - e.pos.x, this.host.pos.z - e.pos.z);
       return;
     }
+    if (this.staged) return this.standBack(e, dt);
     if (e.boss) { this.updateBoss(e, dt); if (e.dead || e.bossBusy || e.eating || e.skipAI) { e.skipAI = false; return; } }
 
     // spikes field damages walkers
@@ -587,6 +588,12 @@ export class Battle {
     h.dead = true; h.hp = 0;
     h.mode = 'dead';
     this.releaseGrab(true);
+    if (this.canStage?.()) { // thrown off its feet, away from the blow: the scene in js/battle/wither.js (js/main.js starts it after this frame)
+      const way = src && src !== h ? Math.sign(h.pos.x - src.pos.x) || -h.facing : this.shotFrom || -h.facing;
+      this.staged = way; h.body.setFlash(0.9, 0xff3030);
+      blood(h.center, 50, V(way * 0.8, 0.6, 0), 8, 1.4); addShake(1); addKick(way * 0.4, -0.05); addImpact(0.8); SFX.hostDeath();
+      return this.lose();
+    }
     // a brutal end
     if (src && src.weight !== 'light' || Math.random() < 0.5) {
       if (Math.random() < 0.5) h.body.sever('head', V(-h.facing * 3, 7, 1), 14);
@@ -598,6 +605,18 @@ export class Battle {
     addShake(1); addImpact(0.8); R.hurtTarget = 1;
     SFX.hostDeath();
     this.lose();
+  }
+
+  // the host lies dying (js/battle/wither.js): whoever is left lets its blow end, then backs away from the place, and only looks on
+  standBack(e, dt) {
+    if (e.attackT >= 0) { e.hitDone = true; if ((e.attackT += dt / Math.max(0.3, e.cd * 0.7)) < 1) return; }
+    e.attackT = -1; e.bossBusy = false; e.mode = 'idle';
+    const S = this.stage; if (!S) return;
+    const from = S.x + (S.way > 0 ? -1.7 : -2.6) - e.scale * 0.5, to = S.x + (S.way > 0 ? 2.6 : 1.7) + e.scale * 0.5, x = e.pos.x;
+    e.look(S.x - x || 1, 0);
+    if (x <= from || x >= to) return;
+    const left = from < -ARENA + 1 ? false : to > ARENA - 1 ? true : x - from < to - x;
+    e.pos.x += (left ? -1 : 1) * Math.min(4.5 * dt, left ? x - from : to - x); e.mode = 'walk';
   }
 
   // ---------- damage and death ----------
@@ -1028,7 +1047,7 @@ export class Battle {
         if (a.team === 'enemy' && !this.host.dead) {
           const c = this.host.center;
           if (flat(a.m.position, c) < 0.6 && Math.abs(a.m.position.y - c.y) < 1.0) {
-            this.hurtHost(a.dmg, null); a.life = 0;
+            this.shotFrom = Math.sign(a.vel.x); this.hurtHost(a.dmg, null); this.shotFrom = 0; a.life = 0;
           }
         } else if (a.team === 'host') {
           for (const o of this.enemies) if (!o.dead && !(o.ally > 0) && flat(a.m.position, o.pos) < 0.6 && Math.abs(a.m.position.y - o.center.y) < 1) { this.damage(o, a.dmg * 1.4, { cause: 'melee', dir: V(Math.sign(a.vel.x), 0, 0) }); a.life = 0; break; }

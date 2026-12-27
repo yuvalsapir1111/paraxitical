@@ -1218,6 +1218,15 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **The game plays it** in `js/battle/wither.js`: blood, dust, light, the slowing heart, the camera. The body turns so that it doesn't lie down on a boulder or a corpse.
   The classic look (`?look=classic`) skips the scene.
 
+### How a body dies in a fight (December 27)
+
+- **At 0 HP** the last blow throws the body off its feet, away from whoever struck it (a blow from behind spins it round). It is slammed on the floor, slides, coughs blood
+  twice, and the green in its eyes gutters and goes out. From there it is the same as a death of old age: the worm bursts out of the chest and is taken up into the sky.
+  7 seconds; a click or Space, Enter, Esc skips it after 1.8 (not sooner, so that a click meant for the fight does not). Then the results, as before.
+- Same tools: scene `fall` in `tools/blender/wither.py` -> `assets/anim/fall.json`, played by `js/battle/wither.js`. The fight round it goes on; whoever is left steps back and looks on
+  (`Battle.standBack`). The body lands where there is room. The giant's lesson and the classic look keep their own deaths.
+- **The player's body has green eyes** while the worm is in it (3D look). The tail of green beads out of the ear is gone: it looked like a row of eyes.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

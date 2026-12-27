@@ -277,7 +277,7 @@ export class Body {
       add(this.torso, c);
       for (let i = 0; i < 4; i++) {
         const a = i / 4 * Math.PI * 2;
-        add(this.torso, mesh(G.limb, G.worm, 0.04, 0.25, 0.04, Math.cos(a) * 0.17, this.dims.torsoH * 0.62 + Math.sin(a) * 0.17, this.dims.td / 2 + 0.03, false)).rotation.z = a + Math.PI / 2;
+        const t = add(this.torso, mesh(G.limb, G.worm, 0.04, 0.25, 0.04, Math.cos(a) * 0.17, this.dims.torsoH * 0.62 + Math.sin(a) * 0.17, this.dims.td / 2 + 0.03, false)); t.rotation.z = a + Math.PI / 2; (this.wormParts ||= []).push(t);
       }
       this.wormTail = c;
     } else if (kind === 'graftedHand') {
@@ -301,7 +301,7 @@ export class Body {
       add(this.head, k);
       this.wormTail = k;
     } else if (kind === 'spineLeech') {
-      for (let i = 0; i < 6; i++) add(this.torso, mesh(G.cone4, G.worm, 0.08, 0.25, 0.08, 0, 0.08 + i * 0.1, -this.dims.td / 2 - 0.05, false)).rotation.x = -1.3;
+      for (let i = 0; i < 6; i++) { const t = add(this.torso, mesh(G.cone4, G.worm, 0.08, 0.25, 0.08, 0, 0.08 + i * 0.1, -this.dims.td / 2 - 0.05, false)); t.rotation.x = -1.3; (this.wormParts ||= []).push(t); }
       this.wormTail = this.torso;
     } else if (kind === 'gutMother') {
       const b = mesh(G.sph, G.worm, 0.42, 0.36, 0.32, 0, 0.12, this.dims.td / 2 - 0.02);
@@ -310,13 +310,13 @@ export class Body {
     } else if (kind === 'eyeSwarm') {
       for (let i = 0; i < 7; i++) {
         const e = mesh(G.sph, G.eyeGreen, 0.06, 0.06, 0.06, (Math.random() - 0.5) * 0.3, 0.2 + Math.random() * 0.25, 0.15 + Math.random() * 0.05, false);
-        add(this.head, e);
+        add(this.head, e); (this.wormParts ||= []).push(e);
       }
       this.wormTail = this.head;
     }
   }
 
-  setEyes(mat) { for (const e of this.eyes) { e.material = mat === 'green' ? G.eyeGreen : mat === 'red' ? G.eyeRed : G.eye; if (this.sprite) { e.visible = !!mat; e.scale.set(0.09, 0.06, 0.09); e.position.z = Math.abs(e.position.z); } } }
+  setEyes(mat) { for (const e of this.eyes) { e.material = mat === 'green' ? e.userData.lit || G.eyeGreen : mat === 'red' ? G.eyeRed : e.userData.own || G.eye; for (const s of e.userData.green || []) s.visible = mat === 'green'; if (this.sprite) { e.visible = !!mat; e.scale.set(0.09, 0.06, 0.09); e.position.z = Math.abs(e.position.z); } } }
 
   setFlash(v, color) {
     this.flash = v;

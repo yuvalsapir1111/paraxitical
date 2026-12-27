@@ -142,8 +142,8 @@ function eyePair() {
   return EYES;
 }
 function eyeMat(glows, color) {
-  const k = glows ? color : 'pale';
-  if (!EYE_MATS.has(k)) EYE_MATS.set(k, glows ? new THREE.MeshBasicMaterial({ color, fog: true }) : new THREE.MeshStandardMaterial({ color: 0xb8ab90, roughness: 0.25 }));
+  const k = glows ? color : color === 'dead' ? color : 'pale';
+  if (!EYE_MATS.has(k)) EYE_MATS.set(k, k === 'dead' ? new THREE.MeshStandardMaterial({ color: 0x2e2a24, roughness: 0.35 }) : glows ? new THREE.MeshBasicMaterial({ color, fog: true }) : new THREE.MeshStandardMaterial({ color: 0xb8ab90, roughness: 0.25 }));
   return EYE_MATS.get(k);
 }
 
@@ -197,6 +197,11 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   body.knL = leg(body.legL, 1, 'thN', 'shN');
   body.knR = leg(body.legR, -1, 'thF', 'shF');
   // a parasite built for the old, bigger head: shrink it onto the sculpted one
+  // these two show only as green eyes (below): the first worm's tail of five beads out of the ear looked like a row of eyes, and the
+  // swarm's eyes, placed for the old bigger head, hung in the air (December 27)
+  if (body.parasiteKind === 'vermis') body.wormTail?.removeFromParent();
+  for (const o of body.parasiteKind === 'eyeSwarm' ? body.wormParts : []) o.removeFromParent();
+  if (['vermis', 'eyeSwarm'].includes(body.parasiteKind)) { body.wormTail = null; body.wormParts = null; }
   if (body.wormTail && body.wormTail.parent === body.head) { body.wormTail.scale.setScalar(0.6); body.wormTail.position.y -= 0.065; }
   // the joint each part hangs from, so armour pieces can follow the same parts
   const J = body.j25 = { pelvis: body.hips, torso: body.torso, head: body.head, uaN: body.armL, faN: body.elL, uaF: body.armR, faF: body.elR, thN: body.legL, shN: body.knL, thF: body.legR, shF: body.knR };
@@ -211,7 +216,10 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   // eyes: a glow, or a pale eyeball with an iris (hidden for closed helms)
   // both in one mesh, with materials shared by every body (they are only ever swapped, never changed)
   const e = new THREE.Mesh(eyePair(), eyeMat(sp.eyeGlow, sp.eyes));
-  body.head.add(e); body.eyes = [e];
+  body.head.add(e); body.eyes = [e]; e.userData.own = e.material;
+  if (body.parasiteKind) { // the player's body: its eyes are green while the worm is in it (Body.setEyes)
+    e.userData.green = [0.042, -0.042].map(z => { const s = glowSprite(0x1fc850, 0.045); s.position.copy(B(0.11, 0.124, z)); e.add(s); return s; }); e.userData.lit = eyeMat(true, 0x2be35c); e.userData.dead = eyeMat(false, 'dead'); body.setEyes('green');
+  }
   if (sp.eyeGlow) for (const z of [0.042, -0.042]) { const s = glowSprite(sp.eyes, 0.045); s.position.copy(B(0.106, 0.124, z)); e.add(s); }
   if (sp.eyes === 0x000000) e.visible = false;
   body.eyeGlow25 = !!sp.eyeGlow;

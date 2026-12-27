@@ -267,7 +267,9 @@ class App {
     buildArena(g.world);
     setView('box'); R.camZoom = BATTLE_ZOOM; R.camY = 0;
     if (LOOK25 && !lesson && g.lastJob(mission)) loadWither(); // its last job: how a body dies of age (js/battle/wither.js)
-    this.battle = new Battle(g, mission);
+    if (LOOK25) loadWither('fall');
+    const b = this.battle = new Battle(g, mission);
+    if (!lesson) b.canStage = () => !this.giant && !this.training && canWither(b, 'fall');
     this.battle.stake = stake;
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
     this.mission = mission; this.stake = stake; this.contract = contract;
@@ -292,6 +294,7 @@ class App {
     this.ui.updateGhost(b);
     if (this.giant) updateGiant(this, dt);
     else if (this.training) this.updateTraining(dt);
+    else if (b.staged) startWither(this, b, () => { this.state = 'battle'; this.finishBattle(); }, b.staged);
     else if (b.finished) this.finishBattle();
   }
   finishBattle() {

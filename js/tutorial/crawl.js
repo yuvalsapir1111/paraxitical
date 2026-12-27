@@ -178,7 +178,7 @@ export function updateCrawl(app, dt) {
 }
 
 // the worm that already sits in a finished body (its tail shows at the neck) stays hidden until this one has crawled in
-export function wormShown(body, on) { if (body.wormTail) body.wormTail.visible = on; for (const o of body.wormParts || []) o.visible = on; }
+export function wormShown(body, on) { if (body.wormTail && body.wormTail !== body.torso && body.wormTail !== body.head) body.wormTail.visible = on; for (const o of body.wormParts || []) o.visible = on; }
 
 // no words: if the worm gets no nearer for a while, a ghost of a mouse pointer runs from it to the body
 function guide(C, W, near, dt) {
