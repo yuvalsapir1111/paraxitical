@@ -49,7 +49,7 @@ export class BattleInput {
       // a worm with Boil clicks fast on a foe: a click is not a hold. The lift waits until the button has stayed down a moment or the mouse moves
       if (this.has('boil') && !e.prop && this.canLift()) { P.mode = 'press'; P.pressE = e; P.pressN = 0; } else this.liftNow(e);
     } else if (e && !e.grabbable() && this.has('grasp') && !e.dead) {
-      floatText(e.center.add(V(0, 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
+      floatText(e.center.add(V(0, this.heavyWatch && e.weight === 'heavy' && !this.game.meta.seenTips?.liftedHeavy ? 0.2 : 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
       P.mode = 'stroke';
     } else P.mode = 'stroke';
   }

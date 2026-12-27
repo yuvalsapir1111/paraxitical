@@ -1027,8 +1027,9 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 - **Text:** two sentences from the Lord, one from the saviour, one on the Grasp card; the rest is one to four words. Everything readable from New Game to
   the open town, item names included, is about 200 different words. Gone from the rest of the game too: the card on every door, the board's advice
   line, the contracts box, the new-foe lore, the sentences on the payout and in the shops. What they said is on a hover.
-- **Later gifts are shown when they come.** A weight hangs over every heavy foe in every fight until the player has once lifted
-  one. Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
+- **Later gifts are shown when they come.** Until the player has once lifted a heavy foe, a weight shows over the one they reach
+  for (over all of them while Ground is ready). The first times it is refused the world slows and a picture shows what does work: a light foe,
+  thrown into the heavy one (`heavyAnswer`, December 27; it ends for good once done, and what the throw does is as before). Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
   it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
   second run on they come first, as before.

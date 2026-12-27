@@ -288,7 +288,7 @@ class App {
     if (this.freezeT > 0) { this.freezeT -= dt; return; } // a lesson stops the world for a moment
     b.update(dt);
     if (this.firstFight) this.updateOpeningFight(dt);
-    this.heavyTeach(); // until a heavy foe has once been lifted, a weight hangs over every one (js/tutorial/opening.js)
+    this.heavyTeach(dt); // until a heavy foe has once been lifted, a weight shows over the one the player reaches for (js/tutorial/opening.js)
     if (!b.entrance) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);

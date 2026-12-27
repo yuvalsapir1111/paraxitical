@@ -29,8 +29,8 @@ import { youGone } from './coach.js';
 import { startGiant, stopGiant } from './giant.js';
 import { startCrawl, endCrawl, wormShown } from './crawl.js';
 
-// the foes of the two fights, two at a time: one is thrown into the other (light ones only, nothing here is too heavy)
-const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul'], ['ghoul', 'grunt']] };
+// the foes of the two fights (light ones only, nothing here is too heavy). First two at a time: one is thrown into the other. Then four at once, for the keg
+const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul', 'ghoul', 'grunt']] };
 const SOFT = 16;        // their health: one good throw ends both
 const WATCH = 4.5;      // seconds the body fights alone before the player's part is shown
 const STUCK = 4;        // seconds of nothing before the picture comes back
@@ -175,9 +175,10 @@ export class AppOpening {
   tapped() { const F = this.firstFight; if (!F) return; F.help = true; F.idle = STUCK; this.coach.again(); log('tap', { fight: F.n, beat: F.beat }); }
 
   // ---------- too heavy: a weight hangs over every foe the worm can't lift ----------
-  // In every fight, not only the opening's, until the player has once lifted one. A worm that has learned Ground sees an
+  // In every fight, not only the opening's, until the player has once lifted one. The weight shows when the player reaches for the
+  // foe, and the world slows for a picture of what does work: a light one, thrown into it (heavyAnswer). A worm that has learned Ground sees an
   // arrow under the weight; the first heavy it knocks down is held up as a lesson: now it can be thrown like the rest.
-  heavyTeach() {
+  heavyTeach(dt = 0) {
     const b = this.battle, g = this.game, tips = g.meta.seenTips, T = this.teach;
     if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.intro || this.giant) return this.clearMarks();
     if (!b.heavyWatch) { // reaching for one: its weight shakes, so "not this one" needs no reading
@@ -185,13 +186,13 @@ export class AppOpening {
       b.pointerDown = (x, y, btn) => { down(x, y, btn); const e = b.pointer.downOn; if (b.pointer.down && e && !e.dead && e.weight === 'heavy' && !e.grabbable()) this.tooHeavy(e); };
     }
     if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); return; }
-    this.heavyMarks(b);
+    this.heavyAnswer(b, dt); this.heavyMarks(b, dt);
     const id = b.has('hurl') ? 'hurl' : 'grasp'; // (a worm without Hurl throws with Grasp alone)
     if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has(id) || !b.canUse(id)) return;
     const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
     if (k) b.liftAsked = T.lesson(id, { words: 'NOW THROW IT', target: k, again: false });
   }
-  heavyMarks(b) {
+  heavyMarks(b, dt) {
     const seen = new Set(), ground = b.has('ground'), M = this.marks = this.marks || new Map();
     for (const e of b.enemies) {
       if (e.dead || e.boss || e.weight !== 'heavy' || e.ally > 0 || e.entering > 0) continue;
@@ -200,13 +201,29 @@ export class AppOpening {
       if (!el) { el = document.createElement('div'); el.className = 'heavy-mark'; el.innerHTML = this.ui.weightSVG(); document.body.appendChild(el); M.set(e, el); }
       const p = worldToScreen(e.center.clone().add(V(0, 1.45 * e.scale, 0)));
       el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
-      el.classList.toggle('off', e.grabbable() || e.grabbed); el.classList.toggle('down', ground && b.ready('ground', true));
+      const down = ground && b.ready('ground', true); if (e.reachT > 0) e.reachT -= dt;
+      el.classList.toggle('off', e.grabbable() || e.grabbed || !(down || e.reachT > 0)); el.classList.toggle('down', down);
     }
     for (const [e, el] of M) if (!seen.has(e)) { el.remove(); M.delete(e); }
   }
-  clearMarks() { if (!this.marks?.size) return; for (const el of this.marks.values()) el.remove(); this.marks.clear(); }
+  // the answer to "too heavy" is something the player can already do. Shown until it has once been done, and twice in one fight at most
+  heavyAnswer(b, dt) {
+    const H = this.heavyHelp, C = this.coach; if (!H) return;
+    const over = () => { this.heavyHelp = null; b.lessonSlow = 0; C.clear(); };
+    H.t += dt;
+    if (H.b !== b) { this.heavyHelp = null; return; }
+    if ((b.throwN || 0) > H.n) { this.game.meta.seenTips.heavyAnswer = true; this.game.saveMeta(); return over(); }
+    if (H.e.dead || H.t > 9) return over();
+    if (this.teach.lessonNow) { if (H.shown) C.clear(); this.heavyHelp = null; return; } // (one lesson at a time)
+    if (H.t < 0.7) return; // (first the shake of the weight)
+    const held = b.grab?.actors[0], light = held || b.enemies.filter(e => !e.dead && e.light && !(e.ally > 0) && !e.airborne && !(e.entering > 0.3)).sort((a, c) => flat(a.pos, H.e.pos) - flat(c.pos, H.e.pos))[0];
+    if (!light || light === H.e || (!held && !b.ready('grasp', true))) return H.shown ? over() : undefined;
+    H.shown = true; H.e.reachT = Math.max(H.e.reachT || 0, 0.5); b.lessonSlow = 0.12; C.show('throw', light, H.e);
+  }
+  clearMarks() { if (this.heavyHelp) { this.heavyHelp = null; this.coach.clear(); if (this.battle) this.battle.lessonSlow = 0; } if (!this.marks?.size) return; for (const el of this.marks.values()) el.remove(); this.marks.clear(); }
   tooHeavy(e) {
-    const el = this.marks?.get(e); SFX.deny(); addShake(0.12);
+    const el = this.marks?.get(e), b = this.battle; SFX.deny(); addShake(0.12); e.reachT = 2.5;
+    if (!this.game.meta.seenTips.heavyAnswer && !this.heavyHelp && !(b.has('ground') && b.ready('ground', true)) && (b.answers = (b.answers || 0) + 1) < 3) this.heavyHelp = { b, e, t: 0, n: b.throwN || 0 };
     if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
     log('too_heavy', { missionsDone: this.game.run?.missionsDone });
   }
