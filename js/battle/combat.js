@@ -561,7 +561,7 @@ export class Battle {
     h.body.setFlash(0.8, 0xff3030);
     hurtFx(h.center.clone().add(V(0, 0.2, 0.6)), src ? Math.sign(h.pos.x - src.pos.x) : 1);
     blood(h.center, 8, V(src ? Math.sign(h.pos.x - src.pos.x) : 0, 0.4, 0), 5, 0.6);
-    floatText(h.center.add(V(0, 0.6, 0)), Math.round(dmg).toString(), 'red');
+    if (dmg >= 1) floatText(h.center.add(V(0, 0.6, 0)), Math.round(dmg).toString(), 'red'); // (never a red 0)
     this.game.ui.hurtFlash(clamp(dmg / h.hpMax * 4, 0.2, 1));
     if (dmg >= h.hpMax * 0.1) this.game.ui.bigHurt?.(clamp(dmg / h.hpMax * 3, 0.5, 1)); // a heavy blow: the edges of sight flash red
     addShake(0.15 + dmg / h.hpMax);
@@ -840,7 +840,7 @@ export class Battle {
     this.props = this.props.filter(p => !p.gone);
     // until the worm has blown one up, the kegs call out to it
     const meta = this.game.meta;
-    if (!meta.seenTips?.prop && !this.mission.lesson && !this.grab && !this.game.devAllSpells && (this.propCueT = (this.propCueT ?? 2) - dt) <= 0) {
+    if (!meta.seenTips?.prop && !this.mission.lesson && !this.game.ui.app?.training && !this.grab && !this.game.devAllSpells && (this.propCueT = (this.propCueT ?? 2) - dt) <= 0) {
       this.propCueT = 4;
       for (const p of this.props) if (p.prop === 'keg' && !p.airborne) { floatText(p.center.add(V(0, 1.1, 0)), 'GRAB · THROW', 'green'); ring(V(p.pos.x, 0.1, p.pos.z + p.body.zOff), 0xff7a2a, 1.4, 0.5); }
     }
