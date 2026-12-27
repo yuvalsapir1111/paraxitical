@@ -411,7 +411,7 @@ Where the two changed the same thing, the opening's gameplay stays and is filmed
 - The end-of-run gallery is shown before the Lord's real Eye, darkened behind the words; the drawn eye is hidden there.
 
 **Speed.** The goal is 60 fps on a laptop. Auto graphics lowers the picture's resolution as soon as a fight runs under
-52 fps, and drops shadows and glow only below 30. **F2** shows a frame counter; adding **`?bench`** to the address plays a
+52 fps, goes to Medium below 30, and drops shadows and glow only if that is still too slow. **F2** shows a frame counter; adding **`?bench`** to the address plays a
 fight in all seven worlds and shows a table.
 
 ### The player character's look
@@ -752,7 +752,7 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
   for bodies in older saves).
 
 ### Graphics quality and download size (Dec 18)
-- **Settings → Graphics: Auto / High / Low**, saved in the browser (`js/engine/gfx.js`). Low: no antialiasing, 0.8× resolution (at most 1× the screen), no shadows, no bloom or grade pass, one lantern light in town instead of four, under half the blood, sprites and gibs, less ambient ash and mist, no film grain or blur filters in the menus. Switching takes effect at once (antialiasing on the next load).
+- **Settings → Graphics: Auto / High / Medium / Low**, saved in the browser (`js/engine/gfx.js`). Low: no antialiasing, 0.8× resolution (at most 1× the screen), no shadows, no bloom or grade pass, one lantern light in town instead of four, under half the blood, sprites and gibs, less ambient ash and mist, no film grain or blur filters in the menus. Switching takes effect at once (antialiasing on the next load).
 - **Auto** starts on Low when the computer looks weak (2 or fewer cores, 2 GB or less memory, or software rendering), and drops to Low by itself after about 6 seconds of a fight below 30 fps, with a toast saying so.
 - **Smaller download:** the 3D look no longer fetches the old 2D body paintings (host sheets and puppets, about 9 MB); they still load with `?look=classic`. Portraits, boss and enemy paintings and backgrounds are WebP (portraits at 768 px): 45 MB of PNG became 1.4 MB. A first fight now downloads about 8 MB instead of 21 MB, and the title shows in about half the time.
 
@@ -1243,6 +1243,25 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - Same tools: scene `fall` in `tools/blender/wither.py` -> `assets/anim/fall.json`, played by `js/battle/wither.js`. The fight round it goes on; whoever is left steps back and looks on
   (`Battle.standBack`). The body lands where there is room. The giant's lesson and the classic look keep their own deaths.
 - **The player's body has green eyes** while the worm is in it (3D look). The tail of green beads out of the ear is gone: it looked like a row of eyes.
+
+## Boil by health, Medium graphics and the fight that never went on (December 27)
+
+- **Boil:** one click for every 15 health the foe has left (more with a stronger worm), at least 3 and at most 8, each within
+  0.7 s of the one before (`BOIL` in `js/game/data.js`). The body itself shows how near it is (see below). A full count always kills,
+  heavy foes too. A heavy foe that only caught it from a neighbour (tier 2) takes 90 damage, as before. Bosses can't be boiled by clicks.
+- **How boiling looks:** no number. Every click makes the whole body redder; then smoke rises off it; after the last click it
+  writhes and strikes nobody, its skin swells in hot blisters and bubbles break round it, and after 1.6 seconds it bursts in steam.
+  Left alone, it cools down again. One value, `e.heat` 0..1, drives it all (`simmer` in `js/battle/spells.js`, `uHeat` in
+  `js/sculpt/look.js`, `boilFx` in `js/engine/fx.js`), with bubbling and a hiss that quicken with it.
+- **Medium graphics:** Auto goes High, then Medium, and Low only if Medium is still under 30 fps for 6 seconds. Medium keeps
+  the shadows, the glow and the film's colours, and gives up pixels, shadow sharpness (drawn every second frame) and a third
+  of the particles. It can be chosen in Settings.
+- **The opening's first fight could stop for good.** A player who threw the first two foes before the lesson began was left
+  in the "watch" step, and nobody else ever came. Now a throw before the lesson counts as the lesson, and a foe that dies
+  any other way is replaced.
+- **Nothing waits without end:** a download that doesn't answer is tried three times (`js/engine/load.js`), the giant is
+  downloaded first, and its scene goes on after 25 seconds even without its model.
+- **A press that is cut off** (a system gesture on a tablet, another window) lets go of whatever is held.
 
 ## Implementation gaps
 

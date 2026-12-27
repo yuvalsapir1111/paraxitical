@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { U, SURFACE_GLSL } from '../sculpt/look.js';
 import { unpack } from '../sculpt/pack.js';
+import { getBytes, gunzip } from '../engine/load.js';
 import { BAKED } from '../sculpt/dress25.js';
 
 const BASE = 'assets/models/', SETS = new Map();
@@ -19,8 +20,8 @@ export function loadSet(name) {
     await BAKED.promise;
     const v = BAKED.v || {}, file = 'set_' + name + '.bin', sky = 'sky_' + name + '.webp';
     const [bin, img] = await Promise.all([
-      fetch(BASE + file + '?v=' + v[file]).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return r; }).then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(unpack),
-      fetch(BASE + sky + '?v=' + v[sky]).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' })),
+      getBytes(BASE + file + '?v=' + v[file]).then(gunzip).then(unpack),
+      getBytes(BASE + sky + '?v=' + v[sky]).then(b => createImageBitmap(new Blob([b]), { imageOrientation: 'flipY' })),
     ]);
     const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.flipY = false; tex.needsUpdate = true;
     const S = { name, set: bin.parts.set, glass: bin.parts.glass, flames: bin.meta.flames || [], tex };

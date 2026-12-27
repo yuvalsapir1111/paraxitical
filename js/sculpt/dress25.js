@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { partMesh, loadSurfaces } from './look.js';
 import { FusedBody } from './fuse.js';
 import { unpack } from './pack.js';
+import { getBytes, gunzip } from '../engine/load.js';
 import { GEAR_IDS, WEAPON_OF, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
 import './cast2.js'; // the rest of the cast
@@ -66,16 +67,15 @@ export const sculptWeaponGeo = (kind) => sculptWeapon(kind).mesh(kind === 'spear
 
 // ---- baked models: loaded once in the background when the 2.5D look is on; sculpting live is the fallback ----
 const CACHE = new Map(), WCACHE = new Map(), GCACHE = new Map(), PCACHE = new Map();
-export const BAKED = { ready: !LOOK25, promise: null };
+export const BAKED = { ready: !LOOK25, promise: null, first: null, has: (kind) => CACHE.has(kind) }; // first: a late model that is wanted before the others
 export function loadBaked(base = 'assets/models/') {
   if (BAKED.promise) return BAKED.promise;
   BAKED.promise = (async () => {
     try {
-      const idx = await (await fetch(base + 'index.json', { cache: 'no-cache' })).json();
+      const idx = JSON.parse(new TextDecoder().decode(await getBytes(base + 'index.json', { cache: 'no-cache' })));
       BAKED.v = idx.v;
       const one = async ({ file, kind, weapons }) => {
-        const res = await fetch(base + file + '?v=' + idx.v[file]); // gzip inside, unzipped here (servers may not)
-        const { meta, parts } = await unpack(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+        const { meta, parts } = await unpack(await gunzip(await getBytes(base + file + '?v=' + idx.v[file])));
         if (weapons) for (const [k, g] of Object.entries(parts)) WCACHE.set(k, g);
         else if (kind === 'gear') for (const [k, g] of Object.entries(parts)) GCACHE.set(k, g);
         else if (kind === 'props') for (const [k, g] of Object.entries(parts)) k.startsWith('cap:') ? addCap(k.slice(4), g) : PCACHE.set(k, g);
@@ -85,7 +85,7 @@ export function loadBaked(base = 'assets/models/') {
       // the class bodies, then the bosses, three at a time in the background; a boss fight waits for them (App.embark)
       BAKED.lazy = (async () => {
         const Q = idx.models.filter(m => m.lazy).sort((a, b) => b.kind.startsWith('host_') - a.kind.startsWith('host_'));
-        const worker = async () => { for (let m; (m = Q.shift());) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } };
+        const worker = async () => { for (let m; (m = Q.splice(Math.max(0, Q.findIndex(q => q.kind === BAKED.first)), 1)[0]);) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } };
         await Promise.all([worker(), worker(), worker()]);
         BAKED.lazyReady = true;
       })();
@@ -261,7 +261,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   return true;
 }
 
-const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 } });
+const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 }, uHeat: { value: 0 } });
 // a part of the body (with everything below it) is about to be cut off: it takes its share of the sculpt along
 export function release25(body, piece) {
   for (const f of [...body.fused || []]) { const g = f.release(piece); if (g) body.fused.push(g); }

@@ -422,6 +422,10 @@ class App {
     });
     window.addEventListener('pointermove', (e) => { LORD_EYE.look.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); this.mouse = { x: e.clientX, y: e.clientY }; if (this.state === 'battle' && this.battle) this.battle.pointerMove(e.clientX, e.clientY); });
     window.addEventListener('pointerup', (e) => { if (this.state === 'battle' && this.battle) this.battle.pointerUp(e.clientX, e.clientY); });
+    // the finger was taken away: a system gesture, a call, another app on top. No release ever comes, so the hand opens by itself
+    const lost = () => { if (this.state === 'battle') this.battle?.pointerLost(); };
+    window.addEventListener('pointercancel', lost);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) lost(); });
     window.addEventListener('contextmenu', (e) => { if (this.state === 'battle') e.preventDefault(); });
     window.addEventListener('keydown', (e) => {
       if (e.target.closest && e.target.closest('input, textarea, select')) return;
@@ -445,7 +449,7 @@ class App {
       this.keys[k] = false;
       if (this.state === 'battle' && this.battle) this.battle.key(k, false);
     });
-    window.addEventListener('blur', () => { this.keys = {}; });
+    window.addEventListener('blur', () => { this.keys = {}; lost(); });
   }
   wakeAudio() {
     if (this.audioOn) { initAudio(); return; } // wakes the sound again if the browser put it to sleep
@@ -493,7 +497,8 @@ async function boot() {
     last = now; const now0 = performance.now();
     try { app.frame(dt); } catch (err) { console.error(err); }
     speed.frame(raw, performance.now() - now0);
-    if (GFX.watch(raw, (app.state === 'battle' || speed.bench) && !document.hidden)) app.ui.toast('Fights were running slowly: graphics set to Low (Settings to change)', 4500);
+    const down = GFX.watch(raw, (app.state === 'battle' || speed.bench) && !document.hidden);
+    if (down) app.ui.toast(`Fights were running slowly: graphics set to ${down === 'mid' ? 'Medium' : 'Low'} (Settings to change)`, 4500);
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

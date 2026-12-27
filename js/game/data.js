@@ -306,7 +306,7 @@ export const SPELLS = {
   rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 5,  icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },
   leech:  { name: 'Leech',  gesture: 'Swipe up',            cd: 10, icon: '⤒', desc: 'Blood lines drain a whole group and feed your body. The first two that die on a line give you a burst of health.', tiers: ['4 foes, 7s. The first 2 deaths: +10 health each', '9s, the lines heal more', 'A death gives fire, and its line leaps on'] },
   sever:  { name: 'Sever',  gesture: 'Slash',               cd: 9,  icon: '⟋', desc: 'Cut every foe on a line.',       tiers: ['Cut', 'Double cut', 'Burning cut'] },
-  boil:   { name: 'Boil',   gesture: 'Click 5 times',       cd: 10, icon: '✺', desc: 'Boil a foe until it pops.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
+  boil:   { name: 'Boil',   gesture: 'Click fast',          cd: 10, icon: '✺', desc: 'Click a foe until it pops. The healthier it is, the more clicks.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
   smite:  { name: 'Smite',  gesture: 'Draw a zigzag',       cd: 14, icon: 'ϟ', desc: 'The Eye\'s green lightning blasts foes apart and throws the rest into the air.', tiers: ['Strike', 'Wider strike, longer stun', 'Three strikes'] },
   puppet: { name: 'Puppet', gesture: 'Draw a spiral',       cd: 20, icon: '꩜', desc: 'Make a foe fight for you.',      tiers: ['Control 1', 'Control 3', 'Puppets explode'] },
 };
@@ -314,6 +314,9 @@ export const SPELLS = {
 // moment; burst: the health a foe gives when it dies on a line, bursts: how many foes of one swipe give it; reach: how far around
 // the swipe it takes them (m); leap: how far a line jumps
 export const LEECH = { foes: 4, time: [7, 9, 9], sip: [0.01, 0.014, 0.014], burst: 10, bursts: 2, reach: 5, leap: 7, essence: 5 };
+// Boil: one click for every `per` health, between min and max clicks, each within `gap` seconds of the last (js/battle/input.js)
+// `clicked`: how hot (0..1) the last click leaves the body; the rest of the way to bursting it goes by itself
+export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
 export const SPELL_ORDER = ['grasp', 'hurl', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet'];
 export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech', 'smite'];
 export const TIER_COST = [0, 120, 260]; // (old flat prices; see tierPrice)
@@ -469,7 +472,7 @@ export const TRAINING = {
   vortex: { goal: 3, foes: ['grunt', 'ghoul', 'zealot', 'grunt', 'knight'], say: 'DRAW A CIRCLE WHERE THEY CROWD.' },
   leech:  { goal: 3, foes: ['grunt', 'ghoul', 'knight'], say: 'SWIPE UP THROUGH THEM. DRINK.' },
   sever:  { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'zealot'], say: 'SLASH THROUGH A LINE OF THEM.' },
-  boil:   { goal: 3, foes: ['grunt', 'knight', 'ghoul'], say: 'CLICK ONE FIVE TIMES, FAST.' },
+  boil:   { goal: 3, foes: ['grunt', 'knight', 'ghoul'], say: 'CLICK ONE FAST UNTIL IT BOILS. BIG ONES TAKE MORE.' },
   smite:  { goal: 3, foes: ['grunt', 'ghoul', 'archer', 'knight'], say: 'DRAW A ZIGZAG OVER THEM.' },
   puppet: { goal: 3, foes: ['grunt', 'knight', 'ghoul', 'grunt'], say: 'DRAW A SPIRAL ON ONE. MAKE IT FIGHT FOR YOU.' },
   // advanced yards: not a gift of their own, they join gifts together. Offered once every gift in needs is owned.

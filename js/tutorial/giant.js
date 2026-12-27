@@ -120,7 +120,7 @@ function tell(S, app, b, h, go, dt) {
   if (S.phase === 'enter') {
     if (!e) { // steps in the ground, before anything is seen
       if (S.t > 0.3 + S.steps * 0.55 && S.steps < 2) { S.steps++; addShake(0.15 + S.steps * 0.1); SFX.step?.(1); }
-      if (S.t < 1.3 || (LOOK25 && !BAKED.lazyReady && BAKED.lazy)) return; // (the great ones' models load last)
+      if (S.t < 1.3 || (LOOK25 && BAKED.lazy && !BAKED.lazyReady && !BAKED.has(S.id) && S.t < 25)) return; // (the great ones' models load last; never waited for without end: then it is sculpted here)
       const ui = app.ui, keep = [ui.banner, ui.hint], brood = b.motherBrood; ui.banner = ui.hint = () => {}; b.motherBrood = () => {}; // quietly: no name, no tip, no brood
       try {
         const x = screenToWorld(0, innerHeight * 0.6, V(), LANE).x - 3.2; // just out of sight, whatever the screen
