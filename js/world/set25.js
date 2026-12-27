@@ -128,7 +128,7 @@ function glassMat() {
 
 const eyeMat = (u) => new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec2 vUv; uniform float uT; uniform vec2 uLook; uniform float uLid; uniform float uGlass;
+    fragmentShader: `varying vec2 vUv; uniform float uT; uniform vec2 uLook; uniform float uLid; uniform float uGlass; uniform float uPain;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       float fb(vec2 p){ return n(p) * 0.5 + n(p * 2.1 + 3.0) * 0.3 + n(p * 4.3 + 7.0) * 0.2; }
@@ -152,6 +152,7 @@ const eyeMat = (u) => new THREE.ShaderMaterial({ uniforms: u, transparent: true,
         col = mix(lid, col * 1.35, in_);
         col = mix(col, vec3(0.10, 0.17, 0.12) * (0.6 + smoke2), smoothstep(0.42, 0.85, smoke) * 0.62);
         col += vec3(0.10, 0.34, 0.12) * exp(-r * 3.2) * (0.5 + smoke) * uLid;
+        col = mix(col, vec3(1.25, 0.26, 0.15) * dot(col, vec3(0.4, 0.5, 0.3)) + vec3(0.12, 0.0, 0.0) * exp(-r * 2.0), uPain);
         float lead = max(smoothstep(0.95, 0.99, max(abs(cf.x * 2.0 - 1.0), 0.0)), smoothstep(0.94, 0.985, abs(cf.y * 2.0 - 1.0))) * uGlass; col = mix(col * mix(vec3(1.0), 0.75 + 0.5 * vec3(h(cell), h(cell + 3.0), h(cell + 5.0)), 0.35 * uGlass), vec3(0.012), lead * 0.9);
         float rim = length(p * vec2(1.0, 1.6)), e = smoothstep(1.0, 0.72, length(p * vec2(1.02, 1.62) + (smoke - 0.5) * 0.3 * (1.0 - uGlass)));
         col *= 1.0 - 0.7 * smoothstep(0.5, 0.95, rim) * uGlass;
@@ -160,18 +161,19 @@ const eyeMat = (u) => new THREE.ShaderMaterial({ uniforms: u, transparent: true,
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
-export const eyeSample = () => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), eyeMat({ uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: 1 } }));
+export const eyeSample = () => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), eyeMat({ uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: 1 }, uPain: { value: 0 } }));
 // The Lord: one huge living eye behind smoke and leaded glass. It follows `look` (-1..1) and blinks when it likes.
+// In a scene of the story `hold` = { lid, pain } says how far it is open and how much it hurts.
 export const LORD_EYE = { look: new THREE.Vector2(), open: 1 };
 export function lordEyeMesh(w, h, glass = 1) {
-  const u = { uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: glass } };
+  const u = { uT: T, uLook: { value: new THREE.Vector2() }, uLid: { value: 1 }, uGlass: { value: glass }, uPain: { value: 0 } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), eyeMat(u));
   let wait = 4, lid = 1; const look = u.uLook.value, drift = new THREE.Vector2(); let dT = 0;
   R.animated.push((t, dt) => {
     if ((dT -= dt) < 0) { dT = 1.2 + Math.random() * 3; drift.set((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.6); }
     look.x += (Math.max(-1, Math.min(1, LORD_EYE.look.x + drift.x)) - look.x) * Math.min(1, dt * 5); look.y += (Math.max(-1, Math.min(1, LORD_EYE.look.y + drift.y)) - look.y) * Math.min(1, dt * 5);
     if ((wait -= dt) < 0) { lid = Math.abs(1 - (-wait / 0.16)); if (wait < -0.32) { wait = 3 + Math.random() * 7; lid = 1; } }
-    u.uLid.value = Math.max(0.02, lid);
+    u.uLid.value = Math.max(0.02, m.hold ? m.hold.lid : lid); u.uPain.value = m.hold?.pain || 0;
   });
   return m;
 }

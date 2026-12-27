@@ -73,9 +73,10 @@ const chest = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.15 * a.scale, 0.35,
 const headOf = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.8 * a.scale, 0.35, a.pos.z);
 
 // o: { bodies: [{ a: Actor, data }], from: {x, z}, dir, cx: the middle of the view, pick: more than one lies there: a click chooses, or crawling into the one the mouse is on,
-//      worm: one that is already out, shed: the dead body it came out of, zoom, onLeap(body), onEnter(body) }
+//      born: how the worm comes into the world, a scene before the crawl (tear.js), worm: one that is already out, shed: the dead body it came out of, zoom, onLeap(body), onEnter(body) }
 export function startCrawl(app, o) {
   const C = app.crawl = { pick: false, zoom: BATTLE_ZOOM * 1.5, phase: 'free', t: 0, pt: 0, idle: 0, best: 1e9, dom: [], ...o };
+  if (C.born) C.phase = 'born';
   C.worm = o.worm || new FloorWorm(o.from.x, o.from.z, o.dir ?? 1);
   app.state = 'crawl'; app.mouse = app.mouse || { x: innerWidth * 0.3, y: innerHeight * 0.6 };
   document.body.classList.add('crawling');
@@ -99,7 +100,8 @@ function touches(a, p) { const c = chest(a); return (Math.abs(p.x - c.x) < 1.15 
 
 // a click: on a body (or its card) the worm goes there by itself
 export function crawlClick(app, sx, sy) {
-  const C = app.crawl; if (!C || C.phase !== 'free') return;
+  const C = app.crawl; if (C?.phase === 'born') C.hurry = C.t > 0.6;
+  if (!C || C.phase !== 'free') return;
   const b = bodyUnder(C, sx, sy); if (b) C.target = b;
 }
 // on one line, the way to a body can lead over another one
@@ -121,7 +123,8 @@ export function updateCrawl(app, dt) {
   C.old?.(dt);
   // camera: low and close over the floor, between the worm and what it wants
   const near = C.into || C.target || C.bodies.reduce((m, b) => !m || chest(b.a).distanceTo(W.pos) < chest(m.a).distanceTo(W.pos) ? b : m, null);
-  if (C.phase !== 'wake') {
+  if (C.phase === 'born') { if (C.born(dt, C)) { C.you = null; go('free'); } }
+  else if (C.phase !== 'wake') {
     const k = Math.min(1, dt * 2.5);
     R.camTargetX = C.pick ? C.cx : clamp((W.pos.x + near.a.pos.x) / 2, C.cx - 3, C.cx + 3);
     R.camZoom += (C.zoom - R.camZoom) * k; R.camY += (-2.2 - R.camY) * k; R.camLook += (2.4 - R.camLook) * k;

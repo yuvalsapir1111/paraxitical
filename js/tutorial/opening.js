@@ -27,6 +27,7 @@ import { log } from './teach.js';
 import { youGone } from './coach.js';
 import { startGiant, stopGiant } from './giant.js';
 import { startCrawl, endCrawl, wormShown } from './crawl.js';
+import { tearFalls } from './tear.js';
 
 // the foes of the two fights (light ones only, nothing here is too heavy). First two at a time: one is thrown into the other. Then four at once, for the keg
 const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul', 'ghoul', 'grunt']] };
@@ -234,7 +235,7 @@ export class AppOpening {
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
     R.camX = R.camTargetX = -1.5; R.lift = R.liftNow = -1; R.camZoom = NEAR.start; R.camY = -2.6; R.camLook = 2;
     log('opening', { fight: 1, beat: 'crawl' });
-    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -5.2, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl,
+    startCrawl(this, { bodies: [{ a: h, data: this.game.host }], from: { x: -4.4, z: 0 }, dir: 1, cx: -1.2, zoom: NEAR.crawl, born: tearFalls(-4.4),
       onEnter: () => { this.intro = null; this.state = 'battle'; h.mode = 'idle'; h.fall = 0; SFX.good?.(); this.openingBeat('watch'); } });
   }
 

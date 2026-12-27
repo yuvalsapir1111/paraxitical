@@ -158,6 +158,8 @@ body.practice [id^="sp-"].tr-off { display: none !important; }
 body:is(.crawling, .withering) #hud { visibility: hidden; }
 body.crawling, body.crawling #gl { cursor: none; }
 body.crawl-hot #gl { cursor: pointer; }
+.tear-say { position: fixed; z-index: 8; left: 0; right: 0; bottom: 9vh; text-align: center; pointer-events: none; opacity: 0; font: 700 min(7vh, 5vw) var(--f-head); letter-spacing: 0.1em; color: #fff; text-shadow: 0 0 26px rgba(157, 255, 176, 0.55), 0 0 8px #000, 0 0 3px #000; }
+.tear-say.in { opacity: 1; animation: osLine 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); } .tear-say.out { opacity: 0; animation: none; transition: opacity 0.3s; }
 .crawl-ghost { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; opacity: 0; }
 .crawl-ghost svg { width: 40px; height: 52px; fill: #fff; stroke: #0c140e; stroke-width: 1.2; filter: drop-shadow(0 0 10px rgba(157, 255, 176, 0.9)); }
 .crawl-ghost i { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border: 3px solid var(--glow); border-radius: 50%; animation: cgTap 0.85s ease-out infinite; }

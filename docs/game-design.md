@@ -952,6 +952,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 
 | Step | What the player does | Words on screen |
 |---|---|---|
+| The tear | Nothing: about six seconds, and a click hurries it on. The Lord's Eye opens in the sky, two bells far away hurt it, and it weeps. The worm lies curled up inside the tear with the YOU arrow over it; the tear falls and bursts, and the same worm lies there under the same arrow (December 27, `js/tutorial/tear.js`) | YOU ARE MY TEAR. |
 | Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
 | The giant and the mage | The player fights a swarm that can't be held, falls, and is saved by a mage who lends them his power. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. |
