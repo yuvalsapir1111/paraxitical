@@ -955,7 +955,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
 | The giant and the mage | The player fights a swarm that can't be held, falls, and is saved by a mage who lends them his power. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. |
-| Fight 2 | At once, in the same body: four foes and a keg. Their fire flies into the purse | none |
+| Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
 | The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
 | The town | One button is lit and it starts the first real fight | FIGHT |

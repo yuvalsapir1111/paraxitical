@@ -4,12 +4,13 @@
 //   Fight 1   the body hits and hits, and nobody dies: it can only push. The world stops and a picture of a mouse shows the
 //             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in
 //             and calls up a swarm the body can't hold; a mage ends it, wakes the body again and says who the worm will be (giant.js).
-//   Fight 2   straight away: four foes and a powder keg. Their green fire flies into the player's purse.
+//   Fight 2   straight away: four foes gather, too many for one throw, and a powder keg stands before them: HOLD it, THROW! it into
+//             the middle (December 27). Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
 //   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
 // each of them once, for whoever can't read.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
@@ -18,7 +19,7 @@
 // These methods are part of the App class (js/main.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, worldToScreen, addShake } from '../engine/render.js';
-import { clearFX } from '../engine/fx.js';
+import { clearFX, ring } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { Actor, PropBody, flat, LANE } from '../battle/parts.js';
@@ -33,6 +34,7 @@ const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghou
 const SOFT = 16;        // their health: one good throw ends both
 const WATCH = 4.5;      // seconds the body fights alone before the player's part is shown
 const STUCK = 4;        // seconds of nothing before the picture comes back
+const KEG = 3.2, CROWD = 6.2; // how far from the body the keg stands, and the foes that wait behind it
 // how near the lens comes: over the crawling worm, and back for the new bodies
 const NEAR = LOOK25 ? { start: 1.6, crawl: 1.3, pick: 0.95 } : { start: BATTLE_ZOOM * 1.9, crawl: BATTLE_ZOOM * 1.55, pick: BATTLE_ZOOM * 1.02 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -93,7 +95,9 @@ export class AppOpening {
     b.spawnEnemy = (type, side, x) => { const e = spawn(type, side, x); e.hp = e.hpMax = SOFT; e.speed *= 1.25; return e; };
     for (const p of b.props) p.remove(); b.props = [];
     if (n === 1) return this.openingCrawl(); // a bare floor: nothing between the worm and the body
-    const keg = new Actor(new PropBody('keg'), { x: b.host.pos.x + 4.5, z: LANE, team: 'prop', kind: 'keg', hp: 1, weight: 'light' }); keg.prop = 'keg'; keg.mode = 'idle'; b.props.push(keg);
+    const keg = new Actor(new PropBody('keg'), { x: b.host.pos.x + KEG, z: LANE, team: 'prop', kind: 'keg', hp: 1, weight: 'light' }); keg.prop = 'keg'; keg.mode = 'idle'; b.props.push(keg);
+    const blast = b.kegBlast.bind(b); // one keg, all four: that is the lesson
+    b.kegBlast = (p) => { if (p.gone) return; blast(p); for (const e of [...b.enemies]) if (!e.dead && !e.grabbed && flat(e.pos, p.pos) < 8) b.damage(e, 99, { cause: 'impact', dir: V(Math.sign(e.pos.x - p.pos.x), 0.8, 0), source: 'spell' }); };
     this.openingBeat('free'); this.nextPair();
   }
   openingBeat(beat) {
@@ -138,6 +142,7 @@ export class AppOpening {
       if (foes.length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.2, type: 'grunt', side: 1 });
       return;
     }
+    if (F.n === 2 && !F.boom && this.kegBeat(F, b, C, held, foes, dt)) return;
     // the rest of the fight is the player's. The picture comes back after a while of nothing, or when a foe hangs in the hand
     const waiting = !held && foes.length > 0 && near(foes[0]) < 8 && b.ready('grasp', true);
     F.idle = waiting || held ? F.idle + dt : 0;
@@ -150,6 +155,21 @@ export class AppOpening {
     F.clear = 0;
     if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); SFX.say('again'); } return; }
     if (F.n === 1) startGiant(this, () => this.bodyRose()); else { this.firstFight = null; C.clear(); b.win(); }
+  }
+  // a crowd that is too many for one throw, and a keg to throw into it. The world waits until it has burst; whoever throws a foe instead may
+  kegBeat(F, b, C, held, foes, dt) {
+    const keg = b.props.find(p => p.prop === 'keg' && !p.gone), h = b.host;
+    if (!keg || !b.spawnQueue.length && !b.enemies.some(e => !e.dead)) { F.boom = true; b.lessonSlow = 0; C.clear(); return false; }
+    if (keg.airborne) { b.lessonSlow = 0; C.clear(); return true; }
+    h.pos.x = F.home ??= h.pos.x; h.mode = 'idle'; if (held !== keg) keg.pos.x = F.home + KEG;
+    foes.forEach((e, i) => { if (e !== held && !e.airborne && e.pos.x > h.pos.x) e.pos.x = Math.max(e.pos.x, F.home + CROWD + i * 0.7); }); // they gather, to come all at once
+    if (held) { if (!F.held) { F.held = true; SFX.good?.(); SFX.say('throw'); } b.lessonSlow = 0.25; C.show('throw', held, foes.find(e => e !== held && e !== foes[0]) || foes.find(e => e !== held) || foes[0]); return true; }
+    F.held = false;
+    if (!F.shown && b.spawnQueue.length + b.enemies.filter(e => !e.dead && e.entering > 0.3).length && F.t < 8) return true;
+    if (!F.shown) { F.shown = true; SFX.say('hold'); }
+    if ((F.ringT = (F.ringT || 0) - dt) <= 0) { F.ringT = 0.5; ring(V(keg.pos.x, 0.1, LANE), 0xffa24a, 1.6, 0.5); }
+    b.lessonSlow = foes.some(e => e.airborne) ? 0.7 : 0.05; C.show('hold', keg);
+    return true;
   }
   // a foe was clicked and let go at once: show again that the button STAYS down (js/battle/grab.js)
   tapped() { const F = this.firstFight; if (!F) return; F.help = true; F.idle = STUCK; this.coach.again(); log('tap', { fight: F.n, beat: F.beat }); }
