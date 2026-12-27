@@ -127,3 +127,9 @@ body.gfx-low #grain { display: none; } /* a full-screen animated layer over the 
 .hint { background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.45) 65%, transparent 100%); border-radius: 14px; }
 .ftext { padding: 1px 8px; border-radius: 4px; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.25) 70%, transparent 100%); }
 .ftext.grey { color: #d8d0bc; }
+/* a drawn gift, just learned: the player draws it here once */
+.tcard-wrap.draw { cursor: crosshair; } .sd-pad { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.sd-pad polyline { fill: none; stroke: #9dffb0; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(157, 255, 176, 0.8)); }
+.sd-skip { position: relative; margin-top: 14px; } .draw.drawing .sd-ghost { opacity: 0.25; }
+.draw.no polyline { stroke: #8a8a8a; filter: none; opacity: 0.6; } .draw.no .sd-word { color: #d0a898; text-shadow: none; animation: sdNo 0.35s; } @keyframes sdNo { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+.draw.yes .sd-ghost { opacity: 0; } .draw.yes polyline { stroke-width: 11; stroke: #e6ffe9; transition: stroke-width 0.2s; } .draw.yes .sd-word { animation: sdYes 0.4s; } @keyframes sdYes { 40% { transform: scale(1.5); } }

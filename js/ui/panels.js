@@ -53,8 +53,11 @@ export class UIPanels {
     const cards = () => `<div class="ccard none ${pick < 0 ? 'on' : ''}" data-act="cpick" data-arg="-1"><div class="cc-ic">${GLYPH.might}</div><div class="cc-t">No contract</div></div>` + offers[sel].map((c, i) => `<div class="ccard k-${c.kind} ${pick === i ? 'on' : ''} ${g.run.le < c.stake ? 'poor' : ''}" data-act="cpick" data-arg="${i}">
         <div class="cc-ic">${CICON[c.icon] || GLYPH.stake}</div><div class="cc-t">${esc(c.text)}</div>
         <div class="cc-p"><span class="cc-pay" title="Paid now, lost if you fail"><span class="flame"></span>−${c.stake}</span><span class="cc-arr">➜</span><span class="cc-win" title="Paid back if you do it"><span class="flame"></span>+${c.stake + c.profit}</span><span class="cc-fav" title="Favour">${GLYPH.favour}×${c.fav}</span></div></div>`).join('');
+    // the body will die of old age at the end of this job: said before it sets out, with the way to another body (December 27)
+    const lastJob = (m) => { if (!g.lastJob(m)) return ''; const h = g.host, y = g.yearsOf(m);
+      return `<div class="last-job"><i>${GLYPH.skull}</i><div><b>This may be the body's last job</b><span>It is ${h.age}. The job takes ${y} ${y > 1 ? 'years' : 'year'}, and it dies of old age at ${h.lifespan}</span></div><button class="btn" data-act="leave">Change body</button></div>`; };
     const stage = () => this.panel(`<h2><button class="btn back-btn" data-act="mback">◂</button>${offers[sel].length ? `Bet on it?<button class="cc-help" data-act="contractHelp" data-tip="What is this?">?</button>` : 'Set out?'}</h2>
-      <div class="stage">${poster(ms[sel])}<div class="st-side"><div class="contracts">${offers[sel].length ? cards() : ''}</div><button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
+      <div class="stage">${poster(ms[sel])}<div class="st-side">${lastJob(ms[sel])}<div class="contracts">${offers[sel].length ? cards() : ''}</div><button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
     this.act('msel', (i) => { sel = +i; pick = -1; SFX.thunk(); stage(); if (offers[sel].length && once('contracts')) help(); });
     this.act('mback', board);
     this.act('cpick', (i) => { i = +i; const c = offers[sel][i]; if (c && g.run.le < c.stake) return SFX.deny(); if (i !== pick) (c ? SFX.coin : SFX.tick)(); pick = i;

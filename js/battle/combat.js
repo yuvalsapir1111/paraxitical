@@ -258,6 +258,7 @@ export class Battle {
     this.pickAttackers();
     this.updateHost(dt);
     for (const e of this.enemies) this.updateEnemy(e, dt);
+    this.updatePress();
     this.updateGrab(dt);
     this.updateArrows(dt);
     this.updateVortexes(dt);

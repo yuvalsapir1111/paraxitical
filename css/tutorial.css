@@ -250,6 +250,7 @@ body.crawl-hot #gl { cursor: pointer; }
 .coach-pic.shake svg { animation: cpShake 0.45s; } @keyframes cpShake { 20%, 60% { transform: translateX(-14px); } 40%, 80% { transform: translateX(14px); } }
 .big-word { font-family: var(--f-head); font-size: clamp(60px, 7vw, 130px); letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 30px #000, 0 0 8px #000, 0 0 60px rgba(157, 255, 176, 0.5); white-space: nowrap; }
 .big-word { position: fixed; z-index: 8; left: 50%; top: 24%; translate: -50% -50%; pointer-events: none; animation: bigWord 1.5s both; } @keyframes bigWord { 0% { opacity: 0; transform: scale(0.5); } 15% { opacity: 1; transform: scale(1.12); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.big-word.slow { animation-duration: 3.3s; font-size: clamp(30px, 4.6vw, 62px); text-align: center; width: 92vw; } .big-word.slow small { display: block; font-size: 0.6em; color: var(--glow); margin-top: 0.3em; }
 
 /* How to play: the opening's pictures */
 .panel.how { width: 1000px; text-align: center; } .how-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 14px 0 22px; } .how-t { background: rgba(8, 12, 10, 0.7); border: 1px solid var(--line); padding: 10px 10px 14px; } .how-t svg { width: 100%; height: 150px; } .how-t b { font-family: var(--f-head); font-size: 28px; letter-spacing: 0.1em; color: #fff; }

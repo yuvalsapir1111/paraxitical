@@ -145,3 +145,10 @@ body.eye-near .runend .rsub { color: var(--bone); }
 /* who the favour is filling toward, waiting at the end of the bar */
 .po-fav .pf-row { display: flex; align-items: center; gap: 12px; } .po-fav .pf-row .pf-bar { flex: 1; } .po-fav .pf-boss { width: 62px; height: 62px; object-fit: contain; object-position: 50% 0; margin: -14px 0 -8px; filter: drop-shadow(0 0 6px rgba(140, 30, 20, 0.7)); }
 .po-fav:has(.pf-boss) .pf-h { padding-right: 76px; } /* the number stays clear of the portrait */
+/* a won run: what is still to play */
+.left-play { width: min(1080px, 94%); } .lp-h { font-family: var(--f-head); font-size: 20px; letter-spacing: 0.14em; text-align: center; color: var(--gold2); margin-bottom: 8px; }
+.lp-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lp-c { display: grid; grid-template-columns: 26px auto; column-gap: 10px; align-items: center; width: 250px; padding: 7px 12px; text-align: left; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(200, 180, 140, 0.25); }
+.lp-c > i { grid-row: span 2; width: 26px; color: var(--bone2); opacity: 0.7; } .lp-c > i svg { width: 100%; height: auto; display: block; }
+.lp-c b { font-family: var(--f-head); font-size: 16px; color: var(--bone); } .lp-c span { font-size: 14px; line-height: 1.2; color: var(--bone2); }
+.lp-c.open { border-color: var(--glow); } .lp-c.open b { color: var(--glow); } .lp-c.open > i { opacity: 1; } .lp-c.new { box-shadow: 0 0 18px rgba(157, 255, 176, 0.35); }

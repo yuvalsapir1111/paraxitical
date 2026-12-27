@@ -1194,6 +1194,20 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   what was written. They are counted once now, and the text says the real number: 50 rends (was "100") and 20 puppets (was "40").
 - **New Game offers the tutorial** again to whoever has played it.
 
+### Seven small fixes from the Backlog (December 27)
+
+- **The Tower goes on from where you left.** Leaving alive keeps the floor for the rest of the run (`run.towerAt`); the next climb begins one floor above it and pays
+  only for the new floors. A death changes nothing. Whoever has reached the top begins from the door again, and "Start from floor 1" is always there for a weak body.
+- **The Tower sends only great ones this run has already beaten** (`towerBosses`). Before the first of them, the relic floors are guarded by an elite foe, and the button says ELITE.
+- **"This may be the body's last job"**: the job's page says it when the body would die of old age at the end of the job, with a button to change body. The Tower says it before
+  each floor too. (`lastJob` in `js/game/game.js`)
+- **The body fights by itself** is said once, over the first blows of the opening: "THE BODY FIGHTS BY ITSELF / You use the worm's powers".
+- **A click is not a hold.** For a worm that has Boil, Grasp lifts after the button has stayed down 0.16 s, or as soon as the mouse moves 14 px. Without Boil it lifts at once, as before.
+- **"Draw a ..." is drawn by the player.** The window after learning a drawn gift reads the shape as a fight does: green line, bell and YES! when it is right, a grey line and
+  a dry hiss when it is not. Skip is always there. Grasp, Hurl, Rend and Boil are only shown, as before.
+- **A won run shows what is still to play**: the other Decrees and the sleeping parasites, each with what opens it.
+- **Leech: the blood of a foe that dies on a line flies into the body** (`bloodFlight` in `js/battle/spells.js`). Only a picture: the health comes at once.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

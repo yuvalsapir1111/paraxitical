@@ -328,7 +328,7 @@ class App {
   }
 
   // ---------- the Tower ----------
-  startTower() { this.towerEmbark(this.game.startTower()); }
+  startTower(fresh) { this.towerEmbark(this.game.startTower(fresh)); }
   towerEmbark(m) {
     this.embark(m, 0); // which carries the body's wounds from floor to floor
   }

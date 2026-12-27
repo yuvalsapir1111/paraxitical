@@ -371,7 +371,7 @@ export const PARASITES = {
   },
   heartwyrm: {
     name: 'Heartwyrm', where: 'Buried in the chest', style: 'Hosts age 30% slower and upkeep is 30% cheaper. Spells deal 20% less.',
-    unlock: 'A host dies of old age at their full lifespan.', did: 'A body of yours lived its whole life and died of old age.', got: (s) => s.oldAge > 0, mods: { aging: 0.7, upkeep: 0.7, spellDmg: 0.8 },
+    unlock: 'Let a body die of old age.', did: 'A body of yours lived its whole life and died of old age.', got: (s) => s.oldAge > 0, mods: { aging: 0.7, upkeep: 0.7, spellDmg: 0.8 },
   },
   graftedHand: {
     name: 'The Grafted Hand', where: 'Replaces a hand', style: 'Host melee +30%. Grasp and Rend cost half. Vortex is weaker.',
@@ -383,15 +383,15 @@ export const PARASITES = {
   },
   spineLeech: {
     name: 'Spine Leech', where: 'Coiled around the spine', style: 'Host moves and attacks 50% faster, but ages 40% faster.',
-    unlock: 'Win a mission in under 40 seconds.', did: 'You won a job in under 40 seconds.', got: (s) => s.fastWin, mods: { haste: 1.5, aging: 1.4 },
+    unlock: 'Win a job in under 40 seconds.', did: 'You won a job in under 40 seconds.', got: (s) => s.fastWin, mods: { haste: 1.5, aging: 1.4 },
   },
   gutMother: {
     name: 'Gut Mother', where: 'Nested in the stomach', style: 'Host heals from kills and each kill gives +2 LE. Vortex spews harder.',
-    unlock: 'Earn 400 LE from wagers in one run.', did: 'You won 400 essence from contracts in one run.', got: (s) => s.wagerProfit >= 400, mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
+    unlock: 'Win 400 essence from contracts in one run.', did: 'You won 400 essence from contracts in one run.', got: (s) => s.wagerProfit >= 400, mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
   },
   eyeSwarm: {
     name: 'Eye Swarm', where: 'Behind the eyes', style: 'Finds stronger bodies: +3 Power on every one. Host health -20%.',
-    unlock: 'Wear 8 hosts in one run.', did: 'You wore out 8 bodies in one run.', got: (s) => (s.hosts?.length || 0) >= 8, mods: { bodyMight: 3, hostHp: 0.8 },
+    unlock: 'Wear out 8 bodies in one run.', did: 'You wore out 8 bodies in one run.', got: (s) => (s.hosts?.length || 0) >= 8, mods: { bodyMight: 3, hostHp: 0.8 },
   },
 };
 export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm'];

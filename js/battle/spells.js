@@ -8,6 +8,7 @@ import { SFX } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { GFX } from '../engine/gfx.js';
 import { segIntersect } from './strokes.js';
 
 export class BattleSpells {
@@ -229,13 +230,39 @@ export class BattleSpells {
       const c = h.center.clone().setZ(h.pos.z + 0.45); leechDrinkFx(c); leechSipFx(c);
       ring(h.center, 0xff3a3a, 1.5, 0.35, false); h.body.setFlash(0.7, 0xff3030);
       SFX.gulp();
+      this.bloodFlight(L.e.center.setZ(L.e.pos.z + 0.6));
     }
     if ((this.spellTier('leech') || 1) < 3) return;
     this.stats.le += LEECH.essence; floatText(L.e.center.add(V(0, 1.4, 0)), '+' + LEECH.essence, 'green');
     const from = L.e.pos, next = this.enemies.filter(e => !e.dead && !e.gone && !e.prop && !(e.ally > 0) && !e.grabbed && !this.tethers.some(t => t.e === e) && flat(e.pos, from) < LEECH.leap).sort((a, b) => flat(a.pos, from) - flat(b.pos, from))[0];
     if (next) this.hookLine(next, Math.max(3, L.t));
   }
+  // the blood of a foe that died on a line is pulled out of it, curves through the air, faster and faster, and goes into the body.
+  // Only a picture (December 27): the health was given at once
+  bloodFlight(from) {
+    this.flights = this.flights || [];
+    const n = Math.round(22 * GFX.fxMul);
+    for (let i = 0; i < n; i++) {
+      const p = from.clone().add(V((Math.random() - 0.5) * 0.7, (Math.random() - 0.4) * 1.1, 0)), sp = leechDropFx(p); if (!sp) break;
+      const s = 1.2 + Math.random() * 0.9; sp.w *= s; sp.h *= s; sp.obj.material.color.set(i % 3 ? 0x8e0d12 : 0xc0181c);
+      this.flights.push({ sp, p, up: 0.9 + Math.random() * 1.5, t: -i * 0.018, dur: 0.5 + Math.random() * 0.12, last: i === n - 1 });
+    }
+  }
+  updateFlights(dt) {
+    const h = this.host;
+    for (let i = (this.flights?.length || 0) - 1; i >= 0; i--) {
+      const F = this.flights[i]; F.t += dt; const u = clamp(F.t / F.dur, 0, 1), k = u * u, to = h.center.setZ(h.pos.z + 0.45);
+      if (u >= 1 || h.dead) {
+        F.sp.t = F.sp.life; this.flights.splice(i, 1);
+        if (!h.dead) { if (F.last || Math.random() < 0.35) leechSipFx(to); if (F.last) { leechDrinkFx(to); h.body.setFlash(0.8, 0xff3030); } }
+        continue;
+      }
+      // drawn out of the body first (up), then pulled across
+      const p = F.p.clone().lerp(to, k); p.y += Math.sin(Math.PI * Math.sqrt(k)) * F.up; F.sp.obj.position.copy(p);
+    }
+  }
   updateTethers(dt) {
+    this.updateFlights(dt);
     const h = this.host, tier = this.spellTier('leech') || 1;
     let healed = 0;
     for (let i = this.tethers.length - 1; i >= 0; i--) {

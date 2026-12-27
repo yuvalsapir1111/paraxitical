@@ -46,13 +46,21 @@ export class BattleInput {
     }
     P.downOn = e && !e.dead && !e.prop ? e : null;
     if (e && e.grabbable() && this.has('grasp')) {
-      P.mode = this.startGrab(e) ? 'grab' : 'stroke';
-      P.graspDenied = P.mode === 'stroke';
+      // a worm with Boil clicks fast on a foe: a click is not a hold. The lift waits until the button has stayed down a moment or the mouse moves
+      if (this.has('boil') && !e.prop && this.canLift()) { P.mode = 'press'; P.pressE = e; P.pressN = 0; } else this.liftNow(e);
     } else if (e && !e.grabbable() && this.has('grasp') && !e.dead) {
       floatText(e.center.add(V(0, 1.5, 0)), e.weight === 'colossal' ? 'TOO VAST' : this.has('ground') ? 'TOO HEAVY: GROUND IT' : 'TOO HEAVY', 'grey');
       P.mode = 'stroke';
     } else P.mode = 'stroke';
   }
+
+  liftNow(e) {
+    const P = this.pointer;
+    P.mode = !e.dead && !e.grabbed && e.grabbable() && this.startGrab(e) ? 'grab' : 'stroke';
+    P.graspDenied = P.mode === 'stroke'; P.pressE = null;
+  }
+  // each frame: a press that has become a hold (at least two frames of it: on a slow machine one long frame is no hold)
+  updatePress() { const P = this.pointer; if (P.mode === 'press' && P.down && ++P.pressN > 2 && performance.now() - P.downT > 160) this.liftNow(P.pressE); }
 
   pointerMove(sx, sy) {
     const P = this.pointer;
@@ -62,6 +70,7 @@ export class BattleInput {
     P.hist.push({ t: now, w: P.world.clone(), sx, sy });
     while (P.hist.length > 20 && now - P.hist[0].t > 300) P.hist.shift(); // (a fast mouse reports a thousand times a second)
     if (!P.down) return;
+    if (P.mode === 'press' && Math.hypot(sx - P.stroke[0].x, sy - P.stroke[0].y) > 14) this.liftNow(P.pressE);
     if (P.mode === 'stroke') {
       P.stroke.push({ x: sx, y: sy, t: now });
       this.game.ui.trail(P.stroke);
@@ -106,6 +115,7 @@ export class BattleInput {
     const P = this.pointer;
     if (!P.down) return;
     P.down = false;
+    if (P.mode === 'press') { P.mode = 'none'; P.pressE = null; return; } // only a click
     if (P.mode === 'grab') { this.releaseGrab(false); P.mode = 'none'; return; }
     if (P.mode === 'stir') { P.mode = 'none'; P.stirV = null; return; }
     if (P.sawed) { P.sawed = false; this.game.ui.trailEnd(P.stroke); P.mode = 'none'; return; }

@@ -9,7 +9,7 @@
 //   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, HOLD, THROW!, AGAIN!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT. A friendly voice says
 // each of them once, for whoever can't read.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
@@ -124,7 +124,8 @@ export class AppOpening {
     if (F.beat !== 'free' && other && foes.length > 1 && !other.airborne) { const o = held ? other : foes[1], x = b.host.pos.x + 4.2; if (o.pos.x > b.host.pos.x) o.pos.x = Math.max(o.pos.x, x); }
     // and the body stands still while a foe hangs in the hand: the way to throw it doesn't run off
     if (F.beat === 'teach' && held) b.host.pos.x = F.at ??= b.host.pos.x; else F.at = null;
-    if (F.beat === 'watch') { // it fights by itself: seen, not said
+    if (F.beat === 'watch') { // it fights by itself: seen, and said once (December 27: new players tried to walk and to swing the sword)
+      if (!F.told && foes[0] && near(foes[0]) < 3) { F.told = true; F.t = Math.min(F.t, WATCH - 3.4); this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow', 'You use the worm\'s powers'); }
       if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); SFX.say('hold'); document.getElementById('hud')?.classList.add('gifted'); }
       return;
     }

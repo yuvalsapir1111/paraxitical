@@ -481,19 +481,29 @@ export class Game {
   static TOWER_YEAR = 10; static TOWER_SHUT = 5;
   towerWait() { const r = this.run; return Math.max(0, Math.ceil(Math.max(Game.TOWER_YEAR - r.year, (r.towerShutUntil || 0) - r.year))); }
   towerOpen() { return this.towerWait() === 0; }
-  startTower() {
-    this.run.tower = { floor: 0, le: 0, xp: 0, relics: [], hpFrac: 1 };
+  // a climb goes on from the highest floor the worm has walked out of alive in this run (December 27). A death changes nothing: only what was
+  // left alive counts. Whoever has been to the top begins again from the door, and a weak body may choose to (fresh)
+  towerFrom() { const n = this.run.towerAt || 0; return n >= TOWER.floors ? 0 : n; }
+  startTower(fresh = false) {
+    this.run.tower = { floor: fresh ? 0 : this.towerFrom(), le: 0, xp: 0, relics: [], hpFrac: 1 };
     return this.towerFloor();
   }
   towerFloor() {
     const t = this.run.tower, n = t.floor + 1;
     const relicFloor = n % TOWER.relicEvery === 0;
-    const bosses = Object.keys(BOSSES).filter(k => !BOSSES[k].decree && !BOSSES[k].final);
-    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss: relicFloor ? pick(bosses) : null, name: `The Tower — floor ${n}` });
+    const bosses = this.towerBosses();
+    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss: relicFloor && bosses.length ? pick(bosses) : null, name: `The Tower — floor ${n}` });
     m.waves = m.waves.slice(0, relicFloor || n < 8 ? 1 : 2);
     m.tower = n; m.years = 1;
+    if (relicFloor && !m.boss) m.elite = strongest(m.waves.flat());
     return m;
   }
+  // the great ones the Tower may send: only those this run has already beaten on the road (December 27: a player met one there
+  // before its time and died at once). Before the first of them, a relic is guarded by an elite foe instead
+  towerBosses() { return [...new Set(this.decree.steps.slice(0, this.run.decreeStep).map(s => s.boss))].filter(k => BOSSES[k]); }
+  // would winning this job be the body's last? (it dies of old age when the job's years are over)
+  yearsOf(m) { return Math.max(1, Math.round(m.years * this.agingMul())); }
+  lastJob(m) { return this.host.age + (m.tower ? m.years : this.yearsOf(m)) >= this.host.lifespan; }
   // the pot each floor pays into
   towerPrize(n) { return { le: Math.round(25 + n * 14), xp: Math.round(8 + n * 4), relic: n % TOWER.relicEvery === 0 }; }
   finishTowerFloor(mission, battle) {
@@ -524,6 +534,7 @@ export class Game {
     if (!t) return null;
     r.le += t.le; r.xp += t.xp; r.xpTotal += t.xp;
     r.relics = [...(r.relics || []), ...t.relics];
+    r.towerAt = t.floor >= TOWER.floors ? 0 : Math.max(this.towerFrom(), t.floor);
     r.tower = null;
     this.saveRun();
     return t;
@@ -553,8 +564,7 @@ export class Game {
     if (this.gate('sacrifice')) styleCard('hard');
     if (this.gate('covenant') || this.gate('sacrifice') && !m.boss) {
       // the elite is the strongest foe the mission already sends, made far stronger, in the last wave
-      const types = [...new Set(m.waves.flat())].filter(t => ENEMIES[t]);
-      const type = types.sort((a, b) => ENEMIES[b].hp - ENEMIES[a].hp)[0] || 'grunt';
+      const type = strongest(m.waves.flat());
       out.push(card('elite', { elite: type, text: `Kill an elite ${ENEMIES[type].name}`, icon: 'elite' }));
     }
     return out;
@@ -634,7 +644,7 @@ export class Game {
       this.log(`${h.name} died in "${mission.title}".`);
     }
     // time passes
-    const years = won ? Math.max(1, Math.round(mission.years * this.agingMul())) : 0;
+    const years = won ? this.yearsOf(mission) : 0;
     if (won) this.passYears(years, rep);
     else { rep.lines.push(['The worm crawls free', '']); }
     rep.years = years;
@@ -917,6 +927,7 @@ export class Game {
   }
 }
 
+const strongest = (types) => types.filter(t => ENEMIES[t]).sort((a, b) => ENEMIES[b].hp - ENEMIES[a].hp)[0] || 'grunt';
 function weighted(obj, filter) {
   const keys = Object.keys(obj).filter(k => !filter || filter(k));
   if (!keys.length) return 'grunt';

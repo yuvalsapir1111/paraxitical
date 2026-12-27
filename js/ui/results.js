@@ -1,6 +1,6 @@
 // PARAXITICAL — UI, after a fight and after a run: the payout, favour bar, and the end of the run.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, PARASITES, DECREES } from '../game/data.js';
+import { RULES, PARASITES, PARASITE_ORDER, DECREES } from '../game/data.js';
 import { eyeSVG, parasiteSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
@@ -162,6 +162,13 @@ export class UIResults {
   }
 
   // ---------- end of run ----------
+  // a won run is not the end of the game: the other goals that are open, then the parasites still asleep and what wakes each (December 27)
+  leftToPlay(run, fresh) {
+    const m = this.game.meta, card = (cls, icon, name, how) => `<div class="lp-c ${cls}"><i>${icon}</i><b>${esc(name)}</b><span>${esc(how)}</span></div>`;
+    const goals = DECREES.filter(d => d.id !== run.decreeId).map(d => m.decrees.includes(d.id) ? card(fresh.includes(d.id) ? 'open new' : 'open', eyeSVG(1), d.name, fresh.includes(d.id) ? 'New: just opened. Pick it in New Game' : 'Open. Pick it in New Game') : card('', GLYPH.lock, d.name, d.unlock));
+    const worms = PARASITE_ORDER.filter(k => !m.parasites.includes(k)).map(k => card('', GLYPH.lock, PARASITES[k].name, PARASITES[k].unlock));
+    return goals.length + worms.length ? `<div class="left-play"><div class="lp-h">Still to play</div><div class="lp-row">${[...goals, ...worms].join('')}</div></div>` : '';
+  }
   runEnd(summary, again) {
     this.clear();
     const { result, unlocks, decrees, run } = summary;
@@ -183,8 +190,9 @@ export class UIResults {
       <div class="rsub">${why}</div>
       ${this.galleryHTML(bodies)}
       <div class="rsub rstat">Year ${Math.min(RULES.runYears, Math.floor(run.year))} · ${run.stats.kills} slain · favour ${Math.round(run.satPeak)} at its peak</div>
-      ${unlocks.length ? unlocks.map(u => `<div class="rsub rnews">New parasite: ${esc(PARASITES[u].name)}<small>${esc(PARASITES[u].did)}</small></div>`).join('') : '<div class="rsub rtry">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
-      ${decrees.map(id => DECREES.find(x => x.id === id)).map(d => `<div class="rsub rnews">A new Decree is unsealed: ${esc(d.name)}<small>${esc(d.did)}</small></div>`).join('')}
+      ${unlocks.length ? unlocks.map(u => `<div class="rsub rnews">New parasite: ${esc(PARASITES[u].name)}<small>${esc(PARASITES[u].did)}</small></div>`).join('') : win ? '' : '<div class="rsub rtry">No new parasite stirs. Try other paths: old age, rending, puppets, wagers, many bodies, speed.</div>'}
+      ${(win ? [] : decrees).map(id => DECREES.find(x => x.id === id)).map(d => `<div class="rsub rnews">A new Decree is unsealed: ${esc(d.name)}<small>${esc(d.did)}</small></div>`).join('')}
+      ${win ? this.leftToPlay(run, decrees) : ''}
       <div class="rbtns"><button class="btn big green" data-act="again">Return to the dark</button>${bodies.length ? this.pictureButtons() : ''}</div>
     </div>`;
     this.playGallery();
