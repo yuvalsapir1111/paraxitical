@@ -893,7 +893,7 @@ export class Game {
 
   // ---------- unlocks ----------
   // New parasites are the profile's as soon as they are earned (PARASITES[id].got), in the middle of a run too. They wait in
-  // run.unlockNews until the pop-up has told of them (App.tellUnlocks).
+  // run.unlockNews until the note in the corner has told of them (App.tellUnlocks).
   checkUnlocks() {
     const r = this.run, m = this.meta;
     const won = Object.keys(PARASITES).filter(id => !m.parasites.includes(id) && PARASITES[id].got?.(r.stats));
@@ -901,7 +901,7 @@ export class Game {
     m.parasites.push(...won); m.newParasites = [...(m.newParasites || []), ...won]; this.saveMeta();
     r.unlocked = [...(r.unlocked || []), ...won]; r.unlockNews = [...(r.unlockNews || []), ...won];
   }
-  takeUnlocks() { const r = this.run, n = r?.unlockNews || []; if (n.length) { r.unlockNews = []; this.saveRun(); } return n; }
+  takeUnlocks(save = true) { const r = this.run, n = r?.unlockNews || []; if (n.length) { r.unlockNews = []; if (save) this.saveRun(); } return n; } // (a fight is never saved half way)
 
   // ---------- end of run ----------
   endRun(result) {

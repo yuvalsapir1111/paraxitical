@@ -1149,6 +1149,8 @@ export class Battle {
   }
 
   // ---------- contracts ----------
+  // a count went up that may have woken a new parasite: it is told at that very blow
+  earned() { this.game.checkUnlocks(); if (this.run.unlockNews?.length) this.game.ui.app?.tellUnlocks(); }
   contractKill(e, cause, caught = false) {
     const c = this.contract; if (!c) return;
     if (cause === 'vortex' && !caught) return; // the Vortex contract counts foes caught, not killed

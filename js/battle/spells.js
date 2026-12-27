@@ -549,7 +549,7 @@ export class BattleSpells {
       t.body.setFlash(0.8, 0x9dffb0);
       ring(t.center, 0x9dffb0, 2.5, 0.5, false); puppetFx(t.center.clone().setZ(t.pos.z + 0.9));
       floatText(t.center.add(V(0, 1, 0)), 'PUPPET', 'green');
-      this.stats.puppets++; this.run.stats.puppets++;
+      this.stats.puppets++; this.run.stats.puppets++; this.earned();
     }
     this.castFlourish(e.center);
     SFX.puppet();

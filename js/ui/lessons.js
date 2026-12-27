@@ -49,19 +49,4 @@ export class UILessons {
     SFX.lord();
     show();
   }
-
-  // a big "you got something new" card: what it is and what it does for you, in a line or two
-  powerPopup(o, done) {
-    SFX.lord(); SFX.jackpot?.(1);
-    const list = Array.isArray(o) ? o : [o];
-    let i = 0;
-    const show = () => {
-      const p = list[i];
-      this.over.innerHTML = `<div class="lord power-pop" data-act="ppNext"><div class="pp-k">${esc(p.kicker || 'NEW POWER UNLOCKED')}</div>
-        <div class="pp-ic">${p.icon || ''}</div><div class="pp-t">${esc(p.title)}</div>
-        ${(p.lines || []).map(l => `<div class="pp-l">${l}</div>`).join('')}<div class="lord-hint">${TAP}</div></div>`;
-    };
-    this.act('ppNext', () => { i++; if (i >= list.length) { this.over.innerHTML = ''; done && done(); } else show(); });
-    show();
-  }
 }

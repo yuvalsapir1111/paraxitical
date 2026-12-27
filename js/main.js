@@ -226,10 +226,11 @@ class App {
     const refund = g.leaveHost();
     this.ui.toast(`You crawl out. +${refund} LE`);
     SFX.possess();
-    this.tellUnlocks(() => this.chart());
+    this.chart();
+    this.tellUnlocks(0.6);
   }
-  // what the last fight, floor or body unlocked, and what the player did for it; then on
-  tellUnlocks(next) { const ids = this.game.takeUnlocks(); if (!ids.length) return next(); this.ui.clear(); this.ui.unlockPopup(ids, next); }
+  // what was just unlocked, and what the player did for it: a small note in the corner, over whatever is on the screen
+  tellUnlocks(wait = 0) { this.ui.unlockNote(this.game.takeUnlocks(this.state !== 'battle').map(u => this.ui.parasiteNote(u)), wait); }
 
   // a first run's FIGHT button before the Mission Board has opened: the easiest job, straight away
   quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; SFX.say('fight'); this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
@@ -333,7 +334,7 @@ class App {
       }
       else this.town();
     };
-    const board = () => this.ui.results(rep, () => rep.runEnd ? after() : this.tellUnlocks(after)); // (the end of the run tells of its own)
+    const board = () => { this.ui.results(rep, after); this.tellUnlocks(2); };
     if (rep.cause === 'age') { this.ui.clear(); this.ui.lordSpeech(['THIS HOST HAS WITHERED.'], board); } else board();
   }
 
@@ -357,7 +358,8 @@ class App {
       this.setMusic('menu');
       const cause = { battle: 'FELL IN THE TOWER' }[rep.cause] || 'DIED IN THE TOWER', end = () => this.ui.towerEnd(false, rep.lost, () => {
         if (rep.runEnd) return this.endRun(rep.runEnd);
-        this.tellUnlocks(() => rep.cause === 'age' ? this.chart() : this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart()));
+        if (rep.cause === 'age') this.chart(); else this.ui.lordSpeech([`${hostName.toUpperCase()} ${cause}.`], () => this.chart());
+        this.tellUnlocks(0.6);
       });
       if (rep.cause === 'age') this.ui.lordSpeech(['THIS HOST HAS WITHERED.'], end); else end();
       return;
@@ -365,7 +367,8 @@ class App {
     if (rep.runEnd) return this.endRun(rep.runEnd);
     const cash = () => { const t = g.cashOutTower(); SFX.pour(1.2); this.ui.towerEnd(true, t, () => this.town()); };
     if (g.run.tower.floor >= TOWER.floors) return cash();
-    this.tellUnlocks(() => this.ui.towerBreak(rep, () => this.towerEmbark(g.towerFloor()), cash));
+    this.ui.towerBreak(rep, () => this.towerEmbark(g.towerFloor()), cash);
+    this.tellUnlocks(0.6);
   }
 
   endRun(result) {

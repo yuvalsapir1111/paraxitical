@@ -685,7 +685,7 @@ a step nearer the camera, `PropBody.zOff`.)
 | Players thought they controlled the attacks, not that they must copy gestures | Before the first fight, three cards, one idea each: 1 THE BODY FIGHTS BY ITSELF, 2 YOU ARE THE WORM INSIDE (your mouse draws spells), 3 COPY THE GREEN SHAPE (`howHost`, `howWorm`, `howCopy`). |
 | The opening looked like the real game | See "The opening cutscene": film bars, a STORY label, no input, then NOW IT'S YOUR TURN. |
 | The lift tip came back for several runs, and its hand covered the foes | Once per profile, smaller, above the foe's head. |
-| A new parasite appeared, but not what it does | A full-screen NEW PARASITE UNLOCKED card for each one at the end of the run (where it lives, what it changes). The next run's parasite choice opens on it, marked NEW. |
+| A new parasite appeared, but not what it does | A small note at the bottom right, UNLOCKED, with what the player did for it (`unlockNote`). The next run's parasite choice opens on it, marked NEW, and tells the rest. |
 | Years left: seen, not understood | A TIME IS THE PRICE card after the first mission (every job spends years, the body ages, at 0 the Lord ends the run). The HUD adds "to kill the 3 great ones", and the counters explain it on hover. Posters say "years pass". |
 | Cathedral passives too small to notice | Bigger text in a gold-framed column. Passives the player can afford right now glow. |
 | Hard came too early for one tester, never mattered to the other | Hard jobs open once the run has won 3 medium jobs and bought 3 upgrades (gear, host upgrades or passives). They then stay open, and pay more (×5.5 instead of ×4). The board shows progress toward both (`Game.hardOpen`). Runs saved before this keep their hard jobs. |
@@ -1189,8 +1189,9 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **"Years left"** at the top of the town.
 - **The contracts explain themselves once**, the first time a job offers them.
 - **BOSS on the Tower's button** when the next floor has one.
-- **Unlocks say what the player did**, in a pop-up right after the fight, floor or body that earned them, in the middle of a run too (`tellUnlocks` in
-  `js/main.js`); the end of the run lists all of them with the reason. Rends and puppets used to be counted twice after a job, so the real price was half of
+- **Unlocks say what the player did**, in a small note at the bottom right (`unlockNote` in `js/ui/results.js`, December 27; it was a full-screen
+  card). It comes at the moment that earned it, in the middle of a fight too, never stops the game, and leaves by itself after six seconds. Several come one
+  after the other. The end of the run lists all of them with the reason. Rends and puppets used to be counted twice after a job, so the real price was half of
   what was written. They are counted once now, and the text says the real number: 50 rends (was "100") and 20 puppets (was "40").
 - **New Game offers the tutorial** again to whoever has played it.
 

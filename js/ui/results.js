@@ -155,11 +155,19 @@ export class UIResults {
     });
   }
 
-  // a new parasite, and what the player did to earn it. In the middle of a run too (App.tellUnlocks)
-  unlockPopup(ids, done) {
-    this.powerPopup(ids.map(u => ({ kicker: 'NEW PARASITE UNLOCKED', icon: parasiteSVG(u), title: PARASITES[u].name.toUpperCase(),
-      lines: [`<span class="pp-did">✓ ${esc(PARASITES[u].did)}</span>`, `Lives in: ${esc(PARASITES[u].where.toLowerCase())}`, `<b>${esc(PARASITES[u].style)}</b>`, 'Pick it when you start your next run: it changes how the whole run plays.'] })), done);
+  // something was unlocked: a small note at the bottom right says what, and what the player did for it. It never stops the
+  // game, and it outlives the screen it came up on (Yuval's wish, December 27). Several come one after the other
+  unlockNote(notes, wait = 0) {
+    if (!notes.length) return;
+    const box = document.getElementById('unlock-notes') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'unlock-notes' }));
+    notes.forEach((n, i) => setTimeout(() => {
+      const el = document.createElement('div'); el.className = 'unote';
+      el.innerHTML = `<i>${n.icon}</i><div><b>${esc(n.name)}<em>UNLOCKED</em></b><span>${esc(n.did)}</span></div>`;
+      box.appendChild(el); SFX.jackpot?.(0.7);
+      setTimeout(() => el.classList.add('out'), 6000); setTimeout(() => el.remove(), 6500);
+    }, (wait + i * 1.1) * 1000));
   }
+  parasiteNote(id) { const p = PARASITES[id]; return { icon: parasiteSVG(id), name: p.name, did: p.unlock }; }
 
   // ---------- end of run ----------
   // a won run is not the end of the game: the other goals that are open, then the parasites still asleep and what wakes each (December 27)
@@ -172,12 +180,7 @@ export class UIResults {
   runEnd(summary, again) {
     this.clear();
     const { result, unlocks, decrees, run } = summary;
-    // a new parasite gets its own big moment first: what it is, and what it does for you
-    if (summary.untold?.length && !summary.popped) { // (the ones earned earlier were told on the way)
-      summary.popped = true;
-      this.unlockPopup(summary.untold, () => this.runEnd(summary, again));
-      return;
-    }
+    this.unlockNote([...(summary.untold || []).map(u => this.parasiteNote(u)), ...decrees.map(id => DECREES.find(d => d.id === id)).map(d => ({ icon: eyeSVG(1), name: d.name, did: d.unlock }))], 1.2); // (the ones earned earlier were told on the way)
     const win = result.win;
     const D = DECREES.find(d => d.id === run.decreeId) || DECREES[0], burn = 'The Lord takes you back, to burn forever.';
     const why = { decree: D.won, starved: `Your life essence ran out. ${burn}`, time: `Your ${RULES.runYears} years are over, and ${D.lost}. ${burn}`, host: `No body would have you. ${burn}` }[result.cause];
