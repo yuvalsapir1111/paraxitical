@@ -9,7 +9,8 @@
 //             running, on the very spot that was clicked, and more dead keep climbing out to be hit (December 27, Ofek). Then a last
 //             blow ends them all. The giant runs off to the left. Whoever doesn't click watches the mage do it himself
 //   6 revive  he walks to the broken body and lights it; the worm crawls back in and the body gets up
-//   7 word    YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. Time to read it, and he is gone in a flash of light
+//   7 word    the big Eye opens in the sky behind him: THE EYE SENT ME. KILL THE THREE BELL RINGERS. (December 27, Ofek; Omer agreed: who
+//             sent him and what for, instead of "you are the chosen one"). Time to read it, and he is gone in a flash of light
 // The giant gets away: it is the first of the three great ones the run is about, and BEAT ALL 3 shows it again.
 import { BAKED } from '../sculpt/dress25.js';
 import { LOOK25 } from '../sculpt/flag.js';
@@ -20,8 +21,10 @@ import { V, ARENA, LANE, flat } from '../battle/parts.js';
 import { Battle } from '../battle/combat.js';
 import { newWorm, wormShown, skyBeam } from './crawl.js';
 import { glowOf } from './coach.js';
+import { skyEye } from './tear.js';
+import { GLYPH } from '../ui/glyphs.js';
 
-const LINE = ['YOU ARE THE CHOSEN ONE.', 'YOU WILL SURPASS MY POWERS.'];
+const LINE = ['THE EYE SENT ME.', 'KILL THE THREE BELL RINGERS.'];
 const PACE = 3;            // the giant's walk
 const AWAY = 7.5;          // how far from the body it stops
 const RISERS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
@@ -190,8 +193,9 @@ function tell(S, app, b, h, go, dt) {
     if (S.up != null) { S.up = Math.min(1, S.up + dt / 1.25); if (S.up >= 1 && (S.stood = (S.stood || 0) + dt) > 0.5) go('word'); }
   } else if (S.phase === 'word') {
     m.look(h.pos.x - m.pos.x, 0); m.mode = 'idle';
-    if (!S.say && S.t > 0.2) { S.say = add(S, 'mage-say', `<b>${LINE[0]}</b><b>${LINE[1]}</b>`); }
-    if (S.say) overHead(S.say, m);
+    if (!S.eye) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5); S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
+    if (!S.say && S.t > 0.5) S.say = add(S, 'mage-say under', `<b>${LINE[0]}</b><b>${LINE[1]}<i>${GLYPH.bell.repeat(3)}</i></b>`);
+    if (S.say) atFeet(S.say, m);
     if (S.t > 2.5) S.say?.classList.add('two');
     if (S.t > 6.2) { S.say.classList.add('out'); go('gone'); }
   } else if (S.phase === 'gone') { // a flash of light, and nobody stands there any more
@@ -199,6 +203,7 @@ function tell(S, app, b, h, go, dt) {
     if (S.left) { const k = clamp(1 - (S.t - 0.3) / 0.22, 0, 1); m.body.root.scale.set(Math.max(0.02, k), 1 + (1 - k) * 0.7, Math.max(0.02, k)); if (!k) m.body.root.visible = m.body.shadow.visible = false; }
     if (S.t > 1.5) finish(app);
   }
+  if (S.eye) { const L = S.eye.hold; L.lid += ((S.phase === 'word' ? 1 : 0.02) - L.lid) * Math.min(1, dt * 5); }
   if (S.flee && !S.fled) { // it has seen enough
     bossWalk(S, e, -1, 6, dt);
     if (e.pos.x < screenToWorld(0, innerHeight * 0.6, V(), LANE).x - 3.5) { S.fled = true; e.body.root.visible = e.body.shadow.visible = false; }
@@ -277,6 +282,8 @@ function clearDead(b) {
 // (a box is measured once for each window size: asking every frame makes the browser lay the whole page out again)
 function sizeOf(el) { if (el.forW !== innerWidth) { el.forW = innerWidth; el.w2 = el.offsetWidth / 2; el.h1 = el.offsetHeight; } return el; }
 function overHead(el, m) { const p = worldToScreen(m.pos.clone().setY(3.9 * m.scale)), w = sizeOf(el).w2 + 16; el.style.left = clamp(p.x, w, innerWidth - w - 110) + 'px'; el.style.top = Math.max(p.y, el.h1 + 12) + 'px'; }
+// (under him, when the sky over him has the Eye in it)
+function atFeet(el, m) { const p = worldToScreen(m.pos.clone().setY(-0.35)), w = sizeOf(el).w2 + 16; el.style.left = clamp(p.x, w, innerWidth - w) + 'px'; el.style.top = Math.min(p.y, innerHeight - el.h1 - 10) + 'px'; }
 function add(S, cls, html) { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; document.body.appendChild(el); S.dom.push(el); return el; }
 
 function finish(app) { const S = app.giant; stopGiant(app); S.done?.(); }

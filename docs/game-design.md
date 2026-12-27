@@ -35,7 +35,7 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
 ### The story the game tells (December 25)
 Yuval: "the story must be made precise". One thread from the first minute to the last, a few words at a time:
 
-1. **You are a worm.** A giant breaks your first body. A mage saves you: "You are the chosen one. You will surpass my powers."
+1. **You are a worm.** A giant breaks your first body. A mage saves you: "The Eye sent me. Kill the three bell ringers." (December 27; Omer agreed)
 2. **The Lord** (the Eye) speaks after three fights: "WORM. I AM YOUR LORD." "MY MAGE SAVED YOU. NOW SERVE ME." "THE BELLS BURN ME."
    "KILL THE THREE WHO RING THEM." "250 YEARS. NO MORE." (`bellsScene`, about 14 seconds; a click skips it). The three are shown as their
    3D bodies, so the first is plainly the giant that broke the player's body.
@@ -955,7 +955,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | The tear | Nothing: about six seconds, and a click hurries it on. The Lord's Eye opens in the sky, two bells far away hurt it, and it weeps. The worm lies curled up inside the tear with the YOU arrow over it; the tear falls and bursts, and the same worm lies there under the same arrow (December 27, `js/tutorial/tear.js`) | YOU ARE MY TEAR. |
 | Crawl | The worm follows the mouse into the body on the floor. An arrow over it, from here to the end of the opening | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | The player fights a swarm that can't be held, falls, and is saved by a mage who lends them his power. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! YOU ARE THE CHOSEN ONE. YOU WILL SURPASS MY POWERS. |
+| The giant and the mage | The player fights a swarm that can't be held, falls, and is saved by a mage who lends them his power. About half a minute, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THE EYE SENT ME. KILL THE THREE BELL RINGERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
 | The goal | The giant again and two dark shapes, photographed from their 3D bodies | BEAT ALL 3 |
@@ -969,8 +969,9 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   (December 27, Ofek). Every click drops another one right where it was clicked, at random and never the same twice running: Ground, Vortex,
   Smite, Sever, Boil, Rend, Hurl. More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
   Whoever doesn't click sees him do it himself after four seconds. Smite, the white flash, comes at most once a second. The giant
-  runs off to the left. (5) He lights the body, the worm crawls back in and it stands up. (6) "You are the chosen one. You will surpass my
-  powers", about six seconds to read, and he is gone in a flash.
+  runs off to the left. (5) He lights the body, the worm crawls back in and it stands up. (6) The Lord's big Eye opens in the sky behind
+  him: "The Eye sent me. Kill the three bell ringers", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
+  his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
   spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
   keeps the body (20 years old, 64 to live), so the choice of two bodies (PICK ONE) is gone from the opening.

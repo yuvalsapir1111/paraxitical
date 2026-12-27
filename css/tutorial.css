@@ -109,7 +109,9 @@
 .mage-say { position: fixed; z-index: 42; transform: translate(-50%, -100%); pointer-events: none; display: flex; flex-direction: column; gap: 0.25em; text-align: center; white-space: nowrap;
   font: 700 clamp(22px, 2.2vw, 42px)/1.15 var(--f-head); letter-spacing: 0.05em; color: #d8ffe0; padding: 0.6em 0.95em; border-radius: 8px;
   background: rgba(6, 14, 9, 0.9); border: 2px solid rgba(157, 255, 176, 0.6); box-shadow: 0 0 28px rgba(125, 255, 154, 0.3); transition: opacity 0.35s; animation: mageSay 0.35s ease-out both; }
-.mage-say b + b { opacity: 0; transition: opacity 0.4s; } .mage-say.two b + b { opacity: 1; } .mage-say.out { opacity: 0; }
+.mage-say b + b { display: none; } .mage-say.two b + b { display: block; animation: mageSay 0.4s ease-out both; } .mage-say.out { opacity: 0; }
+.mage-say.under { transform: translate(-50%, 0); } .mage-say.under::after { bottom: auto; top: -13px; border: 12px solid transparent; border-top: 0; border-bottom-color: rgba(157, 255, 176, 0.6); }
+.mage-say i { display: flex; justify-content: center; gap: 0.5em; margin-top: 0.15em; color: var(--gold2); } .mage-say i svg { width: 1.5em; height: 1.5em; }
 /* his power in the player's hand: a mouse that clicks and clicks */
 .mage-click { position: fixed; z-index: 41; translate: -50% -50%; pointer-events: none; text-align: center; white-space: nowrap; transition: opacity 0.2s; } .mage-click.off { opacity: 0; }
 .mage-click svg { width: clamp(120px, 13vw, 230px); height: auto; display: block; margin: auto; overflow: visible; filter: drop-shadow(0 0 6px #000); }

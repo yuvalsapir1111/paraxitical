@@ -11,7 +11,7 @@ import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 // which cry a kind of foe gives (recorded CC0 voices, see assets/sfx)
 const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
 const at = (x) => sfxAt(x, R.camX || 0);
-import { glow, lordEye } from '../engine/textures.js';
+import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
 import { Ragdoll } from './ragdoll.js';
 import { BattleMoves, MOVE } from './moves.js';
@@ -122,7 +122,7 @@ export class Battle {
     return a;
   }
 
-  // the opening's rescuer: a robed human caster (not an enemy model), with the Lord's eye floating over his head.
+  // the opening's rescuer: a robed human caster (not an enemy model). The Lord's Eye that sent him opens in the sky (js/tutorial/giant.js).
   // Fights as an ally of the worm.
   spawnChampion(x = -13) {
     const d = ENEMIES.knight;
@@ -133,11 +133,6 @@ export class Battle {
     const a = new Actor(body, { x, z: 0, facing: 1, team: 'enemy', kind: 'knight', def: d, hp: 5000, dmg: d.dmg * 3, speed: d.speed * 1.8, range: d.range, cd: d.cd, weight: 'heavy', armor: 0.4 });
     a.ally = 999; a.champion = true;
     body.setEyes?.('green');
-    const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: lordEye(), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
-    eye.scale.set(2.5, 1.56, 1); eye.position.set(0, 4.1, 0.2); eye.renderOrder = 20;
-    const beam = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
-    beam.scale.set(0.5, 2.6, 1); beam.position.set(0, 2.7, 0.1);
-    body.root.add(beam); body.root.add(eye); a.lordEye = eye;
     this.enemies.push(a);
     return a;
   }

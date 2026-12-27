@@ -31,6 +31,11 @@ function tearMesh() {
         #include <colorspace_fragment>
       }` }));
 }
+// the Lord's Eye, open in the sky behind the field; also behind the mage, who comes from it (giant.js). `hold` = { lid, pain }
+export function skyEye(x) {
+  const e = lordEyeMesh(SKY.w, SKY.h, 0); e.position.set(x, SKY.y, SKY.z); e.hold = { lid: 0.02, pain: 0 }; R.world.add(e);
+  e.leave = () => { e.removeFromParent(); e.material.dispose(); e.geometry.dispose(); }; return e;
+}
 export const tearSample = tearMesh; // (js/engine/warm.js builds its program ahead of time)
 
 // the worm rolled up on its line, its head in front and looking to the right; the way it then crawls unrolls it
@@ -46,11 +51,11 @@ export function tearFalls(x) {
   const at = V(), land = V(x, 0.18 + 0.1, 0.1), dir = V();
   const start = (C) => {
     mid = curl(C.worm, x); C.worm.g.visible = false;
-    eye = lordEyeMesh(SKY.w, SKY.h, 0); eye.position.set(SKY.x, SKY.y, SKY.z); eye.hold = { lid: 0.02, pain: 0 }; R.world.add(eye);
+    eye = skyEye(SKY.x); C.dom.push({ remove: eye.leave });
     tear = tearMesh(); tear.renderOrder = 12; tear.visible = false; R.fx.add(tear);
     halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); R.fx.add(halo);
     say = document.createElement('div'); say.className = 'tear-say'; say.textContent = 'YOU ARE MY TEAR.'; document.body.appendChild(say); C.dom.push(say);
-    for (const o of [eye, tear, halo]) C.dom.push({ remove() { o.removeFromParent(); o.material.dispose(); if (o !== halo) o.geometry.dispose(); } });
+    for (const o of [tear, halo]) C.dom.push({ remove() { o.removeFromParent(); o.material.dispose(); if (o !== halo) o.geometry.dispose(); } });
     R.camX = R.camTargetX = SKY.x; R.camZoom = 1.1; R.lift = R.liftNow = 1.15; R.camY = 0; R.camLook = 4;
   };
   return (dt, C) => {
