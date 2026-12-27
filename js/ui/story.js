@@ -6,7 +6,8 @@ import { RULES, BOSSES } from '../game/data.js';
 import { eyeSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
-import { bossPortrait } from './portraits.js';
+import { bossPortrait, portrait, wormStrip } from './portraits.js';
+import { lifeCandle } from './bodypage.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP } from './common.js';
 
@@ -101,6 +102,28 @@ export class UIStory {
     at(1.9, () => { el.classList.add('say'); SFX.say('beat'); SFX.lord(); });
     at(5.2, leave);
     const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1200) leave(); });
+  }
+  // ---------- a body is a candle ----------
+  // once, after the first job: the body has grown older, its candle burns down to the end, and the worm crawls on into the next one
+  bodyTale(done) {
+    this.stopStory();
+    const g = this.game, h = g.host, span = h.lifespan, from = Math.max(0, h.age - 2), pic = (x) => portrait(x, g.world, null, true);
+    const old = { ...h, name: h.name + ' old', age: span - 1 }, next = { ...h, name: 'the next one', archetype: 'butcher', look: 2, weapon: 'cleaver', gear: {}, age: 20 };
+    const el = document.createElement('div'); el.className = 'tale';
+    el.innerHTML = `<div class="tl-body one"><img class="young" src="${pic(h)}" alt=""><img class="aged" src="${pic(old)}" alt=""><div class="tl-candle"></div></div><div class="tl-body two"><img src="${pic(next)}" alt=""><div class="tl-candle"></div></div>
+      <i class="tl-worm" style="background-image:url(${wormStrip()})"></i><div class="tl-line"></div><div class="ob-tap">${TAP}</div>`;
+    document.body.appendChild(el); el.style.setProperty('--k', innerHeight * 0.6 / 740);
+    const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), q = (s) => el.querySelector(s), one = q('.one'), two = q('.two'), line = q('.tl-line'), wax = one.querySelector('.tl-candle');
+    const say = (t) => { line.textContent = t; line.classList.remove('in'); void line.offsetWidth; line.classList.add('in'); };
+    let left = false; const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 420); done && done(); };
+    let shown = -1; const show = (v) => { v = Math.round(v); if (v !== shown) { shown = v; wax.innerHTML = lifeCandle(v, span, ''); one.style.setProperty('--old', Math.max(0, (v / span - 0.45) / 0.55)); } };
+    const burn = (a, b, sec, then) => { const t0 = performance.now(), f = () => { if (left || !el.isConnected) return; const k = Math.min(1, (performance.now() - t0) / 1000 / sec); show(a + (b - a) * k); if (k < 1) requestAnimationFrame(f); else then?.(); }; f(); };
+    show(from); two.querySelector('.tl-candle').innerHTML = lifeCandle(20, span, '');
+    at(0.5, () => { say('EVERY FIGHT, YOUR BODY GROWS OLD.'); burn(from, h.age, 0.7); SFX.tick(); });
+    at(2.4, () => burn(h.age, span, 1.8, () => { one.classList.add('dead'); SFX.hostDeath?.(); }));
+    at(4.8, () => { say('YOU TAKE A NEW ONE.'); el.classList.add('crawl'); SFX.squelch?.(0.8); }); at(5.6, () => SFX.squelch?.(0.6));
+    at(6.7, () => { two.classList.add('mine'); SFX.possess(); }); at(8.6, leave);
+    const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1000) leave(); });
   }
   // one big word in the middle of the fight, gone in a moment
   bigWord(t, cls = '', small = '') { const el = document.createElement('div'); el.className = 'big-word ' + cls; el.textContent = t; if (small) el.appendChild(document.createElement('small')).textContent = small; document.body.appendChild(el); setTimeout(() => el.remove(), cls ? 3300 : 1500); }
