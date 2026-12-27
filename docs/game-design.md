@@ -1070,6 +1070,9 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 - **One plain victory screen** (`results`, December 27, Ofek): the fire, the XP, the years of the body and the favour, large, one after the other. It came
   for the first three jobs and is now the screen after every fight, won or lost. A new player's first three jobs leave the favour out: the Lord has not spoken
   of it yet. A contract's stake still spins the reel first. What a job pays has not changed.
+- **Essence and XP are explained at the first victory** (Yuval, December 27; `PAY_TOLD` in `js/ui/results.js`): the first time a new player sees the board after
+  a won job, it stops at the fire: LIFE ESSENCE, your money (buys gear and new bodies) and your life (if it runs out, you die). A click, and it stops at the XP: spend it
+  in the Cathedral on new spells and upgrades. Once per profile, and not for a player who skipped the tutorial. Unlock notes wait until it is over.
 - **A body is a candle** (`bodyTale`, December 27): once, after the first job, the body's candle burns down to the end, and the worm (the same 3D worm
   as in the crawl) goes on into the next one. EVERY FIGHT, YOUR BODY GROWS OLD. YOU TAKE A NEW ONE.
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the

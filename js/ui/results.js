@@ -1,18 +1,25 @@
 // PARAXITICAL — UI, after a fight and after a run: the payout, favour bar, and the end of the run.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, PARASITES, PARASITE_ORDER, DECREES } from '../game/data.js';
-import { eyeSVG, parasiteSVG } from './icons.js';
+import { eyeSVG, parasiteSVG, SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { GLYPH } from './glyphs.js';
-import { esc } from './common.js';
+import { esc, TAP, gearPic } from './common.js';
+
+// what the first two rows of the board are, told once, under the row itself (results, below)
+const told = (name, line, tiles) => `<div class="pr-tell"><h3>${name}</h3>${line ? `<p>${line}</p>` : ''}<div class="pt-row">${tiles.map(([pic, t, s]) => `<div class="pt"><i>${pic}</i><b>${t}</b><span>${s}</span></div>`).join('')}</div><div class="pt-tap">${TAP}</div></div>`;
+const PAY_TOLD = [
+  () => told('Life Essence', '', [[gearPic('gambeson'), 'Your money', 'Buys gear and new bodies'], [`<u>${GLYPH.skull}</u>`, 'And your life', 'If it runs out, you die']]),
+  () => told('XP', 'Spend it in the Cathedral', [[SPELL_ICON.rend || SPELL_ICON.ground, 'New spells', 'More powers'], [SPELL_ICON.throw || SPELL_ICON.grasp, 'Upgrades', 'Stronger powers']]),
+];
 
 export class UIResults {
   // ---------- results ----------
   // One plain board after every fight (December 27, Ofek): what it paid, large, one thing after the other: the fire, the XP, the years it took,
   // and how near the great one is. With a stake on the table the reel still spins first, to the Lord's multiplier. Click to skip ahead.
   results(rep, cont) {
-    this.clear();
+    this.clear(); this.heldNotes = null;
     const g = this.game, r = g.run, h = g.host, won = !!rep.won, stake = Math.round(rep.stake || 0), tier = rep.tier, broken = won && !!rep.broken;
     const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)), fmtM = (v) => '×' + (Math.round(v * 10) / 10);
     const head = won ? (tier ? 'The Contract Pays' : broken ? 'Contract Broken' : 'Victory') : (stake ? 'The Lord Takes All' : 'Body Lost');
@@ -63,7 +70,7 @@ export class UIResults {
       if (q.matches('.age')) { q.querySelector('b').textContent = h.age; q.querySelector('.pr-life i').style.width = Math.min(100, h.age / h.lifespan * 100) + '%'; q.classList.add('tick'); }
       if (q.matches('.fav')) { q.querySelector('.new').style.width = pct(favTo); q.classList.toggle('full', full); if (full) el.classList.add('told'); }
     };
-    this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };
+    const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };
     wrap.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-act]')) this.settleResults(); });
     // ---- the sequence ----
     SFX.thunk(); let t0 = 500;
@@ -77,17 +84,34 @@ export class UIResults {
       t0 = 3000;
     }
     if (!won || broken) at(stake ? 2550 : 350, () => { SFX.houseWins(); wrap.classList.add('shake'); });
-    R.forEach((q, i) => at(t0 + i * 750, () => {
+    const land = (q, i) => {
       q.classList.add('in'); SFX.thunk(); if (i < 2 && won) SFX.coin?.();
       if (q.matches('.age, .fav')) at(500, () => { live(q); if (q.matches('.fav') && full) { SFX.lord?.(); rain(12, true); } else SFX.tick(); });
-    }));
-    at(t0 + R.length * 750 + 350, () => el.classList.add('counted'));
+    };
+    const play = (from, t) => { R.slice(from).forEach((q, i) => at(t + i * 750, () => land(q, from + i))); at(t + (R.length - from) * 750 + 350, () => el.classList.add('counted')); };
+    // a new player's first victory (Yuval, December 27): the board stops at the fire and at the XP and says what each of them is. A click goes on
+    const m = g.meta, seen = m.seenTips = m.seenTips || {};
+    if (!won || rep.runEnd || rep.hostDied || stake || m.skipLessons || seen.payout) return play(0, t0);
+    seen.payout = true; g.saveMeta(); el.classList.add('teaching'); this.heldNotes = []; // (what was unlocked is told after it)
+    let step = -1, since = 0;
+    const teach = () => {
+      stop(); wrap.querySelector('.pr-tell')?.remove();
+      if (++step >= PAY_TOLD.length) { el.classList.remove('teaching'); this.settleResults = settle; R.forEach(q => q.classList.remove('told-of')); play(step, 150); const held = this.heldNotes; this.heldNotes = null; return this.unlockNote(held, 1.5); }
+      R.forEach((q, i) => q.classList.toggle('told-of', i === step)); land(R[step], step); since = performance.now();
+      at(450, () => { // (beside the parchment, not in it: its torn edge would cut the plate off)
+        wrap.insertAdjacentHTML('beforeend', PAY_TOLD[step]()); const W = wrap.getBoundingClientRect(), Q = R[step].getBoundingClientRect();
+        wrap.lastElementChild.style.top = (Q.bottom - W.top) / W.height * 100 + '%'; SFX.good?.(); since = performance.now();
+      });
+    };
+    this.settleResults = () => { if (step < 0 || (wrap.querySelector('.pr-tell') && performance.now() - since > 600)) teach(); }; // (the last clicks of the fight don't close it unread)
+    at(t0, teach);
   }
 
   // something was unlocked: a small note at the bottom right says what, and what the player did for it. It never stops the
   // game, and it outlives the screen it came up on (Yuval's wish, December 27). Several come one after the other
   unlockNote(notes, wait = 0) {
     if (!notes.length) return;
+    if (this.heldNotes) return void this.heldNotes.push(...notes);
     const box = document.getElementById('unlock-notes') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'unlock-notes' }));
     notes.forEach((n, i) => setTimeout(() => {
       const el = document.createElement('div'); el.className = 'unote';

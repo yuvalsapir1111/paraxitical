@@ -132,6 +132,15 @@ body.eye-near .runend .rsub { color: var(--bone); }
 .pr.neg { color: #7a1414; } .pr.fav { color: #1f5a2c; } .pr.fav > svg { width: 74px !important; } .pr img { width: 58px; height: 58px; object-fit: contain; border-radius: 4px; }
 .pr-fav { position: relative; width: 200px; height: 20px; background: #10180f; border-radius: 4px; overflow: hidden; } .pr-fav i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#6f9a78, #3f6a4a); } .pr-fav .new { background: linear-gradient(#d4ffdc, #7ee08f); transition: width 1s cubic-bezier(.2, .8, .3, 1); }
 .pr.full .pr-fav { box-shadow: 0 0 18px rgba(80, 200, 110, 0.9); } .payout .r-died { color: #8a1414; text-shadow: none; } .pr-next { margin-top: 8px; font-size: 18px; color: #1d5a2c; opacity: 0; transition: opacity 0.4s; } .told .pr-next { opacity: 1; }
+/* the first victory: under the fire, then under the XP, an iron plate says what it is. It lies over the rows that are still to come */
+.teaching .acts { visibility: hidden; } .teaching .pr.in:not(.told-of) { opacity: 0.35; }
+.pr-tell { position: absolute; z-index: 4; left: 50%; margin-top: 8px; translate: -50% 0; text-align: center; width: min(560px, 90cqw); padding: 14px 24px 18px; background: linear-gradient(#1b211c, #0b0f0c); border: 2px solid var(--gold); border-radius: 6px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75); color: var(--bone); animation: ptIn 0.3s ease-out; cursor: pointer; }
+.pr-tell::before { content: ''; position: absolute; left: 50%; top: -12px; width: 20px; height: 20px; margin-left: -10px; background: #1b211c; border: 2px solid var(--gold); border-right: 0; border-bottom: 0; transform: rotate(45deg); }
+@keyframes ptIn { from { opacity: 0; transform: translateY(14px); } }
+.pr-tell h3 { margin: 0; font: 700 30px var(--f-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--glow); } .pr-tell p { margin: 2px 0 0; font: 400 22px var(--f-body); color: var(--gold2); }
+.pt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; } .pt { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pt i { display: grid; place-items: center; height: 62px; color: var(--glow); } .pt i svg { width: 54px !important; height: 54px !important; } .pt u { display: contents; color: #e0503a; } .pt i img { width: auto; height: 62px; border-radius: 0; }
+.pt b { font: 700 24px/1.1 var(--f-head); } .pt span { font: 400 19px/1.2 var(--f-body); color: var(--bone2); } .pt-tap { position: absolute; right: 8px; bottom: 6px; opacity: 0.6; } .pt-tap svg { width: 34px; height: 34px; }
 .plain.many .po-eye { height: 50px; } .plain.many h1 { margin-bottom: 6px; } .plain.many .pr { height: 64px; font-size: 46px; } .plain.many .pr > svg { height: 44px !important; } .plain.many .pr:not(.fav) > svg { width: 44px !important; } .plain.many .pr .flame { zoom: 2.3; }
 .plain .acts { opacity: 0; margin-top: 16px; transition: opacity 0.3s; } .plain.counted .acts { opacity: 1; }
 
