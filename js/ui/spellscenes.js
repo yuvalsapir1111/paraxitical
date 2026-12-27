@@ -59,6 +59,17 @@ export function spellScene(id, more = '') {
   return `<svg class="sscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${ground}${host}${s()}${more}</svg>`;
 }
 
+// The gift in the real game, filmed (tools/clips/capture.js), going round and round. rollClip starts it once it is on the page;
+// where it can't be shown (not found, or the browser won't play by itself) the drawn scene takes its place.
+export const spellClip = (id) => `<video class="sscene" data-clip="${id}" width="640" height="320" autoplay loop muted playsinline aria-hidden="true"><source src="assets/clips/${id}.webm" type="video/webm"><source src="assets/clips/${id}.mp4" type="video/mp4"></video>`;
+export function rollClip(box, old = null) {
+  let v = box?.querySelector('video'); if (!v) return;
+  if (old && old.dataset.clip === v.dataset.clip) { v.replaceWith(old); v = old; } // the same gift, drawn again: its film goes on
+  const draw = () => { if (v.isConnected) v.outerHTML = spellScene(v.dataset.clip); };
+  v.muted = true; v.lastElementChild.onerror = draw;
+  v.play()?.catch((e) => { if (e.name === 'NotAllowedError') draw(); });
+}
+
 // ---------- the rules as little scenes (picture lessons) ----------
 const L = 4; // seconds per lesson loop
 const GL_HOUR = '<path d="M-7 -12 H7 M-7 4 H7 M-6 -12 C-6 -5 6 -5 6 -4 C6 -3 -6 -3 -6 4 M6 -12 C6 -5 -6 -5 -6 -4" stroke="#d9bd72" stroke-width="2" fill="none"/>';

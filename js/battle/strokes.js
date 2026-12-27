@@ -54,7 +54,7 @@ function measure(pts) {
   let xx = 0, xy = 0, yy = 0; for (const q of p) { const x = q.x - cx, y = q.y - cy; xx += x * x; xy += x * y; yy += y * y; }
   const th = Math.atan2(2 * xy, xx - yy) / 2; let ax = Math.cos(th), ay = Math.sin(th);
   if ((b.x - a.x) * ax + (b.y - a.y) * ay < 0) { ax = -ax; ay = -ay; }
-  const spread = Math.sqrt(xx * yy - xy * xy > 0 ? (xx + yy - Math.hypot(xx - yy, 2 * xy)) / (xx + yy + Math.hypot(xx - yy, 2 * xy)) : 0); // 0: a line, 1: round
+  const wide = Math.hypot(xx - yy, 2 * xy), spread = Math.sqrt(Math.max(0, xx + yy - wide) / (xx + yy + wide || 1)); // 0: a line, 1: round (a dead straight one can come out a hair below 0)
   let back = 0; for (let k = 0; k < 6; k++) back = Math.max(back, turnsBack(p, Math.cos(k * Math.PI / 6), Math.sin(k * Math.PI / 6), diag));
   return { a, b, len, chord, diag, ax, ay, spread, back, dur: b.t - a.t, straight: chord / (len || 1), turn: Math.abs(turn) * 180 / Math.PI, oneWay: Math.abs(turn) / (wig || 1),
     cx, cy, bx: (minX + maxX) / 2, by: (minY + maxY) / 2 };

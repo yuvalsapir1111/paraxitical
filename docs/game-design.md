@@ -1239,6 +1239,18 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   downloaded first, and its scene goes on after 25 seconds even without its model.
 - **A press that is cut off** (a system gesture on a tablet, another window) lets go of whatever is held.
 
+### The gifts, filmed (December 27)
+
+**Built** - the small window on a gift's page in the Cathedral shows the gift in the real game: a silent film of 3 to 5 seconds,
+round and round, of the worm casting it on foes (Leech drinks three and their blood flies home, a puppet kills its friend, a Templar
+is smashed down and then thrown). One film per gift, in `assets/clips/` (webm, and mp4 for browsers without it), fetched only when
+its page opens. If a film cannot be shown, the old drawing takes its place.
+
+- **When a gift's look changes, film it again:** `node tools/clips/capture.js <out dir> <gift>` with the game served locally, then
+  copy the two files to `assets/clips/`. The foes and the hand's strokes for each gift are the `CLIPS` table in that script.
+- Filming found a fault in reading strokes: about 1 in 30 **perfectly straight** swipes was read as nothing (a rounding error in
+  `measure`, `js/battle/strokes.js`). None is lost now; crooked strokes read exactly as before.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

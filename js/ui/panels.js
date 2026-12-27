@@ -1,7 +1,7 @@
 // PARAXITICAL — UI, the town panels: the jobs and their contracts, the shops, the host and worm sheets, the goal track, leaving.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, STAT_KEYS, STAT_NAMES, STAT_DESC, TRAITS, SPELLS, THROW, PASSIVES, UPGRADES, ADVISORS, MISSION_TYPES, SKILL_TREE } from '../game/data.js';
-import { spellScene } from './spellscenes.js';
+import { spellClip, rollClip } from './spellscenes.js';
 import { SPELL_ICON, advisorFace } from './icons.js';
 import { portrait } from './portraits.js';
 import { SFX } from '../engine/audio.js';
@@ -242,7 +242,7 @@ export class UIPanels {
       else if (cost != null) act = `<button class="btn" data-act="tier" data-arg="${s}" ${r.xp < cost ? 'disabled' : ''}>Deepen to tier ${t + 1} · ${cost} XP</button>`;
       else act = `<div class="sneed">Mastered</div>`;
       // the scene and the gesture say what it is; the sentence is there on a hover. The tiers: only the next one is spelled out
-      return `<div class="sdh">${SPELL_ICON[s]} ${S.name}</div><div class="sd-scene" title="${esc(S.desc)}">${spellScene(s)}</div><div class="sdg">${S.gesture}</div>${s === 'ground' && st !== 'owned' ? this.groundRow() : ''}
+      return `<div class="sdh">${SPELL_ICON[s]} ${S.name}</div><div class="sd-scene" title="${esc(S.desc)}">${spellClip(s)}</div><div class="sdg">${S.gesture}</div>${s === 'ground' && st !== 'owned' ? this.groundRow() : ''}
         ${t > 0 && t < 3 && s !== 'grasp' ? `<div class="sdt"><div>◇ ${S.tiers[t]}</div></div>` : ''}
         ${act}
         ${st === 'owned' && TRAINING[s] && g.host ? `<button class="btn" data-act="practice" data-arg="${s}">${g.meta.trained?.[s] ? 'Practice' : 'Practice ✦'}</button>` : ''}
@@ -259,13 +259,14 @@ export class UIPanels {
     const refresh = () => {
       const q = (c) => this.over.querySelector(c);
       if (!q('.stree')) return;
-      q('.stree').innerHTML = treeHtml(); q('.sdetail').innerHTML = detailHtml(); const ps = q('.pas-list'); if (ps) { ps.innerHTML = pasHtml(); ps.parentNode.classList.toggle('only', onlyPas()); }
+      q('.stree').innerHTML = treeHtml(); const film = q('.sdetail video'); q('.sdetail').innerHTML = detailHtml(); rollClip(q('.sdetail'), film); const ps = q('.pas-list'); if (ps) { ps.innerHTML = pasHtml(); ps.parentNode.classList.toggle('only', onlyPas()); }
       q('.wxp').textContent = r.xp;
     };
     // the worm's XP, big and plain (December 19 playtest: the XP text was too small to notice)
     this.panel(`<h2>The Cathedral</h2><div class="xp-big">${GLYPH.xp}<b class="wxp">${r.xp}</b><span class="xp-k">XP</span></div>
       <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
       ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Passives<small>You can buy one now</small></div><div class="pas-list">${pasHtml()}</div></div>`}</div>`);
+    rollClip(this.over.querySelector('.sdetail'));
     this.act('spick', (s) => { if (s === pick) return; pick = s; refresh(); });
     // (a gift is chosen by clicking it, never by passing the mouse over it)
     this.act('learn', (s) => {
