@@ -254,6 +254,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   }
   for (const [joint, x, y, z, c, s] of opts.glow || []) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); g.material.opacity = 0.55; (J[joint] || pivots[joint])?.add(g); }
   if (boss) stirParts(body, pivots, BOW[kind]);
+  body.pivots = pivots; // (the film moves them by hand: tools/film)
   // candle flames and other lights on the torso
   for (const [x, y, z] of opts.flames || []) {
     for (const [c, s] of [[0xffc070, 0.09], [0xff7a30, 0.16]]) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); body.torso.add(g); }
