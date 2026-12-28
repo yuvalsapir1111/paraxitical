@@ -1,6 +1,6 @@
 // PARAXITICAL — UI, the Tower: its door, floors, breaks and end.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { SPELLS } from '../game/data.js';
+import { SPELLS, TRAINING } from '../game/data.js';
 import { SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { TOWER, RELICS } from '../game/data.js';
@@ -78,20 +78,21 @@ export class UITower {
     this.act('tEnd', () => { this.over.innerHTML = ''; done(); });
   }
 
-  // right after a gift is learned: the gesture played big over a foe, one word, then back to town. A gift that is drawn is drawn
-  // here once by the player (December 27): the window reads it as a fight would, and goes on when it is right, or with Skip
+  // right after a gift is learned: the gesture played big over a foe, one word, and two buttons: Practice, or Not now (December 28, Ofek).
+  // A gift that is drawn can be tried right here (December 27): the window reads it as a fight would. done(true): to the yard
   spellDemo(s, done) {
     const WORD = { grasp: 'HOLD · THROW', ground: 'SWIPE DOWN', vortex: 'CIRCLE', rend: 'HOLD + SHAKE', leech: 'SWIPE UP', sever: 'SLASH', boil: 'CLICK FAST', smite: 'ZIGZAG', puppet: 'SPIRAL' };
-    const SHAPE = { ground: 'swipeDown', leech: 'swipeUp', sever: 'slash', vortex: 'circle', smite: 'zigzag', puppet: 'spiral' }, want = SHAPE[s];
+    const SHAPE = { ground: 'swipeDown', leech: 'swipeUp', sever: 'slash', vortex: 'circle', smite: 'zigzag', puppet: 'spiral' }, want = SHAPE[s], yard = TRAINING[s] && this.game.host; // (no body, no yard)
+    document.querySelectorAll('.big-word').forEach(e => e.remove()); // (BUY YOUR FIRST POWER may still hang there)
     const foe = `<svg class="sd-foe" viewBox="0 0 40 80"><circle cx="20" cy="12" r="9" fill="#3a2a22"/><path d="M8 26 Q20 20 32 26 L30 56 L26 78 H22 L20 60 L18 78 H14 L10 56 Z" fill="#3a2a22"/></svg>`;
-    this.over.innerHTML = `<div class="lord tcard-wrap ${want ? 'draw' : ''}" ${want ? '' : 'data-act="sdNext"'}><div class="tcard sdemo">
+    this.over.innerHTML = `<div class="lord tcard-wrap ${want ? 'draw' : ''}"><div class="tcard sdemo">
       <div class="tc-t"><span class="sd-ic">${SPELL_ICON[s] || ''}</span>${esc(SPELLS[s].name)}</div>
       <div class="sd-stage">${foe}<div class="sd-ghost">${gestureSVG(s, true)}</div></div>
       <div class="sd-word">${want ? 'NOW YOU: ' : ''}${WORD[s] || ''}</div>
-    </div>${want ? '<svg class="sd-pad" preserveAspectRatio="none"><polyline/></svg><button class="btn sd-skip" data-act="sdNext">Skip</button>' : `<div class="lord-hint">${TAP}</div>`}</div>`;
+    </div>${want ? '<svg class="sd-pad" preserveAspectRatio="none"><polyline/></svg>' : ''}
+      <div class="sd-btns">${yard ? '<button class="btn green big" data-act="sdNext" data-arg="yard">▶ Practice</button>' : ''}<button class="btn big" data-act="sdNext">${yard ? 'Not now' : 'Go on'}</button></div></div>`;
     SFX.lord();
-    clearTimeout(this.autoT); if (!want) this.autoT = setTimeout(() => this.actions.sdNext?.(), 6000);
-    this.act('sdNext', () => { clearTimeout(this.autoT); this.actions.sdNext = null; this.over.innerHTML = ''; done && done(); });
+    this.act('sdNext', (go) => { this.actions.sdNext = null; this.over.innerHTML = ''; done && done(go === 'yard'); });
     if (want) this.drawPad(want, Object.keys(SHAPE).filter(k => this.game.run.spells[k]).map(k => SHAPE[k]), WORD[s]);
   }
   // the whole screen is the paper: the line follows the mouse, green when it is the shape, grey when it is not
@@ -107,7 +108,7 @@ export class UITower {
       add(e); const p = pts; pts = null; box.classList.remove('drawing');
       const far = Math.max(...p.map(q => Math.hypot(q.x - p[0].x, q.y - p[0].y)));
       if (far < 34) return line.setAttribute('points', ''); // a click is no try
-      if (classifyStroke(p, (k) => k === want || known.includes(k))?.type === want) { right = true; say('yes', 'YES!'); SFX.good(); setTimeout(() => { if (box.isConnected) this.actions.sdNext?.(); }, 1100); return; }
+      if (classifyStroke(p, (k) => k === want || known.includes(k))?.type === want) { right = true; say('yes', 'YES!'); SFX.good(); return; } // (and the two buttons wait)
       say('no', 'NOT YET'); SFX.fizzle(); t = setTimeout(() => { box.classList.remove('no'); w.textContent = word; line.setAttribute('points', ''); }, 1100);
     };
     pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', () => { pts = null; box.classList.remove('drawing'); line.setAttribute('points', ''); });

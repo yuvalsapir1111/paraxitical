@@ -9,10 +9,10 @@
 //             Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
 //   Goal      KILL THE 3 TRAITORS: the giant again and two more under the Eye. That is the game.
-//   Power     one place is lit, the Cathedral, with the XP for one power, Ground: it has to be bought, and drawn once on the page (December 28, Ofek).
+//   Power     one place is lit, the Cathedral, with the XP for one power, Ground: it has to be bought. Then PRACTICE or NOT NOW, like after every power (December 28, Ofek).
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK FAST!, DRAW A CIRCLE!, SLASH!, the names of those three powers, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's four short answers, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, BUY YOUR FIRST POWER, SWIPE DOWN, FIGHT.
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK FAST!, DRAW A CIRCLE!, SLASH!, the names of those three powers, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's four short answers, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, BUY YOUR FIRST POWER, SWIPE DOWN, PRACTICE, NOT NOW, FIGHT.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
 // armour, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
@@ -294,7 +294,7 @@ export class AppOpening {
   dropOldBattle() { this.oldBattle?.dispose(); this.oldBattle = null; }
 
   // the last picture is behind: the real run begins, in a town that opens slowly (Game.openNext)
-  openingOver() { log('opening', { beat: 'over' }); this.game.endTutorial(); this.basicsTrained(); this.town(); }
+  openingOver(then = () => this.town()) { log('opening', { beat: 'over' }); this.game.endTutorial(); this.basicsTrained(); then(); }
 
   // ---------- Skip ----------
   // before the purse is full: a plain run starts from the top. After it: the run goes on with everything open.

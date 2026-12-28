@@ -1000,7 +1000,7 @@ it ends when the player has bought the first one, Ground, with XP that is just e
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
 | The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`; no lightning in them and no threads to the Eye). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
-| The first power | One place is lit in town, the Cathedral, and there is no FIGHT until it has been used. The worm has 90 XP, exactly the price of Ground; the rest of the tree is dark, and a hand points at the price. Closing the page changes nothing: the Cathedral is still the only place. Then Ground is drawn once on the page, and the tutorial is over (December 28, Ofek, `openingPower`) | BUY YOUR FIRST POWER. YOU HAVE 90 XP. BUY. NOW YOU: SWIPE DOWN |
+| The first power | One place is lit in town, the Cathedral, and there is no FIGHT until it has been used. The worm has 90 XP, exactly the price of Ground; the rest of the tree is dark, and a hand points at the price. Closing the page changes nothing: the Cathedral is still the only place. Then the window every new gift gets: it can be drawn there, and two buttons, Practice or Not now. Whatever the answer, the tutorial is over (December 28, Ofek, `openingPower`, `learned`) | BUY YOUR FIRST POWER. YOU HAVE 90 XP. BUY. NOW YOU: SWIPE DOWN. PRACTICE. NOT NOW |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
@@ -1359,12 +1359,14 @@ its page opens. If a film cannot be shown, the old drawing takes its place.
 - **Player impact (creator's observation):** players manage a spell once, then can't
   pull it off a second time.
 - **Status:** built, awaiting playtest. Practice yards now exist (`startTraining` in `js/main.js`, `TRAINING` in
-  `js/game/data.js`). They are offered, never forced (December 17): after learning a spell in the Cathedral, on the way into town for any owned spell not yet
-  practised (once per run), and before an advanced yard, a "Practise [gift]?" box asks, with Practise and Not now (`askPractice` in `js/ui/ui.js`). Not now says the Cathedral's Practice button can run it any time. Passing takes 3 clean casts.
-  **Combined practice (December 18):** gifts waiting for their yard are offered in one box ("Practise Hurl and Vortex?")
-  and practised one after another in a single session (`startPractice`; the bar reads "PRACTICE 1/2 · HURL"). Gifts
-  learned in the Cathedral are held until the player closes it, or until nothing more can be learned, then offered
-  together. An advanced yard that the session unlocks joins the end of it. A **Skip** button is on the bar from the
+  `js/game/data.js`). They are offered, never forced (December 17): right after every spell learned in the Cathedral (see below), on the way into town for any owned spell not yet
+  practised (once per run), and before an advanced yard, a box with its name asks, with Practice and Not now (`askPractice` in `js/ui/hud.js`). Not now says the Cathedral's Practice button can run it any time. Passing takes 3 clean casts.
+  **After every purchase (December 28, Ofek):** the window that shows the new gift's gesture has two buttons, Practice and Not now, each time a gift
+  is bought, the first one of the tutorial too (`spellDemo` in `js/ui/tower.js`, `learned` in `js/tutorial/practice.js`). Practice goes straight to
+  that gift's yard and then to town; Not now goes back to the tree. It no longer closes by itself. Making a gift stronger asks nothing.
+  **Combined practice (December 18):** gifts waiting for their yard on the way into town are offered in one box ("Hurl and Vortex")
+  and practised one after another in a single session (`startPractice`; the bar reads "PRACTICE 1/2 · HURL").
+  An advanced yard that the session unlocks joins the end of it. A **Skip** button is on the bar from the
   first second and ends the whole session (it used to be "Later", shown only after 25 seconds). Nothing recharges in the yard. In-fight tips show until a spell has worked once in a real
   fight, then never again on that profile (`meta.tipCasts`; it was 3 times until playtesters found the tip
   coming back run after run). The green hand floats small, just above the foe's head, so it never hides the foe.
