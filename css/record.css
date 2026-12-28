@@ -1,0 +1,19 @@
+/* PARAXITICAL — the playtest recording: its question and its REC sign (js/ui/record.js). */
+#rec-ask { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0, 0, 0, 0.72); }
+#rec-ask .ra { width: min(520px, 94vw); max-height: 96vh; overflow: hidden auto; padding: min(26px, 4vh) min(34px, 5vw); text-align: center; background: #120f0c; }
+#rec-ask .ra-t { font: 600 clamp(20px, 3.4vw, 27px)/1.2 var(--f-head); color: var(--gold2); }
+#rec-ask i, #rec-sign i { display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.5em; border-radius: 50%; background: #e0402c; box-shadow: 0 0 10px rgba(224, 64, 44, 0.8); vertical-align: 0.1em; }
+#rec-ask ul { display: inline-block; margin: min(18px, 3vh) 0; padding: 0; list-style: none; text-align: left; font-size: clamp(16px, 2.4vw, 19px); line-height: 1.35; color: var(--bone); }
+#rec-ask li { margin: 7px 0; padding-left: 22px; position: relative; }
+#rec-ask li::before { content: ''; position: absolute; left: 2px; top: 0.45em; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--gold2); }
+#rec-ask b { color: #fff; font-weight: 600; }
+#rec-ask .ra-b { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+#rec-ask .ra-s { margin-top: 14px; font-size: 16px; color: var(--bone2); }
+#rec-ask.wait .ra { opacity: 0.35; pointer-events: none; }
+#rec-sign { position: fixed; right: 5px; top: 54px; z-index: 9400; display: flex; align-items: center; padding: 3px 3px 3px 7px; font: 600 11px/1 var(--f-head); letter-spacing: 0.05em; color: var(--bone); background: rgba(8, 9, 8, 0.72); border: 1px solid rgba(184, 154, 82, 0.35); border-radius: 4px; }
+#rec-sign i { animation: recBlink 1.6s ease-in-out infinite; } @keyframes recBlink { 50% { opacity: 0.25; } }
+#rec-sign button { margin-left: 6px; padding: 4px 6px; font: inherit; color: var(--bone2); background: rgba(255, 255, 255, 0.07); border: 0; border-radius: 3px; cursor: pointer; }
+#rec-sign button:hover { color: #fff; background: #7a2a20; }
+#rec-sign.said { padding: 7px 10px; color: var(--bone2); }
+#overlay:not(:empty) ~ #rec-sign:not(.said) { padding: 6px 5px; } #overlay:not(:empty) ~ #rec-sign button { display: none; } /* an open shop has its own ✕ near there */
+#dev-tab:not(.hidden) ~ #rec-sign { top: 90px; }

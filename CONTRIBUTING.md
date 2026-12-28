@@ -135,7 +135,7 @@ css/                  one stylesheet per feature, loaded in this order: base, ti
                       tutorial, results, dev, shared (base first; shared last, because its rules must win)
 assets/               art, models, sounds; ui/ has the game's logo
 docs/                 game-design.md (the GDD) and the art and tutorial specs
-tools/                stamp_version.py, art helpers, blender/ (every model and film set of the 3D look: Python scripts for
+tools/                playtest/ (the players' films: where they are kept and watched), stamp_version.py, art helpers, blender/ (every model and film set of the 3D look: Python scripts for
                       Blender 5.3.1, then `node tools/blender/pack.mjs`), art3d (the older bake tool)
 ```
 

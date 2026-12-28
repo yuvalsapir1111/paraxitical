@@ -26,6 +26,7 @@ import { MenuFight } from './battle/menufight.js';
 import { GFX } from './engine/gfx.js';
 import { warmFights, warmRest, warmLow, readyScene } from './engine/warm.js';
 import { portraitRoom } from './ui/portraits.js';
+import { askToRecord } from './ui/record.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
@@ -525,6 +526,7 @@ async function boot() {
   await window.HB_STYLES?.(12000); // a stylesheet that had to be asked for again (index.html)
   const bootEl = document.getElementById('boot');
   bootEl.classList.add('gone');
+  askToRecord(); // a playtester may let the team film the game (js/ui/record.js)
   setTimeout(() => bootEl.remove(), 1200);
 }
 
