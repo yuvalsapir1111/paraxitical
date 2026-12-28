@@ -101,7 +101,7 @@ export class UIWorldMap {
   // the same here; lock: how far the hard jobs are ({ medium: [have, need], upgrades: [have, need] }) or null
   missionMap({ ms, skulls, fit, pay, rd, lock }) {
     const g = this.game, r = g.run, D = g.decree, G = g.bossGoal(), at = this.mapSpot();
-    const told = g.isOpen('ledger'); // favour in numbers waits until the Lord has told of it
+    const told = g.countsFavour(); // favour in numbers waits until the victory board has said what it is
     const boss = ms.findIndex(m => m.decree);
     const was = r.mapAt && (r.mapAt.s < at.s || r.mapAt.s === at.s && r.mapAt.f < at.f - 0.001) ? r.mapAt : r.mapAt ? null : { s: at.s, f: 0 }; // where it stood the last time the map was open
     const start = was || at, felled = was && r.mapAt && was.s < at.s; // a great one has died since

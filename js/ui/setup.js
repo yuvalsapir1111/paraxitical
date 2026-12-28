@@ -91,7 +91,7 @@ export class UISetup {
     SFX.lord(); SFX.tithe?.();
     this.over.innerHTML = `<div class="lord boon-wrap"><div class="lord-eye">${eyeSVG(1)}</div>
       <div class="lord-line">CHOOSE ONE GIFT</div><div class="boons">${offers.map(card).join('')}</div>
-      <div class="bo-note">Gifts come each time you earn ${RULES.boonEvery} favour.</div></div>`;
+      ${g.countsFavour() ? `<div class="bo-note">Gifts come each time you earn ${RULES.boonEvery} favour.</div>` : ''}</div>`;
     const box = this.over.firstChild; showGifts([...box.querySelectorAll('.gift canvas')], offers.map(b => b.relic || b.kind));
     let taken = false;
     this.act('boonTake', (i) => {

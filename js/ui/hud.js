@@ -16,7 +16,7 @@ export class UIHud {
     const g = this.game;
     const img = portrait(g.host, g.world, g.run.parasite, 'face');
     const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => this.spellSlot(s)).join('');
-    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : g.isOpen('ledger') ? '' : 'op'}" id="hud">
+    this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : `${g.isOpen('ledger') ? '' : 'op slow'} ${g.countsFavour() ? '' : 'nofav'}`}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>

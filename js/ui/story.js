@@ -73,9 +73,12 @@ export class UIStory {
     let left = false; const leave = () => { if (left) return; left = true; el.classList.add('out'); this.stopTimers(S); setTimeout(() => this.stopStory(S), 420); done && done(); };
     at(0.4, () => { SFX.lord(); say('I AM FADING, MY SON.'); });
     at(3, () => { SFX.lord(); el.querySelector('.ob-eye').innerHTML = E.open; say(`<span class="ob-years">${GLYPH.hourglass}<b>${RULES.runYears - Math.floor(g.run.year)}</b></span> YEARS TO KILL ALL ${g.decree.steps.length}.`); });
-    at(6.6, leave);
+    at(5, () => this.askTap(el));
     const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 500) leave(); });
   }
+  // a scene that explains something never closes by itself: once it has said everything, the hand asks for a click
+  // (December 28; the cards of js/ui/lessons.js have waited since December 22)
+  askTap(el) { el.classList.add('told-all'); }
   stopTimers(S) { S?.timers.forEach(clearTimeout); }
   stopStory(S = this._story) { if (!S) return; this.stopTimers(S); S.el.remove(); if (this._story === S) this._story = null; }
 
@@ -115,7 +118,7 @@ export class UIStory {
     });
     const say = 0.7 + n * 1.1 + 0.25; at(say, () => { look('rage'); el.classList.add('say'); boss[0].classList.replace('dark', 'met'); SFX.slam?.(1); SFX.lord(); });
     for (let i = 0; i < 3; i++) at(say + 1 + i * 0.87, () => SFX.heartbeat(0.8));
-    at(say + 4.2, leave); wait(1.2);
+    at(say + 2.6, () => this.askTap(el)); wait(1.2);
   }
   // ---------- a body is a candle ----------
   // once, after the first job: the body has grown older, its candle burns down to the end, and the worm crawls on into the next one
@@ -136,7 +139,7 @@ export class UIStory {
     at(0.5, () => { say('EVERY FIGHT, YOUR BODY GROWS OLD.'); burn(from, h.age, 0.7); SFX.tick(); });
     at(2.4, () => burn(h.age, span, 1.8, () => { one.classList.add('dead'); SFX.hostDeath?.(); }));
     at(4.8, () => { say('YOU TAKE A NEW ONE.'); el.classList.add('crawl'); SFX.squelch?.(0.8); }); at(5.6, () => SFX.squelch?.(0.6));
-    at(6.7, () => { two.classList.add('mine'); SFX.possess(); }); at(8.6, leave);
+    at(6.7, () => { two.classList.add('mine'); SFX.possess(); }); at(7.6, () => this.askTap(el));
     const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1000) leave(); });
   }
   // one big word in the middle of the fight, gone in a moment

@@ -209,7 +209,8 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 @keyframes osLine { from { opacity: 0; transform: scale(1.35); } }
 .ob-years { display: inline-flex; align-items: center; gap: 0.2em; color: var(--gold2); font-size: 1.5em; } .ob-years svg { width: 0.95em; height: 0.95em; animation: osTurn 0.9s 0.1s cubic-bezier(0.5, 0, 0.3, 1.3) both; }
 @keyframes osTurn { from { transform: rotate(-180deg); } to { transform: none; } }
-.ob-tap { position: absolute; right: calc(30px * var(--z, 1)); bottom: calc(24px * var(--z, 1)); opacity: 0.55; } .ob-tap svg { width: calc(46px * var(--z, 1)); height: calc(46px * var(--z, 1)); }
+.ob-tap { position: absolute; right: calc(30px * var(--z, 1)); bottom: calc(24px * var(--z, 1)); opacity: 0.55; } .told-all .ob-tap { animation: obTap 1.1s ease-in-out infinite; } @keyframes obTap { 50% { opacity: 1; scale: 1.18; } }
+.ob-tap svg { width: calc(46px * var(--z, 1)); height: calc(46px * var(--z, 1)); }
 
 /* the goal, always on screen: one worm of the Lord's soul for each great one */
 .goal-pips { display: inline-flex; gap: 5px; vertical-align: middle; } .goal-pips i { display: block; width: 22px; height: 22px; color: #b48a3c; }
@@ -219,7 +220,8 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .hud-year .goal-pips { margin-left: 18px; } .hud-year .goal-pips i { width: 26px; height: 26px; }
 @keyframes soulBeat { 0%, 45%, 100% { transform: scale(1); } 8% { transform: scale(1.16); } 18% { transform: scale(1.03); } 27% { transform: scale(1.12); } }
 /* the opening's fights show only what the player has met: the body, its gift and the waves. Purse, years and the goal wait for the real run */
-#hud.op :is(.hud-year, .hud-le, .hud-sat, .hud-wager), #hud.op-1 :is(.hud-center, .hud-brand, .wave-text) { display: none; }
+/* a first run's counters come one at a time: the essence, then the years, then the favour (Game.countsFavour) */
+#hud.op :is(.hud-year, .hud-sat, .hud-wager), #hud.op:not(.slow) .hud-le, #hud.nofav .hud-sat, #hud.op-1 :is(.hud-center, .hud-brand, .wave-text) { display: none; }
 
 /* the opening's pay: the green fire of the dead flies into the purse */
 .fire-pay { position: fixed; inset: 0; z-index: 30; pointer-events: none; } .fire-pay.out { opacity: 0; transition: opacity 0.3s; }
