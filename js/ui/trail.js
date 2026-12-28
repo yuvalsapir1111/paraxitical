@@ -5,7 +5,7 @@ import { SFX } from '../engine/audio.js';
 export class UITrail {
   // ---------- gesture trail ----------
   resizeTrail() { this.trailCanvas.width = innerWidth * devicePixelRatio; this.trailCanvas.height = innerHeight * devicePixelRatio; }
-  trail(stroke) { this.liveStroke = stroke; }
+  trail(stroke) { this.liveStroke = stroke; this.liveIn = [this.app.state, this.app.battle]; }
   trailEnd(stroke) { this.liveStroke = null; this.trails.push({ pts: stroke.slice(), t: 0 }); }
   // the last stroke cast nothing: it fizzles grey, with a dry hiss
   trailFizzle() { const t = this.trails[this.trails.length - 1]; if (t) { t.grey = true; t.t = 0; } SFX.fizzle(); }
@@ -28,6 +28,8 @@ export class UITrail {
       }
       c.setLineDash([]);
     };
+    // its fight closed with the button still down: nobody will hear the release, so the line fades by itself
+    if (this.liveStroke && (this.liveIn[0] !== this.app.state || this.liveIn[1] !== this.app.battle)) this.trailEnd(this.liveStroke);
     if (this.liveStroke || this.trails.length) this.trailDirty = true;
     if (this.liveStroke) drawPts(this.liveStroke, 1);
     this.drawWorm(dt);
