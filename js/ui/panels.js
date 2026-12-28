@@ -241,7 +241,7 @@ export class UIPanels {
       })).join('');
       const nodes = ids.map(s => {
         const n = SKILL_TREE[s], st = g.skillState(s), t = r.spells[s] || 0;
-        return `<div class="snode ${st} ${pick === s ? 'sel' : ''}" data-act="spick" data-arg="${s}" style="left:${X(n.pos[0])}%;top:${Y(n.pos[1])}%">
+        return `<div class="snode ${st} ${pick === s ? 'sel' : ''} ${n.pos[1] % 1 ? 'mid' : ''}" data-act="spick" data-arg="${s}" style="left:${X(n.pos[0])}%;top:${Y(n.pos[1])}%">
           <div class="sic">${SPELL_ICON[s]}</div><div class="snm">${SPELLS[s].name}</div>
           <div class="sco">${s === 'grasp' ? '' : st === 'owned' ? '◆'.repeat(t) + '◇'.repeat(3 - t) : n.cost + ' XP'}</div></div>`;
       }).join('');

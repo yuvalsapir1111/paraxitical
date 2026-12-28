@@ -817,4 +817,29 @@ export function puppetFx(c) {
 }
 export function puppetMarkFx(head) { if (Math.random() < 0.1) sprite('sigil5', head, { size: 0.9, color: G, life: 0.35, grow: 0, spin: 4, opacity: 0.6, rot: Math.random() * 6, fadeIn: 0.1 }); }
 
+// Blink: the body goes out where it stood, and a soft beam and a ring on the floor show where it stands now
+export function blinkFx(from, to) {
+  sprite('flareStar', vv(from.x, 1.1, from.z + 0.6), { size: 2.4, color: G2, life: 0.2, grow: 0.3, opacity: 0.8, fadeIn: 0.01 });
+  sprite('glow', vv(to.x, 4, to.z - 0.3), { w: 1.5, h: 17, color: G, life: 0.5, grow: -0.35, opacity: 0.6, fadeIn: 0.01 });
+  sprite('ringHard', vv(to.x, 1.1, to.z + 0.6), { size: 3, color: G2, life: 0.25, grow: -0.6, opacity: 0.7, fadeIn: 0.01 });
+  floorFx('ringHard', to, { size: 3, color: G, life: 0.9, grow: 0.25, opacity: 1, fadeIn: 0.02 });
+  floorFx('halo', to, { size: 3.4, color: GD, life: 0.9, grow: 0.2, opacity: 0.8, fadeIn: 0.02 });
+}
+// while the shadow stands: motes that rise out of it. (bare: the old 2D look has no mesh to copy, so there the shadow is a standing glow)
+export function blinkTickFx(pos, bare) {
+  if (bare && Math.random() < 0.3) sprite('glow', vv(pos.x, 1.05, pos.z + 0.2), { w: 1.3, h: 2.7, color: G, life: 0.4, grow: 0, opacity: 0.5 });
+  if (Math.random() < 0.4) sprite('glow', vv(pos.x + (Math.random() - 0.5) * 0.9, 0.1 + Math.random() * 0.9, pos.z + 0.3), { size: 0.07 + Math.random() * 0.08, color: G2, life: 0.8, grow: -0.4, opacity: 0.9, vel: vv(0, 0.9 + Math.random(), 0) });
+}
+export function blinkHitFx(c, side) { sprite('crescent', c, { size: 1.7, color: G2, life: 0.2, grow: 0.5, rot: side > 0 ? 0 : Math.PI, opacity: 0.8, fadeIn: 0.01 }); sprite('puff', c, { size: 1.1, color: GD, life: 0.45, grow: 0.9, opacity: 0.5, vel: vv(side * 1.6, 0.5, 0), drag: 2 }); }
+export function blinkFadeFx(pos) { for (let j = 0; j < 5; j++) sprite('puff', vv(pos.x + (Math.random() - 0.5) * 0.5, 0.4 + j * 0.35, pos.z + 0.3), { size: 0.9, color: GD, life: 0.6, grow: 0.9, opacity: 0.45, vel: vv((Math.random() - 0.5) * 0.8, 0.7, 0), rot: Math.random() * 6 }); }
+// the third level: the shadow bursts
+export function blinkBurstFx(pos, reach) {
+  const c = vv(pos.x, 1.1, pos.z + 0.6);
+  sprite('flareStar', c, { size: 4.4, color: 0xffffff, life: 0.25, grow: 0.4, fadeIn: 0.01 });
+  sprite('burst', c, { size: 3.4, color: G2, life: 0.35, grow: 0.7, opacity: 0.9, rot: Math.random() * 6, fadeIn: 0.01 });
+  sprite('glow', c, { size: 5, color: G, life: 0.4, grow: 0.3, opacity: 0.7, fadeIn: 0.01 });
+  floorFx('ringBand', pos, { size: reach * 0.7, color: G2, life: 0.5, grow: 1.9, opacity: 0.9, fadeIn: 0.02 });
+  floorFx('halo', pos, { size: reach * 2, color: G, life: 0.6, grow: 0.1, opacity: 0.7, fadeIn: 0.02 });
+}
+
 export { addShake };

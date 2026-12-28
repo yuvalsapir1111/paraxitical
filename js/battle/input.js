@@ -180,6 +180,8 @@ export class BattleInput {
     } else if (g.type === 'spiral') {
       const e = this.pickActor(g.cx, g.cy, (o) => !o.dead && !o.boss && !o.prop && !(o.ally > 0)) || this.nearestTo(g.cx, g.cy, 8);
       if (e) this.castPuppet(e);
+    } else if (g.type === 'vee') {
+      this.castBlink(this.spotAt(g.cx, g.cy)); // (exactly where the tip is: no aim help)
     }
   }
 
@@ -188,13 +190,14 @@ export class BattleInput {
     if (t === 'circle') return this.has('vortex');
     if (t === 'spiral') return this.has('puppet');
     if (t === 'zigzag') return this.has('smite');
+    if (t === 'vee') return this.has('blink');
     if (t === 'swipeDown') return this.has('ground');
     if (t === 'swipeUp') return this.has('leech') || this.has('sever');
     if (t === 'slash') return this.has('sever');
     return false;
   }
   gestureReady(t) {
-    const id = { circle: 'vortex', spiral: 'puppet', zigzag: 'smite', swipeDown: 'ground', slash: 'sever', swipeUp: this.has('leech') ? 'leech' : 'sever' }[t];
+    const id = { circle: 'vortex', spiral: 'puppet', zigzag: 'smite', vee: 'blink', swipeDown: 'ground', slash: 'sever', swipeUp: this.has('leech') ? 'leech' : 'sever' }[t];
     if (id === 'ground' && this.enemies.some(e => e.pinT > 0 && !e.dead)) return true; // stomping a pinned foe is free
     return this.ready(id, true);
   }

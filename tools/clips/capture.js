@@ -18,6 +18,8 @@ const CLIPS = {
   smite: { secs: 3, foes: [['grunt', 3.2, 40], ['ghoul', 4.6, 60], ['grunt', 6, 60]], hand: [{ t: 0.5, dur: 0.5, pts: along([-95, -190], [95, -180], [-95, 20], [95, 30]), end: true }] },
   boil: { secs: 4.6, foes: [['grunt', 3.8, 60]], on: 0, hand: [0.5, 0.75, 1, 1.25].map(t => ({ t, dur: 0.05, pts: [[0, 0], [0, 0]], end: true })) },
   puppet: { secs: 5, foes: [['grunt', 3.2, 80], ['ghoul', 5.4, 16], ['zealot', 6.8, 16]], on: 0, free: true, hand: [{ t: 0.5, dur: 0.8, pts: ring(175, 2.6, 1, 60).reverse(), end: true }] },
+  // (host: where the body stands. The foes round it stay with its shadow)
+  blink: { secs: 3.7, host: 1.9, foes: [['grunt', 0.7, 80], ['ghoul', 3, 80], ['zealot', 3.7, 80]], on: 0, free: true, hand: [{ t: 0.5, dur: 0.5, pts: along([565, -130], [620, 85], [675, -130]), end: true }] },
 };
 (async () => {
   const C = CLIPS[gift], tmp = path.join(out, 'frames_' + gift); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
@@ -32,16 +34,16 @@ const CLIPS = {
     g.run.throwLv = 2; g.run.spells = { grasp: 1, [gift]: 1 }; // (alone, so that no other gift answers the stroke)
     const m = g.makeMission({ type: 'purge', tier: 'easy', difficulty: 1 }); m.waves = [[]]; HB.embark(m, null);
   }, [+(process.env.SEED || 7), +(process.env.WORLD || 1), gift]);
-  await page.waitForFunction(() => HB.state === 'battle' && HB.battle, null, { timeout: 60000 }); await page.waitForTimeout(4000);
+  await page.waitForFunction(() => HB.state === 'battle' && HB.battle, null, { timeout: 60000 }); await page.evaluate(() => { HB.battle.nextWave = () => {}; }); await page.waitForTimeout(4000); // (with nobody to fight, the fight would be won before the filming starts)
   const info = await page.evaluate(async ({ C, FPS, zoom, shift, lift }) => {
     const { worldToScreen, R } = await import(document.querySelector('link[href*="engine/render.js"]').href);
     const st = document.createElement('style'); st.textContent = 'body > *:not(canvas) { display: none !important; }'; document.head.append(st);
     const f = HB.frame.bind(HB); HB.frame = () => {}; let now = performance.now(); performance.now = () => now;
     const B = HB.battle, cast = window.CAST = []; B.nextWave = () => {}; B.hurtHost = () => {}; B.hostPassive = true; B.spawnQueue.length = 0;
-    for (const k of ['castLeech', 'castPuppet', 'castSever', 'castVortex', 'castGround', 'castSmite']) { const c = B[k].bind(B); B[k] = (...a) => { const n = cast.length; c(...a); if (cast.length === n) cast.push(k + ' did nothing'); }; }
+    for (const k of ['castLeech', 'castPuppet', 'castSever', 'castVortex', 'castGround', 'castSmite', 'castBlink']) { const c = B[k].bind(B); B[k] = (...a) => { const n = cast.length; c(...a); if (cast.length === n) cast.push(k + ' did nothing'); }; }
     const td = B.game.ui.tutorialDone.bind(B.game.ui); B.game.ui.tutorialDone = (id) => { cast.push(id); td(id); };
     for (const x of B.enemies) x.remove(); B.enemies.length = 0; for (const p of B.props || []) p.remove?.(); if (B.props) B.props.length = 0;
-    B.host.pos.x = 0;
+    B.host.pos.x = C.host || 0;
     const E = C.foes.map(([kind, dx, hp]) => { const e = B.spawnEnemy(kind, 1); e.entering = e.rise = 0; e.pos.set(dx, 0, 0); e.hp = e.hpMax = hp; if (!C.free) e.speed = 0; e.attackCd = 99; return e; });
     // the camera stands still, close to the fighters
     for (const [k, v] of Object.entries({ camZoom: zoom, camX: shift, liftNow: lift, spreadNow: 1 })) Object.defineProperty(R, k, { get: () => v, set() {} });
@@ -61,7 +63,7 @@ const CLIPS = {
         } else if (next && !down) { const p = next.pts[0], k2 = Math.min(1, 0.02 + (dt / SUB) / Math.max(0.01, next.t - t)); px += (at[0] + p[0] - px) * k2; py += (at[1] + p[1] - py) * k2; B.pointerMove(px, py); }
         else if (down) B.pointerMove(px, py);
       }
-      if (C.free && cast.includes('puppet')) for (const e of E) if (e.ally > 0) e.attackCd = Math.min(e.attackCd, 0.4);
+      if (C.free && cast.length) for (const e of E) if (e.ally > 0 || cast.includes('blink')) e.attackCd = Math.min(e.attackCd, 0.4);
       run(dt); };
     return { host: [o.x | 0, o.y | 0], foes: P.map(p => p.map(Math.round)), arena: B.mission.title };
   }, { C, FPS, zoom: +(process.env.ZOOM || 1.8), shift: +(process.env.SHIFT || 3.6), lift: +(process.env.LIFT || 0.1) });
