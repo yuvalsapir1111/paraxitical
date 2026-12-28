@@ -136,6 +136,8 @@ body.eye-near .runend .rsub { color: var(--bone); }
 .teaching .acts { visibility: hidden; } .teaching .pr.in:not(.told-of) { opacity: 0.35; }
 .pr-tell { position: absolute; z-index: 4; left: 50%; margin-top: 8px; translate: -50% 0; text-align: center; width: min(560px, 90cqw); padding: 14px 24px 18px; background: linear-gradient(#1b211c, #0b0f0c); border: 2px solid var(--gold); border-radius: 6px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75); color: var(--bone); animation: ptIn 0.3s ease-out; cursor: pointer; }
 .pr-tell::before { content: ''; position: absolute; left: 50%; top: -12px; width: 20px; height: 20px; margin-left: -10px; background: #1b211c; border: 2px solid var(--gold); border-right: 0; border-bottom: 0; transform: rotate(45deg); }
+/* the favour's plate stands above its row (js/ui/results.js) */
+.pr-tell.up { translate: -50% -100%; margin-top: -14px; } .pr-tell.up::before { top: auto; bottom: -12px; background: #0b0f0c; transform: rotate(225deg); }
 @keyframes ptIn { from { opacity: 0; transform: translateY(14px); } }
 .pr-tell h3 { margin: 0; font: 700 30px var(--f-head); letter-spacing: 0.1em; text-transform: uppercase; color: var(--glow); } .pr-tell p { margin: 2px 0 0; font: 400 22px var(--f-body); color: var(--gold2); }
 .pt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; } .pt { display: flex; flex-direction: column; align-items: center; gap: 2px; }

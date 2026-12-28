@@ -414,7 +414,7 @@ class App {
     render();
     this.ui.drawTrails(dt);
     this.coach.update(dt); youMark(this);
-    this.ui.tutBadge(this.state !== 'title');
+    this.ui.tutBadge(this.state !== 'title' && !this.film && this.crawl?.phase !== 'born'); // (not in the film's Eye and tear: its Skip stood in the same place as the film's, and a second click there threw the whole tutorial away)
   }
 
   // ---------- input ----------

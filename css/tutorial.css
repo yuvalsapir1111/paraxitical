@@ -219,7 +219,8 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .hud-year .goal-pips { margin-left: 18px; } .hud-year .goal-pips i { width: 26px; height: 26px; }
 @keyframes soulBeat { 0%, 45%, 100% { transform: scale(1); } 8% { transform: scale(1.16); } 18% { transform: scale(1.03); } 27% { transform: scale(1.12); } }
 /* the opening's fights show only what the player has met: the body, its gift and the waves. Purse, years and the goal wait for the real run */
-#hud.op :is(.hud-year, .hud-le, .hud-sat, .hud-wager), #hud.op-1 :is(.hud-center, .hud-brand, .wave-text) { display: none; }
+/* a first run's counters come one at a time: the essence, then the years, then the favour (Game.countsFavour) */
+#hud.op :is(.hud-year, .hud-sat, .hud-wager), #hud.op:not(.slow) .hud-le, #hud.nofav .hud-sat, #hud.op-1 :is(.hud-center, .hud-brand, .wave-text) { display: none; }
 
 /* the opening's pay: the green fire of the dead flies into the purse */
 .fire-pay { position: fixed; inset: 0; z-index: 30; pointer-events: none; } .fire-pay.out { opacity: 0; transition: opacity 0.3s; }

@@ -86,6 +86,7 @@ button { font-family: var(--f-head); }
 .stat-plaques { display: flex; gap: 10px; }
 .sp { display: flex; align-items: center; gap: 10px; padding: 8px 18px; font-family: var(--f-head); letter-spacing: 0.1em; font-size: 15px; text-transform: uppercase; }
 .sp b { font-size: 22px; color: #fff; font-weight: 600; margin-left: 6px; }
+.sp.low b { color: #ff8a72; } .sp.low { box-shadow: 0 0 0 2px #a5392a, 0 0 18px rgba(200, 60, 40, 0.55); }
 .sp .green { color: var(--glow); }
 .screen-title { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0; }
 .screen-title .t { font-family: var(--f-head); font-size: 30px; letter-spacing: 0.16em; text-transform: uppercase; padding: 8px 34px 8px 20px; color: var(--ink); }

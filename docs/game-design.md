@@ -1024,7 +1024,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
 - **The only voice is the Lord's, in the film** (December 27). After it the words are only written (Ofek). The Bell Abbot still speaks in his own fight.
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
-  Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the three worms and the counters after 3,
+  Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the three worms and the years after 3 (the favour one win later),
   Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
 - **Your body** has a soft green edge all over it during the opening, under the YOU arrow. No circle of light around it (December 25, Omer).
 - **The Lord's gifts** (CHOOSE ONE GIFT) are big cards: about 430 units wide, 38 for the name, 30 for the text.
@@ -1078,11 +1078,17 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
   thrown into the heavy one (`heavyAnswer`, December 27; it ends for good once done, and what the throw does is as before). Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
   it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
 - **One plain victory screen** (`results`, December 27, Ofek): the fire, the XP, the years of the body and the favour, large, one after the other. It came
-  for the first three jobs and is now the screen after every fight, won or lost. A new player's first three jobs leave the favour out: the Lord has not spoken
-  of it yet. A contract's stake still spins the reel first. What a job pays has not changed.
+  for the first three jobs and is now the screen after every fight, won or lost. On a first run the favour is left out until
+  the Lord has told of the years (see the counters below). A contract's stake still spins the reel first. What a job pays has not changed.
 - **Essence and XP are explained at the first victory** (Yuval, December 27; `PAY_TOLD` in `js/ui/results.js`): the first time a new player sees the board after
   a won job, it stops at the fire: LIFE ESSENCE, your money (buys gear and new bodies) and your life (if it runs out, you die). A click, and it stops at the XP: spend it
   in the Cathedral on new spells and upgrades. Once per profile, and not for a player who skipped the tutorial. Unlock notes wait until it is over.
+- **The counters come one at a time** (December 28, a tester: "many currencies, no idea what they do"). First run only: the essence, with the words
+  YOUR LIFE in town and in every fight; XP at the first victory; the three worms and the years when the Lord tells of them; the favour at the first
+  win after that, when the victory board stops at it and says what it is for (win jobs, and a full bar brings the next boss). Until then no
+  screen counts favour (`Game.countsFavour`). Below 200 essence the purse in town turns red.
+- **Nothing that explains closes by itself** (December 28): the candle, the gear, the Lord's years and KILL THE 3 TRAITORS wait for a click, like the picture cards since
+  December 22. When everything has been said, the hand in the corner beats.
 - **A body is a candle** (`bodyTale`, December 27): once, after the first job, the body's candle burns down to the end, and the worm (the same 3D worm
   as in the crawl) goes on into the next one. EVERY FIGHT, YOUR BODY GROWS OLD. YOU TAKE A NEW ONE.
 - **Gear dies with the body** (`gearTale`, December 28): the same kind of scene, once, before the first shop opens. It waits for a click.
@@ -1090,7 +1096,9 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
   second run on they come first, as before.
 - **Guidance:** one arrow over one building; only the places the step needs are open. The shops can be walked past: the Fight button is there.
 - **Nothing to lose yet:** the body can't fall below 30% in these fights (until the swarm, which nobody survives).
-- **Skip** is in the corner the whole time (the fight waits while it asks). Before the second new body it starts a normal run;
+- **Skip tutorial** is in the corner from the moment the worm lies on the ground (the fight waits while it asks). Not before: it stood exactly where
+  the film's own Skip is, and a second click there threw the whole tutorial away (Omer, December 28). It asks "Skip the whole tutorial?", and the green
+  button keeps learning. New Game offers the tutorial first until one run has been finished. Before the second new body it starts a normal run;
   after it, the run starts with everything open. A reload goes on from the last step.
 - **Seeing it again:** New Game plays the opening only for a player who has never finished or skipped it. **Reset Memory** on
   the title (press twice) forgets the player: the run, unlocks and lessons, so the next New Game starts with the opening.
@@ -1274,7 +1282,7 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
 - **The strong weapons wait for the great ones** (`after` in `GEAR`, `Game.gearLocked`). The purse after the opening (900) used to buy the Gravel Maul (870) at once.
   Now the Cleaver and the Pike are always for sale, the Longsword and the Blood-Drinker after the first great one, the Maul after the second. They hang on the wall
   from the start, dark, with one of the Lord's worms for each great one that must fall. Weapons only; armour and potions are as before. A new run begins again from none.
-- **A purchase that leaves less than 100 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
+- **A purchase that leaves less than 200 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
 - **The opening teaches drawing.** After the keg the worm keeps one power for good, Ground, free (it costs 90 XP in the Cathedral in any run that skips the opening). While it is
   being taught nothing else works, so a press on a foe draws too, and a click or a wrong line only shakes the picture. (`startDraw`, `drawBeat` in `js/tutorial/opening.js`)
   *Playtest:* does a new player draw in the first real fight without being told?

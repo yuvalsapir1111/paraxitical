@@ -83,7 +83,7 @@ export class UIStory {
     let left = false; const leave = () => { if (left) return; left = true; el.classList.add('out'); this.stopTimers(S); setTimeout(() => this.stopStory(S), 420); done && done(); };
     at(0.4, () => { SFX.lord(); say('I AM FADING, MY SON.'); });
     at(3, () => { SFX.lord(); el.querySelector('.ob-eye').innerHTML = E.open; say(`<span class="ob-years">${GLYPH.hourglass}<b>${RULES.runYears - Math.floor(g.run.year)}</b></span> YEARS TO KILL ALL ${g.decree.steps.length}.`); });
-    at(6.6, leave);
+    at(5, () => this.askTap(el));
     const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 500) leave(); });
   }
   // a scene that explains something never closes by itself: once it has said everything, the hand asks for a click
@@ -150,7 +150,7 @@ export class UIStory {
     at(0.5, () => { say('EVERY FIGHT, YOUR BODY GROWS OLD.'); burn(from, h.age, 0.7); SFX.tick(); });
     at(2.4, () => burn(h.age, span, 1.8, () => { one.classList.add('dead'); SFX.hostDeath?.(); }));
     at(4.8, () => { say('YOU TAKE A NEW ONE.'); el.classList.add('crawl'); SFX.squelch?.(0.8); }); at(5.6, () => SFX.squelch?.(0.6));
-    at(6.7, () => { two.classList.add('mine'); SFX.possess(); }); at(8.6, leave);
+    at(6.7, () => { two.classList.add('mine'); SFX.possess(); }); at(7.6, () => this.askTap(el));
     const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1000) leave(); });
   }
   // ---------- gear dies with its body ----------

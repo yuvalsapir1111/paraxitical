@@ -767,7 +767,7 @@ export class Game {
   static OPEN_AT = { weapon: ['weaponsmith'] };
   // After the opening the first run's town opens slowly: at most one new place each time the player comes home, and only when
   // there is a reason to go there. In this order, the first one whose time has come. `board`: the Mission Board with its
-  // choices (before it, FIGHT starts the easiest job at once); `ledger`: the three hearts, the years and the counters.
+  // choices (before it, FIGHT starts the easiest job at once); `ledger`: the three hearts and the years (favour one win later: countsFavour).
   static SLOW = [
     ['worm', (g) => g.xpBuys()], // the first gift, or a stronger throw, can be paid for
     ['leave', (g) => g.host.age / g.host.lifespan > 0.62 || g.run.missionsDone >= 7],  // the body is getting old
@@ -791,6 +791,9 @@ export class Game {
     const step = this.openStep(); if (!step) return true;
     return !!Game.OPEN_AT[step]?.includes(id);
   }
+  // favour is counted aloud only once the victory board has said what it is: at the first win after the Lord told of the years
+  // (js/ui/results.js), so that the two never come up together. Later runs show it from the start
+  countsFavour() { return !this.run?.slow || !!this.run.favTold; }
   // missions done before each bug-man kind starts to trickle in (it also comes once its year, ENEMIES[k].from, is reached)
   static BUG_AT = { locust: 5, wasp: 7, mantis: 9, beetle: 12 };
   endTutorial(skipped = false) {
@@ -878,8 +881,8 @@ export class Game {
   // the strong weapons wait for the great ones, or the first purse buys the best of them at once and nothing is left to want
   // (December 27 playtest). How many great ones it takes, or 0 when it is for sale
   gearLocked(id) { const n = GEAR[id]?.after || 0; return n > this.run.decreeStep ? n : 0; }
-  // less than this after buying: hardly the price of another body, so the shop asks first
-  static THIN_PURSE = 100;
+  // less than this after buying: hardly the price of another body, so the shop asks first. The purse in town turns red under it too
+  static THIN_PURSE = 200; // (100 until December 28, Omer)
   thinPurse(cost) { const left = this.run.le - cost; return this.run.le >= Game.THIN_PURSE && left < Game.THIN_PURSE; }
   // buy and put on at once; the piece it replaces is thrown away. Potions wait for the next mission.
   buyGear(id) {
