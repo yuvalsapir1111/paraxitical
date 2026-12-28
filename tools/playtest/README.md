@@ -4,7 +4,7 @@ Whoever opens the game is asked, on every visit, if the game's own picture may b
 After Yes the player writes a name, then the browser asks too. The film goes to a private store on Cloudflare, and the team watches it there.
 
 - **Play:** https://yuvalsapir1111.github.io/paraxitical/ (`?dev` never asks)
-- **Watch:** WATCH_ADDRESS, with the team's password
+- **Watch:** https://paraxitical-playtest.paraxitical.workers.dev, with the team's password
 
 What is kept: the name the player wrote, the picture of this one tab, when it began and how long it is. No sound, no camera, no microphone, no address.
 Chrome and Edge on a computer only: phones, Firefox and Safari cannot film a single tab, so nobody is asked there.
