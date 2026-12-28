@@ -1093,7 +1093,9 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
   second run on they come first, as before.
 - **Guidance:** one arrow over one building; only the places the step needs are open. The shops can be walked past: the Fight button is there.
 - **Nothing to lose yet:** the body can't fall below 30% in these fights (until the swarm, which nobody survives).
-- **Skip** is in the corner the whole time (the fight waits while it asks). Before the second new body it starts a normal run;
+- **Skip tutorial** is in the corner from the moment the worm lies on the ground (the fight waits while it asks). Not before: it stood exactly where
+  the film's own Skip is, and a second click there threw the whole tutorial away (Omer, December 28). It asks "Skip the whole tutorial?", and the green
+  button keeps learning. New Game offers the tutorial first until one run has been finished. Before the second new body it starts a normal run;
   after it, the run starts with everything open. A reload goes on from the last step.
 - **Seeing it again:** New Game plays the opening only for a player who has never finished or skipped it. **Reset Memory** on
   the title (press twice) forgets the player: the run, unlocks and lessons, so the next New Game starts with the opening.

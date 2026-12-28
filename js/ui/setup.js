@@ -18,14 +18,15 @@ export class UISetup {
     let dec = 'bells';
     // only one worm is known at first: nothing to choose, so go straight in
     // (the tutorial plays by itself on a profile's first run; after that it is offered here)
-    const again = g.meta.tutorialDone || g.meta.skipLessons;
+    const again = g.meta.tutorialDone || g.meta.skipLessons, learned = g.meta.runs > 0; // (whoever has not yet finished a run is offered the tutorial first)
     this.act('tutorial', () => { this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true); });
     this.act('back', () => this.title());
     if (g.meta.parasites.length <= 1) {
       if (!again) return this.app.startRun(para, dec);
       this.act('begin', () => this.app.startRun(para, dec));
       this.root.innerHTML = `<div class="panel-wrap" style="background:rgba(0,0,0,.4)"><div class="panel frame new-ask"><button class="btn close" data-act="back">✕</button><h2>New Game</h2>
-        <div class="na-btns"><button class="btn big green nudge" data-act="begin">▶ Play</button><button class="btn big" data-act="tutorial">Play the tutorial</button></div></div></div>`;
+        <div class="na-btns">${learned ? '<button class="btn big green nudge" data-act="begin">▶ Play</button><button class="btn big" data-act="tutorial">Play the tutorial</button>'
+          : '<button class="btn big green nudge" data-act="tutorial">▶ Play the tutorial</button><button class="btn big" data-act="begin">Play without it</button>'}</div></div></div>`;
       return;
     }
     const draw = () => {

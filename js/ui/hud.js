@@ -265,7 +265,7 @@ export class UIHud {
     if (!want) { el?.remove(); return; }
     if (el) return;
     el = document.createElement('div'); el.id = 'tut-badge'; document.body.appendChild(el);
-    el.innerHTML = '<button class="tb-skip">Skip ▸▸</button>';
+    el.innerHTML = '<button class="tb-skip">Skip tutorial ▸▸</button>';
     el.addEventListener('click', () => this.confirmSkipTutorial());
   }
   // after a new gift: practise it now in the safe yard, or not. "Not now" is fine: the Cathedral has a Practice button
@@ -292,7 +292,7 @@ export class UIHud {
   confirmSkipTutorial() {
     if (document.querySelector('.tut-skip-ask')) return;
     const el = document.createElement('div'); el.className = 'tut-skip-ask';
-    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Skip the opening?</div><div class="tc-btns"><button class="btn green" data-k="y">Skip</button><button class="btn" data-k="n">Keep playing</button></div></div>`;
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Skip the whole tutorial?</div><div class="tc-btns"><button class="btn green" data-k="n">Keep learning</button><button class="btn" data-k="y">Skip it</button></div></div>`;
     document.body.appendChild(el); this.app.held = true;
     el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k && e.target !== el) return; el.remove(); this.app.held = false; if (k === 'y') this.app.skipTutorial(); });
   }
