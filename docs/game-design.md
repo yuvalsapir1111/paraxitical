@@ -1084,7 +1084,7 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 - **The counters come one at a time** (December 28, a tester: "many currencies, no idea what they do"). First run only: the essence, with the words
   YOUR LIFE in town and in every fight; XP at the first victory; the three worms and the years when the Lord tells of them; the favour at the first
   win after that, when the victory board stops at it and says what it is for (win jobs, and a full bar brings the next boss). Until then no
-  screen counts favour (`Game.countsFavour`). Below 100 essence the purse in town turns red.
+  screen counts favour (`Game.countsFavour`). Below 200 essence the purse in town turns red.
 - **Nothing that explains closes by itself** (December 28): the candle, the Lord's years and BEAT ALL 3 wait for a click, like the picture cards since
   December 22. When everything has been said, the hand in the corner beats.
 - **A body is a candle** (`bodyTale`, December 27): once, after the first job, the body's candle burns down to the end, and the worm (the same 3D worm
@@ -1279,7 +1279,7 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
 - **The strong weapons wait for the great ones** (`after` in `GEAR`, `Game.gearLocked`). The purse after the opening (900) used to buy the Gravel Maul (870) at once.
   Now the Cleaver and the Pike are always for sale, the Longsword and the Blood-Drinker after the first great one, the Maul after the second. They hang on the wall
   from the start, dark, with one of the Lord's worms for each great one that must fall. Weapons only; armour and potions are as before. A new run begins again from none.
-- **A purchase that leaves less than 100 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
+- **A purchase that leaves less than 200 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
 - **The opening teaches drawing.** After the keg the worm keeps one power for good, Ground, free (it costs 90 XP in the Cathedral in any run that skips the opening). While it is
   being taught nothing else works, so a press on a foe draws too, and a click or a wrong line only shakes the picture. (`startDraw`, `drawBeat` in `js/tutorial/opening.js`)
   *Playtest:* does a new player draw in the first real fight without being told?

@@ -881,8 +881,8 @@ export class Game {
   // the strong weapons wait for the great ones, or the first purse buys the best of them at once and nothing is left to want
   // (December 27 playtest). How many great ones it takes, or 0 when it is for sale
   gearLocked(id) { const n = GEAR[id]?.after || 0; return n > this.run.decreeStep ? n : 0; }
-  // less than this after buying: hardly the price of another body, so the shop asks first
-  static THIN_PURSE = 100;
+  // less than this after buying: hardly the price of another body, so the shop asks first. The purse in town turns red under it too
+  static THIN_PURSE = 200; // (100 until December 28, Omer)
   thinPurse(cost) { const left = this.run.le - cost; return this.run.le >= Game.THIN_PURSE && left < Game.THIN_PURSE; }
   // buy and put on at once; the piece it replaces is thrown away. Potions wait for the next mission.
   buyGear(id) {
