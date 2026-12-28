@@ -115,17 +115,5 @@ export function spiresSVG(color = '#0a0e0c') {
   return `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMax slice">${s}</svg>`;
 }
 
-export function parasiteSVG(id) {
-  const g = '#9ed99a', d = '#2f5a34';
-  const body = `<path d="M60 76 Q58 40 80 30 Q102 40 100 76Z" fill="#2c2f2d" stroke="#555" /><circle cx="80" cy="22" r="13" fill="#3a3d3a" stroke="#555"/>`;
-  const P = {
-    vermis: `${body}<path d="M92 20 Q110 10 118 22 Q126 34 140 26" stroke="${g}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="76" cy="21" r="2" fill="#9dffb0"/><circle cx="84" cy="21" r="2" fill="#9dffb0"/>`,
-    heartwyrm: `${body}<circle cx="80" cy="48" r="9" fill="${g}"/><path d="M80 48 L66 38M80 48 L94 38M80 48 L70 62M80 48 L92 62" stroke="${g}" stroke-width="2.5"/>`,
-    graftedHand: `${body}<path d="M60 50 L44 66" stroke="#2c2f2d" stroke-width="8"/><path d="M44 66 L30 76M44 66 L34 80M44 66 L40 82" stroke="${g}" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="66" r="6" fill="${g}"/>`,
-    crown: `<path d="M60 76 Q58 40 80 30 Q102 40 100 76Z" fill="#2c2f2d" stroke="#555"/><circle cx="80" cy="22" r="11" fill="${g}"/>${[0, 1, 2, 3, 4, 5, 6].map(i => { const a = -Math.PI + (i / 6) * Math.PI; return `<path d="M80 22 L${80 + Math.cos(a) * 22} ${22 + Math.sin(a) * 18}" stroke="${g}" stroke-width="3" stroke-linecap="round"/>`; }).join('')}`,
-    spineLeech: `${body}${[0, 1, 2, 3, 4].map(i => `<path d="M100 ${38 + i * 8} L110 ${34 + i * 8}" stroke="${g}" stroke-width="4" stroke-linecap="round"/>`).join('')}`,
-    gutMother: `${body}<ellipse cx="80" cy="60" rx="15" ry="12" fill="${g}" opacity=".9"/><circle cx="76" cy="58" r="2" fill="${d}"/><circle cx="85" cy="62" r="2" fill="${d}"/>`,
-    eyeSwarm: `${body}${[[74, 18], [86, 18], [80, 26], [70, 26], [90, 26], [80, 12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#9dffb0"/><circle cx="${x}" cy="${y}" r="1.2" fill="#020403"/>`).join('')}`,
-  };
-  return `<svg viewBox="0 0 160 84">${P[id] || P.vermis}</svg>`;
-}
+// a parasite's picture (taken from the same design as its crawling body, js/tutorial/wormskins.js)
+export const wormPic = (id) => `<img class="worm-pic" src="assets/ui/worms/${id}.webp" alt="">`;

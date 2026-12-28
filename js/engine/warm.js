@@ -16,6 +16,7 @@ import { wormMat } from '../battle/actors.js';
 import { streakSample } from '../battle/motion.js';
 import { meat } from './flesh.js';
 import { slimeSample } from '../tutorial/wormbody.js';
+import { skinSample } from '../tutorial/wormskins.js';
 import { tearSample } from '../tutorial/tear.js';
 import { beamSample } from '../battle/harvestparts.js';
 import { soulSample } from '../battle/gather.js';
@@ -77,7 +78,7 @@ export async function warmRest(portrait) {
   if (!LOOK25) return;
   await fights;
   const room = portrait();
-  await build([eyeSample(), slimeSample(), tearSample(), beamSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
+  await build([eyeSample(), slimeSample(), skinSample(), tearSample(), beamSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
   await build([...body(), basic({}), spr({ fog: false })], room.scene, room.target);
   warmRest.done = true;
 }

@@ -1,7 +1,7 @@
 // PARAXITICAL — UI, the start of a run: choosing the parasite and decree, the Lord speaking, the Lord's boons.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, PARASITES, PARASITE_ORDER, DECREES } from '../game/data.js';
-import { eyeSVG, parasiteSVG } from './icons.js';
+import { eyeSVG, wormPic } from './icons.js';
 import { showGifts } from './giftscenes.js';
 import { SFX } from '../engine/audio.js';
 import { RELICS, BOONS } from '../game/data.js';
@@ -14,14 +14,16 @@ export class UISetup {
     this.clear();
     const g = this.game;
     const fresh = (g.meta.newParasites || []).filter(id => g.meta.parasites.includes(id));
-    let para = fresh[fresh.length - 1] || (g.meta.parasites.includes('vermis') ? 'vermis' : g.meta.parasites[0]); // the newest gift is offered first
+    const same = g.unfinishedWorm(); // a game that is not over yet: the new one goes on as the same worm
+    let para = same || fresh[fresh.length - 1] || 'vermis'; // the newest gift is offered first
     let dec = 'bells';
     // only one worm is known at first: nothing to choose, so go straight in
     // (the tutorial plays by itself on a profile's first run; after that it is offered here)
     const again = g.meta.tutorialDone || g.meta.skipLessons, learned = g.meta.runs > 0; // (whoever has not yet finished a run is offered the tutorial first)
     this.act('tutorial', () => { this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true); });
     this.act('back', () => this.title());
-    if (g.meta.parasites.length <= 1) {
+    const goals = DECREES.filter(d => g.meta.decrees.includes(d.id));
+    if (same || !g.achOpen() || g.meta.parasites.length + goals.length <= 2) {
       if (!again) return this.app.startRun(para, dec);
       this.act('begin', () => this.app.startRun(para, dec));
       this.root.innerHTML = `<div class="panel-wrap" style="background:rgba(0,0,0,.4)"><div class="panel frame new-ask"><button class="btn close" data-act="back">✕</button><h2>New Game</h2>
@@ -29,26 +31,18 @@ export class UISetup {
           : '<button class="btn big green nudge" data-act="tutorial">▶ Play the tutorial</button><button class="btn big" data-act="begin">Play without it</button>'}</div></div></div>`;
       return;
     }
+    const num = (t) => esc(t).replace(/(\d+%?)/g, '<b>$1</b>');
     const draw = () => {
-      const pc = PARASITE_ORDER.map(id => {
-        const P = PARASITES[id], un = g.meta.parasites.includes(id);
-        const isNew = fresh.includes(id);
-        return `<div class="para ${un ? '' : 'locked'} ${para === id ? 'sel' : ''} ${isNew ? 'is-new' : ''}" style="position:relative" ${un ? `data-act="para" data-arg="${id}"` : ''}>
-          ${isNew ? '<span class="p-new">NEW</span>' : ''}${parasiteSVG(id)}<div class="pn">${un ? P.name : 'Unknown Parasite'}</div><div class="pw">${un ? P.where : '???'}</div>
-          <div class="ps">${un ? P.style : ''}</div><div class="pu">${un ? '' : 'Unlock: ' + P.unlock}</div></div>`;
+      const P = PARASITES[para], small = PARASITE_ORDER.map(id => {
+        const un = g.meta.parasites.includes(id);
+        return `<div class="pk-s ${un ? '' : 'no'} ${para === id ? 'sel' : ''}" ${un ? `data-act="para" data-arg="${id}"` : ''}>${wormPic(id)}${un ? '' : GLYPH.lock}${fresh.includes(id) ? '<em>NEW</em>' : ''}<span>${un ? esc(PARASITES[id].name) : '???'}</span></div>`;
       }).join('');
-      const dc = DECREES.map(d => {
-        const un = g.meta.decrees.includes(d.id);
-        return `<div class="dstep ${dec === d.id ? 'next' : ''}" ${un ? `data-act="dec" data-arg="${d.id}"` : ''} style="cursor:${un ? 'pointer' : 'default'};opacity:${un ? 1 : 0.4}">
-          <div class="dn">${un ? d.name : 'Sealed Decree'}</div><div class="dd">${un ? d.steps.map(s => s.name).join(' · ') : d.unlock}</div></div>`;
-      }).join('');
-      this.root.innerHTML = `<div class="panel-wrap" style="background:rgba(0,0,0,.4)"><div class="panel frame">
-        <button class="btn close" data-act="back">✕</button>
-        <h2>Choose your parasite</h2><div class="sub">Each lives in a different part of the host, and gives the run its own shape.</div>
-        <div class="para-grid">${pc}</div>
-        <div class="section-h">The Decree</div><div class="decree-steps">${dc}</div>
-        <div class="na-btns"><button class="btn big green nudge" data-act="begin">▶ Play</button>${again ? '<button class="btn" data-act="tutorial">Play the tutorial</button>' : ''}</div>
-      </div></div>`;
+      this.root.innerHTML = `<div class="panel-wrap" style="background:rgba(0,0,0,.4)"><div class="panel frame pick">
+        <button class="btn close" data-act="back">✕</button><h2>Choose your worm</h2>
+        <div class="pk-top"><div class="pk-w">${wormPic(para)}</div><div class="pk-i"><div class="pk-n">${esc(P.name)}</div><div class="pk-g">${num(P.good)}</div>${P.bad ? `<div class="pk-b">${num(P.bad)}</div>` : ''}
+          ${goals.length > 1 ? `<div class="pk-d"><i>Goal</i>${goals.map(d => `<button class="${dec === d.id ? 'on' : ''}" data-act="dec" data-arg="${d.id}">${esc(d.name)}</button>`).join('')}</div>` : ''}
+          <div class="pk-bt"><button class="btn big green" data-act="begin">▶ Play</button>${again ? '<button class="btn" data-act="tutorial">Play the tutorial</button>' : ''}</div></div></div>
+        <div class="pk-row">${small}</div></div></div>`;
     };
     this.act('para', (id) => { para = id; draw(); });
     this.act('dec', (id) => { dec = id; draw(); });

@@ -7,7 +7,7 @@ import { GLYPH } from './glyphs.js';
 import { lessonScene } from './spellscenes.js';
 
 // the places that glow until they are opened, in the order a new player usually meets them
-export const STATIONS = ['missions', 'worm', 'armourer', 'weaponsmith', 'apothecary', 'host', 'ledger', 'leave'];
+export const STATIONS = ['missions', 'worm', 'armourer', 'weaponsmith', 'apothecary', 'host', 'ledger', 'leave', 'achievements'];
 
 export class UIStations {
   stationSeen(id) { return !STATIONS.includes(id) || !!this.game.meta.seenTips?.['station_' + id]; }

@@ -1387,6 +1387,24 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
 - Runs saved before keep every rank they bought, under the new names (`OLD_PASSIVES` in `js/game/data.js`).
 - *Playtest:* is Last Meal bought before a body is old, or only at its end? Do players answer No to Second Chance, and when?
 
+## December 28: Achievements, the other parasites
+
+- **Nothing speaks of the other parasites before the first traitor of a profile is dead** (`Game.achOpen`): no button, no count on the
+  title, no note, no hint on a lost run, and nothing done before that moment counts. A visit of 15 to 20 minutes never meets them.
+- After it an **Achievements** button stands last in the town's bar, and glows until its first visit. It stays for every later game.
+- The page (`js/ui/achievements.js`) says in one line how it works (do a task, finish the game won or lost, play again as it), then six
+  tasks with a bar each, and the power and the price of the parasite each one wakes. The tasks and the powers themselves did not change;
+  every game counts from zero.
+- **Another parasite can be chosen only after a game that has ended**, won or lost. New Game over an unfinished one keeps its worm.
+  The choice shows one worm large with its power, the seven of them in a row below, and the goal (the Decree) when more than one is open.
+- **Each parasite has a body of its own** (`js/tutorial/wormskins.js`): a beating heart on its back, a clawed hand for a head, a crown, a
+  spine of bone, a belly of eggs, a skin of eyes. It is seen wherever the player's worm already was: crawling, and leaving a dead body.
+
+## December 28: the Dev Tool's Arena
+
+- **ARENA** in the Dev Tool opens a field with all nine gifts, no recharge, and six foes that stand still and never wear down (a torn one is replaced).
+  Level 1, 2 or 3 of every gift from the bar on top. Leaving puts the run, the body and the profile back: nothing done in it counts.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

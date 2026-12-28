@@ -158,7 +158,7 @@ function tell(S, app, b, h, go, dt) {
 
   if (S.phase === 'fall') { if (S.t > 1.1) go('worm'); }
   else if (S.phase === 'worm') {
-    if (!S.worm) { const w = S.worm = newWorm(chestX, LANE, out); w.eaten = w.length; w.pos.y = 0.5; S.out = clamp(chestX + out * 2.9, -ARENA + 2, ARENA - 2); SFX.squelch(0.9); ring(V(chestX, 0.1, 0), 0x9dffb0, 3.4, 0.7); R.spellLight.position.set(chestX, 1.5, 2); R.spellLight.intensity = 30; }
+    if (!S.worm) { const w = S.worm = newWorm(chestX, LANE, out, b.run.parasite); w.eaten = w.length; w.pos.y = 0.5; S.out = clamp(chestX + out * 2.9, -ARENA + 2, ARENA - 2); SFX.squelch(0.9); ring(V(chestX, 0.1, 0), 0x9dffb0, 3.4, 0.7); R.spellLight.position.set(chestX, 1.5, 2); R.spellLight.intensity = 30; }
     const w = S.worm; w.eaten = Math.max(0, w.eaten - dt * 1.9); w.crawl(V(S.out, 0, LANE), dt, 1.9);
     if (S.t > 2.5 && !S.beam) { S.beam = true; S.at = clamp(S.out + out * 1.5, -ARENA + 1, ARENA - 1); skyBeam(S.at, LANE, 1.9); SFX.possess?.(); SFX.lord?.(); }
     if (S.t > 3) {

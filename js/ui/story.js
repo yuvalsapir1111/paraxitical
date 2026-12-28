@@ -136,7 +136,7 @@ export class UIStory {
     const old = { ...h, name: h.name + ' old', age: span - 1 }, next = { ...h, name: 'the next one', archetype: h.archetype === 'butcher' ? 'guard' : 'butcher', look: 2, weapon: 'cleaver', gear: {}, age: 20 };
     const el = document.createElement('div'); el.className = 'tale';
     el.innerHTML = `<div class="tl-body one"><img class="young" src="${pic(h)}" alt=""><img class="aged" src="${pic(old)}" alt=""><div class="tl-candle"></div></div><div class="tl-body two"><img src="${pic(next)}" alt=""><div class="tl-candle"></div></div>
-      <i class="tl-worm" style="background-image:url(${wormStrip()})"></i><div class="tl-line"></div><div class="ob-tap">${TAP}</div>`;
+      <i class="tl-worm" style="background-image:url(${wormStrip(this.game.run?.parasite)})"></i><div class="tl-line"></div><div class="ob-tap">${TAP}</div>`;
     document.body.appendChild(el); el.style.setProperty('--k', innerHeight * 0.6 / 740);
     const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), q = (s) => el.querySelector(s), one = q('.one'), two = q('.two'), line = q('.tl-line'), wax = one.querySelector('.tl-candle');
     const say = (t) => { line.textContent = t; line.classList.remove('in'); void line.offsetWidth; line.classList.add('in'); };
@@ -169,7 +169,7 @@ export class UIStory {
     let shown = -1; const burn = (v) => { v = Math.round(v); if (v !== shown) { shown = v; wax.innerHTML = lifeCandle(v, span, ''); } };
     burn(h.age); two.querySelector('.tl-candle').innerHTML = lifeCandle(20, span, '');
     // (the other pictures are taken one at a time while the first is looked at: all at once the door would stick for most of a second)
-    [...GOODS.map((_, i) => () => { looks[i + 1].src = wear(i + 1); }), () => { two.querySelector('img').src = portrait(bare, g.world, null, true); }, () => { q('.tl-worm').style.backgroundImage = `url(${wormStrip()})`; }].forEach((f, i) => at(0.12 + i * 0.13, f));
+    [...GOODS.map((_, i) => () => { looks[i + 1].src = wear(i + 1); }), () => { two.querySelector('img').src = portrait(bare, g.world, null, true); }, () => { q('.tl-worm').style.backgroundImage = `url(${wormStrip(g.run?.parasite)})`; }].forEach((f, i) => at(0.12 + i * 0.13, f));
     // the fire of the purse becomes gear, piece by piece
     shelf.forEach((slot, i) => {
       at(1.1 + i * 0.75, () => {

@@ -643,7 +643,7 @@ export class Game {
         }
       }
       if (mission.decree) {
-        r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
+        this.openAchievements(); r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
         this.log(`An enemy of the Lord is dead: ${mission.title}.`);
         if (r.decreeStep >= this.decree.steps.length) rep.runWon = true;
       }
@@ -795,6 +795,7 @@ export class Game {
   // places taken out of the game for now (the advisors may return at the body choice)
   static HIDDEN = new Set(['advisors']);
   isOpen(id) {
+    if (id === 'achievements') return !this.run.tutorial && this.achOpen();
     if (Game.HIDDEN.has(id)) return false;
     if (this.run.slow) return this.run.open.includes(id);
     const step = this.openStep(); if (!step) return true;
@@ -946,11 +947,26 @@ export class Game {
   }
 
   // ---------- unlocks ----------
-  // New parasites are the profile's as soon as they are earned (PARASITES[id].got), in the middle of a run too. They wait in
+  // The other parasites and their tasks are for whoever stays: until the first traitor of a profile is dead they don't exist, no screen
+  // speaks of them and nothing counts (December 28, Ofek). (A profile that had won one before that rule keeps it.)
+  achOpen() { const m = this.meta; return !!(m.achievements || m.wins > 0 || m.parasites.length > 1 || this.run?.decreeStep > 0); }
+  openAchievements() {
+    if (this.achOpen()) return;
+    const s = this.run.stats; this.meta.achievements = true; this.saveMeta();
+    s.fastWin = false; this.run.achFrom = { ...s, hosts: s.hosts.length }; // what was done before is not counted
+  }
+  // what this run has done for the tasks
+  achStats() {
+    const s = this.run.stats, from = this.run.achFrom || {}, n = (k) => (s[k] || 0) - (from[k] || 0);
+    return { rends: n('rends'), puppets: n('puppets'), wagerProfit: n('wagerProfit'), oldAge: n('oldAge'), fastWin: !!s.fastWin, hosts: s.hosts.length - (from.hosts || 0) };
+  }
+  // New Game over a game that is not finished goes on with its worm: another one is chosen only after an end, won or lost
+  unfinishedWorm() { try { const id = JSON.parse(localStorage.getItem(RUN_KEY))?.run?.parasite; return PARASITES[id] ? id : null; } catch (e) { return null; } }
+  // New parasites are the profile's as soon as their task is done, in the middle of a run too. They wait in
   // run.unlockNews until the note in the corner has told of them (App.tellUnlocks).
   checkUnlocks() {
-    const r = this.run, m = this.meta;
-    const won = Object.keys(PARASITES).filter(id => !m.parasites.includes(id) && PARASITES[id].got?.(r.stats));
+    const r = this.run, m = this.meta; if (!this.achOpen()) return;
+    const now = this.achStats(), won = Object.keys(PARASITES).filter(id => !m.parasites.includes(id) && PARASITES[id].count?.(now) >= PARASITES[id].of);
     if (!won.length) return;
     m.parasites.push(...won); m.newParasites = [...(m.newParasites || []), ...won]; this.saveMeta();
     r.unlocked = [...(r.unlocked || []), ...won]; r.unlockNews = [...(r.unlockNews || []), ...won];

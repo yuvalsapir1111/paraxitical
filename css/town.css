@@ -68,13 +68,6 @@
 .log { font-size: 15px; line-height: 1.5; max-height: 300px; overflow: auto; }
 .log div { border-bottom: 1px solid rgba(107, 101, 80, 0.2); padding: 3px 0; }
 .log .y { font-family: var(--f-head); color: var(--gold); margin-right: 8px; font-size: 13px; }
-.decree-steps { display: flex; gap: 14px; }
-.dstep { flex: 1; padding: 12px; border: 1px solid var(--line); background: var(--panel2); }
-.dstep.done { border-color: var(--green); }
-.dstep.next { border-color: var(--gold); box-shadow: 0 0 14px rgba(184, 154, 82, 0.25); }
-.dstep .dn { font-family: var(--f-head); letter-spacing: 0.1em; color: #fff; }
-.dstep .dd { font-size: 14px; color: var(--bone2); font-style: italic; }
-.dstep .ds { font-family: var(--f-head); font-size: 12px; color: var(--gold); margin-top: 6px; letter-spacing: 0.1em; }
 .adv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .adv-card { padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; background: var(--panel2); border: 1px solid rgba(107, 101, 80, 0.5); }
 .adv-card .face { width: 96px; height: 110px; border: 1px solid var(--line); }

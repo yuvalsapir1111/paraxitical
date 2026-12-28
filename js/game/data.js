@@ -374,34 +374,41 @@ export const ADVISORS = {
 };
 
 // ---------- Parasites (unlockable characters) ----------
+// task: what wakes it (the Achievements page), done when count(Game.achStats()) reaches `of`. good, bad: its mods in a few words
 export const PARASITES = {
   vermis: {
     name: 'Vermis', where: 'The skull', style: 'Balanced; full telekinesis kit.',
-    unlock: 'Default', mods: {},
+    good: 'The worm you know', bad: '', mods: {},
   },
   heartwyrm: {
     name: 'Heartwyrm', where: 'Buried in the chest', style: 'Hosts age 30% slower and upkeep is 30% cheaper. Spells deal 20% less.',
-    unlock: 'Let a body die of old age.', did: 'A body of yours lived its whole life and died of old age.', got: (s) => s.oldAge > 0, mods: { aging: 0.7, upkeep: 0.7, spellDmg: 0.8 },
+    task: 'Let a body die of old age', count: (s) => s.oldAge, of: 1, good: 'Bodies age 30% slower', bad: 'Spells 20% weaker',
+    did: 'A body of yours lived its whole life and died of old age.', mods: { aging: 0.7, upkeep: 0.7, spellDmg: 0.8 },
   },
   graftedHand: {
     name: 'The Grafted Hand', where: 'Replaces a hand', style: 'Host melee +30%. Grasp and Rend cost half. Vortex is weaker.',
-    unlock: 'Rend 50 enemies in one run.', did: 'You tore 50 foes apart in one run.', got: (s) => s.rends >= 50, mods: { melee: 1.3, graspCost: 0.5, rendCost: 0.5, vortexDmg: 0.6 },
+    task: 'Rend 50 foes', count: (s) => s.rends, of: 50, good: 'Your body hits 30% harder', bad: 'Vortex 40% weaker',
+    did: 'You tore 50 foes apart in one run.', mods: { melee: 1.3, graspCost: 0.5, rendCost: 0.5, vortexDmg: 0.6 },
   },
   crown: {
     name: 'The Crown', where: 'Replaces the whole head', style: 'Host has no Will. Puppets last twice as long and cost less. Host stats -20%.',
-    unlock: 'Puppet 20 enemies in one run.', did: 'You made puppets of 20 foes in one run.', got: (s) => s.puppets >= 20, mods: { noWill: true, puppetDur: 2, puppetCost: 0.6, hostStats: 0.8 },
+    task: 'Turn 20 foes into puppets', count: (s) => s.puppets, of: 20, good: 'Puppets last twice as long', bad: 'Your body is 20% weaker',
+    did: 'You made puppets of 20 foes in one run.', mods: { noWill: true, puppetDur: 2, puppetCost: 0.6, hostStats: 0.8 },
   },
   spineLeech: {
     name: 'Spine Leech', where: 'Coiled around the spine', style: 'Host moves and attacks 50% faster, but ages 40% faster.',
-    unlock: 'Win a job in under 40 seconds.', did: 'You won a job in under 40 seconds.', got: (s) => s.fastWin, mods: { haste: 1.5, aging: 1.4 },
+    task: 'Win a fight in 40 seconds', count: (s) => +s.fastWin, of: 1, good: 'Your body is 50% faster', bad: 'Bodies age 40% faster',
+    did: 'You won a job in under 40 seconds.', mods: { haste: 1.5, aging: 1.4 },
   },
   gutMother: {
     name: 'Gut Mother', where: 'Nested in the stomach', style: 'Host heals from kills and each kill gives +2 LE. Vortex spews harder.',
-    unlock: 'Win 400 essence from bets in one run.', did: 'You won 400 essence from bets in one run.', got: (s) => s.wagerProfit >= 400, mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
+    task: 'Win 400 from bets', count: (s) => s.wagerProfit, of: 400, good: 'Every kill heals your body', bad: '',
+    did: 'You won 400 essence from bets in one run.', mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
   },
   eyeSwarm: {
     name: 'Eye Swarm', where: 'Behind the eyes', style: 'Finds stronger bodies: +3 Power on every one. Host health -20%.',
-    unlock: 'Wear out 8 bodies in one run.', did: 'You wore out 8 bodies in one run.', got: (s) => (s.hosts?.length || 0) >= 8, mods: { bodyMight: 3, hostHp: 0.8 },
+    task: 'Use 8 bodies', count: (s) => s.hosts, of: 8, good: 'You find stronger bodies', bad: 'Your body has 20% less health',
+    did: 'You wore out 8 bodies in one run.', mods: { bodyMight: 3, hostHp: 0.8 },
   },
 };
 export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm'];

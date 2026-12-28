@@ -1,0 +1,33 @@
+/* PARAXITICAL — the Achievements page (js/ui/achievements.js), and the choice of a worm in New Game (js/ui/setup.js) */
+.panel.ach { padding-top: 18px; padding-bottom: 14px; } .ach h2 { margin: 0; }
+.ach-top { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 4px 0 13px; font: 400 22px var(--f-body); color: #e2d8ba; } .ach-top b { color: var(--glow); font-weight: 400; } .ach-top > i { font-style: normal; color: var(--gold2); font-size: 25px; }
+.ach-top .n { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 9px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--gold2); font: 700 16px var(--f-head); color: var(--gold2); }
+.ach-all { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px 14px; }
+.ach-c { display: grid; grid-template-columns: 172px 1fr; height: 176px; border-radius: 6px; overflow: hidden; background: linear-gradient(100deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.45)), var(--t-iron); background-size: auto, 560px; box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.18), 0 5px 9px rgba(0, 0, 0, 0.65); }
+.ach-w { position: relative; background: radial-gradient(circle at 50% 48%, #1f3d2a, #07100b 74%); box-shadow: inset 0 0 22px #000, 1px 0 0 rgba(201, 162, 74, 0.35); }
+.ach-w img { position: absolute; inset: 3px; width: 166px; height: 170px; object-fit: contain; filter: drop-shadow(0 6px 8px #000); }
+.ach-i { padding: 11px 16px 0; } .ach-n { font: 700 22px/1.1 var(--f-head); color: #fff1d2; white-space: nowrap; text-shadow: 0 2px 2px #000; }
+.ach-k { display: grid; grid-template-columns: 62px 1fr; margin-top: 8px; font: 400 19px/1.2 var(--f-body); white-space: nowrap; } .ach-k > i { font: 600 13px/23px var(--f-head); letter-spacing: 0.09em; color: var(--gold2); text-transform: uppercase; } .ach-k b { font: 700 0.9em var(--f-head); }
+.ach-g { color: var(--glow); } .ach-b { color: #ff9a7a; }
+.ach-t { color: #fff1d2; display: flex; justify-content: space-between; align-items: baseline; } .ach-t b.q { color: var(--gold2); font-size: 17px; }
+.ach-i u { display: block; height: 9px; margin-top: 7px; border-radius: 5px; background: #070a08; box-shadow: inset 0 0 0 1px #57483b; overflow: hidden; } .ach-i u i { display: block; height: 100%; background: linear-gradient(#ecd08a, #b98a35); }
+.ach-c.own { box-shadow: 0 0 0 1.5px var(--glow), 0 0 20px rgba(157, 255, 176, 0.28); } .ach-c.own .ach-t b.q { color: var(--glow); } .ach-c.own u i { background: linear-gradient(#b8f5c0, #5fae72); } .ach-c.own .ach-w { background: radial-gradient(circle at 50% 48%, #3f8a5a, #0a1a10 76%); }
+.ach-foot { margin-top: 9px; text-align: center; font: italic 400 16px var(--f-body); color: var(--dim); }
+body.portrait .ach-top { font-size: 19px; gap: 10px; } body.portrait .ach-all { grid-template-columns: 1fr; }
+/* a worm's picture where a small sign used to be: the note in the corner */
+.unote i img.worm-pic { width: 60px; height: 60px; margin: -4px; }
+
+/* ---------- choose your worm ---------- */
+.panel.pick { width: 1120px; padding: 20px 30px 24px; } .pick h2 { margin: 0 0 12px; text-align: center; }
+.pk-top { display: grid; grid-template-columns: 430px 1fr; height: 372px; border-radius: 7px; overflow: hidden; background: linear-gradient(100deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.55)), var(--t-iron); background-size: auto, 620px; box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.18), 0 6px 12px rgba(0, 0, 0, 0.7); }
+.pk-w { position: relative; background: radial-gradient(circle at 50% 48%, #3f8a5a, #0a1a10 74%); box-shadow: inset 0 0 40px #000, 1px 0 0 rgba(201, 162, 74, 0.4); } .pk-w img { position: absolute; inset: 8px; width: 414px; height: 356px; object-fit: contain; filter: drop-shadow(0 12px 14px #000); animation: pkIn 0.35s ease-out; } @keyframes pkIn { from { opacity: 0; transform: scale(0.9); } }
+.pk-i { display: flex; flex-direction: column; justify-content: center; padding: 0 24px 0 46px; } .pk-n { font: 700 46px/1.05 var(--f-head); color: #fff1d2; text-shadow: 0 3px 3px #000; margin-bottom: 16px; white-space: nowrap; }
+.pk-g, .pk-b { font: 400 30px/1.3 var(--f-body); color: var(--glow); white-space: nowrap; } .pk-b { color: #ff9a7a; } .pk-i b { font: 700 0.9em var(--f-head); }
+.pk-d { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 22px; } .pk-d i { font: 600 14px var(--f-head); letter-spacing: 0.09em; color: var(--gold2); text-transform: uppercase; margin-right: 6px; }
+.pk-d button { padding: 7px 11px; font: 600 15px var(--f-head); color: #a99f86; background: #0b0f0d; border: 1px solid #57483b; border-radius: 4px; cursor: pointer; white-space: nowrap; } .pk-d button:hover { color: #fff1d2; } .pk-d .on { color: #fff1d2; border-color: var(--gold2); }
+.pk-bt { display: flex; align-items: center; gap: 18px; margin-top: 26px; } .pk-bt .big { min-width: 230px; }
+.pk-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 11px; margin-top: 14px; }
+.pk-s { position: relative; height: 150px; border-radius: 6px; cursor: pointer; background: radial-gradient(circle at 50% 44%, #1f3d2a, #07100b 76%); box-shadow: 0 0 0 1px #57483b, inset 0 0 18px #000; transition: transform 0.15s; } .pk-s:not(.no):hover { transform: translateY(-3px); }
+.pk-s img { position: absolute; left: 0; right: 0; top: 4px; margin: auto; width: 112px; height: 112px; object-fit: contain; } .pk-s span { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 600 14px var(--f-head); color: #e2d8ba; white-space: nowrap; }
+.pk-s.sel { background: radial-gradient(circle at 50% 44%, #3f8a5a, #0a1a10 78%); box-shadow: 0 0 0 2px var(--glow), 0 0 22px rgba(157, 255, 176, 0.4); } .pk-s em { position: absolute; top: 5px; right: 5px; padding: 1px 7px; border-radius: 3px; background: var(--glow); color: #07100b; font: 700 12px var(--f-head); }
+.pk-s.no { cursor: default; background: radial-gradient(circle at 50% 44%, #2b302c, #0b0d0c 76%); } .pk-s.no img { filter: brightness(0) opacity(0.75); } .pk-s.no span { color: #8d8570; } .pk-s svg { position: absolute; left: 0; right: 0; top: 46px; margin: auto; width: 30px; height: 30px; color: #cbb88e; filter: drop-shadow(0 2px 3px #000); }
