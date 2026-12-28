@@ -13,6 +13,7 @@ const PAY_TOLD = [
   () => told('Life Essence', '', [[gearPic('gambeson'), 'Your money', 'Buys gear and new bodies'], [`<u>${GLYPH.skull}</u>`, 'And your life', 'If it runs out, you die']]),
   () => told('XP', 'Spend it in the Cathedral', [[SPELL_ICON.rend || SPELL_ICON.ground, 'New spells', 'More powers'], [SPELL_ICON.throw || SPELL_ICON.grasp, 'Upgrades', 'Stronger powers']]),
 ];
+const FAV_TOLD = () => told("The Lord's Favour", '', [[GLYPH.might, 'Win jobs', 'The bar fills'], [`<u>${GLYPH.boss}</u>`, 'A full bar', 'The next boss shows up']]);
 
 export class UIResults {
   // ---------- results ----------
@@ -31,10 +32,13 @@ export class UIResults {
     const chips = Math.min(12, Math.max(stake ? 2 : 0, Math.round(Math.sqrt(stake) / 1.6)));
     // the years: the bar of this body's life, a little fuller
     const aged = rep.years && h && !rep.hostDied, from = aged ? h.age - rep.years : 0;
-    // the favour: from before to after, on the way to the great one. A new player's first three jobs leave it out, unless it is already full: the Lord has not spoken of it yet
+    // the favour: from before to after, on the way to the great one. On a first run it waits until the Lord has told of the years, or until it is full; the first win after that says what it is
     const D = g.decree, G = r && D ? g.bossGoal() : null, st = r && D ? D.steps[Math.min(r.decreeStep, D.steps.length - 1)] : null, goal = st?.sat || 1, favTo = G?.have ?? 0;
     const favFrom = (rep.stepBefore ?? r?.decreeStep) === r?.decreeStep ? Math.max(0, (rep.satBefore ?? r?.sat ?? 0) - (r?.favBase || 0)) : 0;
-    const early = r?.slow && r.missionsDone <= 3 && favTo < goal, full = favTo >= goal, pct = (v) => Math.min(100, v / goal * 100) + '%';
+    const full = favTo >= goal, calm = won && !rep.runEnd && !rep.hostDied, seen = g.meta.seenTips = g.meta.seenTips || {};
+    const first = !!st && calm && !g.countsFavour() && (full || g.isOpen('ledger')), tellFav = first && !seen.favour && !g.meta.skipLessons;
+    if (first) { r.favTold = seen.favour = true; g.saveRun(); g.saveMeta(); }
+    const early = !!r && !g.countsFavour(), pct = (v) => Math.min(100, v / goal * 100) + '%';
     const next = !st || r.decreeStep >= D.steps.length || !full ? '' : G.jobs ? `<b>${esc(st.name)}</b> still hides: win ${G.jobs} more ${G.jobs > 1 ? 'jobs' : 'job'}` : `<b>GREAT ONE UNLOCKED:</b> ${esc(st.name)}. Find it on the map.`;
     const row = (c, icon, v, x = '') => `<div class="pr ${c}">${icon}<b>${v}</b>${x}</div>`, coin = Math.round(rep.coin ?? rep.leDelta ?? 0);
     const rows = [
@@ -90,17 +94,21 @@ export class UIResults {
     };
     const play = (from, t) => { R.slice(from).forEach((q, i) => at(t + i * 750, () => land(q, from + i))); at(t + (R.length - from) * 750 + 350, () => el.classList.add('counted')); };
     // a new player's first victory (Yuval, December 27): the board stops at the fire and at the XP and says what each of them is. A click goes on
-    const m = g.meta, seen = m.seenTips = m.seenTips || {};
-    if (!won || rep.runEnd || rep.hostDied || stake || m.skipLessons || seen.payout) return play(0, t0);
-    seen.payout = true; g.saveMeta(); el.classList.add('teaching'); this.heldNotes = []; // (what was unlocked is told after it)
+    // Later, on its own, the favour: its row is the last one, so the plate stands above it
+    const pay = calm && !stake && !g.meta.skipLessons && !seen.payout;
+    if (!pay && !tellFav) return play(0, t0);
+    const at0 = pay ? 0 : R.length - 1, plates = pay ? PAY_TOLD : [FAV_TOLD];
+    if (pay) { seen.payout = true; g.saveMeta(); }
+    R.slice(0, at0).forEach((q, i) => at(t0 + i * 750, () => land(q, i))); t0 += at0 * 750;
+    el.classList.add('teaching'); this.heldNotes = []; // (what was unlocked is told after it)
     let step = -1, since = 0;
     const teach = () => {
       stop(); wrap.querySelector('.pr-tell')?.remove();
-      if (++step >= PAY_TOLD.length) { el.classList.remove('teaching'); this.settleResults = settle; R.forEach(q => q.classList.remove('told-of')); play(step, 150); const held = this.heldNotes; this.heldNotes = null; return this.unlockNote(held, 1.5); }
-      R.forEach((q, i) => q.classList.toggle('told-of', i === step)); land(R[step], step); since = performance.now();
+      if (++step >= plates.length) { el.classList.remove('teaching'); this.settleResults = settle; R.forEach(q => q.classList.remove('told-of')); play(at0 + step, 150); const held = this.heldNotes; this.heldNotes = null; return this.unlockNote(held, 1.5); }
+      R.forEach((q, i) => q.classList.toggle('told-of', i === at0 + step)); land(R[at0 + step], at0 + step); since = performance.now();
       at(450, () => { // (beside the parchment, not in it: its torn edge would cut the plate off)
-        wrap.insertAdjacentHTML('beforeend', PAY_TOLD[step]()); const W = wrap.getBoundingClientRect(), Q = R[step].getBoundingClientRect();
-        wrap.lastElementChild.style.top = (Q.bottom - W.top) / W.height * 100 + '%'; SFX.good?.(); since = performance.now();
+        wrap.insertAdjacentHTML('beforeend', plates[step]()); const W = wrap.getBoundingClientRect(), Q = R[at0 + step].getBoundingClientRect();
+        const P = wrap.lastElementChild; P.classList.toggle('up', !pay); P.style.top = ((pay ? Q.bottom : Q.top) - W.top) / W.height * 100 + '%'; SFX.good?.(); since = performance.now();
       });
     };
     this.settleResults = () => { if (step < 0 || (wrap.querySelector('.pr-tell') && performance.now() - since > 600)) teach(); }; // (the last clicks of the fight don't close it unread)
