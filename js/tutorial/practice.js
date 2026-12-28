@@ -139,15 +139,13 @@ export class AppPractice {
     tr.done ? tr.done() : this.town();
   }
   setPos() { const t = this.trainSet; return t && t.list.length > 1 ? `${t.i + 1}/${t.list.length}` : ''; }
-  // the Cathedral: gifts learned there are practised together once the player is done learning
-  queuePractice(s) { (this.pendingPractice = this.pendingPractice || []).includes(s) || this.pendingPractice.push(s); }
-  panelClosed() { this.askPending(); }
-  askPending() {
-    const list = (this.pendingPractice || []).filter(s => TRAINING[s]); this.pendingPractice = [];
-    if (!list.length || this.training) return false;
-    const r = this.game.run; r.trainOffered = r.trainOffered || {}; for (const s of list) r.trainOffered[s] = true;
-    this.ui.askPractice(list, () => this.startPractice(list, () => this.town()), null);
-    return true;
+  // a gift was just bought in the Cathedral, and the player answered (spellDemo, js/ui/tower.js): the yard at once, or back to the tree.
+  // last: the opening's one purchase. The opening is over with it, whatever the answer (so the yard has its Skip, and a reload lands in town)
+  learned(s, yard, last) {
+    const r = this.game.run, go = () => (yard ? this.startPractice([s], () => this.town()) : last ? this.town() : this.ui.panelWorm());
+    if (last) return this.openingOver(go);
+    if (this.game.host) { (r.trainOffered = r.trainOffered || {})[s] = true; this.game.saveRun(); } // (asked and answered: not again on the way into town)
+    go();
   }
   // the next yard this worm should see: an owned gift never practised, or an advanced yard whose gifts are all owned
   nextTraining(advancedOnly = false) {

@@ -292,8 +292,8 @@ export class UIPanels {
     this.act('learn', (s) => {
       if (!g.learnSpell(s)) return SFX.deny();
       SFX.tithe(); SFX.jackpot(1); refresh(); this.shine(`[data-act=spick][data-arg="${s}"]`); this.app.tutorialTouch?.('learn');
-      // the gesture, big, over a foe; then the tree again if more can be learned, else the offer of a yard
-      setTimeout(() => { this.over.innerHTML = ''; this.spellDemo(s, () => { if (first) return this.app.openingNext(); this.app.queuePractice(s); if (ids.some(k => g.skillState(k) === 'ready') || !this.app.askPending()) this.panelWorm(); }); }, 600);
+      // the gesture, big, over a foe, and after every new gift the same two buttons: Practice, or Not now (December 28, Ofek)
+      setTimeout(() => this.spellDemo(s, (yard) => this.app.learned(s, yard, first)), 600);
     });
     this.act('practice', (s) => { this.over.innerHTML = ''; this.app.startPractice([s], () => this.app.town()); });
     this.act('tier', (s) => { if (g.upgradeSpell(s)) { SFX.coin(); refresh(); this.shine(`[data-act=spick][data-arg="${s}"]`); } });

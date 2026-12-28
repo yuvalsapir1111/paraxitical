@@ -193,7 +193,7 @@ export class UITown {
     else if (t === 'leave') this.confirmLeave();
   }
   panel(html, wide = true) {
-    this.act('closeOver', () => { this.over.innerHTML = ''; this.app.panelClosed?.(); if (this.game.run?.tutorial && this.app.state === 'town') this.app.openingNext(); else this.placeNudge?.(); }); // (in the opening the next step may be due)
+    this.act('closeOver', () => { this.over.innerHTML = ''; if (this.game.run?.tutorial && this.app.state === 'town') this.app.openingNext(); else this.placeNudge?.(); }); // (in the opening the next step may be due)
     this.over.innerHTML = `<div class="panel-wrap" data-close="1"><div class="panel frame" ${wide ? '' : 'style="width:760px"'}><button class="btn close" data-act="closeOver">✕</button>${html}</div></div>`;
     this.over.firstChild.addEventListener('mousedown', (e) => {
       if (!e.target.dataset.close) return;

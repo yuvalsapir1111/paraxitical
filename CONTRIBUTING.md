@@ -124,7 +124,7 @@ js/
                       spellscenes draw pictures
   tutorial/           film.js (plays the film before the opening), tear.js (the worm falls out of the Lord's Eye),
                       opening.js (the first five minutes, step by step), crawl.js (the worm on the floor), giant.js (the
-                      giant and the mage after the first fight), teach.js (lessons in a fight), practice.js (the practice yard)
+                      giant and the mage after the first fight), show.js (the mage's three powers in the player's hand), teach.js (lessons in a fight), practice.js (the practice yard)
   art/                loaders for painted art (portraits, backgrounds; the 2D bodies of the classic look)
   sculpt/             the 3D models: sculpting, baking, the look (also used by tools/art3d)
   dev/                the Dev Tool: the DEV TOOL button in the top right corner (on this computer always, on the live

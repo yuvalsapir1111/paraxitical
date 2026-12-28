@@ -273,7 +273,7 @@ export class UIHud {
     const el = document.createElement('div'); el.className = 'tut-skip-ask practice-ask';
     el.innerHTML = `<div class="tsa frame">${icons ? `<div class="pa-ics">${icons}</div>` : ''}
       <div class="tsa-t">${esc(title || said)}</div>
-      <div class="tc-btns"><button class="btn green" data-k="y">▶ Practise</button><button class="btn" data-k="n">Not now</button></div></div>`;
+      <div class="tc-btns"><button class="btn green" data-k="y">▶ Practice</button><button class="btn" data-k="n">Not now</button></div></div>`;
     document.body.appendChild(el);
     SFX.lord?.();
     el.addEventListener('click', (e) => {
