@@ -201,7 +201,7 @@ export class AppOpening {
     this.heavyAnswer(b, dt); this.heavyMarks(b, dt);
     const id = 'grasp';
     if (D?.on && !(D.foe.pinT > 0 && !D.foe.dead)) { D.on = false; if (T.hintId === id) T.clear(); } // it is up again, or dead
-    if (T.lessonNow || D || b.grab || !b.has('ground') || !b.has(id) || !b.canUse(id)) return;
+    if (D || b.grab || !b.has('ground') || !b.has(id) || !b.canUse(id)) return;
     const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
     if (k && T.hint(id, k)) b.liftShown = { foe: k, on: true };
   }
@@ -227,7 +227,6 @@ export class AppOpening {
     if (H.b !== b) { this.heavyHelp = null; return; }
     if ((b.throwN || 0) > H.n) { this.game.meta.seenTips.heavyAnswer = true; this.game.saveMeta(); return over(); }
     if (H.e.dead || H.t > 9) return over();
-    if (this.teach.lessonNow) { if (H.shown) C.clear(); this.heavyHelp = null; return; } // (one lesson at a time)
     if (H.t < 0.7) return; // (first the shake of the weight)
     const held = b.grab?.actors[0], light = held || b.enemies.filter(e => !e.dead && e.light && !(e.ally > 0) && !e.airborne && !(e.entering > 0.3)).sort((a, c) => flat(a.pos, H.e.pos) - flat(c.pos, H.e.pos))[0];
     if (!light || light === H.e || (!held && !b.ready('grasp', true))) return H.shown ? over() : undefined;

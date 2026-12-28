@@ -186,6 +186,7 @@ One small fight that holds the core lessons. Each beat waits for the player.
 ## Part D: later spells, in any run
 
 - **First time a spell is owned and a fitting foe is on screen**, run one trace lesson (B1) in the fight itself, with slow time.
+  (Changed December 28: no lesson and no slow time in a fight, only the path on a foe for 4 s, once. See docs/game-design.md.)
 - **Order of difficulty** — taught one per fight, never two in the same fight:
   1. hold
   2. flick
