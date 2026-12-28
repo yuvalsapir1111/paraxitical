@@ -8,7 +8,10 @@
 #rec-ask li::before { content: ''; position: absolute; left: 2px; top: 0.45em; width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--gold2); }
 #rec-ask b { color: #fff; font-weight: 600; }
 #rec-ask .ra-b { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-#rec-ask .ra-s { margin-top: 14px; font-size: 16px; color: var(--bone2); }
+#rec-ask .ra-s { margin-top: 14px; font-size: 16px; line-height: 1.4; color: var(--bone2); }
+#rec-ask input { display: block; width: min(300px, 100%); margin: min(20px, 3vh) auto; padding: 10px 12px; font: 600 20px/1.2 var(--f-body, inherit); text-align: center; color: #fff; background: #0b0908; border: 1px solid var(--gold2); border-radius: 4px; user-select: text; }
+#rec-ask input::placeholder { color: rgba(216, 205, 180, 0.4); } #rec-ask input:focus { outline: 2px solid var(--gold2); outline-offset: 2px; }
+#rec-ask input.miss { border-color: #e0402c; outline-color: #e0402c; }
 #rec-ask.wait .ra { opacity: 0.35; pointer-events: none; }
 #rec-sign { position: fixed; right: 5px; top: 54px; z-index: 9400; display: flex; align-items: center; padding: 3px 3px 3px 7px; font: 600 11px/1 var(--f-head); letter-spacing: 0.05em; color: var(--bone); background: rgba(8, 9, 8, 0.72); border: 1px solid rgba(184, 154, 82, 0.35); border-radius: 4px; }
 #rec-sign i { animation: recBlink 1.6s ease-in-out infinite; } @keyframes recBlink { 50% { opacity: 0.25; } }

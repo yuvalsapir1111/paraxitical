@@ -1,12 +1,12 @@
 # Playtest films
 
 Whoever opens the game is asked, on every visit, if the game's own picture may be recorded (`js/ui/record.js`, `css/record.css`).
-After two yeses (ours and the browser's) the film goes to a private store on Netlify, and the team watches it there.
+After Yes the player writes a name, then the browser asks too. The film goes to a private store on Netlify, and the team watches it there.
 
 - **Play:** https://yuvalsapir1111.github.io/paraxitical/ (`?dev` never asks)
 - **Watch:** https://paraxitical-playtest.netlify.app, with the team's password
 
-What is kept: the picture of this one tab, when it began and how long it is. No sound, no camera, no microphone, no name, no address.
+What is kept: the name the player wrote, the picture of this one tab, when it began and how long it is. No sound, no camera, no microphone, no address.
 Chrome and Edge on a computer only: phones, Firefox and Safari cannot film a single tab, so nobody is asked there.
 A film ends after an hour. 300 films at most are kept: then nobody can record until some are deleted on the viewing page.
 

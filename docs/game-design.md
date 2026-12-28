@@ -1352,9 +1352,10 @@ its page opens. If a film cannot be shown, the old drawing takes its place.
 ## Playtests are filmed, if the player agrees (December 28, Ofek)
 
 On every visit, before the menu can be used, a box asks: MAY WE RECORD YOUR GAME? Only this game, no camera, no microphone; only we watch it; you
-can stop at any moment. YES, RECORD or NO, JUST PLAY. After Yes the browser asks once more. No sound and no name is kept, and the game is the same
-whatever the answer. While it films, a small REC sign with a Stop button stands in the top right corner (in an open shop only REC). Asked in Chrome
-and Edge on a computer; phones, Firefox and Safari cannot film a single tab, so nobody is asked there. The team's `?dev` link never asks.
+can stop at any moment. YES, RECORD or NO, JUST PLAY. After Yes the player writes a name, which only the team sees, next to the film; START, and
+the browser asks once more. Whoever says No writes nothing. No sound is kept, and the game is the same whatever the answer. While it films, a
+small REC sign with a Stop button stands in the top right corner (in an open shop only REC). Asked in Chrome and Edge on a computer; phones,
+Firefox and Safari cannot film a single tab, so nobody is asked there. The team's `?dev` link never asks.
 Code: `js/ui/record.js`. Where the films go and how to watch them: [tools/playtest](../tools/playtest/README.md).
 
 ## Implementation gaps
