@@ -8,7 +8,9 @@
 import { wantsBench } from '../dev/speed.js';
 
 const HERE = ['localhost', '127.0.0.1'].includes(location.hostname), Q = new URLSearchParams(location.search);
-const API = HERE ? 'http://127.0.0.1:8766/api/rec' : 'https://paraxitical-playtest.netlify.app/api/rec';
+// For now a preview of the same Netlify site, with the same films: December's free deploys are used up. After January 3, 2027
+// deploy it for real (tools/playtest/README.md) and go back to https://paraxitical-playtest.netlify.app/api/rec
+const API = HERE ? 'http://127.0.0.1:8766/api/rec' : 'https://6b3252092da009ec97dbd9a3--paraxitical-playtest.netlify.app/api/rec';
 const PIECE = 5000, LONGEST = 3600, BEHIND = 24, TRIES = 5; // ms a piece; seconds a film; pieces that may wait for a slow line
 const KIND = 'video/webm;codecs=vp8'; // it goes on when the window changes its size or goes full screen
 const NAME = 'paraxitical.filmName'; // the name from last time, offered again
