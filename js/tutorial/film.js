@@ -52,13 +52,14 @@ export function startFilm(app) {
   // its Eye becomes the Eye in the game's sky. The film's pictures are drawn on a canvas and cut out round the Eye, closer and closer: the storm draws in and
   // the field comes out. Then the canvas carries the Eye to its place in that sky, gives its picture to the game to hang there (behind the trees, tear.js)
   // and is gone. The film itself plays on unseen, for the voice and its last words
-  let sheet = null, pen = null, still0 = null, given = false;
+  let sheet = null, pen = null, still0 = null, drawn = false, given = false;
   const pass = (dt) => {
     if (!sheet) { sheet = document.createElement('canvas'); sheet.width = v.videoWidth || 1280; sheet.height = v.videoHeight || 720; still0 = sheet.cloneNode(); pen = sheet.getContext('2d'); el.prepend(sheet); }
     words(); k += dt; k = Math.max(k, v.currentTime - PASS); const t = k / MOVE, W = sheet.width, H = sheet.height, gone = clamp((k - MOVE * 0.88) / BLEND, 0, 1);
     if (v.currentTime >= LAST || v.ended || v.error || k > LAST - PASS + 4) return F.end();
     if (gone >= 1) { if (sheet.isConnected) { sheet.remove(); el.style.pointerEvents = 'none'; } return; }
-    if (v.currentTime < HOLD) still0.getContext('2d').drawImage(v, 0, 0, W, H);
+    if (v.currentTime < HOLD) { still0.getContext('2d').drawImage(v, 0, 0, W, H); drawn = true; }
+    if (!drawn) { k = MOVE + BLEND; el.style.backgroundColor = 'transparent'; v.style.visibility = 'hidden'; return; } // (a computer so slow that it missed the shot: the game's own Eye is there)
     // (first the cut closes until the picture's own edges are out of it, and only then the picture moves)
     const g = ease((t - 0.26) / 0.7), r = W * (t < 0.3 ? 1.02 - 0.57 * ease(t / 0.3) : 0.45 - 0.065 * ease((t - 0.3) / 0.55)), soft = pen.createRadialGradient(0, 0, r * 0.7, 0, 0, r);
     pen.globalCompositeOperation = 'copy'; pen.drawImage(still0, 0, 0);
