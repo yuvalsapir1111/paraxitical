@@ -1,0 +1,16 @@
+// The films' store and viewing page on Cloudflare (README.md). No secrets here: the password is set with `wrangler secret put PLAYTEST_KEY`.
+{
+  "name": "paraxitical-playtest",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./site", "run_worker_first": ["/api/*"] },
+  "r2_buckets": [{ "binding": "FILMS", "bucket_name": "paraxitical-films" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "paraxitical-films", "database_id": "local" }],
+  "ratelimits": [
+    { "name": "REC", "namespace_id": "4101", "simple": { "limit": 600, "period": 60 } },
+    { "name": "WATCH", "namespace_id": "4102", "simple": { "limit": 100, "period": 60 } }
+  ]
+}
