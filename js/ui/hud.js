@@ -7,6 +7,7 @@ import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { TRAINING } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
+import { signBadge } from './passives.js';
 import { $, esc, BRAND, pick } from './common.js';
 
 export class UIHud {
@@ -282,6 +283,15 @@ export class UIHud {
       if (k === 'y') yes && yes();
       else no && no();
     });
+  }
+  // the body fell and Second Chance can bring it back: Yes and what it costs, or No. The first half second takes no click,
+  // or one that was meant for a foe would answer
+  chanceAsk(cost, done) {
+    const el = document.createElement('div'), t0 = performance.now(); el.className = 'tut-skip-ask chance-ask';
+    el.innerHTML = `<div class="tsa frame">${signBadge('secondChance')}<div class="tsa-t">Second Chance</div><div class="ca-w">Back at <em>half health</em>?</div>
+      <div class="tc-btns"><button class="btn green big" data-k="y">Yes <b>−${cost}</b><span class="flame"></span></button><button class="btn big" data-k="n">No</button></div></div>`;
+    document.body.appendChild(el); SFX.lord?.();
+    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k || performance.now() - t0 < 500) return; el.remove(); done(k === 'y'); });
   }
   confirmSkipTutorial() {
     if (document.querySelector('.tut-skip-ask')) return;

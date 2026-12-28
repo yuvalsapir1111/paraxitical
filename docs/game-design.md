@@ -401,7 +401,8 @@ and right (28 m wide: `ARENA` and `LANE` in `js/battle/parts.js`). Things still 
 The steering keys and the dodge that came with this look on December 23 were taken out: the whole point of the game is that you are
 the mind and not the body. What a dodge used to save (one blow in four) is now taken off every blow instead (`TUNE.blows` 0.75,
 "Damage the body takes" in the Dev Tool), so the fights and the danger colours stay as hard as they were fitted. Cocoon, the one gift
-that had a key, now closes by itself on the blow that would have killed the body.
+that had a key, now closes by itself on the blow that would have killed the body (since December 28 it is Second Chance, and it asks first: see
+[the powers that are always on](#the-powers-that-are-always-on-december-28-ofek)).
 
 **Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others wait.
 **Two abreast, and round the back (December 25, Yuval: they stood in one long queue).** Foes on foot stand in two files, shoulder to
@@ -683,8 +684,8 @@ waiting to be taken. The leftover favour carries over to the next win.
 
 ### Cathedral layout
 
-The skill tree, the selected gift and the passives fit on one screen with no scrolling. The passives are a slim
-column on the right, each one line with its rank and price.
+The skill tree, the selected gift and the passives fit on one screen with no scrolling. The passives are a
+column on the right (since December 28 each has a drawn sign and one short line: [the powers that are always on](#the-powers-that-are-always-on-december-28-ofek)).
 
 ### Late-game enemies: the bug-humans (December 15)
 
@@ -756,7 +757,7 @@ and pulled back inside the field, a body let go mid-air always falls, and the ho
 mission 6 is gone, and so are the lies themselves: with the advisors removed there is no way to learn the truth, so
 whispers are always true now (`Game.gate('lies')` returns false; the Some whispers lie legend is hidden with it).
 The Eye Swarm parasite, whose perk was true whispers, now sees two hidden stats of every body instead, and Deep Scry
-only reveals stats.
+only reveals stats (Deep Scry is gone since December 28).
 
 **Last chance body** (December 18 playtest: a player with 266 essence faced bodies at 312–330 and was stuck). When no
 body on offer is fully affordable, the Go button becomes "Last chance: give all N": the worm pays everything it has for
@@ -1236,7 +1237,7 @@ The drone, choir and war drums that the code used to play are gone. Six finished
   average ones included (this replaces the cards that showed only what stood out, and the faded guesses).
 - With nothing left to reveal, the two things that revealed stats now find stronger bodies at no extra price: **Deep Scry** gives each new body
   +1 Power and +1 Health per rank, and the **Eye Swarm** gives +3 Power (its host still has 20% less health).
-  *Playtest:* is Deep Scry a real choice beside Fleshward (+10% health per rank), or always the better one?
+  (Since December 28 Deep Scry is Strong Arms, which works on the body the worm is in: [the powers that are always on](#the-powers-that-are-always-on-december-28-ofek).)
 
 ### Bodies, blood and iron (December 26)
 Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, damage and pace of a fight are the same; only what is seen changed.
@@ -1361,6 +1362,30 @@ the browser asks once more. Whoever says No writes nothing. No sound is kept, an
 small REC sign with a Stop button stands in the top right corner (in an open shop only REC). Asked in Chrome and Edge on a computer; phones,
 Firefox and Safari cannot film a single tab, so nobody is asked there. The team's `?dev` link never asks.
 Code: `js/ui/record.js`. Where the films go and how to watch them: [tools/playtest](../tools/playtest/README.md).
+
+## The powers that are always on (December 28, Ofek)
+The passives were heavy to read and hard to tell apart, and two of them could not be felt: Thrift of Rot saved about 5 essence on a medium job, and
+Embalm's first rank changed nothing on jobs of one to five years, because the years are rounded. All six were made simple. The prices, how many times each
+can be bought and what a purchase counts for in the difficulty (`power()`, 0.12) are as before.
+
+| Now | Was | Each purchase | Times |
+|---|---|---|---|
+| **Tough Body** | Fleshward | +10% health (shown as the number this body gets) | 3 |
+| **Strong Arms** | Deep Scry (+1 Power and +1 Health, only on the next body) | +10% damage, at once | 3 |
+| **Long Life** | Embalm (10% slower aging) | the body lives 5 years longer, at once, and so does every body after it | 3 |
+| **Quick Spells** | Quick Mind | 12% off every recharge | 3 |
+| **Second Chance** | Cocoon | once a fight a fallen body can come back at half health for 80 essence; the second purchase makes it 40 | 2 |
+| **Last Meal** | Thrift of Rot (15% off the upkeep) | the worm gets 50 essence out of a body that dies, in a fight or of old age | 3 |
+
+- **The column** (`js/ui/passives.js`) is headed *Always on: No matter which body you are in*. A power is a drawn green sign, a name and one short line that says what the next purchase
+  gives. The worm's life is the green flame of the counter at the top, never a word. The price is a green button when there is enough XP for it.
+- **Second Chance asks.** The body falls, the fight stops, and two buttons wait: *Yes* with its price, or *No*, and the body dies as it always did. For the
+  first half second no click counts, so one meant for a foe can't answer. Nothing is asked when the worm can't pay and stay alive. A Twin Soul, which is free,
+  answers before it.
+- **Last Meal never gives more than the body cost,** or cheap bodies would be bought only to die in. The opening's body was free and gives the whole meal.
+  Leaving a body in the town gives no meal. The results and the end of a tower climb say what it gave.
+- Runs saved before keep every rank they bought, under the new names (`OLD_PASSIVES` in `js/game/data.js`).
+- *Playtest:* is Last Meal bought before a body is old, or only at its end? Do players answer No to Second Chance, and when?
 
 ## Implementation gaps
 

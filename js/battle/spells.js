@@ -1,9 +1,9 @@
-// PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, Puppet, Cocoon.
+// PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, Puppet, and the Second Chance.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';
 import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilFx, boilBurstFx, puppetFx } from '../engine/fx.js';
-import { TUNE, LEECH, BOIL } from '../game/data.js';
+import { TUNE, LEECH, BOIL, PASSIVES } from '../game/data.js';
 import { SFX, sfxAt as at } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
@@ -602,21 +602,24 @@ export class BattleSpells {
     }
   }
 
-  // ---------- Cocoon ----------
-  // it closes by itself on the blow that would have killed the body, once a fight. True when it did
-  castCocoon() {
-    const rank = this.run.passives.cocoon || 0;
-    if (!rank || this.cocoonUsed || this.host.dead) return false;
-    const cost = rank >= 2 ? 40 : 80;
-    if (this.run.le <= cost) return false; // (never the worm's own last drop)
+  // ---------- Second Chance ----------
+  // the blow that would have killed the body: once a fight the worm may bring it back. True when there is something to ask
+  // (js/main.js stops the fight and asks once this frame is over). Never for the worm's own last drop
+  chanceLeft(src) {
+    const S = PASSIVES.secondChance, rank = Math.min(S.max, this.run.passives.secondChance || 0), cost = S.price[rank - 1];
+    if (!rank || this.chanceUsed || this.host.dead || this.run.le <= cost) return false;
+    this.asking = { src, cost };
+    return true;
+  }
+  // the answer was yes: it is paid for, and a cocoon guards the body for a moment while it gets back on its feet
+  secondChance(cost) {
     this.run.le -= cost;
-    this.cocoonUsed = true;
+    this.chanceUsed = true;
     this.cocoon = 3;
-    this.host.hp = this.host.hpMax * 0.5;
+    this.host.hp = this.host.hpMax * PASSIVES.secondChance.health;
     const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1), new THREE.MeshBasicMaterial({ color: 0x6aff8a, transparent: true, opacity: 0.4, wireframe: true, blending: THREE.AdditiveBlending }));
     R.fx.add(m); this.cocoonMesh = m;
-    floatText(this.host.center, `COCOON  -${cost} LE`, 'green big');
+    floatText(this.host.center, `SECOND CHANCE  -${cost}`, 'green big');
     SFX.puppet();
-    return true;
   }
 }

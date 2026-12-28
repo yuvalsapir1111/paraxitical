@@ -294,6 +294,7 @@ class App {
     const b = this.battle;
     if (this.freezeT > 0) { this.freezeT -= dt; return; } // a lesson stops the world for a moment
     b.update(dt);
+    if (b.asking) this.askChance(b);
     if (this.firstFight) this.updateOpeningFight(dt);
     this.heavyTeach(dt); // until a heavy foe has once been lifted, a weight shows over the one the player reaches for (js/tutorial/opening.js)
     if (!b.entrance && !b.harvest) this.teach.update(dt);
@@ -304,6 +305,13 @@ class App {
     else if (this.training) this.updateTraining(dt);
     else if (b.staged) startWither(this, b, () => { this.state = 'battle'; this.finishBattle(); }, b.staged);
     else if (b.finished) this.finishBattle();
+  }
+  // the body is down and Second Chance could bring it back: the fight stops and asks, and No is as good an answer
+  askChance(b) {
+    const { src, cost } = b.asking; b.asking = null;
+    if (b.result || b.harvest) { b.host.hp = Math.max(1, b.host.hp); return; } // the last foe fell in the same moment: the fight is over, and won
+    b.pointerLost(); this.held = true;
+    this.ui.chanceAsk(cost, (yes) => { this.held = false; if (this.battle !== b) return; if (yes) b.secondChance(cost); else b.hostDies(src); });
   }
   finishBattle() {
     const g = this.game, b = this.battle;
@@ -401,7 +409,7 @@ class App {
     if (this.state !== 'battle') this.clearMarks();
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm
     document.body.classList.toggle('eye-near', !!SCENE.eye && SCENE.kind === 'void'); // the great Eye is on stage: no drawn one over it (css/title.css)
-    if (this.held) { /* "Skip the opening?" is asked: the fight waits for the answer */ }
+    if (this.held) { /* "Skip the opening?" or Second Chance is asked: the fight waits for the answer */ }
     else if (this.state === 'battle' && this.battle) this.updateBattle(dt);
     else if (this.state === 'crawl') updateCrawl(this, dt);
     else if (this.state === 'wither') updateWither(this, dt);
@@ -425,7 +433,7 @@ class App {
     window.addEventListener('pointerdown', (e) => {
       this.wakeAudio();
       this.mouse = { x: e.clientX, y: e.clientY };
-      if (!canvasTarget(e)) return;
+      if (!canvasTarget(e) || this.held) return;
       if (this.state === 'wither') return skipWither(this);
       if (this.state === 'crawl') { crawlClick(this, e.clientX, e.clientY); return; }
       if (this.state === 'battle' && this.battle && !this.intro) { this.battle.pointerDown(e.clientX, e.clientY, e.button); e.preventDefault(); }

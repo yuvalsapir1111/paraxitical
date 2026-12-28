@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds and whispers, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, TRAITS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
-  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, UPGRADES, ADVISORS, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
+  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, ADVISORS, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
@@ -71,6 +71,9 @@ export class Game {
       if (this.run.tutorial && this.run.op !== 3) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
       // Hurl was a gift of its own until December 27: now it is Grasp's Throw path, with every level that was bought
       if ('hurl' in this.run.spells) { this.run.throwLv = Math.max(this.run.throwLv || 0, this.run.spells.hurl || 0); delete this.run.spells.hurl; }
+      const P = this.run.passives = this.run.passives || {}; // the always-on powers under their old names (December 28)
+      for (const [was, now] of Object.entries(OLD_PASSIVES)) if (was in P) { P[now] = Math.min(PASSIVES[now].max, (P[now] || 0) + P[was]); delete P[was]; }
+      this.giveYears();
       if (this.run.mediumWins == null) this.run.hardOpen = true; // a run saved before hard jobs were gated keeps them
       if (this.run.decreeStep > 0 && this.run.jobsSinceBoss == null) { // saved before the jobs between great ones were counted: count them in the chronicle
         const L = this.run.log || [], i = L.findIndex(l => l.text.startsWith('Decree fulfilled'));
@@ -182,9 +185,9 @@ export class Game {
         past: makePast(arche, w),
       });
     }
-    // Deep Scry ranks and the Eye Swarm's sight find stronger bodies, at no extra price (every stat is shown, so there is nothing left to reveal)
-    const ds = this.run.passives.deepScry || 0, sight = this.parasiteMods().bodyMight || 0;
-    for (const h of out) { h.stats.might = Math.min(20, h.stats.might + ds + sight); h.stats.vigor = Math.min(20, h.stats.vigor + ds); }
+    // the Eye Swarm's sight finds stronger bodies, at no extra price (every stat is shown, so there is nothing left to reveal)
+    const sight = this.parasiteMods().bodyMight || 0;
+    for (const h of out) { h.stats.might = Math.min(20, h.stats.might + sight); this.giveYears(h); }
     return out;
   }
 
@@ -251,7 +254,7 @@ export class Game {
     if (this.run.le < cand.cost && !this.lastChance(cand, cands)) return false;
     this.run.le = Math.max(0, this.run.le - cand.cost);
     this.host = cand;
-    this.host.possessedYear = this.run.year;
+    this.giveYears(); this.host.possessedYear = this.run.year;
     this.host.hp = null;
     this.world = WORLDS.find(w => w.id === cand.worldId);
     this.run.hostsUsed++;
@@ -281,7 +284,8 @@ export class Game {
     let dmg = (7 + might * 1.25) * (1 + 0.15 * (up.blade || 0) + gs('dmg')) * (mods.melee || 1);
     if (tr.includes('berserker')) dmg *= 1.25;
     if (tr.includes('drunkard')) dmg *= 0.85;
-    let hpMax = (55 + vigor * 8.5) * (1 + 0.15 * (up.mail || 0) + gs('hp')) * (1 + 0.1 * (this.run.passives.fleshward || 0)) * (mods.hostHp || 1);
+    const arms = 1 + PASSIVES.strongArms.each * this.passive('strongArms'); dmg *= arms;
+    let hpMax = (55 + vigor * 8.5) * (1 + 0.15 * (up.mail || 0) + gs('hp')) * (1 + PASSIVES.toughBody.each * this.passive('toughBody')) * (mods.hostHp || 1);
     if (tr.includes('drunkard')) hpMax *= 1.1;
     if (tr.includes('plague')) hpMax *= 0.8; // until the Leech-Doctor's Tonic draws it out (buyGear)
     if (this.run.relics?.includes("ashHeart")) hpMax *= 1.15;
@@ -294,8 +298,8 @@ export class Game {
     if (tr.includes('berserker')) dmgTaken *= 1.1;
     return {
       thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'),
-      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * (tr.includes('berserker') ? 1.25 : 1), hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: Math.min(0.5, wits * 0.012) + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave'),
-      dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - 0.12 * (this.run.passives.focusWell || 0)) * Math.min(1.2, Math.max(0.75, 1.15 - wits * 0.015)),
+      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * (tr.includes('berserker') ? 1.25 : 1) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: Math.min(0.5, wits * 0.012) + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave'),
+      dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')) * Math.min(1.2, Math.max(0.75, 1.15 - wits * 0.015)),
     };
   }
 
@@ -303,13 +307,13 @@ export class Game {
     const h = this.host;
     const mods = this.parasiteMods();
     const will = mods.noWill ? 0 : h.stats.will;
-    let u = TUNE.upkeep * (1 + Math.max(0, will - 10) * 0.05) * (1 - 0.15 * (this.run.passives.thrift || 0)) * (mods.upkeep || 1);
+    let u = TUNE.upkeep * (1 + Math.max(0, will - 10) * 0.05) * (mods.upkeep || 1);
     if (h.traits.includes('devoutR')) u *= 1.4;
     if (h.age / h.lifespan > 0.62) u *= 1.4;
     return u;
   }
   agingMul() {
-    let k = TUNE.aging * (this.parasiteMods().aging || 1) * (1 - 0.1 * (this.run.passives.embalm || 0));
+    let k = TUNE.aging * (this.parasiteMods().aging || 1);
     if (this.host?.traits.includes('cursed')) k *= 1.3;
     if (this.run.relics?.includes('saintBone')) k *= 0.85;
     return k;
@@ -531,7 +535,7 @@ export class Game {
       this.passYears(1);
       if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
     } else { rep.hostDied = true; rep.cause = 'battle'; }
-    if (rep.hostDied) { rep.lost = { ...t }; r.tower = null; this.endHost(rep.cause); r.towerShutUntil = r.year + Game.TOWER_SHUT; rep.shut = Game.TOWER_SHUT; }
+    if (rep.hostDied) { rep.lost = { ...t }; r.tower = null; rep.lost.meal = this.endHost(rep.cause); r.towerShutUntil = r.year + Game.TOWER_SHUT; rep.shut = Game.TOWER_SHUT; }
     this.checkUnlocks();
     rep.runEnd = this.checkRunEnd(rep);
     this.saveRun();
@@ -658,7 +662,7 @@ export class Game {
     rep.years = years;
     // a body that has lived its whole life dies of old age, and of nothing else outside a fight
     if (won && !rep.hostDied && h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; r.stats.oldAge++; }
-    if (rep.hostDied) this.endHost(rep.cause);
+    if (rep.hostDied) rep.meal = this.endHost(rep.cause);
     this.checkUnlocks();
     rep.runEnd = this.checkRunEnd(rep);
     this.saveRun();
@@ -727,7 +731,10 @@ export class Game {
     this.run.stats.hosts.push(this.bodyRecord(h, cause));
     const causeText = { battle: 'died in battle', age: 'died of old age', left: 'was abandoned' }[cause] || 'died';
     this.log(`${h.name} ${causeText} at ${h.age}.`);
+    const meal = cause === 'left' ? 0 : this.mealOf(h);
+    this.run.le += meal;
     this.host = null;
+    return meal;
   }
 
   leaveHost() {
@@ -847,9 +854,19 @@ export class Game {
     this.run.xp -= c; this.run.throwLv = (this.run.throwLv || 0) + 1;
     this.saveRun(); return true;
   }
+  // how many times an always-on power has been bought
+  passive(id) { return this.run?.passives?.[id] || 0; }
+  // Long Life: its years are added to the body itself, so whatever counts to its death counts them too (h.given: how many it already has)
+  giveYears(h = this.host) {
+    if (!h) return;
+    const years = PASSIVES.longLife.each * this.passive('longLife');
+    h.lifespan += years - (h.given || 0); h.given = years;
+  }
+  // Last Meal: what the worm eats out of a body that dies under it. Never more than the body cost, or cheap ones would be
+  // bought only to die in (the opening's bodies were free, and there is one of them in a run: they give the whole meal)
+  mealOf(h = this.host) { return Math.min(PASSIVES.lastMeal.each * this.passive('lastMeal'), h?.cost || Infinity); }
   passiveCost(id) {
-    const rank = this.run.passives[id] || 0;
-    const p = PASSIVES[id];
+    const rank = this.passive(id), p = PASSIVES[id];
     return rank >= p.max ? null : p.cost[rank];
   }
   // passives wait until a first-time player has met the gifts: a few fights into the first run
@@ -866,7 +883,8 @@ export class Game {
   buyPassive(id) {
     const c = this.passiveCost(id);
     if (c == null || this.run.xp < c) return false;
-    this.run.xp -= c; this.run.passives[id] = (this.run.passives[id] || 0) + 1;
+    this.run.xp -= c; this.run.passives[id] = this.passive(id) + 1;
+    if (id === 'longLife') this.giveYears();
     this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
     this.saveRun(); return true;
   }

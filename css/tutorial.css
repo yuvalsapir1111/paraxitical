@@ -143,6 +143,11 @@ body.practice [id^="sp-"].tr-off { display: none !important; }
 .practice-ask .pa-ic svg { width: 100%; height: 100%; }
 .practice-ask .pa-s { font-size: 14px; opacity: 0.75; margin: -6px 0 14px; }
 .tut-skip-ask .tc-btns { display: flex; gap: 10px; justify-content: center; }
+/* Second Chance (js/ui/hud.js, chanceAsk): the body is down, and the fight waits for a yes or a no */
+.chance-ask { background: radial-gradient(ellipse at 50% 50%, rgba(8, 30, 16, 0.55), rgba(0, 0, 0, 0.82)); animation: chanceIn 0.35s; } @keyframes chanceIn { from { opacity: 0; } }
+.chance-ask .tsa { padding: 26px 44px 30px; } .chance-ask .pas-sign { width: 116px; height: 116px; margin: 0 auto 12px; box-shadow: inset 0 3px 9px #000, 0 0 0 3px var(--glow), 0 0 40px rgba(157, 255, 176, 0.55); } .chance-ask .pas-sign svg { width: 92px; height: 92px; }
+.chance-ask .tsa-t { margin-bottom: 4px; font-size: 32px; letter-spacing: 0.06em; color: #fff1d2; } .chance-ask .ca-w { margin-bottom: 20px; font-size: 25px; color: var(--bone); } .chance-ask .ca-w em { font-style: normal; color: var(--glow); }
+.chance-ask .tc-btns { gap: 16px; } .chance-ask .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 150px; font-size: 26px; } .chance-ask .btn b { font-variant-numeric: lining-nums; } .chance-ask .btn .flame { zoom: 1.4; }
 @keyframes tutArrow { from { transform: translateY(-6px); } to { transform: translateY(4px); } }
 .r-died { margin: 6px 0 2px; font-family: var(--f-head); font-size: 22px; letter-spacing: 0.06em; color: #e06a5a; text-shadow: 0 0 10px rgba(224, 60, 40, 0.5); }
 

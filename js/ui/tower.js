@@ -6,6 +6,7 @@ import { SFX } from '../engine/audio.js';
 import { TOWER, RELICS } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP, gestureSVG, countTo } from './common.js';
+import { mealLine } from './passives.js';
 import { classifyStroke } from '../battle/strokes.js';
 
 export class UITower {
@@ -74,7 +75,7 @@ export class UITower {
     this.over.innerHTML = `<div class="lord tcard-wrap" data-act="tEnd"><div class="tcard">
       <div class="tc-t">${won ? 'YOU CARRY IT DOWN' : 'THE TOWER KEEPS IT ALL'}</div>
       <div class="tc-row ${won ? '' : 'lost'}"><div class="tc-i">${GLYPH.tower}<b>${t.floor}</b><span>floors</span></div><div class="tc-i ess">${GLYPH.essence}<b>${won ? '+' : '✕ '}${t.le}</b><span>essence</span></div><div class="tc-i">${GLYPH.xp}<b>${won ? '+' : '✕ '}${t.xp}</b><span>XP</span></div>${t.relics.map(k => `<div class="tc-i fav">${GLYPH[RELICS[k].icon] || GLYPH.relic}<b>${won ? '' : '✕ '}${esc(RELICS[k].name)}</b><span>${esc(RELICS[k].desc)}</span></div>`).join('')}</div>
-    ${won ? '' : `<div class="tw-shut">${GLYPH.lock}${GLYPH.tower}<b>5</b>${GLYPH.hourglass}</div>`}</div><div class="lord-hint">${TAP}</div></div>`;
+    ${won ? '' : `<div class="tw-shut">${GLYPH.lock}${GLYPH.tower}<b>5</b>${GLYPH.hourglass}</div>${mealLine(t.meal)}`}</div><div class="lord-hint">${TAP}</div></div>`;
     this.act('tEnd', () => { this.over.innerHTML = ''; done(); });
   }
 

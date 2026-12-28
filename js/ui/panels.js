@@ -11,6 +11,7 @@ import { showHost } from './shopview.js';
 import { GLYPH } from './glyphs.js';
 import { lifeCandle, statFlask } from './bodypage.js';
 import { esc, TAP, countTo, gearPic } from './common.js';
+import { powerRows } from './passives.js';
 
 export class UIPanels {
   // ---------- town panels: missions, contracts, shops, the host, the worm, leaving ----------
@@ -268,24 +269,19 @@ export class UIPanels {
         ${st === 'owned' && TRAINING[s] && g.host ? `<button class="btn" data-act="practice" data-arg="${s}">${g.meta.trained?.[s] ? 'Practice' : 'Practice ✦'}</button>` : ''}
         ${st === 'owned' && g.host ? Object.keys(TRAINING).filter(k => TRAINING[k].needs?.includes(s) && TRAINING[k].needs.every(q => r.spells[q] > 0)).map(k => `<button class="btn" data-act="practice" data-arg="${k}">Practice: ${esc(TRAINING[k].name)}${g.meta.trained?.[k] ? '' : ' ✦'}</button>`).join('') : ''}`;
     };
-    const pasHtml = () => Object.keys(PASSIVES).map(id => {
-      const p = PASSIVES[id], rank = r.passives[id] || 0, cost = g.passiveCost(id);
-      return `<div class="pas-row ${cost != null && r.xp >= cost ? 'can' : ''}"><div class="pas-top"><b>${p.name}</b><span class="rank">${Array.from({ length: p.max }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('')}</span>
-        ${cost == null ? '<span class="pas-max">Max</span>' : `<button class="btn small" data-act="pas" data-arg="${id}" ${r.xp < cost ? 'disabled' : ''}>${cost} XP</button>`}</div><div class="pas-d">${p.desc}</div></div>`;
-    }).join('');
     // the XP is enough for a passive and for nothing in the tree: the whole column says so
     const onlyPas = () => Object.keys(PASSIVES).some(p => { const c = g.passiveCost(p); return c != null && r.xp >= c; }) && !can(g.throwCost()) && !ids.some(s => g.skillState(s) === 'ready' || (r.spells[s] > 0 && g.tierCost(s) != null && r.xp >= g.tierCost(s)));
     // only the parts that change are redrawn, so the panel never jumps
     const refresh = () => {
       const q = (c) => this.over.querySelector(c);
       if (!q('.stree')) return;
-      q('.stree').innerHTML = treeHtml(); const film = q('.sdetail video'); q('.sdetail').innerHTML = detailHtml(); rollClip(q('.sdetail'), film); const ps = q('.pas-list'); if (ps) { ps.innerHTML = pasHtml(); ps.parentNode.classList.toggle('only', onlyPas()); }
+      q('.stree').innerHTML = treeHtml(); const film = q('.sdetail video'); q('.sdetail').innerHTML = detailHtml(); rollClip(q('.sdetail'), film); const ps = q('.pas-list'); if (ps) { ps.innerHTML = powerRows(g); ps.parentNode.classList.toggle('only', onlyPas()); }
       q('.wxp').textContent = r.xp;
     };
     // the worm's XP, big and plain (December 19 playtest: the XP text was too small to notice)
     this.panel(`<h2>The Cathedral</h2><div class="xp-big">${GLYPH.xp}<b class="wxp">${r.xp}</b><span class="xp-k">XP</span></div>
       <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'} ${first ? 'first' : ''}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
-      ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Passives<small>You can buy one now</small></div><div class="pas-list">${pasHtml()}</div></div>`}</div>`);
+      ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Always on<small>No matter <em>which body</em> you are in</small></div><div class="pas-list">${powerRows(g)}</div></div>`}</div>`);
     rollClip(this.over.querySelector('.sdetail'));
     this.act('spick', (s) => { if (s === pick || first) return; pick = s; refresh(); });
     // (a gift is chosen by clicking it, never by passing the mouse over it)
@@ -298,7 +294,7 @@ export class UIPanels {
     this.act('practice', (s) => { this.over.innerHTML = ''; this.app.startPractice([s], () => this.app.town()); });
     this.act('tier', (s) => { if (g.upgradeSpell(s)) { SFX.coin(); refresh(); this.shine(`[data-act=spick][data-arg="${s}"]`); } });
     this.act('path', (id) => { if (PATHS.find(p => p.id === id)?.buy()) { SFX.tithe(); SFX.jackpot(1); refresh(); this.shine(`[data-path="${id}"]`); this.app.tutorialTouch?.('learn'); } else SFX.deny(); });
-    this.act('pas', (id) => { if (g.buyPassive(id)) { SFX.coin(); refresh(); this.shine(document.querySelector(`[data-act=pas][data-arg="${id}"]`)?.closest('.pas') || `[data-act=pas][data-arg="${id}"]`); } });
+    this.act('pas', (id) => { if (g.buyPassive(id)) { SFX.coin(); refresh(); this.shine(`[data-pas="${id}"]`); } });
   }
 
   // The goal, drawn: the Lord's three great ones on a track, the favour bar to the next, and the years left.
