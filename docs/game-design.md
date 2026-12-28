@@ -1400,6 +1400,11 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
 - **Each parasite has a body of its own** (`js/tutorial/wormskins.js`): a beating heart on its back, a clawed hand for a head, a crown, a
   spine of bone, a belly of eggs, a skin of eyes. It is seen wherever the player's worm already was: crawling, and leaving a dead body.
 
+## December 28: the Dev Tool's Arena
+
+- **ARENA** in the Dev Tool opens a field with all nine gifts, no recharge, and six foes that stand still and never wear down (a torn one is replaced).
+  Level 1, 2 or 3 of every gift from the bar on top. Leaving puts the run, the body and the profile back: nothing done in it counts.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success

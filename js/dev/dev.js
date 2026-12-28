@@ -22,6 +22,7 @@ export function initDev(app) {
   // ---------- the fight's clock ----------
   const updateBattle = app.updateBattle.bind(app);
   app.updateBattle = (dt) => {
+    if (arena && app.battle === arena.b) stock(dt);
     if (speed <= 1) { if (speed > 0) updateBattle(dt * speed); return; }
     for (let i = 0; i < speed && app.battle && app.state === 'battle'; i++) updateBattle(dt);
   };
@@ -54,7 +55,7 @@ export function initDev(app) {
   };
 
   // ---------- getting from any screen to any other ----------
-  const leave = () => { app.held = false; app.training = null; app.ui.over.innerHTML = ''; app.stopOpening(); app.ui.clear(); document.querySelectorAll('.tut-skip-ask').forEach(e => e.remove()); };
+  const leave = () => { arenaOff(); app.held = false; app.training = null; app.ui.over.innerHTML = ''; app.stopOpening(); app.ui.clear(); document.querySelectorAll('.tut-skip-ask').forEach(e => e.remove()); };
   const needRun = () => { if (!G.run) quickRun(false); if (!G.host) takeBody(); };
   const takeBody = () => {
     const offers = app.offers = G.offerWorlds(), o = app.offer = offers[0], c = app.cands = G.makeCandidates(o);
@@ -87,6 +88,44 @@ export function initDev(app) {
     } else if (where === 'slow') app.openingOver();
     else if (n) app.resumeOpening();
   };
+  // ---------- the arena: every gift, nothing recharges, and foes that only stand there (like the practice yard, js/tutorial/practice.js) ----------
+  // Whatever happens in it is forgotten: the run, the body and the profile are put back as they were on the way out, and nothing is saved meanwhile
+  let arena = null;
+  const FOES = ['ghoul', 'grunt', 'knight', 'grunt', 'brute', 'zealot'], SPOTS = [-2.4, -0.2, 2, 4.2, 6.4, 8.6];
+  const level = (lv) => { for (const s of SPELL_ORDER) G.run.spells[s] = lv; G.run.throwLv = lv; hudAgain(); arenaBar(lv); };
+  const arenaBar = (lv) => {
+    const bar = document.getElementById('train-bar') || document.getElementById('ui').appendChild(Object.assign(document.createElement('div'), { id: 'train-bar' }));
+    bar.innerHTML = `<div class="tb-t"><span>ARENA</span></div>${[1, 2, 3].map(n => `<button class="btn tb-later ${n === lv ? 'green' : ''}" data-lv="${n}">Level ${n}</button>`).join('')}<button class="btn tb-later" data-lv="0">Leave ▸</button>`;
+    bar.onclick = (e) => { const n = e.target.closest('button')?.dataset.lv; if (n === '0') arenaLeave(); else if (n) level(+n); };
+  };
+  const arenaLeave = () => { if (!arena) return; leave(); app.town(); };
+  function arenaOff() {
+    if (!arena) return; const k = arena.keep; arena = null;
+    delete G.saveRun; delete G.saveMeta; G.run = k.run; G.host = k.host; G.meta = k.meta; document.getElementById('train-bar')?.remove();
+  }
+  const startArena = () => {
+    needRun(); if (G.run.tutorial) freeRun(); leave(); G.saveRun();
+    const mine = arena = { b: null, wait: 0, keep: JSON.parse(JSON.stringify({ run: G.run, host: G.host, meta: G.meta })) };
+    G.saveRun = G.saveMeta = () => {}; // (own properties: removed again by arenaOff)
+    G.run.le = Math.max(G.run.le, 5000); // (nothing here should fail for want of essence)
+    const m = G.makeMission({ type: 'purge', tier: 'easy', difficulty: 1 }); m.waves = [[]]; m.title = 'Arena';
+    app.training = { spell: 'arena', ended: true }; app.embark(m, null); // (a yard that has ended: no lesson runs in it)
+    const ready = () => {
+      if (arena !== mine) return; const b = app.battle; if (!b) return void setTimeout(ready, 60); // (its place may still be loading)
+      arena.b = b; b.nextWave = () => {}; b.hurtHost = () => {}; b.hostDies = () => {}; b.win = b.lose = () => arenaLeave(); b.cdMul = () => 0; b.earned = () => {}; b.hostPassive = true; b.host.pos.x = -6;
+      const spawn = b.spawnEnemy.bind(b);
+      b.spawnEnemy = (...a) => { const e = spawn(...a), taken = b.enemies.filter(o => o !== e && !o.dead).map(o => o.slot); e.slot = SPOTS.find(x => !taken.includes(x)) ?? 9.5; e.pos.x = e.slot; e.pos.z = 0; e.entering = 0; e.dummy = true; e.dmg = 0; e.hpMax *= 20; e.hp = e.hpMax; return e; };
+      document.getElementById('wpips')?.replaceChildren(); level(3);
+    };
+    ready();
+  };
+  // nobody wears down, and whoever was torn apart is replaced at once
+  const stock = (dt) => {
+    const b = arena.b, alive = b.enemies.filter(e => !e.dead && !(e.ally > 0)); for (const e of alive) if (e.dummy) e.hp = e.hpMax;
+    if ((arena.wait -= dt) > 0 || alive.length + b.spawnQueue.length >= FOES.length) return;
+    const need = FOES.slice(); for (const k of [...alive.map(e => e.kind), ...b.spawnQueue.map(q => q.type)]) { const i = need.indexOf(k); if (i >= 0) need.splice(i, 1); }
+    arena.wait = 0.35; b.spawnQueue.push({ t: 0.1, type: need[0], side: 1 });
+  };
   const hudAgain = () => { const b = B(); if (b && app.state === 'battle' && !app.intro) app.ui.battleHUD(b); }; // the row of gifts is made when a fight starts
 
   // ---------- the panel ----------
@@ -101,6 +140,7 @@ export function initDev(app) {
     const presets = Object.keys(saved).filter(k => k !== '__live').map(k => btn('load', `Load “${k}”`, k)).join('');
     el.innerHTML = `<h3>DEV TOOL ${btn('close', '✕')}</h3><div class="d-state"></div>
       <div class="d-top">${btn('add', '+1000 Essence', 'le:1000')}${btn('add', '+500 XP', 'xp:500')}${btn('favour', 'Favour → boss')}${btn('resetAll', 'RESET GAME', '', 'red')}</div>
+      <div class="db">${btn('arena', 'ARENA: all spells, foes that stand still', '', 'hot')}</div>
       <h4>Values <small>type a number, Enter</small></h4>${rows}
       <h4>Gifts <small>click: level 1 → 2 → 3 → none</small></h4><div class="d-gifts">${gifts}</div>
       <div class="db">${btn('spells', 'All', 1)}${btn('spells', 'All, level 3', 3)}${btn('spells', 'Only Grasp', 0)}${btn('nocd', 'No recharge', '', G.devNoCd ? 'on' : '')}${btn('keys', 'Cast by keys', '', G.devAllSpells ? 'on' : '')}</div>
@@ -156,6 +196,7 @@ export function initDev(app) {
     spawn: () => { const b = B(); if (!b) return toast('Only in a fight'); b.spawnEnemy(document.getElementById('d-foe').value, Math.random() < 0.5 ? 1 : -1); },
     boss: () => { const b = B(); if (!b) return toast('Only in a fight'); b.bossEntrance(document.getElementById('d-boss').value); },
     quick: () => quickRun(),
+    arena: () => { startArena(); open(false); return true; },
     // the decree's own boss mission, as the board would offer it, without the waves before the boss
     bossFight: (i) => {
       needRun(); freeRun(); const r = G.run, n = i === '' || i == null ? Math.min(r.decreeStep, G.decree.steps.length - 1) : +i, s = G.decree.steps[n];
