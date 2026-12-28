@@ -370,21 +370,23 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .skillwrap .stree { height: var(--sh); }
 .skillwrap.first :is(.snode:not(.sel), .spath) { opacity: 0.3; animation: none; pointer-events: none; border-color: #3a3a30; box-shadow: none; } .skillwrap.first .sdetail { overflow: visible; } body:has(.skillwrap.first) #tut-badge { visibility: hidden; } /* (the opening's one power) */
 .skillwrap .sdetail { max-height: var(--sh); overflow: hidden auto; } .skillwrap .sdetail > * { flex-shrink: 0; } .sdetail .btn.big { min-width: 0; padding: 12px 6px; font-size: 21px; letter-spacing: 0.1em; white-space: nowrap; }
-.skillwrap.with-pas { grid-template-columns: 1fr 290px 320px; gap: 14px; }
+.skillwrap.with-pas { grid-template-columns: 1fr 262px 400px; gap: 12px; }
+/* the powers that are always on (js/ui/passives.js): a sign, a name, one short line, and the price */
 .pas-col { height: var(--sh); padding: 10px 12px; border-color: rgba(201, 162, 74, 0.7); box-shadow: inset 0 0 22px rgba(201, 162, 74, 0.12); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
-.pas-h { font-family: var(--f-head); font-size: 19px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold2); }
-.pas-h small { display: block; font-family: inherit; font-size: 13px; letter-spacing: 0.04em; text-transform: none; color: var(--dim); font-style: italic; }
-.pas-list { display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 4px; }
-.pas-row { padding: 5px 7px; background: var(--panel2); border: 1px solid rgba(107, 101, 80, 0.45); }
-.pas-top { display: flex; align-items: center; gap: 6px; }
-.pas-top b { font-weight: normal; font-size: 17px; flex: 1; white-space: nowrap; color: #f0e2b8; }
-.pas-top .btn.small { padding: 3px 10px; font-size: 14px; min-width: 0; letter-spacing: 0.04em; }
-.pas-top .rank i { width: 9px; height: 9px; }
-.pas-max { font-size: 14px; color: var(--dim); }
-.pas-d { font-size: 14.5px; line-height: 1.25; color: var(--bone2); margin-top: 2px; }
-
-/* a passive the worm can afford right now glows, so they are not missed */
-.pas-row.can { border-color: var(--gold2); box-shadow: 0 0 10px rgba(201, 162, 74, 0.35); }
+.pas-h { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--f-head); font-size: 21px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--gold2); }
+.pas-h small { font: 400 17px var(--f-body); letter-spacing: 0; text-transform: none; color: var(--bone2); } .pas-h .now { display: none; }
+.pas-list { position: relative; display: flex; flex-direction: column; flex: 1; gap: 7px; }
+.pas-row { flex: 1 1 auto; display: grid; grid-template-columns: 54px 1fr auto; align-items: center; gap: 0 12px; padding: 5px 10px; border-radius: 5px; background: linear-gradient(100deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.45)), var(--t-iron); background-size: auto, 560px; box-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.18), 0 5px 9px rgba(0, 0, 0, 0.65); }
+.pas-sign { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #1c3525, #060b08 78%); box-shadow: inset 0 3px 9px #000, 0 0 0 2px #6d6550; } .pas-sign svg { width: 42px; height: 42px; filter: drop-shadow(0 0 3px rgba(157, 255, 176, 0.8)) drop-shadow(0 0 9px rgba(90, 240, 140, 0.55)); }
+.pas-row.own .pas-sign { box-shadow: inset 0 3px 9px #000, 0 0 0 2px var(--glow), 0 0 14px rgba(157, 255, 176, 0.5); }
+.pas-n { display: block; margin-bottom: 3px; font: 700 19px/1.1 var(--f-head); letter-spacing: 0.03em; color: #fff1d2; text-shadow: 0 2px 2px #000; white-space: nowrap; }
+.pas-d { font: 400 18px/1.15 var(--f-body); color: #e2d8ba; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.pas-d em { font: 700 0.98em var(--f-head); font-variant-numeric: lining-nums; color: var(--glow); } .pas-d .tx { font: inherit; } .pas-d .bad { color: #ff9a7a; } .pas-d s { margin-right: 6px; font: 600 0.8em var(--f-head); font-variant-numeric: lining-nums; color: var(--bone2); }
+.pas-d .flame { zoom: 1.25; margin-left: 4px; vertical-align: -3px; filter: drop-shadow(0 0 4px rgba(157, 255, 176, 0.7)); }
+.pas-buy { display: flex; flex-direction: column; align-items: center; gap: 8px; } .pas-buy .rank { gap: 6px; } .pas-buy .rank i { border-color: var(--gold2); background: #0b0e0d; } .pas-buy .rank i.on { background: var(--glow); border-color: var(--glow); box-shadow: 0 0 7px var(--glow); }
+.pas-buy button { min-width: 58px; padding: 6px 9px; border: 0; border-radius: 3px; font: 700 16px var(--f-head); white-space: nowrap; cursor: pointer; color: #0e1a10; background: linear-gradient(#b8f5c0, #5fae72); box-shadow: 0 2px 5px #000, inset 0 1px 0 #e9ffec; } .pas-buy button:hover { filter: brightness(1.15); } .pas-buy button:active { transform: translateY(1px); }
+.pas-buy button:disabled { cursor: default; filter: none; transform: none; color: #d29a80; background: #171512; box-shadow: inset 0 0 0 1px #57483b; } .pas-max { font: 700 16px var(--f-head); color: var(--glow); }
+.meal-line { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 8px auto 4px; width: max-content; padding: 3px 16px 3px 5px; border-radius: 30px; background: #0d1610; box-shadow: 0 0 0 1px #3f7a52, 0 3px 9px rgba(0, 0, 0, 0.5); font: 600 19px var(--f-head); color: #fff1d2; } .pas-sign { flex: none; } .meal-line b { color: var(--glow); font-size: 24px; } .meal-line .pas-sign { width: 38px; height: 38px; } .meal-line .pas-sign svg { width: 30px; height: 30px; } .meal-line .flame { zoom: 1.4; }
 
 /* ---- the 3D hamlet (scenes.js buildTown3D): the places sit over the scene's buildings, which glow on hover ---- */
 #ui > .hamlet-wrap.h3d-wrap { background: transparent; }
@@ -425,9 +427,9 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .hamlet .hlabel .hv.cure { opacity: 1; font-style: normal; font-family: var(--f-head); font-size: 15px; letter-spacing: 0.04em; color: #ffc4ae; background: rgba(40, 8, 6, 0.92); border: 1px solid #b0402e; }
 
 /* only a passive can be paid for: the whole column burns, not just its row */
-.pas-h small { display: none; } .pas-col.only .pas-h small { display: block; color: var(--gold2); }
+.pas-col.only .pas-h small { display: none; } .pas-col.only .pas-h .now { display: block; color: var(--gold2); }
 .pas-col.only { border-color: #f0c465; animation: pasOnly 1.5s ease-in-out infinite alternate; }
-.pas-col.only .pas-row.can { background: rgba(201, 162, 74, 0.2); }
+.pas-col.only .pas-row.can { box-shadow: 0 0 0 1px var(--gold2), 0 5px 9px rgba(0, 0, 0, 0.65); }
 @keyframes pasOnly { from { box-shadow: 0 0 10px rgba(240, 196, 101, 0.35), inset 0 0 22px rgba(201, 162, 74, 0.12); } to { box-shadow: 0 0 34px rgba(240, 196, 101, 0.8), inset 0 0 34px rgba(201, 162, 74, 0.3); } }
 /* a second potion takes the first one's place */
 .ar-swap { margin-top: 14px; font: 600 19px var(--f-head); color: #ff9a7a; text-shadow: 0 2px 4px #000; }

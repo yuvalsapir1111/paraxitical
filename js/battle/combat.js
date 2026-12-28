@@ -60,7 +60,7 @@ export class Battle {
     this.grab = null;     // { actors: [], offsets: [], tendrils: [] }
     this.pointer = { x: 0, y: 0, down: false, world: V(), hist: [], stroke: [], downT: 0, shakeDir: 0, shakeX: 0, rev: [] };
     this.clicks = { id: null, n: 0, t: 0 }; // fast clicks on one foe (Boil)
-    this.cocoonUsed = false;
+    this.chanceUsed = false; this.asking = null; // Second Chance (js/battle/spells.js)
     this.cocoon = 0;
     this.hostCast = 0;
     this.bossActor = null;
@@ -550,7 +550,7 @@ export class Battle {
 
   hurtHost(dmg, src) {
     const h = this.host;
-    if (h.dead || this.result || this.harvest || this.game.devGod) return;
+    if (h.dead || this.result || this.harvest || this.asking || this.game.devGod) return;
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
     if (this.cls === "guard" && !this.shieldUsed) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
@@ -571,13 +571,14 @@ export class Battle {
     { const away = src ? Math.sign(h.pos.x - src.pos.x) || 1 : 1; h.body.recoil?.(away, clamp(0.35 + dmg / h.hpMax * 3, 0.35, 1));
       if (src && src.weight !== 'light') { h.pos.x += away * 0.5; h.shove(0, away * 0.5); } }
     if (h.hp <= 0) {
-      if (this.castCocoon()) return;
       if (this.hostData.traits.includes('twinSoul') && !this.twinUsed) {
         this.twinUsed = true; h.hp = h.hpMax * 0.3;
         floatText(h.center, 'THE TWIN SOUL ANSWERS', 'green big');
         ring(h.center, 0x9dffb0, 6, 0.6, false);
         return;
       }
+      h.hp = 0;
+      if (this.chanceLeft(src)) return;
       this.hostDies(src);
     }
   }

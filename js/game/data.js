@@ -339,14 +339,18 @@ export const SKILL_TREE = {
   puppet: { cost: 450, req: ["sever", "boil"], pos: [1, 3] },
 };
 
+// The powers that are always on: bought with XP beside the tree, they work with no gesture and stay with the worm for the whole run.
+// each: what one purchase adds. What the player reads about them, and their signs: js/ui/passives.js
 export const PASSIVES = {
-  focusWell: { name: 'Quick Mind', max: 3, cost: [40, 120, 240], desc: '-12% spell cooldowns per rank.' },
-  thrift:    { name: 'Thrift of Rot', max: 3, cost: [50, 150, 300], desc: '-15% upkeep per rank.' },
-  deepScry:  { name: 'Deep Scry', max: 3, cost: [40, 120, 240], desc: 'Finds stronger bodies: each new one has +1 Power and +1 Health per rank.' },
-  embalm:    { name: 'Embalm', max: 3, cost: [60, 180, 360], desc: 'Hosts age 10% slower per rank.' },
-  cocoon:    { name: 'Cocoon', max: 2, cost: [70, 210], desc: 'Saves a dying host by itself, once per mission (80 essence). Rank 2 halves the cost.' },
-  fleshward: { name: 'Fleshward', max: 3, cost: [50, 150, 300], desc: 'Hosts gain +10% health per rank.' },
+  toughBody:    { name: 'Tough Body',    max: 3, cost: [50, 150, 300], each: 0.1 },  // the body's health
+  strongArms:   { name: 'Strong Arms',   max: 3, cost: [40, 120, 240], each: 0.1 },  // the body's damage
+  longLife:     { name: 'Long Life',     max: 3, cost: [60, 180, 360], each: 5 },    // years added to the body's life, at once
+  quickSpells:  { name: 'Quick Spells',  max: 3, cost: [40, 120, 240], each: 0.12 }, // off every cooldown
+  secondChance: { name: 'Second Chance', max: 2, cost: [70, 210], price: [80, 40], health: 0.5 }, // once a fight, and the essence it takes
+  lastMeal:     { name: 'Last Meal',     max: 3, cost: [50, 150, 300], each: 50 },   // essence out of a body that dies
 };
+// what they were called until December 28, for the runs saved before: every rank that was bought stays bought, at the same price
+export const OLD_PASSIVES = { fleshward: 'toughBody', deepScry: 'strongArms', embalm: 'longLife', focusWell: 'quickSpells', cocoon: 'secondChance', thrift: 'lastMeal' };
 
 // ---------- Town upgrades (paid with life essence; die with the host) ----------
 export const UPGRADES = {

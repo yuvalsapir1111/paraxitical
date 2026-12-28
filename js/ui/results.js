@@ -6,6 +6,7 @@ import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP, gearPic } from './common.js';
+import { mealLine } from './passives.js';
 
 // what the first two rows of the board are, told once, under the row itself (results, below)
 const told = (name, line, tiles) => `<div class="pr-tell"><h3>${name}</h3>${line ? `<p>${line}</p>` : ''}<div class="pt-row">${tiles.map(([pic, t, s]) => `<div class="pt"><i>${pic}</i><b>${t}</b><span>${s}</span></div>`).join('')}</div><div class="pt-tap">${TAP}</div></div>`;
@@ -50,7 +51,7 @@ export class UIResults {
     this.root.innerHTML = `<div class="panel-wrap payout-wrap ${won ? 'won' : 'lost'}"><div class="coinrain"></div>
       <div class="results simple payout parchment plain ${won ? 'won' : 'lost'} tier-${tier ? rep.contract.kind : 'none'} ${stake || rows.length > 3 ? 'many' : ''}">
       <div class="po-eye">${eyeSVG(1, won ? '#7fbf8a' : '#c43a3a')}</div><h1>${head}</h1>${sub ? `<div class="rs">${sub}</div>` : ''}
-      ${rep.hostDied ? `<div class="r-died">☠ ${esc(rep.hostName || 'Your host')} ${{ battle: 'fell in battle', age: 'died of old age', wither: 'withered away' }[rep.cause] || 'died'}</div>` : ''}
+      ${rep.hostDied ? `<div class="r-died">☠ ${esc(rep.hostName || 'Your host')} ${{ battle: 'fell in battle', age: 'died of old age', wither: 'withered away' }[rep.cause] || 'died'}</div>${mealLine(rep.meal)}` : ''}
       ${stake ? `<div class="po-table">
         <div class="po-stake"><div class="chips">${Array.from({ length: chips }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div class="po-lbl">Staked</div><div class="po-num">${stake}</div></div>
         <div class="po-reel"><div class="po-win"><div class="po-strip">${strip.map(s => `<div>${s}</div>`).join('')}</div></div><div class="po-lbl">The Lord's ${won ? 'favour' : 'judgement'}</div></div>
