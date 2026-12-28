@@ -1410,6 +1410,7 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
   a crowd in one place for Smite or Vortex.
 - **Only the foes nearer to the shadow than to the body go for the shadow.** This is asked every frame: the others, and whoever the body comes
   back to, strike the body as always. A Great One is never fooled, but its blow can be left behind.
+- **The body goes on fighting by itself** (decided by Ofek): after the jump it walks back to the nearest foe, also while the shadow still stands.
 - **15 s to recharge.** The shadow stands 2 s; at the second tier 2.5 s; at the third it also bursts at the end, 20 damage within 2.6 m.
 - **260 XP, after Leech and Ground.** It hangs between the rows in the middle of the tree, and nothing else in the tree moved. Beside the
   passives the tree is narrow, so there Blink is one low line instead of a card.
