@@ -20,8 +20,9 @@ const able = () => !!(window.CropTarget && window.MediaRecorder?.isTypeSupported
 export function askToRecord() {
   if (!able() || wantsBench || (HERE ? !Q.has('rec') : Q.has('dev'))) return;
   const el = document.createElement('div'); el.id = 'rec-ask';
-  el.innerHTML = `<div class="ra frame"><div class="ra-t"><i></i>May we record your game?</div>
-    <ul><li>Only this game. <b>No camera, no microphone.</b></li><li>Only we watch it, to make the game better.</li><li>You can stop at any moment.</li></ul>
+  el.innerHTML = `<div class="ra frame"><div class="ra-t">Help us improve the game</div>
+    <div class="ra-q"><i></i>May we record the game while you play?</div>
+    <ul><li>Only this game. <b>No camera, no microphone.</b></li><li>Only we watch it.</li><li>You can stop at any moment.</li></ul>
     <div class="ra-b"><button class="btn green" data-k="y">Yes, record</button><button class="btn" data-k="n">No, just play</button></div></div>`;
   for (const type of ['pointerdown', 'pointerup', 'keydown']) el.addEventListener(type, e => e.stopPropagation()); // the game behind does not hear it
   el.addEventListener('click', (e) => {
