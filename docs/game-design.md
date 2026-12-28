@@ -1396,6 +1396,7 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
   tasks with a bar each, and the power and the price of the parasite each one wakes. The tasks and the powers themselves did not change;
   every game counts from zero.
 - **Another parasite can be chosen only after a game that has ended**, won or lost. New Game over an unfinished one keeps its worm.
+  The choice shows one worm large with its power, the seven of them in a row below, and the goal (the Decree) when more than one is open.
 - **Each parasite has a body of its own** (`js/tutorial/wormskins.js`): a beating heart on its back, a clawed hand for a head, a crown, a
   spine of bone, a belly of eggs, a skin of eyes. It is seen wherever the player's worm already was: crawling, and leaving a dead body.
 

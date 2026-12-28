@@ -90,9 +90,6 @@
 .tc-i .sscene { width: 320px !important; height: 160px !important; border: 1px solid var(--line); }
 .tc-gest > svg { width: 170px !important; height: 132px !important; filter: drop-shadow(0 0 8px rgba(157, 255, 176, 0.7)); }
 .tcard .tc-row + .tc-row { margin-top: 4px; }
-.para.is-new { box-shadow: 0 0 0 2px var(--gold2), 0 0 26px rgba(201, 162, 74, 0.55); }
-.para .p-new { position: absolute; top: 8px; right: 8px; font-family: var(--f-head); font-size: 14px; letter-spacing: 0.14em; color: #10140f; background: var(--gold2); padding: 2px 10px; }
-.para .p-gift { margin-top: 6px; font-size: 14px; color: var(--glow); }
 
 /* the shape to trace: gold, on the foe (js/tutorial/teach.js) */
 .trace-ghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.25s; filter: drop-shadow(0 0 6px rgba(240, 200, 96, 0.9)); }
