@@ -219,7 +219,7 @@ export class UIPanels {
   }
 
   // too heavy to lift: smash it down first, and then it can be thrown (in Ground's place in the Cathedral, instead of words, until it is learned)
-  groundRow() { const A = '<div class="tc-arrow">➜</div>'; return `<div class="fg-row"><div class="fg-i heavy">${this.weightSVG()}</div>${A}<div class="fg-i gift">${SPELL_ICON.ground}</div>${A}<div class="fg-i">${SPELL_ICON.throw}</div></div>`; }
+  groundRow() { const A = '<div class="tc-arrow">➜</div>'; return `<div class="fg-row"><div class="fg-i heavy">${this.weightSVG()}</div>${A}<div class="fg-i fg-gift">${SPELL_ICON.ground}</div>${A}<div class="fg-i">${SPELL_ICON.throw}</div></div>`; }
   // The Cathedral: the worm's skill tree. Every gift is bought with XP, each needs the gifts above it.
   panelWorm() {
     const g = this.game, r = g.run;
@@ -230,7 +230,8 @@ export class UIPanels {
       { id: 'grip', side: 2, icon: SPELL_ICON.grasp, name: 'Grip', lv: () => (r.spells.grasp || 1) - 1, max: 2, cost: () => g.tierCost('grasp'), next: (t) => SPELLS.grasp.tiers[t + 1], buy: () => g.upgradeSpell('grasp') },
     ];
     const pips = (p) => '◆'.repeat(p.lv()) + '◇'.repeat((p.max || 3) - p.lv()), can = (c) => c != null && r.xp >= c;
-    let pick = ids.find(s => g.skillState(s) === 'ready') || (PATHS.some(p => can(p.cost())) ? 'grasp' : ids.find(s => g.skillState(s) !== 'owned')) || 'grasp';
+    const first = r.tutorial && g.constructor.OPENING.gift; // the opening's last step: this one power and nothing else, with a hand on its price
+    let pick = first || ids.find(s => g.skillState(s) === 'ready') || (PATHS.some(p => can(p.cost())) ? 'grasp' : ids.find(s => g.skillState(s) !== 'owned')) || 'grasp';
     const X = (c) => 16 + c * 34, Y = (rw) => 13 + rw * 25; // node centres in % of the tree box
     const treeHtml = () => {
       const lines = ids.flatMap(s => SKILL_TREE[s].req.map(q => {
@@ -254,7 +255,7 @@ export class UIPanels {
       const s = pick, S = SPELLS[s], n = SKILL_TREE[s], st = g.skillState(s), t = r.spells[s] || 0, cost = g.tierCost(s);
       const need = n.req.filter(q => !(r.spells[q] > 0)).map(q => SPELLS[q].name);
       let act = '';
-      if (st === "ready") act = `<button class="btn green big" data-act="learn" data-arg="${s}">Learn · ${n.cost} XP</button>`;
+      if (st === "ready") act = `<button class="btn green big" data-act="learn" data-arg="${s}">${first ? 'Buy' : 'Learn'} · ${n.cost} XP${first ? `<div class="hand">${TAP}</div>` : ''}</button>`;
       else if (st === 'poor') act = `<div class="sneed">Needs ${n.cost} XP · you have ${r.xp}</div>`;
       else if (st === 'locked') act = `<div class="sneed">First learn ${need.join(' and ')}</div>`;
       else if (s === 'grasp') act = pathsHtml();
@@ -283,16 +284,16 @@ export class UIPanels {
     };
     // the worm's XP, big and plain (December 19 playtest: the XP text was too small to notice)
     this.panel(`<h2>The Cathedral</h2><div class="xp-big">${GLYPH.xp}<b class="wxp">${r.xp}</b><span class="xp-k">XP</span></div>
-      <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
+      <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'} ${first ? 'first' : ''}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
       ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Passives<small>You can buy one now</small></div><div class="pas-list">${pasHtml()}</div></div>`}</div>`);
     rollClip(this.over.querySelector('.sdetail'));
-    this.act('spick', (s) => { if (s === pick) return; pick = s; refresh(); });
+    this.act('spick', (s) => { if (s === pick || first) return; pick = s; refresh(); });
     // (a gift is chosen by clicking it, never by passing the mouse over it)
     this.act('learn', (s) => {
       if (!g.learnSpell(s)) return SFX.deny();
       SFX.tithe(); SFX.jackpot(1); refresh(); this.shine(`[data-act=spick][data-arg="${s}"]`); this.app.tutorialTouch?.('learn');
       // the gesture, big, over a foe; then the tree again if more can be learned, else the offer of a yard
-      setTimeout(() => { this.over.innerHTML = ''; this.spellDemo(s, () => { this.app.queuePractice(s); if (ids.some(k => g.skillState(k) === 'ready') || !this.app.askPending()) this.panelWorm(); }); }, 600);
+      setTimeout(() => { this.over.innerHTML = ''; this.spellDemo(s, () => { if (first) return this.app.openingNext(); this.app.queuePractice(s); if (ids.some(k => g.skillState(k) === 'ready') || !this.app.askPending()) this.panelWorm(); }); }, 600);
     });
     this.act('practice', (s) => { this.over.innerHTML = ''; this.app.startPractice([s], () => this.app.town()); });
     this.act('tier', (s) => { if (g.upgradeSpell(s)) { SFX.coin(); refresh(); this.shine(`[data-act=spick][data-arg="${s}"]`); } });

@@ -278,7 +278,7 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .coach-pic.shake svg { animation: cpShake 0.45s; } @keyframes cpShake { 20%, 60% { transform: translateX(-14px); } 40%, 80% { transform: translateX(14px); } }
 .big-word { font-family: var(--f-head); font-size: clamp(60px, 7vw, 130px); letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 30px #000, 0 0 8px #000, 0 0 60px rgba(157, 255, 176, 0.5); white-space: nowrap; }
 .big-word { position: fixed; z-index: 8; left: 50%; top: 24%; translate: -50% -50%; pointer-events: none; animation: bigWord 1.5s both; } @keyframes bigWord { 0% { opacity: 0; transform: scale(0.5); } 15% { opacity: 1; transform: scale(1.12); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-.big-word.slow.long { animation-duration: 4.7s; }
+.big-word.slow.long { animation-duration: 4.7s; } .big-word.low { top: 70%; } body:has(.panel-wrap) .big-word.low { display: none; } /* (clear of the lit place and its name, and of the page that opens) */
 .big-word.slow { animation-duration: 3.3s; font-size: clamp(30px, 4.6vw, 62px); text-align: center; width: 92vw; } .big-word.slow small { display: block; font-size: 0.6em; color: var(--glow); margin-top: 0.3em; }
 
 /* a movement key was pressed (movesByKey in js/main.js) */
@@ -299,8 +299,8 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 
 /* the Cathedral's first gift, Hurl; and over Ground in the tree: too heavy, press it down, throw it */
 .fg-row { display: flex; align-items: center; gap: 26px; } .fg-i { width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; color: var(--glow); } .fg-i svg { width: 74px; height: 74px; }
-.fg-i.heavy { color: #c9beaa; } .fg-i .hm-down { opacity: 0; } .fg-i.gift { width: 112px; height: 112px; border: 2px solid var(--gold2); border-radius: 50%; color: var(--gold2); box-shadow: 0 0 26px rgba(217, 189, 114, 0.35); }
-.sdetail .fg-row { justify-content: center; gap: 12px; } .sdetail .fg-i { width: 44px; height: 44px; } .sdetail .fg-i svg { width: 38px; height: 38px; } .sdetail .fg-i.gift { width: 58px; height: 58px; }
+.fg-i.heavy { color: #c9beaa; } .fg-i .hm-down { opacity: 0; } .fg-i.fg-gift { width: 112px; height: 112px; border: 2px solid var(--gold2); border-radius: 50%; color: var(--gold2); box-shadow: 0 0 26px rgba(217, 189, 114, 0.35); }
+.sdetail .fg-row { justify-content: center; gap: 12px; } .sdetail .fg-i { width: 44px; height: 44px; } .sdetail .fg-i svg { width: 38px; height: 38px; } .sdetail .fg-i.fg-gift { width: 58px; height: 58px; }
 /* the bar of gifts is empty until the player's part has been shown (js/tutorial/opening.js) */
 #hud.op-1:not(.gifted) .spellbar { visibility: hidden; } #hud:is(.op-1, .op-2) .lifeline, #hud:is(.op-1, .op-2) .combo { display: none; }
 /* the hand: click here (the opening's shop). It sits on the thing and says nothing */

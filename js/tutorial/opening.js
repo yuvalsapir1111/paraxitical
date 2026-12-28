@@ -9,12 +9,13 @@
 //             Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
 //   Goal      KILL THE 3 TRAITORS: the giant again and two more under the Eye. That is the game.
+//   Power     one place is lit, the Cathedral, with the XP for one power, Ground: it has to be bought, and drawn once on the page (December 28, Ofek).
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's two sentences, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, FIGHT.
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's two sentences, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, BUY YOUR FIRST POWER, SWIPE DOWN, FIGHT.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
-// armour, the Cathedral, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
+// armour, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
 // meets is where Ground and the lift are taught (heavyTeach).
 // These methods are part of the App class (js/main.js joins them in with mixin).
 import * as THREE from 'three';
@@ -56,6 +57,7 @@ export class AppOpening {
     const step = this.game.openStep();
     if (step === 'fight2') return this.embark(this.openingMission(), null);
     if (step === 'goal') return this.openingGoal();
+    if (step === 'power' && this.game.run.spells[this.game.constructor.OPENING.gift]) return this.openingOver();
     this.town();
   }
   openingMission() {
@@ -162,7 +164,7 @@ export class AppOpening {
     if ((F.clear = (F.clear || 0) + dt) < (F.left.length ? 0.5 : 1.1)) return;
     F.clear = 0;
     if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); } return; }
-    if (F.n === 1) startGiant(this, () => this.bodyRose()); else { this.firstFight = null; C.clear(); b.win(); } // (no power is taught here: every gift waits in the Cathedral until it can be paid for. December 28, Ofek)
+    if (F.n === 1) startGiant(this, () => this.bodyRose()); else { this.firstFight = null; C.clear(); b.win(); } // (no power is given here: the first one is bought at the very end, openingPower)
   }
   // a crowd that is too many for one throw, and a keg to throw into it. The world waits until it has burst; whoever throws a foe instead may
   kegBeat(F, b, C, held, foes, dt) {
@@ -263,7 +265,14 @@ export class AppOpening {
   openingGoal() {
     this.state = 'results'; this.teardownTown(); this.ui.clear();
     log('opening', { beat: 'goal' });
-    this.ui.goalScene(() => this.openingOver());
+    this.ui.goalScene(() => this.openingPower());
+  }
+  // the last step: the first power is bought, not given. There is XP for exactly one, and one place open, the Cathedral
+  // (panelWorm sells nothing else yet). The first real fight is where it is drawn for the first time over a foe (js/tutorial/teach.js)
+  openingPower() {
+    const g = this.game, r = g.run; if (!r?.tutorial) return;
+    r.tut.goal = true; g.payForGift(); g.saveRun(); log('opening', { beat: 'power' });
+    this.openingNext(); if (g.run.tutorial) this.ui.bigWord('BUY YOUR FIRST POWER', 'slow long low', `You have ${r.xp} XP`);
   }
 
   // ---------- after the mage (giant.js) ----------
@@ -295,7 +304,7 @@ export class AppOpening {
     log('opening_skip', { step: g.openStep(), state: this.state });
     if (r.missionsDone > 1 && g.host) {
       this.ui.stopStory?.(); this.battle?.dispose(); this.battle = null; document.body.classList.remove('victory');
-      g.endTutorial(true); this.basicsTrained();
+      g.endTutorial(true); g.payForGift(); g.saveRun(); this.basicsTrained(); // (the XP of the last step is theirs too)
       return this.town();
     }
     this.stopOpening();

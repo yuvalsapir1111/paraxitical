@@ -987,8 +987,8 @@ Omer, December 25: "the tutorial should be clear for anyone, even a 5 year old k
 the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js/tutorial/coach.js` (the pictures and the YOU arrow),
 `js/tutorial/giant.js`, `js/tutorial/crawl.js`, the town in `Game.SLOW` / `Game.openNext`.
 
-**It teaches three things and nothing else:** you are the worm, HOLD and THROW, beat all three giants. No power is taught or given in it (December 28, Ofek): every
-gift is bought in the Cathedral, once the player can pay for it.
+**It teaches four things and nothing else:** you are the worm, HOLD and THROW, beat all three giants, and powers are bought. No power is given in it (December 28, Ofek):
+it ends when the player has bought the first one, Ground, with XP that is just enough for it.
 
 | Step | What the player does | Words on screen |
 |---|---|---|
@@ -1000,6 +1000,7 @@ gift is bought in the Cathedral, once the player can pay for it.
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
 | The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`; no lightning in them and no threads to the Eye). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
+| The first power | One place is lit in town, the Cathedral, and there is no FIGHT until it has been used. The worm has 90 XP, exactly the price of Ground; the rest of the tree is dark, and a hand points at the price. Closing the page changes nothing: the Cathedral is still the only place. Then Ground is drawn once on the page, and the tutorial is over (December 28, Ofek, `openingPower`) | BUY YOUR FIRST POWER. YOU HAVE 90 XP. BUY. NOW YOU: SWIPE DOWN |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
@@ -1028,7 +1029,7 @@ gift is bought in the Cathedral, once the player can pay for it.
 - **The only voice is the Lord's, in the film** (December 27). After it the words are only written (Ofek). The Bell Abbot still speaks in his own fight.
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
   Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the three worms and the years after 3 (the favour one win later),
-  Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
+  Potions after 4, Body after 5, the Tower after 6. Learn is open from the start, since the opening ends in it (December 28), The Well when the body gets old. Then "THE TOWN IS YOURS".
 - **Your body** has a soft green edge all over it during the opening, under the YOU arrow. No circle of light around it (December 25, Omer).
 - **The Lord's gifts** (CHOOSE ONE GIFT) are big cards: about 430 units wide, 38 for the name, 30 for the text.
 - **A shop's first visit** in that town has the same hand as the opening's: one click on a simple piece, one on its price (`Game.OPENING`: cleaver,
@@ -1286,8 +1287,9 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
   Now the Cleaver and the Pike are always for sale, the Longsword and the Blood-Drinker after the first great one, the Maul after the second. They hang on the wall
   from the start, dark, with one of the Lord's worms for each great one that must fall. Weapons only; armour and potions are as before. A new run begins again from none.
 - **A purchase that leaves less than 200 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
-- **The opening taught drawing** for one day: after the keg the worm got Ground for free and drew it over two foes. Taken out on December 28 (Ofek: no power is learned in
-  the tutorial, they open when they can be paid for). Ground costs 90 XP in the Cathedral again, as before December 27, and Smite 320 XP after Leech, as always.
+- **The opening taught drawing** for one day: after the keg the worm got Ground for free and drew it over two foes. Since December 28 (Ofek) it is not given but
+  bought, as the last step: the opening pays the 90 XP that Ground costs (`Game.payForGift`) and the player spends them. What a run starts with is the same as with the free one.
+  Whoever skips after the second fight gets the 90 XP and may spend them on anything. Smite costs 320 XP after Leech, as always.
 - **The first run's choice of a body is simple** (`Game.simplePick`, `vesselSimple` in `js/ui/chart.js`): no world to pick, three cards with Power, Health and Speed, the
   years left, the price, and any bad trait. The bodies come from the cheapest world that can be paid for. One line says why the player is here. From the second run on: worlds and full cards, as before.
 - **A movement key shows a mouse:** PLAY WITH THE MOUSE, "The body walks and fights by itself". Three times at most (`movesByKey` in `js/main.js`).
