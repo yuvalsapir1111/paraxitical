@@ -3,7 +3,7 @@
 //   Crawl     you are a worm on the floor, with an arrow that says YOU. A body lies there: click it, and it gets up.
 //   Fight 1   the body hits and hits, and nobody dies: it can only push. The world stops and a picture of a mouse shows the
 //             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in
-//             and calls up a swarm the body can't hold; a mage ends it, throws down three new bodies, a click takes one, and he says who sent him (giant.js).
+//             and calls up a swarm the body can't hold; a mage puts three great powers in the player's hand to end it (show.js), throws down three new bodies, a click takes one, and he says who sent him (giant.js).
 //   Fight 2   straight away: four foes gather, too many for one throw, and a powder keg stands before them: HOLD it, THROW! it into
 //             the middle (December 27).
 //             Their green fire flies into the player's purse.
@@ -12,7 +12,7 @@
 //   Power     one place is lit, the Cathedral, with the XP for one power, Ground: it has to be bought, and drawn once on the page (December 28, Ofek).
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's two sentences, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, BUY YOUR FIRST POWER, SWIPE DOWN, FIGHT.
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK FAST!, DRAW A CIRCLE!, SLASH!, the names of those three powers, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's four short answers, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, BUY YOUR FIRST POWER, SWIPE DOWN, FIGHT.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
 // armour, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
