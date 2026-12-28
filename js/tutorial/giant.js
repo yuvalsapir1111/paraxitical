@@ -12,7 +12,7 @@
 //   6 dead    THAT BODY IS DEAD: it burns to ash. TAKE A NEW ONE: three fall out of the light, each under a tag that says what it is
 //             good at. A click picks one, the worm crawls in by itself (crawl.js) and it gets up (December 27, Ofek; Omer agreed)
 //   7 word    the player's new body asks: WHO ARE YOU? The big Eye opens in the sky behind the mage: THE EYE SENT ME. Then, by themselves:
-//             A DAY WILL COME WHEN YOU WILL BE AS STRONG AS ME. BUT NOW... GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. (December 28,
+//             ONE DAY, YOU WILL BE AS STRONG AS ME. BUT NOW... GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. (December 28,
 //             Ofek: never two of them on the screen at once). Time to read each, and he is gone in a flash of light
 // The giant gets away: it is the first of the three great ones the run is about, and KILL THE 3 TRAITORS shows it again.
 import { BAKED } from '../sculpt/dress25.js';
@@ -31,8 +31,8 @@ import { GLYPH } from '../ui/glyphs.js';
 
 const DEAD = ['THAT BODY IS DEAD.', 'TAKE A NEW ONE.'], NEAR = 2.4, APART = 3.4; // the first of the three lies this far from the worm, and they lie this far from each other
 // who says it ('me': the player's body), what, and from when to when
-const TALK = [['me', 'WHO ARE YOU?', 0.5, 2.4], ['mage', 'THE EYE SENT ME.', 2.7, 5], ['mage', 'A DAY WILL COME WHEN YOU<br>WILL BE AS STRONG AS ME.', 5.3, 9], ['mage', 'BUT NOW...', 9.3, 11],
-  ['mage', 'GO. KILL THE WORMS<br>OF YOUR THREE TRAITOR BROTHERS.', 11.3, 15.8]];
+const TALK = [['me', 'WHO ARE YOU?', 0.5, 2.4], ['mage', 'THE EYE SENT ME.', 2.7, 5], ['mage', 'ONE DAY, YOU WILL BE<br>AS STRONG AS ME.', 5.3, 8.5], ['mage', 'BUT NOW...', 8.8, 10.5],
+  ['mage', 'GO. KILL THE WORMS<br>OF YOUR THREE TRAITOR BROTHERS.', 10.8, 15.3]];
 const PACE = 3;            // the giant's walk
 const AWAY = 7.5;          // how far from the body it stops
 const RISERS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
