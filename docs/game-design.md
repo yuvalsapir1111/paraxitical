@@ -1377,7 +1377,7 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
 | **Second Chance** | Cocoon | once a fight a fallen body can come back at half health for 80 essence; the second purchase makes it 40 | 2 |
 | **Last Meal** | Thrift of Rot (15% off the upkeep) | the worm gets 50 essence out of a body that dies, in a fight or of old age | 3 |
 
-- **The column** (`js/ui/passives.js`) is headed *Always on*. A power is a drawn green sign, a name and one short line that says what the next purchase
+- **The column** (`js/ui/passives.js`) is headed *Always on: No matter which body you are in*. A power is a drawn green sign, a name and one short line that says what the next purchase
   gives. The worm's life is the green flame of the counter at the top, never a word. The price is a green button when there is enough XP for it.
 - **Second Chance asks.** The body falls, the fight stops, and two buttons wait: *Yes* with its price, or *No*, and the body dies as it always did. For the
   first half second no click counts, so one meant for a foe can't answer. Nothing is asked when the worm can't pay and stay alive. A Twin Soul, which is free,

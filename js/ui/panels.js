@@ -281,7 +281,7 @@ export class UIPanels {
     // the worm's XP, big and plain (December 19 playtest: the XP text was too small to notice)
     this.panel(`<h2>The Cathedral</h2><div class="xp-big">${GLYPH.xp}<b class="wxp">${r.xp}</b><span class="xp-k">XP</span></div>
       <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'} ${first ? 'first' : ''}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
-      ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Always on<small>no drawing needed</small><small class="now">you can buy one now</small></div><div class="pas-list">${powerRows(g)}</div></div>`}</div>`);
+      ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Always on<small>No matter <em>which body</em> you are in</small></div><div class="pas-list">${powerRows(g)}</div></div>`}</div>`);
     rollClip(this.over.querySelector('.sdetail'));
     this.act('spick', (s) => { if (s === pick || first) return; pick = s; refresh(); });
     // (a gift is chosen by clicking it, never by passing the mouse over it)
