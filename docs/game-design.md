@@ -987,7 +987,8 @@ Omer, December 25: "the tutorial should be clear for anyone, even a 5 year old k
 the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js/tutorial/coach.js` (the pictures and the YOU arrow),
 `js/tutorial/giant.js`, `js/tutorial/crawl.js`, the town in `Game.SLOW` / `Game.openNext`.
 
-**It teaches four things and nothing else:** you are the worm, HOLD and THROW, DRAW (December 27), beat all three giants.
+**It teaches three things and nothing else:** you are the worm, HOLD and THROW, beat all three giants. No power is taught or given in it (December 28, Ofek): every
+gift is bought in the Cathedral, once the player can pay for it.
 
 | Step | What the player does | Words on screen |
 |---|---|---|
@@ -996,7 +997,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening, but not while its body lies dead and the mage has not come yet (December 28, Ofek) | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
 | The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. WHO ARE YOU? THE EYE SENT ME. NOW GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. |
-| Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Then a new power, Ground: two more foes come one by one, and the mouse is drawn pulling a line down over each (December 27, `drawBeat`). Their fire flies into the purse | HOLD, THROW!, A NEW POWER, DRAW!, AGAIN! |
+| Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
 | The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`; no lightning in them and no threads to the Eye). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
 | The town | One button is lit and it starts the first real fight | FIGHT |
@@ -1285,9 +1286,8 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
   Now the Cleaver and the Pike are always for sale, the Longsword and the Blood-Drinker after the first great one, the Maul after the second. They hang on the wall
   from the start, dark, with one of the Lord's worms for each great one that must fall. Weapons only; armour and potions are as before. A new run begins again from none.
 - **A purchase that leaves less than 200 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
-- **The opening teaches drawing.** After the keg the worm keeps one power for good, Ground, free (it costs 90 XP in the Cathedral in any run that skips the opening). While it is
-  being taught nothing else works, so a press on a foe draws too, and a click or a wrong line only shakes the picture. (`startDraw`, `drawBeat` in `js/tutorial/opening.js`)
-  *Playtest:* does a new player draw in the first real fight without being told?
+- **The opening taught drawing** for one day: after the keg the worm got Ground for free and drew it over two foes. Taken out on December 28 (Ofek: no power is learned in
+  the tutorial, they open when they can be paid for). Ground costs 90 XP in the Cathedral again, as before December 27, and Smite 320 XP after Leech, as always.
 - **The first run's choice of a body is simple** (`Game.simplePick`, `vesselSimple` in `js/ui/chart.js`): no world to pick, three cards with Power, Health and Speed, the
   years left, the price, and any bad trait. The bodies come from the cheapest world that can be paid for. One line says why the player is here. From the second run on: worlds and full cards, as before.
 - **A movement key shows a mouse:** PLAY WITH THE MOUSE, "The body walks and fights by itself". Three times at most (`movesByKey` in `js/main.js`).

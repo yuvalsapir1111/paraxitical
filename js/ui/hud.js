@@ -37,12 +37,6 @@ export class UIHud {
   }
 
   spellSlot(s, cls = '') { return `<div class="spell ${cls}" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`; }
-  // a gift that comes in the middle of a fight gets its place on the bar (the opening's Ground)
-  hudGift(s) {
-    const bar = this.root.querySelector('.spellbar'); if (!bar || document.getElementById('sp-' + s)) return;
-    bar.insertAdjacentHTML('beforeend', this.spellSlot(s, 'newgift'));
-    this.hudSpells = SPELL_ORDER.map(x => [x, document.getElementById('sp-' + x)]).filter(x => x[1]); this._cdEls = null;
-  }
 
   contractLine(c) {
     const met = c.elite ? c.eliteDead : c.got >= c.n;

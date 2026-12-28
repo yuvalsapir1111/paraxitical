@@ -274,8 +274,6 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .cp-ring { fill: none; stroke: rgba(255, 224, 138, 0.4); stroke-width: 6; } .cp-fill { fill: none; stroke: var(--glow); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); }
 .coach-pic .cm-l { opacity: 0.12; } .coach-pic.down .cm-l { opacity: 1; }
 .cp-back { fill: none; stroke: rgba(0, 0, 0, 0.6); stroke-width: 16; stroke-linecap: round; } .cp-way { fill: none; stroke: #ffe08a; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 4 20; animation: cpWay 0.5s linear infinite; } @keyframes cpWay { to { stroke-dashoffset: -24; } }
-.cp-tip { fill: none; stroke: #ffe08a; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; } .cp-line { fill: none; stroke: var(--glow); stroke-width: 12; stroke-linecap: round; }
-.spell.newgift { animation: giftIn 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both; } @keyframes giftIn { from { opacity: 0; transform: translateY(-60px) scale(2); } }
 .cp-goal circle { fill: none; stroke: #ff6a4a; stroke-width: 7; }
 .coach-pic.shake svg { animation: cpShake 0.45s; } @keyframes cpShake { 20%, 60% { transform: translateX(-14px); } 40%, 80% { transform: translateX(14px); } }
 .big-word { font-family: var(--f-head); font-size: clamp(60px, 7vw, 130px); letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 30px #000, 0 0 8px #000, 0 0 60px rgba(157, 255, 176, 0.5); white-space: nowrap; }
