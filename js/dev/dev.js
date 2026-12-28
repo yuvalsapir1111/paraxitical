@@ -168,7 +168,7 @@ export function initDev(app) {
     opening: (where) => toOpening(where),
     slotSave: () => { if (!G.run) return toast('No run to keep'); if (app.state === 'town' || app.state === 'chart') G.saveRun(); localStorage.setItem(SLOT_KEY, JSON.stringify({ meta: G.meta, run: localStorage.getItem('hostbound_run_v1') })); toast(app.state === 'battle' ? 'Kept: just before this fight' : 'Kept'); },
     slotLoad: () => { const s = JSON.parse(localStorage.getItem(SLOT_KEY) || 'null'); if (!s?.run) return toast('Nothing kept yet'); leave(); localStorage.setItem('hostbound_run_v1', s.run); G.meta = s.meta; G.saveMeta(); app.continueRun(); },
-    meta: () => { const m = G.meta; m.parasites = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm']; m.decrees = ['bells', 'skulls', 'saints']; G.saveMeta(); toast('All worms and decrees unlocked'); },
+    meta: () => { const m = G.meta; m.parasites = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm']; m.decrees = ['bells', 'skulls', 'saints']; m.achievements = true; G.saveMeta(); toast('All worms and decrees unlocked'); },
     resetRun: () => { leave(); G.clearRun(); app.title(); },
     // as if the game was never played here: progress, tips, settings and sliders. Kept: slider presets and "this moment"
     resetAll: () => {

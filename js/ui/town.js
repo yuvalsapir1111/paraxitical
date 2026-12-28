@@ -63,7 +63,7 @@ export class UITown {
       <div class="topbar"><div class="brand">${BRAND}</div><div class="stat-plaques" id="town-plaques"></div></div>
       <div class="place-name">${w.name.toUpperCase()} — ${w.epithet.toUpperCase()}</div>
       ${open("host") ? "" : "<!--"}<div class="host-card frame ${coach("host") ? "coach" : ""}" data-act="tab" data-arg="host" style="pointer-events:auto"><div class="hc-img"><img src="${img}" alt="" style="filter:${this.ageFilter(h)}"></div><div><div class="hc-n">${esc(h.name)} <span class="hc-cls" title="${CLASSES[h.archetype].name}: ${CLASSES[h.archetype].desc}">${GLYPH[CLASSES[h.archetype].icon]}</span></div><div id="hc-age">${this.ageBar(h)}</div></div></div>${open("host") ? "" : "-->"}
-      <div class="town-nav" style="pointer-events:auto${quiet ? ';display:none' : ''}">
+      <div class="town-nav" style="pointer-events:auto${quiet && !(g.run.slow && open('achievements')) ? ';display:none' : ''}">
         ${navBtn("host", "☩ Body")}
         ${navBtn("missions", "✠ Fight")}
         ${Object.keys(SELLERS).map(k => navBtn(k, `${SELLERS[k].icon} ${SELLERS[k].short}`)).join('')}
@@ -71,6 +71,7 @@ export class UITown {
         ${navBtn("worm", "〰 Learn")}
         ${tOpen && open('tower') ? `<button data-act="towerSpot">▲ Tower</button>` : ""}
         ${navBtn("ledger", "✠ Goal")}
+        ${navBtn("achievements", "★ Achievements")}
       </div>
       ${open('missions') ? '<button class="leave-btn fight-btn" style="pointer-events:auto" data-act="tab" data-arg="missions">Fight</button>' : ''}
     </div>`;
@@ -190,6 +191,7 @@ export class UITown {
     else if (t === 'host') this.panelHost();
     else if (t === 'worm') this.panelWorm();
     else if (t === 'ledger') this.panelLedger();
+    else if (t === 'achievements') this.panelAchievements();
     else if (t === 'leave') this.confirmLeave();
   }
   panel(html, wide = true) {

@@ -114,7 +114,7 @@ const MARK = {
     blood(c, 46, V(0, 1, 0), 7, 1.3); blood(c, 20, V(0.4, 1, 0.3), 4, 1); bloodMist(c, 0.8); bloodPool(c.x, c.z + 0.1, 0.9);
     const g = new THREE.Group(); R.fx.add(g);
     const k = W.k = V().setFromMatrixScale(W.B.fit.matrixWorld).y;
-    W.worm = { g, t: 0, length: LEN * k, fat: FAT * k, eaten: LEN * k, speed: 0, track: true, path: Array.from({ length: 16 }, () => c.clone()) };
+    W.worm = { g, t: 0, length: LEN * k, fat: FAT * k, eaten: LEN * k, speed: 0, track: true, skin: W.b.run.parasite, path: Array.from({ length: 16 }, () => c.clone()) };
     W.worm.body = new WormBody(W.worm);
   },
   beam(W) {

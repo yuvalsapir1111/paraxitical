@@ -1,7 +1,7 @@
 // PARAXITICAL — UI, the start of a run: choosing the parasite and decree, the Lord speaking, the Lord's boons.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { RULES, PARASITES, PARASITE_ORDER, DECREES } from '../game/data.js';
-import { eyeSVG, parasiteSVG } from './icons.js';
+import { eyeSVG, wormPic } from './icons.js';
 import { showGifts } from './giftscenes.js';
 import { SFX } from '../engine/audio.js';
 import { RELICS, BOONS } from '../game/data.js';
@@ -14,14 +14,15 @@ export class UISetup {
     this.clear();
     const g = this.game;
     const fresh = (g.meta.newParasites || []).filter(id => g.meta.parasites.includes(id));
-    let para = fresh[fresh.length - 1] || (g.meta.parasites.includes('vermis') ? 'vermis' : g.meta.parasites[0]); // the newest gift is offered first
+    const same = g.unfinishedWorm(); // a game that is not over yet: the new one goes on as the same worm
+    let para = same || fresh[fresh.length - 1] || 'vermis'; // the newest gift is offered first
     let dec = 'bells';
     // only one worm is known at first: nothing to choose, so go straight in
     // (the tutorial plays by itself on a profile's first run; after that it is offered here)
     const again = g.meta.tutorialDone || g.meta.skipLessons, learned = g.meta.runs > 0; // (whoever has not yet finished a run is offered the tutorial first)
     this.act('tutorial', () => { this.over.innerHTML = ''; this.app.startRun('vermis', 'bells', true); });
     this.act('back', () => this.title());
-    if (g.meta.parasites.length <= 1) {
+    if (same || g.meta.parasites.length <= 1) {
       if (!again) return this.app.startRun(para, dec);
       this.act('begin', () => this.app.startRun(para, dec));
       this.root.innerHTML = `<div class="panel-wrap" style="background:rgba(0,0,0,.4)"><div class="panel frame new-ask"><button class="btn close" data-act="back">✕</button><h2>New Game</h2>
@@ -34,8 +35,8 @@ export class UISetup {
         const P = PARASITES[id], un = g.meta.parasites.includes(id);
         const isNew = fresh.includes(id);
         return `<div class="para ${un ? '' : 'locked'} ${para === id ? 'sel' : ''} ${isNew ? 'is-new' : ''}" style="position:relative" ${un ? `data-act="para" data-arg="${id}"` : ''}>
-          ${isNew ? '<span class="p-new">NEW</span>' : ''}${parasiteSVG(id)}<div class="pn">${un ? P.name : 'Unknown Parasite'}</div><div class="pw">${un ? P.where : '???'}</div>
-          <div class="ps">${un ? P.style : ''}</div><div class="pu">${un ? '' : 'Unlock: ' + P.unlock}</div></div>`;
+          ${isNew ? '<span class="p-new">NEW</span>' : ''}${wormPic(id)}<div class="pn">${un ? P.name : 'Unknown Parasite'}</div><div class="pw">${un ? P.where : '???'}</div>
+          <div class="ps">${un ? P.style : ''}</div><div class="pu">${un ? '' : P.task}</div></div>`;
       }).join('');
       const dc = DECREES.map(d => {
         const un = g.meta.decrees.includes(d.id);

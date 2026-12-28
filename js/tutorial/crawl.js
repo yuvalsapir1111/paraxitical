@@ -20,7 +20,8 @@ const ease = (k) => k * k * (3 - 2 * k);
 
 // ---------- the worm: it follows the path its head took. One living body (wormbody.js); in the classic look, a chain of glowing beads ----------
 class FloorWorm {
-  constructor(x, z, dir = 1) {
+  constructor(x, z, dir = 1, skin = null) {
+    this.skin = skin; // which worm the player is (wormskins.js)
     this.n = 19; this.gap = 0.15; this.t = 0; this.eaten = 0;
     this.g = new THREE.Group(); R.fx.add(this.g);
     const geo = new THREE.SphereGeometry(1, 12, 10), head = new THREE.Color(0xe6ffe9), mid = new THREE.Color(0x7dff9a), tail = new THREE.Color(0x2f8f4e);
@@ -79,7 +80,7 @@ const headOf = (a) => V(a.pos.x - (a.facing > 0 ? 1 : -1) * 1.8 * a.scale, 0.35,
 export function startCrawl(app, o) {
   const C = app.crawl = { pick: false, zoom: BATTLE_ZOOM * 1.5, phase: 'free', t: 0, pt: 0, idle: 0, best: 1e9, dom: [], ...o };
   if (C.born) C.phase = 'born';
-  C.worm = o.worm || new FloorWorm(o.from.x, o.from.z, o.dir ?? 1);
+  C.worm = o.worm || new FloorWorm(o.from.x, o.from.z, o.dir ?? 1, app.game.run?.parasite);
   app.state = 'crawl'; app.mouse = app.mouse || { x: innerWidth * 0.3, y: innerHeight * 0.6 };
   document.body.classList.add('crawling'); document.body.classList.toggle('picking', C.pick); if (C.pick) C.bodies.forEach(b => tagFor(C, b));
   C.beacons = C.bodies.map(b => { // the body calls: a slow green pulse under it
@@ -107,7 +108,7 @@ function placeTags(C) {
   L.forEach(({ b, p }, i) => { const x = X[i] + push, s = b.tag.style; s.left = x + 'px'; s.top = p.y + 'px'; s.setProperty('--at', clamp(p.x - x, 22 - C.tagW / 2, C.tagW / 2 - 22) + 'px'); });
 }
 function choose(C, b) { if (C.phase !== 'free' || C.target) return; C.target = b; SFX.good?.(); ring(chest(b.a).setY(0.08), 0x9dffb0, 3.4, 0.6); document.body.classList.add('picked'); b.tag?.classList.add('mine'); }
-export function newWorm(x, z, dir) { return new FloorWorm(x, z, dir); }
+export function newWorm(x, z, dir, skin) { return new FloorWorm(x, z, dir, skin); }
 
 export function endCrawl(app) {
   const C = app.crawl; if (!C) return;

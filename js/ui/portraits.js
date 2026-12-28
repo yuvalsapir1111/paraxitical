@@ -90,17 +90,18 @@ export function bossPortrait(id, world) {
   return url;
 }
 // the crawling worm of the opening, from the side: one whole wave of its crawl, n pictures beside each other (a strip to step through)
-export function wormStrip(n = 8) {
+// skin: the player's own worm; none: the plain one
+export function wormStrip(skin = null, n = 8) {
   if (!LOOK25) return '';
-  if (cache.has('worm')) return cache.get('worm');
+  const key = 'worm' + (skin || ''); if (cache.has(key)) return cache.get(key);
   setup();
-  const w = { g: new THREE.Group(), length: 2.8, eaten: 0, t: 0.4, speed: 3, path: Array.from({ length: 60 }, (_, i) => new THREE.Vector3(1.4 - i * 0.05, 0.18, 0)) }, B = new WormBody(w);
+  const w = { g: new THREE.Group(), length: 2.8, eaten: 0, t: 0.4, speed: 3, skin, path: Array.from({ length: 60 }, (_, i) => new THREE.Vector3(1.4 - i * 0.05, 0.18, 0)) }, B = new WormBody(w);
   B.slime.removeFromParent(); // (it leaves no trail in a picture)
   const h = 210, sheet = document.createElement('canvas'), g = sheet.getContext('2d'); sheet.width = W * n; sheet.height = h;
   cam.position.set(0, 0.8, 9.2); cam.lookAt(0.05, 0.42, 0);
   for (let i = 0; i < n; i++) { B.layout(Math.PI * 2 / n / 10.2); w.gone = 0; scene.add(w.g); shoot({ root: w.g }, false); g.drawImage(canvas, 0, (H - h) / 2, W, h, W * i, 0, W, h); }
   B.remove();
-  const url = sheet.toDataURL('image/png'); cache.set('worm', url); return url;
+  const url = sheet.toDataURL('image/png'); cache.set(key, url); return url;
 }
 // the Lord's own Eye, the same one that opens in the sky: how far it is open, and how much it hurts (0..1)
 export function eyePicture(lid = 1, pain = 0) {

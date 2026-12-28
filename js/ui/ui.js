@@ -2,7 +2,7 @@
 // The UI class is split by feature. This file holds its core (layout and scaling, buttons, toasts, the title, full
 // screen, Settings, How to Play, the top plaques); setup, lessons, tower, chart, town, panels, hud, trail and
 // results add the rest.
-import { TUNE, RULES, SPELLS, SPELL_ORDER, PARASITE_ORDER } from '../game/data.js';
+import { TUNE, RULES, SPELLS, SPELL_ORDER } from '../game/data.js';
 import { SPELL_ICON } from './icons.js';
 import { SFX, AUDIO, setVolume } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
@@ -18,6 +18,7 @@ import { UIHud } from './hud.js';
 import { UITrail } from './trail.js';
 import { UIResults } from './results.js';
 import { UIStations } from './stations.js';
+import { UIAchievements } from './achievements.js';
 import { UIGallery } from './gallery.js';
 import { UIWorldMap } from './worldmap.js';
 import { UIStory } from './story.js';
@@ -124,7 +125,7 @@ export class UI {
             <button class="btn forget" data-act="forget">Reset Memory</button>
           </div>
           <label class="ts-vol iron-set"><span>Volume</span>${this.dial('t-vol', 'volume')}</label>
-          <div class="title-foot">Runs ${g.meta.runs} · Decrees ${g.meta.wins} · Parasites ${g.meta.parasites.length} / ${PARASITE_ORDER.length}</div>
+          <div class="title-foot">Runs ${g.meta.runs} · Decrees ${g.meta.wins}</div>
         </div>
       </div>`;
     this.bindDials(this.root);
@@ -227,4 +228,4 @@ export class UI {
       ${extra}</div>`;
   }
 }
-mixin(UI, UISetup, UILessons, UITower, UIChart, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIGallery, UIStory, UIWorldMap);
+mixin(UI, UISetup, UILessons, UITower, UIChart, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIAchievements, UIGallery, UIStory, UIWorldMap);
