@@ -12,3 +12,4 @@ __pycache__/
 tools/bosses/raw/
 tools/film/frames/
 tools/film/tolls.wav
+.wrangler/
