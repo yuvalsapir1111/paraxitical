@@ -50,9 +50,9 @@ export class UIPanels {
     const board = () => { sel = pick = -1; this.missionMap({ ms, skulls, fit, pay, rd: rdHtml, lock: lock() }); };
     // one job: its poster, and the Lord's bets on it
     const CICON = { elite: GLYPH.boss, ...SPELL_ICON };
-    const cards = () => `<div class="ccard none ${pick < 0 ? 'on' : ''}" data-act="cpick" data-arg="-1"><div class="cc-ic">${GLYPH.might}</div><div class="cc-t">No contract</div></div>` + offers[sel].map((c, i) => `<div class="ccard k-${c.kind} ${pick === i ? 'on' : ''} ${g.run.le < c.stake ? 'poor' : ''}" data-act="cpick" data-arg="${i}">
+    const cards = () => `<div class="ccard none ${pick < 0 ? 'on' : ''}" data-act="cpick" data-arg="-1"><div class="cc-ic">${GLYPH.might}</div><div class="cc-t">No bet</div></div>` + offers[sel].map((c, i) => `<div class="ccard k-${c.kind} ${pick === i ? 'on' : ''} ${g.run.le < c.stake ? 'poor' : ''}" data-act="cpick" data-arg="${i}">
         <div class="cc-ic">${CICON[c.icon] || GLYPH.stake}</div><div class="cc-t">${esc(c.text)}</div>
-        <div class="cc-p"><span class="cc-pay" title="Paid now, lost if you fail"><span class="flame"></span>−${c.stake}</span><span class="cc-arr">➜</span><span class="cc-win" title="Paid back if you do it"><span class="flame"></span>+${c.stake + c.profit}</span><span class="cc-fav" title="Favour">${GLYPH.favour}×${c.fav}</span></div></div>`).join('');
+        <div class="cc-p"><span class="cc-pay" title="Paid now, and gone if you don't do it">Pay <span class="flame"></span><b>${c.stake}</b></span><span class="cc-win" title="If you do it and win the fight">Get <span class="flame"></span><b>${c.stake + c.profit}</b></span></div><div class="cc-fav" title="The Lord's favour for this fight, if you do it">${GLYPH.favour}×${c.fav} favour</div></div>`).join('');
     // the body will die of old age at the end of this job: said before it sets out, with the way to another body (December 27)
     const lastJob = (m) => { if (!g.lastJob(m)) return ''; const h = g.host, y = g.yearsOf(m);
       return `<div class="last-job"><i>${GLYPH.skull}</i><div><b>This may be the body's last job</b><span>It is ${h.age}. The job takes ${y} ${y > 1 ? 'years' : 'year'}, and it dies of old age at ${h.lifespan}</span></div><button class="btn" data-act="leave">Change body</button></div>`; };
@@ -67,17 +67,23 @@ export class UIPanels {
     this.act('contractHelp', help);
     board();
   }
-  // The Lord's contracts, shown, by itself the first time a job offers them, then for whoever asks with the ?. c: a contract card
-  // to use as the example.
+  // The Lord's bets, shown, by itself the first time a job offers them, then for whoever asks with the ?. c: a card to use as the example.
+  // Three steps, one after the other: what is paid, the deed itself (filmed in the real game), and what comes of it (December 28, Ofek: signs and
+  // numbers without a word next to them told nobody anything)
   explainContracts(c) {
     document.querySelector('.contract-how')?.remove();
-    const F = '<span class="flame"></span>', ex = c && c.kind !== 'elite' ? c : { stake: 40, profit: 60, fav: 1.5, text: 'Slam 3 foes to death' };
+    const F = '<span class="flame"></span>', ex = c && c.kind !== 'elite' ? c : { stake: 40, profit: 60, fav: 1.5, text: 'Slam 3 foes to death', icon: 'grasp' };
     const el = document.createElement('div'); el.className = 'tut-skip-ask contract-how';
-    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Bet on how you win</div>
-      <div class="cw-row"><div class="cw-i">${F}<b>−${ex.stake}</b></div><div class="tc-arrow">➜</div><div class="cw-i ask">“${esc(ex.text)}”</div></div>
-      <div class="cw-row"><div class="cw-i good">✓ ${F}<b>+${ex.stake + ex.profit}</b> ${GLYPH.favour}<b>×${ex.fav}</b></div><div class="cw-i bad">✕ ${F}<b>0</b></div></div>
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Want to bet?</div>
+      <div class="cw-steps">
+        <div class="cw-s pay"><small>You pay</small><div class="cw-n">${F}<b>${ex.stake}</b></div></div><div class="tc-arrow">➜</div>
+        <div class="cw-s deed"><small>Do this in the fight</small><div class="cw-film">${spellClip(ex.icon === 'throw' ? 'grasp' : ex.icon)}</div><p>${esc(ex.text)}</p></div><div class="tc-arrow">➜</div>
+        <div class="cw-ends"><div class="cw-s good"><small>✓ You did it</small><div class="cw-n"><em>Get</em>${F}<b>${ex.stake + ex.profit}</b></div></div>
+          <div class="cw-s bad"><small>✕ You didn't</small><div class="cw-n"><em>Get</em>${F}<b>0</b></div></div></div>
+      </div>
+      <div class="cw-free">You can always fight without a bet.</div>
       <div class="tc-btns"><button class="btn green" data-k="y">Got it</button></div></div>`;
-    document.body.appendChild(el);
+    document.body.appendChild(el); rollClip(el);
     SFX.lord?.();
     el.addEventListener('click', (e) => { if (e.target.closest('button') || e.target === el) el.remove(); });
   }

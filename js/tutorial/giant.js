@@ -173,7 +173,7 @@ function tell(S, app, b, h, go, dt) {
       ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 8, 0.7); ring(m.center, 0x9dffb0, 4, 0.5, false); magicFx(m.center.clone().setZ(0.8), 0x9dffb0, 2.4); dustFx(m.pos, 8, 2); addShake(1); b.hitstop = 0.08; SFX.slam?.(1.2);
       for (const o of swarm(S, b)) { o.hp = o.hpMax = 60; o.rise = 0; o.pos.y = Math.max(0, o.pos.y); const d = o.pos.x - m.pos.x, k = Math.max(0.35, 1 - Math.abs(d) / 9); b.launch(o, V((Math.sign(d) || 1) * 9 * k, 6 * k, 0)); }
       b.noTips = true; // (no tips over a storm that is not the player's; not `staged`, which is for the body's own death and stops drawing it)
-      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ smite: 2, vortex: 1 }[id] || 3); b.throwTier = () => 3; // all the gifts there are (one bolt for one click, and a whirl that leaves room for the rest)
+      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ vortex: 1 }[id] || 3); b.throwTier = () => 3; // all the gifts there are (a whirl that leaves room for the rest)
       b.castFlourish = () => {}; // (the sign of the player's own worm: ten of them a second are only a green fog)
       go('purge');
     }
@@ -245,11 +245,11 @@ function newBodies(S, app, b, h, dt, go, out) {
 // ---------- the mage's power, in the player's hand ----------
 const MOUSE = '<svg viewBox="-60 -60 120 130"><circle class="mc-ring" r="52"/><g class="mc-m"><rect x="-19" y="-29" width="38" height="58" rx="19" fill="#10160f" stroke="#f2ecd8" stroke-width="3.4"/><path class="mc-l" d="M-1.6 -27 V-6 H-17 V-10 A17 17 0 0 1 -1.6 -27 Z" fill="#9dffb0"/><path d="M0 -29 V-5 M-19 -5 H19" stroke="#f2ecd8" stroke-width="2.6"/></g></svg>';
 const near = (L, x, r) => L.filter(o => !o.dead && Math.abs(o.pos.x - x) < r).sort((p, q) => Math.abs(p.pos.x - x) - Math.abs(q.pos.x - x));
-// each gift where it was clicked, and something to see there even when nobody stands on the spot. False: not now, take another
+// each gift where it was clicked, and something to see there even when nobody stands on the spot. False: not now, take another. All but Smite: no lightning
+// in the tutorial (December 28, Ofek)
 const GIFTS = {
   GROUND: (S, b, p, L) => { const at = V(p.x, 0, LANE); groundFx(at); spikes(at, 9, 2.2, 1.6); dustFx(at, 7, 2); SFX.slam?.(); addShake(0.4); for (const o of near(L, p.x, 2.6)) { b.damage(o, 55, { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' }); if (!o.dead) b.launch(o, V(0, 9, 0)); } },
   VORTEX: (S, b, p) => { if (b.vortexes.length) return false; b.castVortex(p); b.vortexes.at(-1).dur = 1.5; },
-  SMITE: (S, b, p) => { if (S.t < (S.boltT || 0)) return false; S.boltT = S.t + 1; b.castSmite(p); }, // (a white flash: never more than one a second)
   SEVER: (S, b, p) => { const a = (Math.random() - 0.5) * 0.9, d = V(Math.cos(a), Math.sin(a), 0), at = V(p.x, clamp(p.y, 0.6, 1.8), LANE); b.castSever(at.clone().sub(d), at.clone().add(d), true); },
   BOIL: (S, b, p, L) => { const o = near(L, p.x, 4)[0]; if (!o) return false; b.boilBurst(o); SFX.boil?.(); },
   REND: (S, b, p, L) => { const A = near(L, p.x, 3).slice(0, 2); if (!A.length) return false; for (const o of A) b.kill(o, 'rend', V(0, 1, 0), 99); ring(A[0].center, 0xff4a3a, 3, 0.4, false); },

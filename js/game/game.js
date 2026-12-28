@@ -617,10 +617,10 @@ export class Game {
         const profit = Math.round(contract.profit * TUNE.wagerMult);
         r.le += stake + profit; rep.leDelta += profit;
         r.stats.wagerProfit += profit;
-        rep.lines.push(['Contract paid', `+${stake + profit} LE`]);
+        rep.lines.push(['Bet won', `+${stake + profit} LE`]);
         rep.wagerReturn = stake + profit; rep.profit = profit;
       } else if (contract) {
-        rep.lines.push(['Contract broken', `-${stake} LE`]); rep.leDelta -= stake; rep.broken = true;
+        rep.lines.push(['Bet lost', `-${stake} LE`]); rep.leDelta -= stake; rep.broken = true;
       }
       const coin = Math.round(mission.reward ?? mission.plunder * 1.5); r.le += coin; rep.leDelta += coin;
       if (mission.xpBonus) { r.xp += mission.xpBonus; r.xpTotal += mission.xpBonus; rep.xp = (rep.xp || 0) + mission.xpBonus; }

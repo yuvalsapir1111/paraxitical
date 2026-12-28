@@ -7,7 +7,7 @@ import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
 import { loadSet, setNow, LORD_EYE } from './world/set25.js';
 import { SCENE, buildArena, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
-import { initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
+import { FX, initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
 import { makeHostBody, makeEnemyBody } from './battle/actors.js';
 import { Battle } from './battle/combat.js';
 import { Game } from './game/game.js';
@@ -414,6 +414,7 @@ class App {
     render();
     this.ui.drawTrails(dt);
     this.coach.update(dt); youMark(this);
+    FX.noBolts = this.state !== 'title' && !!this.game.run?.tutorial;
     this.ui.tutBadge(this.state !== 'title' && !this.film && this.crawl?.phase !== 'born'); // (not in the film's Eye and tear: its Skip stood in the same place as the film's, and a second click there threw the whole tutorial away)
   }
 

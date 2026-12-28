@@ -13,8 +13,8 @@ function draw(cam, N, set) { // the mean of N looks, each a part of a pixel asid
   R.composer.render(); cam.projectionMatrix.copy(P); cam.projectionMatrixInverse.copy(P).invert();
 }
 const only = (...keep) => { for (const o of pit.g.children) { o.userData.was ??= o.visible; o.visible = keep.includes(o); } };
-export function sky({ pain = 0.85, open = 0.82, t = 0, look = [0, -0.5], pup = 0.03, up = 0.36, wide = 118, show = 0.9 } = {}) {
-  place(three.a + 2.5); only(pit.eye); const u = pit.eye.u, c = R.camera; u.uT.value = 30 + t; u.uP.value = pain; u.uO.value = open; u.uL.value.set(...look); u.uPup.value = pup; u.uShow.value = show; u.uSq.value = 0;
+export function sky({ pain = 0.85, open = 0.82, t = 0, look = [0, -0.5], pup = 0.03, up = 0.36, wide = 118, show = 0.9, bolt = 0 } = {}) {
+  place(three.a + 2.5); only(pit.eye); const u = pit.eye.u, c = R.camera; u.uT.value = 30 + t; u.uP.value = pain; u.uO.value = open; u.uL.value.set(...look); u.uPup.value = pup; u.uShow.value = show; u.uSq.value = 0; u.uBolt.value = bolt; /* (no lightning in the game's tutorial: December 28, Ofek) */
   c.aspect = W / H; const d = 70, h = wide * H / W; pit.eye.position.set(0, 0, 0); c.position.set(0, (up - 0.5) * h, d); c.rotation.set(0, 0, 0); c.fov = 2 * Math.atan(h / 2 / d) * 180 / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   draw(c, 4); return grab();
 }

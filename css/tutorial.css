@@ -151,9 +151,14 @@ body.practice [id^="sp-"].tr-off { display: none !important; }
 /* the Lord's contracts, explained (December 18) */
 .wt .cc-help { margin-left: 10px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(0, 0, 0, 0.5); color: var(--gold2); font-family: var(--f-head); font-size: 14px; cursor: pointer; vertical-align: middle; }
 .wt .cc-help:hover { background: rgba(201, 162, 74, 0.25); }
-.contract-how .tsa { max-width: 620px; text-align: left; }
-.contract-how .tsa-t { text-align: center; }
-.contract-how .tc-btns { justify-content: center; }
+.contract-how .tsa { width: min(1040px, 96vw); max-height: 97vh; overflow: hidden auto; padding: min(26px, 3vh) min(34px, 2.4vw); } .contract-how .tsa-t { font-size: clamp(20px, min(3.6vw, 6vh), 38px); margin-bottom: min(22px, 2.6vh); }
+.cw-steps { display: grid; grid-template-columns: 0.72fr auto 1.7fr auto 1fr; align-items: center; gap: min(16px, 1.3vw); } .cw-steps .tc-arrow { font-size: clamp(16px, 2.6vw, 34px); }
+.cw-s { padding: min(16px, 2.4vh) min(12px, 1.2vw); border: 1px solid var(--line); background: linear-gradient(#231b13, #14100b); text-align: center; } .cw-s small { display: block; font: 600 clamp(12px, 1.75vw, 19px)/1.2 var(--f-head); letter-spacing: 0.04em; color: var(--bone2); margin-bottom: min(10px, 1.6vh); }
+.cw-n { display: flex; align-items: center; justify-content: center; gap: 0.25em; font: 700 clamp(24px, 4.2vw, 46px)/1 var(--f-head); color: #fff; } .cw-n .flame { zoom: clamp(1.2, calc(100vw / 480px), 2.2); } .cw-n em { font: 600 0.55em var(--f-head); color: inherit; }
+.cw-film { position: relative; } .cw-film .sscene { display: block; width: 100%; height: auto; aspect-ratio: 2; max-height: 34vh; object-fit: cover; border: 1px solid #000; } .cw-s.deed p { margin: min(10px, 1.6vh) 0 0; font-size: clamp(15px, 2.3vw, 24px); line-height: 1.2; color: #fff; }
+.cw-ends { display: grid; gap: min(14px, 2vh); } .cw-s.good { border-color: #4f9a62; background: linear-gradient(#17301e, #0d1a11); } .cw-s.good small, .cw-s.good .cw-n { color: var(--glow); } .cw-s.bad { border-color: #8a3a30; background: linear-gradient(#321613, #1a0b09); } .cw-s.bad small, .cw-s.bad .cw-n { color: #ff8a7a; } .cw-s.bad .flame { filter: grayscale(1) brightness(0.8); }
+.cw-free { margin: min(20px, 2.6vh) 0 min(16px, 2vh); text-align: center; font-size: clamp(14px, 2vw, 20px); color: var(--bone2); }
+.cw-steps > * { animation: cwIn 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) both; } .cw-steps > :nth-child(2) { animation-delay: 0.45s; } .cw-steps > :nth-child(3) { animation-delay: 0.6s; } .cw-steps > :nth-child(4) { animation-delay: 1.3s; } .cw-steps > :nth-child(5) { animation-delay: 1.45s; } @keyframes cwIn { from { opacity: 0; transform: translateX(-18px); } }
 
 .tc-i .tc-xp { font-family: var(--f-head); font-size: 54px; line-height: 84px; color: var(--glow); text-shadow: 0 0 16px rgba(157, 255, 176, 0.55); }
 
@@ -236,8 +241,7 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .gs-sky > img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.55s; } .gs-sky > img.calm { opacity: 1; } .gs-eye { position: absolute; left: 50%; top: 35.6%; }
 .goal-scene:is([data-eye="hurt"], [data-eye="rage"]) .gs-sky > img.rage { opacity: 1; } .goal-scene[data-eye="hurt"] .gs-sky > img.hurt { opacity: 1; transition-duration: 0.07s; } .goal-scene[data-eye="rage"] .gs-sky > img.storm { animation: gsStorm 5.2s ease-in-out infinite; }
 @keyframes gsStorm { 0%, 30% { opacity: 0; } 55%, 78% { opacity: 1; } 100% { opacity: 0; } }
-.gs-flash { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 28%, #fff2dc, rgba(255, 170, 110, 0.65) 45%, rgba(255, 90, 40, 0.25)); opacity: 0; pointer-events: none; } .bolt .gs-flash { animation: gsBolt 0.62s ease-out; } @keyframes gsBolt { 0% { opacity: 0.6; } 14% { opacity: 0.12; } 26% { opacity: 0.4; } 100% { opacity: 0; } }
-.goal-scene.fed .gs-flash { background: radial-gradient(ellipse at 50% 27%, #eafff0, rgba(125, 255, 154, 0.6) 40%, transparent 85%); animation: gsBolt 1.1s ease-out; }
+.gs-flash { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 27%, #eafff0, rgba(125, 255, 154, 0.6) 40%, transparent 85%); opacity: 0; pointer-events: none; } .goal-scene.fed .gs-flash { animation: gsFed 1.1s ease-out; } @keyframes gsFed { 0% { opacity: 0.6; } 100% { opacity: 0; } }
 .goal-scene.jolt > :is(.gs-row, .gs-t) { animation: osJolt 0.45s; }
 /* the ground they stand on, and the mist that comes up in front of it */
 .gs-ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--foot) + 22vh); background: linear-gradient(transparent, rgba(14, 6, 5, 0.3) 22%, rgba(14, 6, 5, 0.72) 45%, #0c0504 68%, #050202); } .gs-mist { position: absolute; left: -20%; right: -20%; bottom: calc(var(--foot) - 9vh); height: 20vh; pointer-events: none; opacity: 0.75;
@@ -251,13 +255,11 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .gs-boss.dark .gs-fig > img { filter: brightness(0); } .gs-boss.dead .gs-fig > img { filter: grayscale(1) brightness(0.22); } .gs-boss.met .gs-fig > img:first-child { filter: drop-shadow(0 0 16px rgba(255, 214, 150, 0.85)); }
 /* its body lit from inside by the soul that beats in it */
 .gs-fig > .gs-lit { opacity: 0; } .gs-boss.tied .gs-lit { animation: gsLit 0.87s infinite; } @keyframes gsLit { 0%, 45%, 100% { opacity: 0.22; } 8% { opacity: 0.8; } 18% { opacity: 0.38; } 27% { opacity: 0.62; } }
-.gs-boss > b { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 0.9vh; font: 700 min(3vh, 2.5vw)/1.2 var(--f-head); letter-spacing: 0.05em; white-space: nowrap; color: #f0dcc4; text-shadow: 0 0 10px #000, 0 0 4px #000; opacity: 0; } .gs-boss.named > b { opacity: 1; animation: osLine 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); } .gs-boss.met > b { color: #ff9a78; } .gs-boss.dead > b { opacity: 1; color: var(--dim); text-decoration: line-through; }
+.gs-boss > b { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 0.9vh; font: 700 min(3vh, 2.15vw)/1.2 var(--f-head); letter-spacing: 0.05em; white-space: nowrap; color: #f0dcc4; text-shadow: 0 0 10px #000, 0 0 4px #000; opacity: 0; } .gs-boss.named > b { opacity: 1; animation: osLine 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); } .gs-boss.met > b { color: #ff9a78; } .gs-boss.dead > b { opacity: 1; color: var(--dim); text-decoration: line-through; }
 .gs-soul { position: absolute; z-index: 2; width: calc(var(--u) * 0.13); aspect-ratio: 1; translate: -50% -50%; opacity: 0; transition: opacity 0.35s; }
 .gs-soul::before { content: ''; position: absolute; inset: -60%; background: radial-gradient(circle, rgba(190, 255, 205, 0.9) 0%, rgba(77, 255, 122, 0.5) 16%, rgba(77, 255, 122, 0.18) 40%, transparent 68%); }
 .gs-boss.tied .gs-soul { opacity: 1; animation: soulBeat 0.87s infinite; } .gs-boss.torn .gs-soul { animation: soulRip 0.12s linear infinite; }
 @keyframes soulRip { 0% { transform: scale(1.25) translate(-4%, 2%); } 50% { transform: scale(1.35) translate(4%, -3%); } 100% { transform: scale(1.25) translate(-2%, -2%); } }
-.gs-ties { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; } .gs-ties path { fill: none; stroke: #baffc9; stroke-width: 0.35vh; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.35s ease-in, opacity 0.25s; } .gs-ties path:first-child { stroke: rgba(77, 255, 122, 0.32); stroke-width: 1.5vh; }
-.gs-ties .on path { stroke-dashoffset: 0; opacity: 1; } .goal-scene.say .gs-ties { opacity: 0.6; transition: opacity 0.4s; }
 .gs-fly { position: absolute; z-index: 4; left: 0; top: 0; width: 24vh; aspect-ratio: 480 / 210; background-size: 800% 100%; offset-rotate: auto 180deg; color: #8dffa8; filter: drop-shadow(0 0 14px rgba(77, 255, 122, 0.95)); animation: tlWorm 0.5s steps(8) infinite; pointer-events: none; }
 
 .soul-scene .ob-eye { width: min(76vh, 60vw); height: min(40vh, 32vw); }
@@ -311,8 +313,6 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 /* the Black Well, shown (js/ui/stations.js) */
 .well-row .tc-i { flex-direction: row; gap: 10px; } .well-row .tc-i b { font-size: 40px; color: var(--glow); }
 /* contracts, as a bet */
-.cw-row { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 14px 0; } .cw-i { display: flex; align-items: center; gap: 9px; font-family: var(--f-head); font-size: 26px; color: #fff; padding: 10px 18px; border: 1px solid var(--line); } .cw-i svg { width: 26px; height: 26px; }
-.cw-i.ask { font-family: var(--f-body); font-style: italic; font-size: 22px; } .cw-i.good { border-color: var(--green); color: var(--glow); } .cw-i.bad { border-color: #7c2a24; color: #ff8a7a; }
 
 /* before the first hard job */
 .hard-warn .tsa { max-width: 600px; max-height: 98vh; overflow: auto; } .hard-warn .tsa-t { font-size: 30px; color: #ff8a7a; }

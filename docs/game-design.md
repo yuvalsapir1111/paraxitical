@@ -44,11 +44,11 @@ all of it is told at the start.)
    his Eye goes from the film into the sky of the game's own field and weeps the worm there.
 2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. A mage saves you. "Who are you?" "The Eye sent me." "Now go. Kill the worms of your three traitor brothers."
 3. **KILL THE 3 TRAITORS** (`goalScene`, before December 28 BEAT ALL 3): the film's big picture, alive. The Eye fills the storm; the three step out of the dark one by one in
-   front of it, each with a green light beating deep in the chest, where the worm is, and a thread from it to the Eye; the Eye turns to rage, with lightning.
+   front of it, each with a green light beating deep in the chest, where the worm is; the Eye turns to rage.
    "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body. It waits for a click.
 4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
 5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
-   beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then climbs its thread
+   beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then flies
    back into the Eye (`soulHome`): "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "I AM WHOLE AGAIN."
 6. **The end** answers the start. Won: "The Lord has his whole soul back, and you are the herald of the new world that is to come." Out of time:
    his traitor children still hold his soul, and he takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
@@ -201,7 +201,7 @@ The bet changes how the player plays that fight.
 `CONTRACT_KINDS` in `js/game/data.js`, cards in `panelMissions`, counting in `contractKill` in `js/battle/combat.js`).
 - **Where they are picked (December 24):** the board shows only the jobs. A click on a job opens its own page with its cards and the
   Fight button. Before contracts exist, the click sets out at once.
-- Each mission offers up to three cards, plus "No contract". The stake is fixed by the card and paid when the fight starts.
+- Each mission offers up to three cards, plus "No bet". The stake is fixed by the card and paid when the fight starts.
   - **Request** (once 3 fights of the run are behind the player; `contractsAt` in the Dev Tool's sliders): a style kill. Stake is 35% of the mission's
     essence reward (min 15). Pays stake +60% and favour ×1.5.
   - **Hard request** (2 fights later): the same kind of request with more kills. Stake 70% (min 30). Pays +100% and favour ×2.
@@ -214,8 +214,8 @@ The bet changes how the player plays that fight.
     a Hard request for 7 at most.
 - **No generic extra foes and no stat scaling** from betting any more. Only the elite adds a foe.
 - In the fight, the bottom-right line tracks the contract ("Slam 4 foes to death 2 / 4"). Each counted kill shows
-  "2 / 4", then "CONTRACT MET".
-- **A won fight with an unmet contract loses the stake.** The payout screen reads "Contract Broken", the reel lands on ×0.
+  "2 / 4", then "BET WON".
+- **A won fight with an unmet contract loses the stake.** The payout screen reads "Bet Lost", the reel lands on ×0.
   A death loses the stake as before.
 
 ### The hamlet market (replaces the Smith's upgrades)
@@ -780,10 +780,12 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
   step measured them while the town was still zooming in (`fitLabels` now uses layout sizes), and they were placed only
   once, before the camera settled (they now follow the buildings, `relayoutTown3D` from `updateTown`).
 - **The Scriptorium is gone** from the 3D town; the Goal button in the bottom bar opens the same goal page.
-- **Contracts explained** *(since December 26 it opens by itself the first time a job offers contracts, once per profile; after that only with the "?")*: a box explains them, using a
-  real card on the board as the example: pick a card, pay its stake now, do what it asks and win to get the stake back
-  with profit and more favour, fail and the stake is gone (the mission still pays if won); No contract is free; Elite
-  cards add one big foe instead (`explainContracts` in `js/ui/panels.js`). How to Play has a Contracts line.
+- **Bets explained** *(since December 26 it opens by itself the first time a job offers contracts, once per profile; after that only with the "?")*: "Want to bet?",
+  with a real card on the board as the example. Since December 28 (Ofek: the old box was signs and numbers with no word next to them) it is three
+  steps that come in one after the other: **You pay** 15; **Do this in the fight**, with the gift filmed in the real game over the request's own words;
+  **You did it** (get 24) or **You didn't** (get 0). Under them: "You can always fight without a bet" (`explainContracts` in `js/ui/panels.js`).
+- **On the screen a contract is called a bet** everywhere (December 28; there were two words for one thing): "No bet", "Bet won", "Bet lost". The cards say
+  "Pay 15 · Get 24" and "×1.5 favour". In the code and in this document it is still a contract. Nothing in what a bet costs or pays has changed.
 - **Lifespan always shown:** it was hidden (†?) until the Mourner told it, and the Mourner left with the advisors.
   Every body now shows the age it dies at on its card, age bar and host page (`knowsFate` is true from the start, and
   for bodies in older saves).
@@ -996,7 +998,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 | The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. WHO ARE YOU? THE EYE SENT ME. NOW GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Then a new power, Ground: two more foes come one by one, and the mouse is drawn pulling a line down over each (December 27, `drawBeat`). Their fire flies into the purse | HOLD, THROW!, A NEW POWER, DRAW!, AGAIN! |
 | Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
-| The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest and a thread from it to the Eye, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
+| The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`; no lightning in them and no threads to the Eye). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
@@ -1005,8 +1007,8 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   (3) The worm crawls out, away from the giant; the swarm shrinks back from its light, then closes in. (4) Before they reach it a mage comes
   down in a beam and throws them back. USE MY POWER. CLICK! CLICK! CLICK!: for six and a half seconds his gifts are in the player's hand
   (December 27, Ofek). Every click drops another one right where it was clicked, at random and never the same twice running: Ground, Vortex,
-  Smite, Sever, Boil, Rend, Hurl. More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
-  Whoever doesn't click sees him do it himself after four seconds. Smite, the white flash, comes at most once a second. The giant
+  Sever, Boil, Rend, Hurl (not Smite: no lightning anywhere in the tutorial, `FX.noBolts`: December 28, Ofek). More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
+  Whoever doesn't click sees him do it himself after four seconds. The giant
   runs off to the left. (5) "That body is dead": the first body burns to ash, a wave of his light sweeps
   the field clean, and three others fall out of the sky: "Take a new one" (December 27, Ofek; Omer agreed). Over each hangs a tag with who it
   was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each

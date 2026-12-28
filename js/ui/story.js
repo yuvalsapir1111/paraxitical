@@ -28,8 +28,8 @@ export function preloadTraitors() { kept ||= [...SKY.map(n => 'eye-' + n), ...Ob
 
 export class UIStory {
   // ---------- the three traitors ----------
-  // The Eye fills the storm, and in front of it stand the three who carry his soul: a light that beats deep in each chest, where the worm is, and a green
-  // thread from it to the Eye. Both scenes of them are made of this. words: under their feet, where nothing crosses them
+  // The Eye fills the storm, and in front of it stand the three who carry his soul: a light that beats deep in each chest, where the worm is. No threads to
+  // the Eye and no lightning (December 28, Ofek: they looked cheap). Both scenes of them are made of this. words: under their feet, where nothing crosses them
   threeScene(cls, words, done) {
     this.stopStory();
     const steps = this.game.decree.steps, el = document.createElement('div'); el.className = 'goal-scene ' + cls; el.dataset.eye = 'calm'; preloadTraitors();
@@ -40,33 +40,30 @@ export class UIStory {
     };
     el.innerHTML = `<div class="gs-sky">${SKY.map(n => `<img class="${n}" src="${pic('eye-' + n)}" alt="">`).join('')}<i class="gs-eye"></i></div><div class="gs-flash"></div><div class="gs-ground"></div>
       <div class="gs-row">${steps.map(s => `<div class="gs-boss">${figure(s.boss)}<b>${esc(BOSSES[s.boss]?.name || s.name)}</b></div>`).join('')}</div><div class="gs-mist"></div>
-      <svg class="gs-ties" aria-hidden="true">${steps.map(() => '<g><path/><path/></g>').join('')}</svg><div class="gs-t">${words}</div><div class="ob-tap">${TAP}</div>`;
+      <div class="gs-t">${words}</div><div class="ob-tap">${TAP}</div>`;
     document.body.appendChild(el);
-    const S = this._story = { el, timers: [] }, eye = el.querySelector('.gs-eye'), boss = [...el.querySelectorAll('.gs-boss')], ties = [...el.querySelectorAll('.gs-ties g')], line = el.querySelector('.gs-t');
+    const S = this._story = { el, timers: [] }, eye = el.querySelector('.gs-eye'), boss = [...el.querySelectorAll('.gs-boss')], line = el.querySelector('.gs-t');
     const at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), again = (x, c) => { x.classList.remove(c); void x.offsetWidth; x.classList.add(c); };
     const mid = (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-    // the threads hang from the Eye to the three chests, wherever the window puts them
-    const tie = () => { const [x0, y0] = mid(eye); boss.forEach((b, i) => { const [x, y] = mid(b.querySelector('.gs-soul')), d = `M${x0} ${y0} Q${x0 + (x - x0) * 0.75} ${y0 + (y - y0) * 0.25} ${x} ${y}`; for (const p of ties[i].children) { p.setAttribute('d', d); p.setAttribute('pathLength', 1); } }); };
-    tie(); new ResizeObserver(tie).observe(el);
+    const way = (b) => { const [x0, y0] = mid(eye), [x, y] = mid(b.querySelector('.gs-soul')); return `path('M${x0} ${y0} Q${x0 + (x - x0) * 0.75} ${y0 + (y - y0) * 0.25} ${x} ${y}')`; }; // from the Eye to a chest, wherever the window puts them
     const look = (face, c) => { el.dataset.eye = face; el.classList.remove('fed'); if (c) again(el, c); }; // calm: green; hurt: squeezed shut; rage: wide open in a red storm
-    const flash = () => again(el, 'bolt'); // lightning
     let left = false; const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 420); done && done(); };
     const wait = (sec) => { const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > sec * 1000) leave(); }); };
-    return { el, boss, ties, line, at, again, look, flash, leave, wait };
+    return { el, boss, line, at, again, look, way, leave, wait };
   }
-  // One of them is dead: its worm tears itself out of the chest and climbs its thread, home into the Eye
+  // One of them is dead: its worm tears itself out of the chest and flies home into the Eye
   soulHome(fell, done) {
-    const steps = this.game.decree.steps, n = steps.length - fell - 1, { el, boss, ties, line, at, again, look, flash, leave, wait } = this.threeScene('short', '', done);
+    const steps = this.game.decree.steps, n = steps.length - fell - 1, { el, boss, line, at, again, look, way, leave, wait } = this.threeScene('short', '', done);
     el.classList.add('say'); look('rage');
-    boss.forEach((b, i) => { b.classList.add('in', i < fell ? 'dead' : 'named'); if (i >= fell) { b.classList.add('tied'); ties[i].classList.add('on'); } });
+    boss.forEach((b, i) => { b.classList.add('in', i < fell ? 'dead' : 'named'); if (i >= fell) b.classList.add('tied'); });
     at(0.5, () => { boss[fell].classList.add('torn'); SFX.heartbeat(1.2); });
     at(1.1, () => {
-      const b = boss[fell], strip = wormStrip(), fly = document.createElement('i'), way = `path('${ties[fell].firstChild.getAttribute('d')}')`; b.classList.remove('tied', 'torn'); b.classList.add('dead');
-      SFX.rip(); SFX.splatter(0.9); again(el, 'jolt'); flash(); fly.className = 'gs-fly'; if (strip) fly.style.backgroundImage = `url(${strip})`; else fly.innerHTML = GLYPH.soul; el.append(fly); fly.style.offsetPath = way;
+      const b = boss[fell], strip = wormStrip(), fly = document.createElement('i'); b.classList.remove('tied', 'torn'); b.classList.add('dead');
+      SFX.rip(); SFX.splatter(0.9); again(el, 'jolt'); fly.className = 'gs-fly'; if (strip) fly.style.backgroundImage = `url(${strip})`; else fly.innerHTML = GLYPH.soul; el.append(fly); fly.style.offsetPath = way(b);
       fly.animate([['100%', 1, 1, 0], ['88%', 1, 1.25, 0.25], ['6%', 1, 0.5, 0.94], ['0%', 0, 0.3, 1]].map(([offsetDistance, opacity, k, offset]) => ({ offsetDistance, opacity, transform: `scale(${k})`, offset })), { duration: 1300, easing: 'cubic-bezier(0.5, 0, 0.7, 1)', fill: 'both' });
     });
     at(1.9, () => SFX.whisper?.());
-    at(2.4, () => { ties[fell].classList.remove('on'); look('calm', 'fed'); SFX.possess(); });
+    at(2.4, () => { look('calm', 'fed'); SFX.possess(); });
     at(2.8, () => { SFX.lord(); line.innerHTML = n > 1 ? `${['', 'ONE', 'TWO', 'THREE', 'FOUR'][n] || n} MORE.` : n === 1 ? 'ONE MORE.' : 'I AM WHOLE AGAIN.'; again(line, 'in'); });
     at(n ? 5.4 : 6.2, leave); wait(0.5);
   }
@@ -116,18 +113,18 @@ export class UIStory {
   }
 
   // ---------- the goal, in one picture ----------
-  // and why: the Eye hangs over them, green and calm. One after the other the three rise out of the mist, black against it; lightning shows who each one is,
+  // and why: the Eye hangs over them, green and calm. One after the other the three rise out of the mist, black against it; then the light finds who each one is,
   // the piece of his soul begins to beat in its chest, and the pain of it squeezes the Eye shut, until the whole sky is red with rage.
   // Then KILL THE 3 TRAITORS, and the first of them stands out: the giant that broke the player's first body (December 28, Ofek: like the film, not black boxes)
   goalScene(done) {
-    const n = this.game.decree.steps.length, { el, boss, ties, at, again, look, flash, leave, wait } = this.threeScene('', `KILL THE ${n} TRAITORS<small>RIP MY SOUL OUT OF THEIR HEARTS</small>`, done);
+    const n = this.game.decree.steps.length, { el, boss, at, again, look, leave, wait } = this.threeScene('', `KILL THE ${n} TRAITORS<small>RIP MY SOUL OUT OF THEIR HEARTS</small>`, done);
     boss.forEach((b, i) => {
       b.classList.add('dark'); const t = 0.7 + i * 1.3;
       at(t, () => { b.classList.add('in'); SFX.thud?.(1); });
-      at(t + 0.45, () => { b.classList.remove('dark'); b.classList.add('tied', 'named'); ties[i].classList.add('on'); SFX.heartbeat(1.3); SFX.slam?.(0.7); flash(); again(el, 'jolt'); look('hurt'); });
+      at(t + 0.45, () => { b.classList.remove('dark'); b.classList.add('tied', 'named'); SFX.heartbeat(1.3); SFX.slam?.(0.7); again(el, 'jolt'); look('hurt'); });
       at(t + 1.0, () => look('rage'));
     });
-    const say = 0.7 + n * 1.3 + 0.35; at(say, () => { flash(); again(el, 'jolt'); el.classList.add('say'); boss[0].classList.add('met'); SFX.slam?.(1); SFX.lord(); });
+    const say = 0.7 + n * 1.3 + 0.35; at(say, () => { again(el, 'jolt'); el.classList.add('say'); boss[0].classList.add('met'); SFX.slam?.(1); SFX.lord(); });
     for (let i = 0; i < 3; i++) at(say + 1 + i * 0.87, () => SFX.heartbeat(0.8));
     at(say + 2.6, () => this.askTap(el)); wait(1.2);
   }
