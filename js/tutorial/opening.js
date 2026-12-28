@@ -187,20 +187,23 @@ export class AppOpening {
   // ---------- too heavy: a weight hangs over every foe the worm can't lift ----------
   // In every fight, not only the opening's, until the player has once lifted one. The weight shows when the player reaches for the
   // foe, and the world slows for a picture of what does work: a light one, thrown into it (heavyAnswer). A worm that has learned Ground sees an
-  // arrow under the weight; the first heavy it knocks down is held up as a lesson: now it can be thrown like the rest.
+  // arrow under the weight; while the first heavy it knocks down in a fight lies there, a picture on it shows that now it can be thrown like the
+  // rest. The fight goes on at its own speed: it used to slow down until something was thrown (December 28, a tester: "a tutorial in the middle of a fight").
   heavyTeach(dt = 0) {
-    const b = this.battle, g = this.game, tips = g.meta.seenTips, T = this.teach;
-    if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.training || this.intro || this.giant) return this.clearMarks();
+    const b = this.battle, g = this.game, tips = g.meta.seenTips, T = this.teach, D = b?.liftShown;
+    if (!b || b.result || tips.liftedHeavy || g.meta.skipLessons || this.intro || this.giant) return this.clearMarks();
+    if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); if (D?.on) T.clear(); return; } // (in a practice yard too)
+    if (this.training) return this.clearMarks();
     if (!b.heavyWatch) { // reaching for one: its weight shakes, so "not this one" needs no reading
       b.heavyWatch = true; const down = b.pointerDown.bind(b);
       b.pointerDown = (x, y, btn) => { down(x, y, btn); const e = b.pointer.downOn; if (b.pointer.down && e && !e.dead && e.weight === 'heavy' && !e.grabbable()) this.tooHeavy(e); };
     }
-    if (b.grab?.actors.some(a => a.weight === 'heavy' && !a.dead)) { tips.liftedHeavy = true; g.saveMeta(); return; }
     this.heavyAnswer(b, dt); this.heavyMarks(b, dt);
     const id = 'grasp';
-    if (T.lessonNow || b.liftAsked || !b.has('ground') || !b.has(id) || !b.canUse(id)) return;
+    if (D?.on && !(D.foe.pinT > 0 && !D.foe.dead)) { D.on = false; if (T.hintId === id) T.clear(); } // it is up again, or dead
+    if (D || b.grab || !b.has('ground') || !b.has(id) || !b.canUse(id)) return;
     const k = b.enemies.find(e => !e.dead && !e.boss && e.weight === 'heavy' && e.pinT > 0 && e.grabbable() && !e.grabbed);
-    if (k) b.liftAsked = T.lesson(id, { words: 'NOW THROW IT', target: k, again: false });
+    if (k && T.hint(id, k)) b.liftShown = { foe: k, on: true };
   }
   heavyMarks(b, dt) {
     const seen = new Set(), ground = b.has('ground'), M = this.marks = this.marks || new Map();
@@ -224,7 +227,6 @@ export class AppOpening {
     if (H.b !== b) { this.heavyHelp = null; return; }
     if ((b.throwN || 0) > H.n) { this.game.meta.seenTips.heavyAnswer = true; this.game.saveMeta(); return over(); }
     if (H.e.dead || H.t > 9) return over();
-    if (this.teach.lessonNow) { if (H.shown) C.clear(); this.heavyHelp = null; return; } // (one lesson at a time)
     if (H.t < 0.7) return; // (first the shake of the weight)
     const held = b.grab?.actors[0], light = held || b.enemies.filter(e => !e.dead && e.light && !(e.ally > 0) && !e.airborne && !(e.entering > 0.3)).sort((a, c) => flat(a.pos, H.e.pos) - flat(c.pos, H.e.pos))[0];
     if (!light || light === H.e || (!held && !b.ready('grasp', true))) return H.shown ? over() : undefined;

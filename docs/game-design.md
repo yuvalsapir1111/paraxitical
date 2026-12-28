@@ -562,7 +562,7 @@ Every new run starts with a popup, "THE TUTORIAL", with **Play the tutorial** (t
 (`tutorialChoice` in `js/ui/ui.js`, `startRun` in `js/main.js`). Playing clears everything the tutorial remembers
 (`Game.resetTutorial`: the story, picture cards, yards, gesture counts), so the whole tutorial plays again from the
 start: the story at the first mission, the scripted first fight, the lessons and the step-by-step hamlet. Skipping
-starts a normal run with 15 XP and turns off the slowed lessons in fights (`meta.skipLessons`). Before this, the
+starts a normal run with 15 XP and turns off the first-time pictures in fights (`meta.skipLessons`). Before this, the
 tutorial played only until the first run was won or reached 6 missions, and could not be replayed.
 
 ### PARAXITICAL: the name, the title and the gifts' new look (December 16)
@@ -827,9 +827,12 @@ missions of a step-by-step town with yards and picture cards). It sits next to Y
 - **XP is big:** the Cathedral shows it in a glowing box (52 px number, "spend it to learn new gifts"). On the payout it is one of the large rows.
 - **Gesture lessons only ask for a gift the fight allows** (`Teacher.usable`, `guess` in `js/tutorial/teach.js`). Bug from
   Amit's playtest: in the Leech practice yard, two missed swipes made the hint ask for HOLD (Grasp), which is switched off
-  in that yard. Now a yard's hint is always its own gift, and near-miss words only name allowed gifts. A slowed lesson no
-  longer asks "AGAIN" for a gift with a recharge over 4 s (Leech, Vortex, Sever...), which left the player stuck.
-- **Recharges keep real time in slow motion** (Dec 20, Rotem's playtest): while a lesson slows the world, gift
+  in that yard. Now a yard's hint is always its own gift, and near-miss words only name allowed gifts.
+- **No forced lesson in a fight** (December 28, Ofek): a player who bought a gift and said "not now" to its practice yard used to
+  have the next fight slowed to 18% under "SMITE · DRAW A Z" until the gift was cast. Now its path is drawn on a foe for 4 s, once
+  ever, with no sign, and the fight goes on at its own speed (`Teacher.update`). Whoever wants to learn slowly has the yard. The
+  path with its words still comes after two misses in a row or 8 s without a cast, and leaves at the next click.
+- **Recharges keep real time in slow motion** (Dec 20, Rotem's playtest): while the opening or a heavy foe's picture slows the world, gift
   cooldowns still count down at normal speed (`cdDt` in `Battle.update`). Before, a missed try at 18% speed made Grasp's
   5 s recharge last about 28 s. In the three tutorial fights every recharge is also halved (`cdMul`).
 - **Less text, bigger text** (Dec 20, Nitzan's playtest: "too much text, didn't read anything" and "too small"):
@@ -1085,7 +1088,8 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 - **Later gifts are shown when they come.** Until the player has once lifted a heavy foe, a weight shows over the one they reach
   for (over all of them while Ground is ready). The first times it is refused the world slows and a picture shows what does work: a light foe,
   thrown into the heavy one (`heavyAnswer`, December 27; it ends for good once done, and what the throw does is as before). Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
-  it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
+  it is taught: "GROUND · SWIPE DOWN". While that heavy lies there a small picture on it shows hold and throw, once a fight and with no sign over the fight (`heavyTeach`). The
+  fight doesn't slow down for it (December 28, a tester: "in the middle of a fight it decided to do a tutorial"), and lifting a heavy in a practice yard counts.
 - **One plain victory screen** (`results`, December 27, Ofek): the fire, the XP, the years of the body and the favour, large, one after the other. It came
   for the first three jobs and is now the screen after every fight, won or lost. On a first run the favour is left out until
   the Lord has told of the years (see the counters below). A contract's stake still spins the reel first. What a job pays has not changed.

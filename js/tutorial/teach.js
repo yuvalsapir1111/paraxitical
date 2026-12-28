@@ -1,17 +1,15 @@
 // Teaching gestures (docs/tutorial-plan.md, Part B).
-// The rule: a lesson never ends until the player has drawn the shape themselves and seen what it did.
-//  - lesson(): the world slows, a dotted gold path is drawn ON a foe ("TRACE IT"), and nothing goes on until the
-//    player's own stroke casts it; then once more with no path ("AGAIN"). Used for first casts, never overdone:
-//    at most one slowed lesson per fight outside the first fight.
-//  - hint(): the same path without slowing, for struggling players (two misses in a row, or 8 s of nothing).
+// The rule: nothing here stops or slows a fight. Whoever wants to learn a gift slowly has its practice yard; whoever says "not now" is left alone
+// (December 28, Ofek, after a tester: "in the middle of a fight it decided to do a tutorial").
+//  - a gift never cast yet: its path is drawn in dotted gold on a foe for a few seconds, once ever.
+//  - hint(): the same path with its words, for struggling players (two misses in a row, or 8 s of nothing).
 //  - near misses say what was wrong ("CLOSE THE LOOP"), a click on a foe says the body swings by itself.
 //  - a small local log of how learning went, exported with Shift+L for playtests.
 import { SPELLS, SPELL_ORDER } from '../game/data.js';
 import { worldToScreen } from '../engine/render.js';
-import { SFX } from '../engine/audio.js';
 import { flat } from '../battle/parts.js';
 
-const GOLD = '#f0c860';
+const GOLD = '#f0c860', GIFT_SECS = 4;
 // path in a 90x70 box; anchor = the point that sits on the foe; words = what the prompt says
 export const GESTURE = {
   grasp:  { d: 'M30 46 Q40 14 84 18', dur: 1.8, hold: true, anchor: [30, 46], words: 'HOLD · THROW', verb: 'hold' }, // (every worm can throw)
@@ -70,7 +68,7 @@ export function log(ev, data = {}) {
 export const TEACH_ORDER = ['grasp', 'ground', 'leech', 'boil', 'sever', 'rend', 'vortex', 'smite', 'puppet'];
 
 export class Teacher {
-  constructor(app) { this.app = app; this.lessonNow = null; this.hintId = null; this.ghost = null; this.fails = 0; this.idleT = 0; this.lessonsThisFight = 0; }
+  constructor(app) { this.app = app; this.hintId = null; this.ghost = null; this.fails = 0; this.idleT = 0; this.giftT = 0; }
   get game() { return this.app.game; }
   get battle() { return this.app.battle; }
   stats(id) { const m = this.game.meta; m.gestures = m.gestures || {}; return m.gestures[id] = m.gestures[id] || { prompted: 0, unprompted: 0, fails: 0 }; }
@@ -79,7 +77,7 @@ export class Teacher {
   everCast(id) { const s = this.stats(id); return s.unprompted + s.prompted > 0 || !!this.game.meta.seenTips?.[id]; }
 
   // a new fight: forget per-fight state
-  battleStart() { this.lessonsThisFight = 0; this.fails = 0; this.idleT = 0; this.lessonNow = null; this.clear(); this.lastCastT = 0; this.clickNoted = false; }
+  battleStart() { this.giftNow = false; this.giftT = 0; this.fails = 0; this.idleT = 0; this.clear(); this.lastCastT = 0; this.clickNoted = false; }
 
   // ---------- the ghost on a foe ----------
   show(id, target) {
@@ -115,66 +113,35 @@ export class Teacher {
     return pool[0] || null;
   }
 
-  // ---------- a lesson: slow, show, wait for the stroke; then once more without help ----------
   // only a gift this fight lets the worm use: owned, and allowed here (a practice yard turns the others off)
   usable(id) { const b = this.battle; return !!b && (this.game.run?.spells?.[id] || 0) > 0 && b.has(id); }
-  lesson(id, opts = {}) {
-    const b = this.battle; if (!b || this.lessonNow || !this.usable(id)) return false;
-    const target = opts.target || this.targetFor(id); if (!target) return false;
-    this.lessonNow = { id, phase: 'show', t: 0, stall: 0, again: opts.again !== false, slow: opts.slow ?? 0.18, onDone: opts.onDone, words: opts.words };
-    this.lessonsThisFight++;
-    b.lessonSlow = this.lessonNow.slow;
-    this.show(id, target);
-    this.words(`<b>${opts.words || GESTURE[id]?.words || 'TRACE IT'}</b>`); // one line only (December 20, Nitzan)
-    SFX.lord?.();
-    log('lesson_start', { id });
-    return true;
-  }
-  endLesson(ok = true) {
-    const L = this.lessonNow; if (!L) return;
-    this.lessonNow = null; this.clear();
-    log('lesson_end', { id: L.id, ok, secs: Math.round(L.t * 10) / 10 });
-    L.onDone && L.onDone(ok);
-  }
-  // a struggling player: the path again, without slowing anything
-  hint(id) {
-    if (this.lessonNow || this.hintId || this.app.giant || this.app.firstFight || !this.usable(id)) return; // (the opening has its own pictures: coach.js)
-    const target = this.targetFor(id); if (!target) return;
+  // the path on a foe, without slowing anything
+  hint(id, on = null) {
+    if (this.hintId || this.app.giant || this.app.firstFight || !this.usable(id)) return false; // (the opening has its own pictures: coach.js)
+    const target = on || this.targetFor(id); if (!target) return false;
     this.hintId = id; this.show(id, target);
-    this.words(`<b>${GESTURE[id]?.words || ''}</b>`);
+    if (!on) this.words(`<b>${GESTURE[id]?.words || ''}</b>`); // (on a foe of the caller's choice: the picture alone, no sign over the fight)
     log('hint', { id });
+    return true;
   }
 
   // ---------- events from the battle ----------
-  strokeStart() { if (this.hintId) { this.clearGhost(); this.words(null); this.hintId = null; } }
+  strokeStart() { this.giftT = 0; if (this.hintId) { this.clearGhost(); this.words(null); this.hintId = null; } }
   cast(id) {
     if (!SPELLS[id]) return;
-    const s = this.stats(id), helped = !!this.ghost || !!this.lessonNow;
+    const s = this.stats(id), helped = !!this.ghost;
     if (helped) s.prompted++; else s.unprompted++;
     this.game.saveMeta();
     this.fails = 0; this.idleT = 0; this.lastCastT = this.battle?.t || 0;
     log('cast', { id, helped });
     if (this.hintId) { this.clear(); }
-    const L = this.lessonNow;
-    if (!L || id !== L.id) return;
-    // "again" only for a gift that is ready again at once: a long recharge (Leech, Vortex...) would leave the player
-    // stuck on AGAIN with nothing that works, while the gold path keeps asking (December 19 playtest, Amit)
-    const cdLong = (SPELLS[id].cd || 0) > 4 && !['grasp', 'rend'].includes(id);
-    if (L.phase === 'show' && L.again && !cdLong) {
-      L.phase = 'again'; L.stall = 0; L.wait = 1.1; // let the first one play out before asking again
-      this.clearGhost();
-      this.battle.lessonSlow = 0;
-      this.words(`<b class="good">YES — THAT WAS YOU</b>`);
-      SFX.coin?.();
-    } else this.endLesson(true);
   }
   // a stroke that cast nothing
   fizzle(stroke, reason) {
     const b = this.battle; if (!b) return;
     if (this.app.firstFight) return; // nothing to draw in the opening: no words about a shape
     this.fails++;
-    const s = this.lessonNow ? this.stats(this.lessonNow.id) : null; if (s) s.fails++;
-    log('fizzle', { reason: reason || null, lesson: this.lessonNow?.id || null });
+    log('fizzle', { reason: reason || null });
     if (reason && stroke?.length) {
       const p = stroke[stroke.length - 1];
       const el = document.createElement('div'); el.className = 'near-miss'; el.textContent = reason;
@@ -182,7 +149,7 @@ export class Teacher {
       document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
     }
     // two misses in a row: show the shape they were most likely after
-    if (this.fails >= 2 && !this.lessonNow) { const id = this.guess(reason); if (id) { this.fails = 0; this.hint(id); } }
+    if (this.fails >= 2) { const id = this.guess(reason); if (id) { this.fails = 0; this.hint(id); } }
   }
   // a foe was picked up and let go without a throw. tap: the button went down and up at once. After two of those the
   // picture shows the whole thing: hold, and throw
@@ -205,7 +172,7 @@ export class Teacher {
 
   // ---------- every frame of a fight ----------
   update(dt) {
-    const b = this.battle; if (!b || b.result) { if (this.ghost || this.lessonNow) { this.lessonNow = null; this.clear(); } return; }
+    const b = this.battle; if (!b || b.result) { if (this.ghost) this.clear(); return; }
     // keep the path on its foe (pick another if that one is gone)
     if (this.ghost) {
       let t = this.ghost.target;
@@ -218,25 +185,14 @@ export class Teacher {
         el.style.transform = `translate(${p.x - G.anchor[0] / 90 * w}px, ${p.y - G.anchor[1] / 70 * h}px)`;
       }
     }
-    const L = this.lessonNow;
-    if (L) {
-      L.t += dt;
-      if (L.phase === 'again') {
-        if (L.wait > 0) { L.wait -= dt; if (L.wait <= 0) { this.battle.lessonSlow = Math.max(0.5, L.slow); this.words(`<b>AGAIN</b>`); } }
-        else if ((L.stall += dt) > 4 && !this.ghost) this.show(L.id, this.targetFor(L.id)); // stuck: the path comes back
-      }
-      // a lesson can't hang forever: if no foe fits for a long while, let it go
-      if (!this.targetFor(L.id) && !this.ghost?.target) { L.lost = (L.lost || 0) + dt; if (L.lost > 6) this.endLesson(false); }
-      return;
-    }
     // the yards, the story and the first fight's early beats run their own teaching
     if (this.app.intro || this.app.giant || this.app.training || this.app.firstFight) return;
-    // a gift owned but never cast: the first time a fitting foe is close, one slowed lesson (at most one per fight)
-    if (this.lessonsThisFight === 0 && !this.game.meta.skipLessons) {
-      const r = this.game.run;
-      const id = TEACH_ORDER.find(k => (r.spells[k] || 0) > 0 && !this.everCast(k) && b.canUse(k));
+    // a gift owned but never cast: the first time a fitting foe is close, its path for a few seconds, once ever and one gift a fight
+    if (this.giftT > 0 && (this.giftT -= dt) <= 0 && this.hintId) this.clear();
+    if (!this.giftNow && !this.hintId && !this.app.heavyHelp && !this.game.meta.skipLessons) {
+      const id = TEACH_ORDER.find(k => (this.game.run.spells[k] || 0) > 0 && !this.everCast(k) && !this.stats(k).shown && b.canUse(k));
       const t = id && this.targetFor(id);
-      if (t && flat(t.pos, b.host.pos) < 9) { this.lesson(id, { words: `${SPELLS[id].name.toUpperCase()} · ${GESTURE[id].words}` }); return; }
+      if (t && flat(t.pos, b.host.pos) < 9 && this.hint(id, t)) { this.giftNow = this.stats(id).shown = true; this.giftT = GIFT_SECS; this.game.saveMeta(); }
     }
     // struggling quietly: 5 seconds while the town still opens, 8 after with foes near and nothing cast → the path for a gesture not yet known
     const near = b.enemies.some(e => !e.dead && !(e.ally > 0) && flat(e.pos, b.host.pos) < 9);
