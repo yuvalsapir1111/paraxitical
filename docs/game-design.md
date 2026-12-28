@@ -1085,7 +1085,8 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
 - **Later gifts are shown when they come.** Until the player has once lifted a heavy foe, a weight shows over the one they reach
   for (over all of them while Ground is ready). The first times it is refused the world slows and a picture shows what does work: a light foe,
   thrown into the heavy one (`heavyAnswer`, December 27; it ends for good once done, and what the throw does is as before). Ground, in the Cathedral, is drawn as weight → knock down → throw. The first heavy a worm with Ground meets is where
-  it is taught: "GROUND · SWIPE DOWN", then "NOW GRAB · THROW" (`heavyTeach`).
+  it is taught: "GROUND · SWIPE DOWN". While that heavy lies there a small picture on it shows hold and throw, once a fight and with no sign over the fight (`heavyTeach`). The
+  fight doesn't slow down for it (December 28, a tester: "in the middle of a fight it decided to do a tutorial"), and lifting a heavy in a practice yard counts.
 - **One plain victory screen** (`results`, December 27, Ofek): the fire, the XP, the years of the body and the favour, large, one after the other. It came
   for the first three jobs and is now the screen after every fight, won or lost. On a first run the favour is left out until
   the Lord has told of the years (see the counters below). A contract's stake still spins the reel first. What a job pays has not changed.

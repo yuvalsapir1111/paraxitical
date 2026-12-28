@@ -137,12 +137,13 @@ export class Teacher {
     L.onDone && L.onDone(ok);
   }
   // a struggling player: the path again, without slowing anything
-  hint(id) {
-    if (this.lessonNow || this.hintId || this.app.giant || this.app.firstFight || !this.usable(id)) return; // (the opening has its own pictures: coach.js)
-    const target = this.targetFor(id); if (!target) return;
+  hint(id, on = null) {
+    if (this.lessonNow || this.hintId || this.app.giant || this.app.firstFight || !this.usable(id)) return false; // (the opening has its own pictures: coach.js)
+    const target = on || this.targetFor(id); if (!target) return false;
     this.hintId = id; this.show(id, target);
-    this.words(`<b>${GESTURE[id]?.words || ''}</b>`);
+    if (!on) this.words(`<b>${GESTURE[id]?.words || ''}</b>`); // (on a foe of the caller's choice: the picture alone, no sign over the fight)
     log('hint', { id });
+    return true;
   }
 
   // ---------- events from the battle ----------
