@@ -1,7 +1,7 @@
 // The private store of the playtest films. Two doors:
 //   record: the game (no password). It can only ADD: open a film, add its next piece, close it.
 //   watch:  the team, with the password PLAYTEST_KEY. It lists, plays and deletes.
-// Nothing about the player is kept: no name, no address, only when it was filmed and how long it is.
+// Kept about the player: only the name they wrote themselves. No address; when it was filmed and how long it is.
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 
 const PLAYERS = ['https://yuvalsapir1111.github.io']; // only the game's own page may add films
@@ -11,6 +11,13 @@ export const PACK = 8; // pieces sent to the viewer at once
 const SAFE = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
 const say = (body, status = 200, more = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...SAFE, ...more } });
 const at = (id, n) => `${id}/p${String(n).padStart(4, '0')}`;
+// the name comes from the open internet: one short line, without hidden signs
+const nameIn = async (req) => {
+  try {
+    const t = +(req.headers.get('content-length') || 0) > 500 ? '' : await req.text(), { name } = JSON.parse(t.slice(0, 500));
+    return typeof name === 'string' ? [...name.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 24).join('') : '';
+  } catch { return ''; }
+};
 const whole = (v, max) => (/^\d{1,6}$/.test(v) && +v <= max ? +v : -1);
 
 export async function record(req, store, players = PLAYERS) {
@@ -22,13 +29,14 @@ export async function record(req, store, players = PLAYERS) {
   if (op === 'start') {
     const { directories } = await store.list({ directories: true });
     if (directories.length >= FILMS) return say({ error: 'full' }, 403, open);
-    const fresh = randomUUID(); await store.setJSON(`${fresh}/about`, { began: Date.now() });
+    const name = await nameIn(req), fresh = randomUUID(); await store.setJSON(`${fresh}/about`, { began: Date.now(), name });
     return say({ id: fresh }, 200, open);
   }
   const about = ID.test(id) && await store.get(`${id}/about`, { type: 'json' });
   if (!about || Date.now() - about.began > OPEN) return say({ error: 'no such film' }, 404, open);
   if (op === 'part') {
     const n = whole(q.get('n'), PIECES - 1); if (n < 0) return say({ error: 'bad piece' }, 400, open);
+    if (/^text\//.test(req.headers.get('content-type') || '')) return say({ error: 'a film is not text' }, 415, open); // Netlify would have ruined it on the way
     if (+(req.headers.get('content-length') || 0) > PIECE) return say({ error: 'too big' }, 413, open);
     const data = await req.arrayBuffer(); if (!data.byteLength || data.byteLength > PIECE) return say({ error: 'too big' }, 413, open);
     if (!(await store.getMetadata(at(id, n)))) await store.set(at(id, n), data); // a piece is never written over

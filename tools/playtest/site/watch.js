@@ -23,7 +23,8 @@ async function list() {
 
 function row(f) {
   const li = el('li', seen.has(f.id) ? 'seen' : ''), line = el('div', 'row'), when = el('div', 'when'), play = el('button', 'go', 'צפייה'), save = el('button', '', 'הורדה'), del = el('button', 'del', 'מחיקה');
-  when.append(el('b', '', new Date(f.began).toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })), el('span', '', long(f.secs)));
+  const who = el('b', '', f.name || 'בלי שם'); who.dir = 'auto';
+  when.append(who, el('span', '', new Date(f.began).toLocaleString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · '), el('span', '', long(f.secs)));
   line.append(when, play, save, del); li.append(line);
   let film = null;
   const get = async () => { // the whole film, a few packs at a time
@@ -46,12 +47,14 @@ function row(f) {
   play.addEventListener('click', async () => {
     if (li.querySelector('video')) return li.querySelector('video').play();
     const b = await get(); if (!b) return;
-    const v = el('video'); v.controls = true; v.src = URL.createObjectURL(b); li.append(v);
+    const v = el('video'); v.controls = true;
+    v.addEventListener('error', () => { v.remove(); when.lastChild.textContent = 'הסרטון הזה פגום ואי אפשר לנגן אותו'; });
+    v.src = URL.createObjectURL(b); li.append(v);
     // a film recorded in pieces does not know its own length: going to its far end once teaches the player, and then it can be searched
     v.addEventListener('loadedmetadata', () => { if (v.duration === Infinity) { v.addEventListener('seeked', () => { v.currentTime = 0; v.play().catch(() => {}); }, { once: true }); v.currentTime = 1e7; } else v.play().catch(() => {}); }, { once: true });
     seen.add(f.id); localStorage.setItem(SEEN, JSON.stringify([...seen])); li.className = 'seen';
   });
-  save.addEventListener('click', async () => { const b = await get(); if (!b) return; const a = el('a'); a.href = URL.createObjectURL(b); a.download = `paraxitical-${new Date(f.began).toISOString().slice(0, 16).replace(/[T:]/g, '-')}.webm`; a.click(); });
+  save.addEventListener('click', async () => { const b = await get(); if (!b) return; const a = el('a'); a.href = URL.createObjectURL(b); a.download = `paraxitical-${(f.name || '').replace(/[^\p{L}\p{N}]+/gu, '-')}-${new Date(f.began).toISOString().slice(0, 16).replace(/[T:]/g, '-')}.webm`; a.click(); });
   del.addEventListener('click', async () => {
     if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'למחוק לתמיד?'; setTimeout(() => { delete del.dataset.sure; del.textContent = 'מחיקה'; }, 4000); return; }
     del.disabled = true; const r = await ask(`op=film&id=${f.id}`, 'DELETE').catch(() => null);

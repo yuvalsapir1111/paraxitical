@@ -15,7 +15,7 @@ button:hover { border-color: var(--gold); color: #fff; } button:disabled { opaci
 ol { margin: 0; padding: 0; list-style: none; }
 li { padding: 14px 0; border-top: 1px solid var(--line); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.when { flex: 1 1 220px; } .when b { display: block; color: #fff; font-weight: 600; } .when span { color: var(--dim); font-size: 15px; }
+.when { flex: 1 1 220px; } .when b { display: block; color: #fff; font-size: 19px; font-weight: 600; text-align: right; overflow-wrap: anywhere; } .when span { color: var(--dim); font-size: 15px; }
 li.seen .when b { color: var(--dim); font-weight: 400; }
 .del:hover { border-color: #a5402f; }
 video { display: block; width: 100%; max-height: 74vh; margin-top: 12px; background: #000; border-radius: 4px; }
