@@ -82,8 +82,8 @@ export class UITower {
   // right after a gift is learned: the gesture played big over a foe, one word, and two buttons: Practice, or Not now (December 28, Ofek).
   // A gift that is drawn can be tried right here (December 27): the window reads it as a fight would. done(true): to the yard
   spellDemo(s, done) {
-    const WORD = { grasp: 'HOLD · THROW', ground: 'SWIPE DOWN', vortex: 'CIRCLE', rend: 'HOLD + SHAKE', leech: 'SWIPE UP', sever: 'SLASH', boil: 'CLICK FAST', smite: 'ZIGZAG', puppet: 'SPIRAL' };
-    const SHAPE = { ground: 'swipeDown', leech: 'swipeUp', sever: 'slash', vortex: 'circle', smite: 'zigzag', puppet: 'spiral' }, want = SHAPE[s], yard = TRAINING[s] && this.game.host; // (no body, no yard)
+    const WORD = { grasp: 'HOLD · THROW', ground: 'SWIPE DOWN', vortex: 'CIRCLE', rend: 'HOLD + SHAKE', leech: 'SWIPE UP', sever: 'SLASH', boil: 'CLICK FAST', smite: 'ZIGZAG', puppet: 'SPIRAL', blink: 'DRAW A V' };
+    const SHAPE = { ground: 'swipeDown', leech: 'swipeUp', sever: 'slash', vortex: 'circle', smite: 'zigzag', puppet: 'spiral', blink: 'vee' }, want = SHAPE[s], yard = TRAINING[s] && this.game.host; // (no body, no yard)
     document.querySelectorAll('.big-word').forEach(e => e.remove()); // (BUY YOUR FIRST POWER may still hang there)
     const foe = `<svg class="sd-foe" viewBox="0 0 40 80"><circle cx="20" cy="12" r="9" fill="#3a2a22"/><path d="M8 26 Q20 20 32 26 L30 56 L26 78 H22 L20 60 L18 78 H14 L10 56 Z" fill="#3a2a22"/></svg>`;
     this.over.innerHTML = `<div class="lord tcard-wrap ${want ? 'draw' : ''}"><div class="tcard sdemo">

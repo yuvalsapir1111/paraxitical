@@ -1,4 +1,4 @@
-// PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, Puppet, and the Second Chance.
+// PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, Puppet, and the Second Chance. (Blink: blink.js)
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';

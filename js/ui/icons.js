@@ -12,6 +12,7 @@ export const SPELL_ICON = {
   puppet: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4h32M14 4v12M24 4v8M34 4v12"/><circle cx="24" cy="17" r="4" fill="currentColor"/><path d="M24 21v12M24 33l-5 10M24 33l5 10M14 16l10 9 10-9"/></svg>`,
   leech: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 4l-8 10h5v10h6V14h5z"/><path d="M24 26c4 6 8 9 8 13a8 8 0 01-16 0c0-4 4-7 8-13z"/></svg>`,
   smite: `<svg viewBox="0 0 48 48" fill="currentColor"><path d="M28 2L10 26h11l-5 20 22-28H26z"/></svg>`,
+  blink: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L24 33L39 7"/><path d="M12 38c3 5 21 5 24 0" stroke-width="2"/><circle cx="24" cy="21" r="2.6" fill="currentColor" stroke="none"/><path d="M5 30l3 2M43 30l-3 2" stroke-width="1.8"/></svg>`,
 };
 
 export function eyeSVG(open = 1, color = '#7fbf8a') {

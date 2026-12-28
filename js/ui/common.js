@@ -71,6 +71,7 @@ export function gestureSVG(kind, demo = false) {
     smite: { d: 'M18 12 L72 12 L18 58 L72 58', dur: 1.4 },
     boil: { d: 'M45 36 L45.1 36', dur: 1.5, taps: 5 },
     puppet: { d: 'M45 35 m0 0 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0', dur: 2.0 },
+    blink: { d: 'M20 8 L45 58 L70 8', dur: 1.3 },
   }[kind];
   if (!G) return '<svg viewBox="0 0 90 70"></svg>';
   const len = 260, rep = 'repeatCount="indefinite"';

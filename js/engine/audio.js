@@ -224,6 +224,8 @@ export const SFX = {
   simmer(h) { noise(0.08, 'bandpass', rnd(200, 500) + h * 300, 9, 0.1 + 0.1 * h); if (h > 0.3) noise(0.3, 'highpass', 3500, 1, 0.05 * h); },
   boil() { for (let i = 0; i < 10; i++) noise(0.06, 'bandpass', rnd(200, 600), 10, 0.15, { delay: i * rnd(0.06, 0.15) }); },
   puppet() { tone(220, 0.8, 'sine', 0.1, { verb: true }); tone(330, 0.8, 'sine', 0.08, { verb: true, delay: 0.1 }); tone(277, 0.9, 'sine', 0.06, { verb: true, delay: 0.2 }); },
+  blink() { noise(0.28, 'bandpass', 500, 3, 0.3, { sweep: 3200, attack: 0.02 }); tone(180, 0.3, 'sine', 0.16, { slide: 720, verb: true }); tone(90, 0.45, 'sine', 0.3, { slide: 45, delay: 0.09 }); },
+  blinkBurst() { tone(60, 0.5, 'sine', 0.6, { slide: 30 }); noise(0.35, 'bandpass', 900, 2, 0.4, { sweep: 250 }); tone(440, 0.4, 'sine', 0.08, { slide: 160, verb: true }); },
   fizzle() { noise(0.15, 'bandpass', 3000, 4, 0.1, { sweep: 600 }); },
   bell(k = 1) { bellTone(rnd(95, 110), 0.4 * k, 4.5); tone(48, 1.2, 'sine', 0.3 * k); },
   clink() { tone(rnd(2200, 3200), 0.18, 'square', 0.05, { lp: 5000 }); tone(rnd(1600, 2000), 0.3, 'sine', 0.06); },

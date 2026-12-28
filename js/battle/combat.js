@@ -18,6 +18,7 @@ import { tearOut } from './soul.js';
 import { BattleMoves, MOVE } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
+import { BattleBlink } from './blink.js';
 import { BattleBosses } from './bosses.js';
 import { BattleEntrance } from './entrance.js';
 import { BattleHarvest } from './harvest.js';
@@ -62,6 +63,7 @@ export class Battle {
     this.clicks = { id: null, n: 0, t: 0 }; // fast clicks on one foe (Boil)
     this.chanceUsed = false; this.asking = null; // Second Chance (js/battle/spells.js)
     this.cocoon = 0;
+    this.decoy = null;    // Blink: the shadow left behind (js/battle/blink.js)
     this.hostCast = 0;
     this.bossActor = null;
     this.rocks = [];
@@ -194,6 +196,7 @@ export class Battle {
   // ---------- main update ----------
   update(rawDt) {
     if (this.finished) return;
+    if (this.decoy && (this.result || this.entrance || this.harvest)) this.endDecoy();
     if (this.entrance) return this.updateEntrance(rawDt); // a great one is walking in: the fight waits
     if (this.harvest) return this.updateHarvest(rawDt); // a great one is dead: the worm is cut out of it
     let dt = rawDt * TUNE.gameSpeed;
@@ -262,6 +265,7 @@ export class Battle {
     this.updateGrab(dt);
     this.updateArrows(dt);
     this.updateVortexes(dt);
+    this.updateDecoy(dt);
     this.updateBurnLines(dt);
     this.updateChains(dt);
     this.updateTethers(dt);
@@ -445,7 +449,8 @@ export class Battle {
     if (e.getup > 0) { e.getup -= dt; e.fall = Math.max(0, e.fall - dt * 3); e.mode = 'stun'; return; }
     e.fall = Math.max(0, e.fall - dt * 4);
     if (e.stun > 0) { e.stun -= dt; e.mode = 'stun'; return; }
-    if (e.dummy && !(e.ally > 0)) { // a practice target: it just stands there, and walks back to its place when thrown out of it
+    if (e.dummy && !(e.ally > 0) && !this.fooled(e)) { // a practice target: it just stands there (or goes for Blink's shadow), and walks back to its place when thrown out of it
+      e.attackT = -1;
       const dx = e.slot - e.pos.x, dz = -e.pos.z, d = Math.hypot(dx, dz), off = d > (e.homing ? 0.15 : 2);
       e.homing = off; e.mode = off ? 'walk' : 'idle';
       if (off) { const s = Math.min(d, 4.5 * dt) / d; e.pos.x += dx * s; e.pos.z += dz * s; e.look(dx, dz); } else e.look(this.host.pos.x - e.pos.x, this.host.pos.z - e.pos.z);
@@ -470,8 +475,8 @@ export class Battle {
       else for (const o of this.enemies) if (o !== e && !o.dead && !(o.ally > 0) && !o.grabbed) { const d = flat(o.pos, e.pos); if (d < best) { best = d; target = o; } }
       if (!target) { e.mode = 'idle'; return; }
     } else {
-      target = this.host;
-      let best = flat(this.host.pos, e.pos);
+      target = this.fooled(e) ? this.decoy : this.host;
+      let best = flat(target.pos, e.pos);
       for (const o of this.enemies) if (o.ally > 0 && !o.dead) { const d = flat(o.pos, e.pos); if (d < best - 1) { best = d; target = o; } }
       if (this.host.dead) { e.mode = 'idle'; return; }
     }
@@ -492,7 +497,7 @@ export class Battle {
       e.mode = shoots ? 'shoot' : 'attack';
       if (!e.hitDone && e.attackT > (shoots ? 0.75 : 0.55)) {
         e.hitDone = true;
-        if (shoots) this.fireArrow(e, target);
+        if (shoots) { this.fireArrow(e, target); if (target === this.decoy) this.arrows[this.arrows.length - 1].decoy = target; }
         else if (ad < reach + 0.7) this.enemyHit(e, target);
       }
       if (e.attackT >= 1) { e.attackT = -1; e.attackCd = e.cd * (0.6 + Math.random() * 0.6); }
@@ -537,6 +542,7 @@ export class Battle {
   }
 
   enemyHit(e, target) {
+    if (target === this.decoy) return this.hitDecoy(e);
     let dmg = e.dmg;
     if (e.boss || (e.scale || 1) >= 1.3) { groundShockFx(V(e.pos.x + e.hx * (e.range || 1.6) * 0.8, 0, e.pos.z + e.hz * (e.range || 1.6) * 0.8), e.scale || 1); addShake(0.18); } // the maul meets the earth
     at(target.pos.x);
@@ -676,7 +682,7 @@ export class Battle {
     if (this.grab && this.grab.actors.includes(e) && cause !== 'rend') { /* keep holding the corpse */ }
     const b = e.body;
     const goreRoll = Math.random() < 0.85 * Math.min(1, TUNE.gore + 0.3);
-    const creative = ['impact', 'vortex', 'rend', 'sever', 'spikes', 'boil', 'crash', 'puppet', 'burn', 'leech', 'smite'].includes(cause);
+    const creative = ['impact', 'vortex', 'rend', 'sever', 'spikes', 'boil', 'crash', 'puppet', 'burn', 'leech', 'smite', 'blink'].includes(cause);
     let corpse = true;
     if (e.boss) {
       this.bossDeath(e);
@@ -1042,7 +1048,8 @@ export class Battle {
         a.vel.y -= 12 * dt;
         a.m.position.addScaledVector(a.vel, dt);
         a.m.quaternion.setFromUnitVectors(_X, _d.copy(a.vel).normalize());
-        if (a.team === 'enemy' && !this.host.dead) {
+        if (a.decoy && a.decoy === this.decoy && flat(a.m.position, a.decoy.pos) < 0.4) { this.hitDecoy({ pos: V(a.m.position.x - a.vel.x, 0, 0) }); a.life = 0; } // (shot at Blink's shadow)
+        else if (a.team === 'enemy' && !this.host.dead) {
           const c = this.host.center;
           if (flat(a.m.position, c) < 0.6 && Math.abs(a.m.position.y - c.y) < 1.0) {
             this.shotFrom = Math.sign(a.vel.x); this.hurtHost(a.dmg, null); this.shotFrom = 0; a.life = 0;
@@ -1197,7 +1204,8 @@ export class Battle {
     for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }
     for (const r of this.rocks) r.m.parent?.remove(r.m);
     if (this.cocoonMesh) this.cocoonMesh.parent?.remove(this.cocoonMesh);
+    this.endDecoy();
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBosses, BattleEntrance, BattleHarvest, BattleGather, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleBosses, BattleEntrance, BattleHarvest, BattleGather, BattleInput);

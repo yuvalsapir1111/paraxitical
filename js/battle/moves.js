@@ -27,7 +27,7 @@ export class BattleMoves {
     if (!LOOK25) return;
     const h = this.host.pos, Q = [];
     for (const e of this.enemies) {
-      const ok = !e.dead && !(e.ally > 0) && !e.boss && !e.def?.ranged && !e.def?.flying && !e.grabbed && !e.airborne && !(e.stun > 0) && !(e.down > 0) && !(e.rise > 0) && !e.dummy;
+      const ok = !e.dead && !(e.ally > 0) && !e.boss && !e.def?.ranged && !e.def?.flying && !e.grabbed && !e.airborne && !(e.stun > 0) && !(e.down > 0) && !(e.rise > 0) && !e.dummy && !this.fooled(e); // (whoever goes for Blink's shadow takes nobody's turn)
       if (!ok) { e.turn = false; e.round = 0; continue; }
       if (e.round && ((e.pos.x - h.x) * e.round > 1.5 || this.t > e.roundEnd)) { e.round = 0; e.lane = null; } // it is round (or could not get there)
       if (e.round) { e.turn = false; continue; }
@@ -55,7 +55,7 @@ export class BattleMoves {
     e.round = from ? -1 : 1; e.roundEnd = this.t + 5; this.roundT = this.t + 1.2;
   }
   goRound(e, dt) { e.look(e.round, 0); e.go(e.round, 0, Math.max(e.speed, 2.2) * dt); e.mode = 'walk'; }
-  mayStrike(e) { return !LOOK25 || e.turn || !!e.boss || e.ally > 0 || e.attackT >= 0; }
+  mayStrike(e) { return !LOOK25 || e.turn || !!e.boss || e.ally > 0 || e.attackT >= 0 || this.fooled(e); }
   // wait for a turn: a place beside the one who strikes, or behind it
   waitTurn(e, dt) {
     const h = this.host.pos, to = toward(h, e.pos), r = e.row || 0,
@@ -104,6 +104,7 @@ export class BattleMoves {
         part(a, b, (a.lane && b.lane && a.lane !== b.lane ? 0.25 : 0.6) * (a.scale + b.scale), bigA ? 0 : 0.25, bigB ? 0 : 0.25);
       }
       if (!flyA && !(a.ally > 0) && !a.round && !h.dead) part(h, a, 0.42 * (1 + a.scale), bigA ? 0.6 : 0.2, bigA ? 0 : 0.3);
+      if (!flyA && this.fooled(a)) part(this.decoy, a, 0.42 * (1 + a.scale), 0, 0.3); // round Blink's shadow, not in it
       if (!(a.entering > 0)) a.keepIn(0.3);
     }
     h.keepIn();

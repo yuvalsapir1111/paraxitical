@@ -274,7 +274,7 @@ bought helmet switches the puppet to its helmed head. Other pieces don't show in
 
 **Before (for reference)** - The Smith sold 9 upgrades with 17 ranks in total (`UPGRADES` in `js/game/data.js`): +15% damage,
 +15% health, -10% damage taken, +15% attack speed, slower aging, a plague cure, thorns, lifesteal and an extra
-target per swing. They're paid with essence and lost when the host dies. With the Cathedral (9 gifts × 3 tiers, Grasp's Throw path, 6 passives
+target per swing. They're paid with essence and lost when the host dies. With the Cathedral (10 gifts × 3 tiers, Grasp's Throw path, 6 passives
 with 17 ranks) and 4 advisors (the advisors are out of the game since December 16), a late run offers about 60 purchases in two currencies.
 
 ### Guiding progression
@@ -1402,8 +1402,21 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
 
 ## December 28: the Dev Tool's Arena
 
-- **ARENA** in the Dev Tool opens a field with all nine gifts, no recharge, and six foes that stand still and never wear down (a torn one is replaced).
+- **ARENA** in the Dev Tool opens a field with all ten gifts, no recharge, and six foes that stand still and never wear down (a torn one is replaced).
   Level 1, 2 or 3 of every gift from the bar on top. Leaving puts the run, the body and the profile back: nothing done in it counts.
+
+## December 28: Blink, the tenth gift (Ofek)
+- **Draw a V.** The body stands at once where the V's tip is, and its green shadow stays where it was. It is for getting away, and for holding
+  a crowd in one place for Smite or Vortex.
+- **Only the foes nearer to the shadow than to the body go for the shadow.** This is asked every frame: the others, and whoever the body comes
+  back to, strike the body as always. A Great One is never fooled, but its blow can be left behind.
+- **15 s to recharge.** The shadow stands 2 s; at the second tier 2.5 s; at the third it also bursts at the end, 20 damage within 2.6 m.
+- **260 XP, after Leech and Ground.** It hangs between the rows in the middle of the tree, and nothing else in the tree moved. Beside the
+  passives the tree is narrow, so there Blink is one low line instead of a card.
+- It is only bought: tomes give the gifts they always gave. The recharge gets shorter with Quick Spells, like every gift.
+- Checked in the real fight code (six foes that never die, 45 s, four runs each): the body loses 8.0 health a second without Blink, and 7.7, 7.5
+  and 7.1 with its three tiers. About five of the six stand near the shadow while it lasts.
+- Numbers: `BLINK` in `js/game/data.js`. Code: `js/battle/blink.js`; the V is read in `js/battle/strokes.js`.
 
 ## Implementation gaps
 

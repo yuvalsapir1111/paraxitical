@@ -7,7 +7,7 @@
 //  - a small local log of how learning went, exported with Shift+L for playtests.
 import { SPELLS, SPELL_ORDER } from '../game/data.js';
 import { worldToScreen } from '../engine/render.js';
-import { flat } from '../battle/parts.js';
+import { V, flat } from '../battle/parts.js';
 
 const GOLD = '#f0c860', GIFT_SECS = 4;
 // path in a 90x70 box; anchor = the point that sits on the foe; words = what the prompt says
@@ -21,6 +21,7 @@ export const GESTURE = {
   vortex: { d: 'M67 35 A22 22 0 1 1 66.9 34.2', dur: 1.6, anchor: [45, 35], words: 'DRAW A CIRCLE', verb: 'circle' },
   smite:  { d: 'M14 12 L76 12 L14 58 L76 58', dur: 1.4, anchor: [45, 35], words: 'DRAW A Z', verb: 'zigzag' },
   puppet: { d: 'M45 35 m0 0 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0', dur: 2.0, anchor: [45, 35], words: 'DRAW A SPIRAL', verb: 'spiral' },
+  blink:  { d: 'M20 8 L45 60 L70 8', dur: 1.3, anchor: [45, 60], words: 'DRAW A V', verb: 'draw a V' }, // (its tip on the ground, where the body will land)
 };
 
 // the shape to trace, in gold and dotted, so it is never mistaken for the player's own green trail
@@ -65,7 +66,7 @@ export function log(ev, data = {}) {
 }
 
 // which spells' gestures are taught in what order (simplest first)
-export const TEACH_ORDER = ['grasp', 'ground', 'leech', 'boil', 'sever', 'rend', 'vortex', 'smite', 'puppet'];
+export const TEACH_ORDER = ['grasp', 'ground', 'leech', 'boil', 'sever', 'rend', 'vortex', 'smite', 'blink', 'puppet'];
 
 export class Teacher {
   constructor(app) { this.app = app; this.hintId = null; this.ghost = null; this.fails = 0; this.idleT = 0; this.giftT = 0; }
@@ -101,6 +102,7 @@ export class Teacher {
     const b = this.battle; if (!b) return null;
     const h = b.host;
     const foes = b.enemies.filter(e => !e.dead && !(e.ally > 0) && !e.grabbed && !e.boss && !(e.entering > 0.3) && Math.abs(e.pos.x) < 15);
+    if (id === 'blink') return foes.length ? this.openSpot(foes) : null;
     let pool = foes;
     if (['grasp', 'rend'].includes(id)) pool = foes.filter(e => e.grabbable() && e.light);
     if (id === 'ground') pool = foes.filter(e => e.weight === 'heavy').length ? foes.filter(e => e.weight === 'heavy') : foes;
@@ -111,6 +113,14 @@ export class Teacher {
       return group[Math.floor(group.length / 2)];
     }
     return pool[0] || null;
+  }
+
+  // for Blink: not a foe but a place to land, a few steps to the side of the body where fewer foes stand
+  openSpot(foes) {
+    const h = this.battle.host.pos, G = this.ghost?.target;
+    const room = (x) => Math.abs(x) > 12.5 ? -1 : Math.min(...foes.map(e => Math.abs(e.pos.x - x)));
+    const s = room(h.x + 5.5) >= room(h.x - 5.5) ? 1 : -1, x = G?.spot ? G.pos.x : h.x + s * 5.5;
+    return { spot: true, pos: { x, y: 0, z: h.z }, center: V(x, 0.1, h.z) };
   }
 
   // only a gift this fight lets the worm use: owned, and allowed here (a practice yard turns the others off)
@@ -176,7 +186,7 @@ export class Teacher {
     // keep the path on its foe (pick another if that one is gone)
     if (this.ghost) {
       let t = this.ghost.target;
-      if (!t || t.dead || t.grabbed || !b.enemies.includes(t)) { t = this.ghost.target = this.targetFor(this.ghost.id); }
+      if (!t || !t.spot && (t.dead || t.grabbed || !b.enemies.includes(t))) { t = this.ghost.target = this.targetFor(this.ghost.id); }
       if (!t) this.ghost.el.style.opacity = 0;
       else {
         const G = GESTURE[this.ghost.id], el = this.ghost.el, w = el.offsetWidth || 171, h = el.offsetHeight || 133;

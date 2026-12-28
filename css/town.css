@@ -364,6 +364,10 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .skillwrap.first :is(.snode:not(.sel), .spath) { opacity: 0.3; animation: none; pointer-events: none; border-color: #3a3a30; box-shadow: none; } .skillwrap.first .sdetail { overflow: visible; } body:has(.skillwrap.first) #tut-badge { visibility: hidden; } /* (the opening's one power) */
 .skillwrap .sdetail { max-height: var(--sh); overflow: hidden auto; } .skillwrap .sdetail > * { flex-shrink: 0; } .sdetail .btn.big { min-width: 0; padding: 12px 6px; font-size: 21px; letter-spacing: 0.1em; white-space: nowrap; }
 .skillwrap.with-pas { grid-template-columns: 1fr 262px 400px; gap: 12px; }
+/* a gift that hangs between the rows (Blink): beside the passives the tree is narrow, so there it is one low line between the cards */
+.with-pas .snode { padding: 4px 6px 3px; } .with-pas .snode.sel { outline-offset: 1px; }
+.with-pas .snode.mid { width: auto; padding: 3px 10px 3px 7px; display: flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 16px; z-index: 1; }
+.with-pas .snode.mid .sic { font-size: 0; } .with-pas .snode.mid .sic svg { width: 20px; height: 20px; } .with-pas .snode.mid :is(.snm, .sco) { margin-top: 0; }
 /* the powers that are always on (js/ui/passives.js): a sign, a name, one short line, and the price */
 .pas-col { height: var(--sh); padding: 10px 12px; border-color: rgba(201, 162, 74, 0.7); box-shadow: inset 0 0 22px rgba(201, 162, 74, 0.12); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .pas-h { text-align: center; line-height: 1.1; font-family: var(--f-head); font-size: 25px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--gold2); }
