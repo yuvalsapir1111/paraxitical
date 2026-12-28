@@ -1,0 +1,7 @@
+{
+  "name": "paraxitical-playtest",
+  "private": true,
+  "type": "module",
+  "description": "The private store and viewer of the playtest films. The game itself needs no packages.",
+  "dependencies": { "@netlify/blobs": "^11.1.13" }
+}
