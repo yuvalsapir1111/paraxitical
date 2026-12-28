@@ -40,13 +40,15 @@ power against him. Without the parts of his soul that lie in their hearts he fad
 the hearts out, and be the herald of his new world. (Yuval's text and voice. Players did not understand what the game wants of them, so
 all of it is told at the start.)
 
-1. **The film** (65 seconds, `js/tutorial/film.js`): the Lord says all of this himself and names the three. "Go, worm! And find your host."
-2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. A mage saves you: "The Eye sent me. Kill the three traitors."
-3. **BEAT ALL 3** (`goalScene`): the three stand under the Eye, each with a green light beating deep in the chest, where the worm is, and a thread from it to the Eye.
-   "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body.
+1. **The film** (a minute, `js/tutorial/film.js`): the Lord says all of this himself and names the three. "Go, worm! And find your host." With these words
+   his Eye goes from the film into the sky of the game's own field and weeps the worm there.
+2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. A mage saves you. "Who are you?" "The Eye sent me." "Now go. Kill the worms of your three traitor brothers."
+3. **KILL THE 3 TRAITORS** (`goalScene`, before December 28 BEAT ALL 3): the film's big picture, alive. The Eye fills the storm; the three step out of the dark one by one in
+   front of it, each with a green light beating deep in the chest, where the worm is; the Eye turns to rage.
+   "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body. It waits for a click.
 4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
 5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
-   beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then climbs its thread
+   beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then flies
    back into the Eye (`soulHome`): "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "I AM WHOLE AGAIN."
 6. **The end** answers the start. Won: "The Lord has his whole soul back, and you are the herald of the new world that is to come." Out of time:
    his traitor children still hold his soul, and he takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
@@ -54,7 +56,7 @@ all of it is told at the start.)
 **The sign of it, everywhere:** a worm curled into a ring, glowing green and beating like a heart: in the film, over the mage's
 words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
 **The worm is inside them, always** (December 27, Yuval): only the film shows it in their chests. Everywhere else (a boss's entrance, the fight, the giant of the
-opening, BEAT ALL 3) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
+opening, KILL THE 3 TRAITORS) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
 **Planned, not built:** a short film of its own before each of the three fights, in the Lord's voice, telling who that child was (Yuval has the texts).
 
 Rules that keep it straight:
@@ -62,7 +64,7 @@ Rules that keep it straight:
   hooks, four more arms that end in hooks, a skirt of dead heads and hands; The Flesh Colossus, a heap of singing faces with organ pipes on its
   back and monks in its robe; the Bell Abbot, his head inside a bell with a crown of candles, in a bishop's cope; the Rival, a knight whose own
   worm has burst out of his back and does the looking. Their extra arms, pipes and worm sway while they stand and swing with the blow. Nothing
-  about how they fight has changed. The film, the menus and BEAT ALL 3 show the same bodies.
+  about how they fight has changed. The film, the menus and KILL THE 3 TRAITORS show the same bodies.
 - **One name per great one, everywhere:** The Mother of Hooks, The Flesh Colossus (The Choir Colossus until December 27: the film's voice calls him so),
   The Bell Abbot, The Rival. The Decrees used to call them something else on the board and the Goal page ("The Hook-Choir").
 - **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it: they carry no worm, and killing them gives the Lord nothing back.
@@ -199,7 +201,7 @@ The bet changes how the player plays that fight.
 `CONTRACT_KINDS` in `js/game/data.js`, cards in `panelMissions`, counting in `contractKill` in `js/battle/combat.js`).
 - **Where they are picked (December 24):** the board shows only the jobs. A click on a job opens its own page with its cards and the
   Fight button. Before contracts exist, the click sets out at once.
-- Each mission offers up to three cards, plus "No contract". The stake is fixed by the card and paid when the fight starts.
+- Each mission offers up to three cards, plus "No bet". The stake is fixed by the card and paid when the fight starts.
   - **Request** (once 3 fights of the run are behind the player; `contractsAt` in the Dev Tool's sliders): a style kill. Stake is 35% of the mission's
     essence reward (min 15). Pays stake +60% and favour ×1.5.
   - **Hard request** (2 fights later): the same kind of request with more kills. Stake 70% (min 30). Pays +100% and favour ×2.
@@ -212,8 +214,8 @@ The bet changes how the player plays that fight.
     a Hard request for 7 at most.
 - **No generic extra foes and no stat scaling** from betting any more. Only the elite adds a foe.
 - In the fight, the bottom-right line tracks the contract ("Slam 4 foes to death 2 / 4"). Each counted kill shows
-  "2 / 4", then "CONTRACT MET".
-- **A won fight with an unmet contract loses the stake.** The payout screen reads "Contract Broken", the reel lands on ×0.
+  "2 / 4", then "BET WON".
+- **A won fight with an unmet contract loses the stake.** The payout screen reads "Bet Lost", the reel lands on ×0.
   A death loses the stake as before.
 
 ### The hamlet market (replaces the Smith's upgrades)
@@ -778,10 +780,12 @@ body price can be paid, the run is lost at the world choice (`Game.canAffordAny`
   step measured them while the town was still zooming in (`fitLabels` now uses layout sizes), and they were placed only
   once, before the camera settled (they now follow the buildings, `relayoutTown3D` from `updateTown`).
 - **The Scriptorium is gone** from the 3D town; the Goal button in the bottom bar opens the same goal page.
-- **Contracts explained** *(since December 26 it opens by itself the first time a job offers contracts, once per profile; after that only with the "?")*: a box explains them, using a
-  real card on the board as the example: pick a card, pay its stake now, do what it asks and win to get the stake back
-  with profit and more favour, fail and the stake is gone (the mission still pays if won); No contract is free; Elite
-  cards add one big foe instead (`explainContracts` in `js/ui/panels.js`). How to Play has a Contracts line.
+- **Bets explained** *(since December 26 it opens by itself the first time a job offers contracts, once per profile; after that only with the "?")*: "Want to bet?",
+  with a real card on the board as the example. Since December 28 (Ofek: the old box was signs and numbers with no word next to them) it is three
+  steps that come in one after the other: **You pay** 15; **Do this in the fight**, with the gift filmed in the real game over the request's own words;
+  **You did it** (get 24) or **You didn't** (get 0). Under them: "You can always fight without a bet" (`explainContracts` in `js/ui/panels.js`).
+- **On the screen a contract is called a bet** everywhere (December 28; there were two words for one thing): "No bet", "Bet won", "Bet lost". The cards say
+  "Pay 15 · Get 24" and "×1.5 favour". In the code and in this document it is still a contract. Nothing in what a bet costs or pays has changed.
 - **Lifespan always shown:** it was hidden (†?) until the Mourner told it, and the Mourner left with the advisors.
   Every body now shows the age it dies at on its card, age bar and host page (`knowsFate` is true from the start, and
   for bodies in older saves).
@@ -983,18 +987,20 @@ Omer, December 25: "the tutorial should be clear for anyone, even a 5 year old k
 the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js/tutorial/coach.js` (the pictures and the YOU arrow),
 `js/tutorial/giant.js`, `js/tutorial/crawl.js`, the town in `Game.SLOW` / `Game.openNext`.
 
-**It teaches four things and nothing else:** you are the worm, HOLD and THROW, DRAW (December 27), beat all three giants.
+**It teaches four things and nothing else:** you are the worm, HOLD and THROW, beat all three giants, and powers are bought. No power is given in it (December 28, Ofek):
+it ends when the player has bought the first one, Ground, with XP that is just enough for it.
 
 | Step | What the player does | Words on screen |
 |---|---|---|
-| The film | Nothing: 65 seconds, once in a run, with a Skip. The Lord tells the story in his own voice, with every line written under the picture: the Eye, the three traitors by name with his worm in each chest, and the new world. It ends on the worm falling from the Eye as a tear, over the hamlet (December 27, Yuval, `js/tutorial/film.js`, made with `tools/film/sons`). It follows the volume settings. It is fetched only for a player who has not finished the opening yet, while the title is up, and plays while it loads |
-| The tear | Nothing. After the film: where the tear lands, in the same green flash, the game takes over and the same worm lies on the floor under the YOU arrow. After a skip the tear grows and falls in the game's own sky: "GO, WORM! AND FIND YOUR HOST." If there is no film, the Eye tells the story first in four short lines, and a click goes on to the next (`js/tutorial/tear.js`) |
-| Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening | YOU |
+| The film | Nothing: 65 seconds, once in a run, with a Skip. The Lord tells the story in his own voice, with every line written under the picture: the Eye, the three traitors by name with his worm in each chest, and the new world. It ends on the Eye, wide open and about to weep: the storm round it draws in, the game's own field comes out, and the Eye takes its place in that sky (December 28, Ofek) (December 27, Yuval, `js/tutorial/film.js`, made with `tools/film/sons`). It follows the volume settings. It is fetched only for a player who has not finished the opening yet, while the title is up, and plays while it loads |
+| The tear | Nothing. The film's Eye hangs in the sky over the field and weeps, while its voice says the last words: the tear grows at its lower lid with the worm curled up in it, under the YOU arrow, falls and bursts, and the worm lies there (December 28, Ofek). After a skip the same happens with the game's own Eye: "GO, WORM! AND FIND YOUR HOST." If there is no film, the Eye tells the story first in four short lines, and a click goes on to the next (`js/tutorial/tear.js`) |
+| Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening, but not while its body lies dead and the mage has not come yet (December 28, Ofek) | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. THE EYE SENT ME. KILL THE THREE TRAITORS. |
-| Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Then a new power, Ground: two more foes come one by one, and the mouse is drawn pulling a line down over each (December 27, `drawBeat`). Their fire flies into the purse | HOLD, THROW!, A NEW POWER, DRAW!, AGAIN! |
-| Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
-| The goal | The giant again and two dark shapes, photographed from their 3D bodies, a green light beating in each chest. Three beats, a green thread from each chest to the Eye (December 27) | BEAT ALL 3. RIP MY SOUL OUT OF THEIR HEARTS |
+| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. WHO ARE YOU? THE EYE SENT ME. NOW GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. |
+| Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
+| Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
+| The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`; no lightning in them and no threads to the Eye). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
+| The first power | One place is lit in town, the Cathedral, and there is no FIGHT until it has been used. The worm has 90 XP, exactly the price of Ground; the rest of the tree is dark, and a hand points at the price. Closing the page changes nothing: the Cathedral is still the only place. Then Ground is drawn once on the page, and the tutorial is over (December 28, Ofek, `openingPower`) | BUY YOUR FIRST POWER. YOU HAVE 90 XP. BUY. NOW YOU: SWIPE DOWN |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
@@ -1003,8 +1009,8 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   (3) The worm crawls out, away from the giant; the swarm shrinks back from its light, then closes in. (4) Before they reach it a mage comes
   down in a beam and throws them back. USE MY POWER. CLICK! CLICK! CLICK!: for six and a half seconds his gifts are in the player's hand
   (December 27, Ofek). Every click drops another one right where it was clicked, at random and never the same twice running: Ground, Vortex,
-  Smite, Sever, Boil, Rend, Hurl. More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
-  Whoever doesn't click sees him do it himself after four seconds. Smite, the white flash, comes at most once a second. The giant
+  Sever, Boil, Rend, Hurl (not Smite: no lightning anywhere in the tutorial, `FX.noBolts`: December 28, Ofek). More dead keep climbing out, so there is always somebody to hit, and the mage's last blow ends them all.
+  Whoever doesn't click sees him do it himself after four seconds. The giant
   runs off to the left. (5) "That body is dead": the first body burns to ash, a wave of his light sweeps
   the field clean, and three others fall out of the sky: "Take a new one" (December 27, Ofek; Omer agreed). Over each hangs a tag with who it
   was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each
@@ -1013,7 +1019,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   him, before the trees, so that nothing cuts it: "The Eye sent me. Kill the three traitors", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
-  spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
+  spells can't touch him or the giant. The giant gets away because KILL THE 3 TRAITORS shows it again, and that time it is the player's. The player
   keeps the new body. **The choice changes nothing about how fast the game goes:** all three are 20 years old with 64 to live, carry a plain
   starting weapon, and are worth what the first body was (blows a second x damage x health within 2.5%): `Game.newBodies`. Butcher: Power.
   Guard: Health. Squire: Speed.
@@ -1023,7 +1029,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 - **The only voice is the Lord's, in the film** (December 27). After it the words are only written (Ofek). The Bell Abbot still speaks in his own fight.
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
   Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the three worms and the years after 3 (the favour one win later),
-  Potions after 4, Body after 5, the Tower after 6. Learn opens when the first gift can be paid for, The Well when the body gets old. Then "THE TOWN IS YOURS".
+  Potions after 4, Body after 5, the Tower after 6. Learn is open from the start, since the opening ends in it (December 28), The Well when the body gets old. Then "THE TOWN IS YOURS".
 - **Your body** has a soft green edge all over it during the opening, under the YOU arrow. No circle of light around it (December 25, Omer).
 - **The Lord's gifts** (CHOOSE ONE GIFT) are big cards: about 430 units wide, 38 for the name, 30 for the text.
 - **A shop's first visit** in that town has the same hand as the opening's: one click on a simple piece, one on its price (`Game.OPENING`: cleaver,
@@ -1085,10 +1091,11 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
   YOUR LIFE in town and in every fight; XP at the first victory; the three worms and the years when the Lord tells of them; the favour at the first
   win after that, when the victory board stops at it and says what it is for (win jobs, and a full bar brings the next boss). Until then no
   screen counts favour (`Game.countsFavour`). Below 200 essence the purse in town turns red.
-- **Nothing that explains closes by itself** (December 28): the candle, the Lord's years and BEAT ALL 3 wait for a click, like the picture cards since
+- **Nothing that explains closes by itself** (December 28): the candle, the gear, the Lord's years and KILL THE 3 TRAITORS wait for a click, like the picture cards since
   December 22. When everything has been said, the hand in the corner beats.
 - **A body is a candle** (`bodyTale`, December 27): once, after the first job, the body's candle burns down to the end, and the worm (the same 3D worm
   as in the crawl) goes on into the next one. EVERY FIGHT, YOUR BODY GROWS OLD. YOU TAKE A NEW ONE.
+- **Gear dies with the body** (`gearTale`, December 28): the same kind of scene, once, before the first shop opens. It waits for a click.
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
   second run on they come first, as before.
 - **Guidance:** one arrow over one building; only the places the step needs are open. The shops can be walked past: the Fight button is there.
@@ -1280,9 +1287,9 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
   Now the Cleaver and the Pike are always for sale, the Longsword and the Blood-Drinker after the first great one, the Maul after the second. They hang on the wall
   from the start, dark, with one of the Lord's worms for each great one that must fall. Weapons only; armour and potions are as before. A new run begins again from none.
 - **A purchase that leaves less than 200 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
-- **The opening teaches drawing.** After the keg the worm keeps one power for good, Ground, free (it costs 90 XP in the Cathedral in any run that skips the opening). While it is
-  being taught nothing else works, so a press on a foe draws too, and a click or a wrong line only shakes the picture. (`startDraw`, `drawBeat` in `js/tutorial/opening.js`)
-  *Playtest:* does a new player draw in the first real fight without being told?
+- **The opening taught drawing** for one day: after the keg the worm got Ground for free and drew it over two foes. Since December 28 (Ofek) it is not given but
+  bought, as the last step: the opening pays the 90 XP that Ground costs (`Game.payForGift`) and the player spends them. What a run starts with is the same as with the free one.
+  Whoever skips after the second fight gets the 90 XP and may spend them on anything. Smite costs 320 XP after Leech, as always.
 - **The first run's choice of a body is simple** (`Game.simplePick`, `vesselSimple` in `js/ui/chart.js`): no world to pick, three cards with Power, Health and Speed, the
   years left, the price, and any bad trait. The bodies come from the cheapest world that can be paid for. One line says why the player is here. From the second run on: worlds and full cards, as before.
 - **A movement key shows a mouse:** PLAY WITH THE MOUSE, "The body walks and fights by itself". Three times at most (`movesByKey` in `js/main.js`).

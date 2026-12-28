@@ -431,7 +431,9 @@ function makeSprite(a) {
   return sp;
 }
 // cell: a CELL name. o: size (or w/h), color, add (additive glow, default true), opacity, life, grow, rot, spin, vel, drag, gravity
+const BOLTS = new Set(['bolt', 'boltB', 'boltLong', 'boltSide', 'arc', 'arcB']);
 export function sprite(cell, pos, o = {}) {
+  if (FX.noBolts && BOLTS.has(cell)) return null; // (no lightning in the tutorial: December 28, Ofek)
   if (!atlas || FX.sprites.length >= (GFX.low ? 180 : GFX.mid ? MAX_SPRITES * 0.65 : MAX_SPRITES)) return null;
   const ci = cell === 'splat' ? 32 + Math.floor(Math.random() * 16) : CELL[cell] ?? 0, a = ci >> 4, i = ci & 15;
   const obj = SPRITE_POOL[a].pop() || makeSprite(a);

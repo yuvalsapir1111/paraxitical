@@ -191,7 +191,7 @@ export class Game {
   // ---------- the opening's bodies and its pay (js/tutorial/opening.js) ----------
   // The purse starts almost empty. The fire of the second fight fills it with just enough for one weapon and the run after it:
   // what is left then is what a run has left after its first body (startLE less a good body's price)
-  static OPENING = { le: 60, world: 'gallow', weapon: 'cleaver', armour: 'gambeson', potion: 'bloodCup', pay: TUNE.startLE - 250 + GEAR.cleaver.cost - 60 };
+  static OPENING = { le: 60, world: 'gallow', weapon: 'cleaver', armour: 'gambeson', potion: 'bloodCup', pay: TUNE.startLE - 250 + GEAR.cleaver.cost - 60, gift: 'ground' };
   // the opening is over: year 0, no favour, nothing counted. What stays is the body, its weapon and what is left in the purse
   beginRun() {
     const r = this.run, h = this.host;
@@ -617,10 +617,10 @@ export class Game {
         const profit = Math.round(contract.profit * TUNE.wagerMult);
         r.le += stake + profit; rep.leDelta += profit;
         r.stats.wagerProfit += profit;
-        rep.lines.push(['Contract paid', `+${stake + profit} LE`]);
+        rep.lines.push(['Bet won', `+${stake + profit} LE`]);
         rep.wagerReturn = stake + profit; rep.profit = profit;
       } else if (contract) {
-        rep.lines.push(['Contract broken', `-${stake} LE`]); rep.leDelta -= stake; rep.broken = true;
+        rep.lines.push(['Bet lost', `-${stake} LE`]); rep.leDelta -= stake; rep.broken = true;
       }
       const coin = Math.round(mission.reward ?? mission.plunder * 1.5); r.le += coin; rep.leDelta += coin;
       if (mission.xpBonus) { r.xp += mission.xpBonus; r.xpTotal += mission.xpBonus; rep.xp = (rep.xp || 0) + mission.xpBonus; }
@@ -762,9 +762,11 @@ export class Game {
   openStep() {
     const r = this.run; if (!r?.tutorial) return null;
     const n = r.missionsDone || 0;
-    return n < 2 ? ['crawl', 'fight2'][n] : r.tut?.weaponsmith ? 'goal' : 'weapon';
+    return n < 2 ? ['crawl', 'fight2'][n] : !r.tut?.weaponsmith ? 'weapon' : r.tut.goal ? 'power' : 'goal';
   }
-  static OPEN_AT = { weapon: ['weaponsmith'] };
+  static OPEN_AT = { weapon: ['weaponsmith'], power: ['worm'] };
+  // the opening pays exactly what its one power costs, so that the player buys it and is not just given it (December 28, Ofek)
+  payForGift() { const r = this.run, s = Game.OPENING.gift; if (!r.spells[s]) r.xp = Math.max(r.xp, SKILL_TREE[s].cost); }
   // After the opening the first run's town opens slowly: at most one new place each time the player comes home, and only when
   // there is a reason to go there. In this order, the first one whose time has come. `board`: the Mission Board with its
   // choices (before it, FIGHT starts the easiest job at once); `ledger`: the three hearts and the years (favour one win later: countsFavour).
@@ -800,7 +802,7 @@ export class Game {
     const r = this.run; if (!r) return;
     this.beginRun();
     r.tutorial = false; r.tutSkipped = skipped;
-    if (!skipped) Object.assign(r, { slow: true, open: ['missions', 'weaponsmith'], fresh: null, openedAt: 0 }); // the town opens one place at a time
+    if (!skipped) Object.assign(r, { slow: true, open: ['missions', 'weaponsmith', 'worm'], fresh: null, openedAt: 0 }); // the town opens one place at a time
     this.meta.tutorialDone = true; if (skipped) this.meta.skipLessons = true;
     this.saveMeta(); this.saveRun();
   }

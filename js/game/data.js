@@ -393,7 +393,7 @@ export const PARASITES = {
   },
   gutMother: {
     name: 'Gut Mother', where: 'Nested in the stomach', style: 'Host heals from kills and each kill gives +2 LE. Vortex spews harder.',
-    unlock: 'Win 400 essence from contracts in one run.', did: 'You won 400 essence from contracts in one run.', got: (s) => s.wagerProfit >= 400, mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
+    unlock: 'Win 400 essence from bets in one run.', did: 'You won 400 essence from bets in one run.', got: (s) => s.wagerProfit >= 400, mods: { killHeal: 4, killLE: 2, vortexDmg: 1.25 },
   },
   eyeSwarm: {
     name: 'Eye Swarm', where: 'Behind the eyes', style: 'Finds stronger bodies: +3 Power on every one. Host health -20%.',

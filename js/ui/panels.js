@@ -50,9 +50,9 @@ export class UIPanels {
     const board = () => { sel = pick = -1; this.missionMap({ ms, skulls, fit, pay, rd: rdHtml, lock: lock() }); };
     // one job: its poster, and the Lord's bets on it
     const CICON = { elite: GLYPH.boss, ...SPELL_ICON };
-    const cards = () => `<div class="ccard none ${pick < 0 ? 'on' : ''}" data-act="cpick" data-arg="-1"><div class="cc-ic">${GLYPH.might}</div><div class="cc-t">No contract</div></div>` + offers[sel].map((c, i) => `<div class="ccard k-${c.kind} ${pick === i ? 'on' : ''} ${g.run.le < c.stake ? 'poor' : ''}" data-act="cpick" data-arg="${i}">
+    const cards = () => `<div class="ccard none ${pick < 0 ? 'on' : ''}" data-act="cpick" data-arg="-1"><div class="cc-ic">${GLYPH.might}</div><div class="cc-t">No bet</div></div>` + offers[sel].map((c, i) => `<div class="ccard k-${c.kind} ${pick === i ? 'on' : ''} ${g.run.le < c.stake ? 'poor' : ''}" data-act="cpick" data-arg="${i}">
         <div class="cc-ic">${CICON[c.icon] || GLYPH.stake}</div><div class="cc-t">${esc(c.text)}</div>
-        <div class="cc-p"><span class="cc-pay" title="Paid now, lost if you fail"><span class="flame"></span>−${c.stake}</span><span class="cc-arr">➜</span><span class="cc-win" title="Paid back if you do it"><span class="flame"></span>+${c.stake + c.profit}</span><span class="cc-fav" title="Favour">${GLYPH.favour}×${c.fav}</span></div></div>`).join('');
+        <div class="cc-p"><span class="cc-pay" title="Paid now, and gone if you don't do it">Pay <span class="flame"></span><b>${c.stake}</b></span><span class="cc-win" title="If you do it and win the fight">Get <span class="flame"></span><b>${c.stake + c.profit}</b></span></div><div class="cc-fav" title="The Lord's favour for this fight, if you do it">${GLYPH.favour}×${c.fav} favour</div></div>`).join('');
     // the body will die of old age at the end of this job: said before it sets out, with the way to another body (December 27)
     const lastJob = (m) => { if (!g.lastJob(m)) return ''; const h = g.host, y = g.yearsOf(m);
       return `<div class="last-job"><i>${GLYPH.skull}</i><div><b>This may be the body's last job</b><span>It is ${h.age}. The job takes ${y} ${y > 1 ? 'years' : 'year'}, and it dies of old age at ${h.lifespan}</span></div><button class="btn" data-act="leave">Change body</button></div>`; };
@@ -67,17 +67,23 @@ export class UIPanels {
     this.act('contractHelp', help);
     board();
   }
-  // The Lord's contracts, shown, by itself the first time a job offers them, then for whoever asks with the ?. c: a contract card
-  // to use as the example.
+  // The Lord's bets, shown, by itself the first time a job offers them, then for whoever asks with the ?. c: a card to use as the example.
+  // Three steps, one after the other: what is paid, the deed itself (filmed in the real game), and what comes of it (December 28, Ofek: signs and
+  // numbers without a word next to them told nobody anything)
   explainContracts(c) {
     document.querySelector('.contract-how')?.remove();
-    const F = '<span class="flame"></span>', ex = c && c.kind !== 'elite' ? c : { stake: 40, profit: 60, fav: 1.5, text: 'Slam 3 foes to death' };
+    const F = '<span class="flame"></span>', ex = c && c.kind !== 'elite' ? c : { stake: 40, profit: 60, fav: 1.5, text: 'Slam 3 foes to death', icon: 'grasp' };
     const el = document.createElement('div'); el.className = 'tut-skip-ask contract-how';
-    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Bet on how you win</div>
-      <div class="cw-row"><div class="cw-i">${F}<b>−${ex.stake}</b></div><div class="tc-arrow">➜</div><div class="cw-i ask">“${esc(ex.text)}”</div></div>
-      <div class="cw-row"><div class="cw-i good">✓ ${F}<b>+${ex.stake + ex.profit}</b> ${GLYPH.favour}<b>×${ex.fav}</b></div><div class="cw-i bad">✕ ${F}<b>0</b></div></div>
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Want to bet?</div>
+      <div class="cw-steps">
+        <div class="cw-s pay"><small>You pay</small><div class="cw-n">${F}<b>${ex.stake}</b></div></div><div class="tc-arrow">➜</div>
+        <div class="cw-s deed"><small>Do this in the fight</small><div class="cw-film">${spellClip(ex.icon === 'throw' ? 'grasp' : ex.icon)}</div><p>${esc(ex.text)}</p></div><div class="tc-arrow">➜</div>
+        <div class="cw-ends"><div class="cw-s good"><small>✓ You did it</small><div class="cw-n"><em>Get</em>${F}<b>${ex.stake + ex.profit}</b></div></div>
+          <div class="cw-s bad"><small>✕ You didn't</small><div class="cw-n"><em>Get</em>${F}<b>0</b></div></div></div>
+      </div>
+      <div class="cw-free">You can always fight without a bet.</div>
       <div class="tc-btns"><button class="btn green" data-k="y">Got it</button></div></div>`;
-    document.body.appendChild(el);
+    document.body.appendChild(el); rollClip(el);
     SFX.lord?.();
     el.addEventListener('click', (e) => { if (e.target.closest('button') || e.target === el) el.remove(); });
   }
@@ -213,7 +219,7 @@ export class UIPanels {
   }
 
   // too heavy to lift: smash it down first, and then it can be thrown (in Ground's place in the Cathedral, instead of words, until it is learned)
-  groundRow() { const A = '<div class="tc-arrow">➜</div>'; return `<div class="fg-row"><div class="fg-i heavy">${this.weightSVG()}</div>${A}<div class="fg-i gift">${SPELL_ICON.ground}</div>${A}<div class="fg-i">${SPELL_ICON.throw}</div></div>`; }
+  groundRow() { const A = '<div class="tc-arrow">➜</div>'; return `<div class="fg-row"><div class="fg-i heavy">${this.weightSVG()}</div>${A}<div class="fg-i fg-gift">${SPELL_ICON.ground}</div>${A}<div class="fg-i">${SPELL_ICON.throw}</div></div>`; }
   // The Cathedral: the worm's skill tree. Every gift is bought with XP, each needs the gifts above it.
   panelWorm() {
     const g = this.game, r = g.run;
@@ -224,7 +230,8 @@ export class UIPanels {
       { id: 'grip', side: 2, icon: SPELL_ICON.grasp, name: 'Grip', lv: () => (r.spells.grasp || 1) - 1, max: 2, cost: () => g.tierCost('grasp'), next: (t) => SPELLS.grasp.tiers[t + 1], buy: () => g.upgradeSpell('grasp') },
     ];
     const pips = (p) => '◆'.repeat(p.lv()) + '◇'.repeat((p.max || 3) - p.lv()), can = (c) => c != null && r.xp >= c;
-    let pick = ids.find(s => g.skillState(s) === 'ready') || (PATHS.some(p => can(p.cost())) ? 'grasp' : ids.find(s => g.skillState(s) !== 'owned')) || 'grasp';
+    const first = r.tutorial && g.constructor.OPENING.gift; // the opening's last step: this one power and nothing else, with a hand on its price
+    let pick = first || ids.find(s => g.skillState(s) === 'ready') || (PATHS.some(p => can(p.cost())) ? 'grasp' : ids.find(s => g.skillState(s) !== 'owned')) || 'grasp';
     const X = (c) => 16 + c * 34, Y = (rw) => 13 + rw * 25; // node centres in % of the tree box
     const treeHtml = () => {
       const lines = ids.flatMap(s => SKILL_TREE[s].req.map(q => {
@@ -248,7 +255,7 @@ export class UIPanels {
       const s = pick, S = SPELLS[s], n = SKILL_TREE[s], st = g.skillState(s), t = r.spells[s] || 0, cost = g.tierCost(s);
       const need = n.req.filter(q => !(r.spells[q] > 0)).map(q => SPELLS[q].name);
       let act = '';
-      if (st === "ready") act = `<button class="btn green big" data-act="learn" data-arg="${s}">Learn · ${n.cost} XP</button>`;
+      if (st === "ready") act = `<button class="btn green big" data-act="learn" data-arg="${s}">${first ? 'Buy' : 'Learn'} · ${n.cost} XP${first ? `<div class="hand">${TAP}</div>` : ''}</button>`;
       else if (st === 'poor') act = `<div class="sneed">Needs ${n.cost} XP · you have ${r.xp}</div>`;
       else if (st === 'locked') act = `<div class="sneed">First learn ${need.join(' and ')}</div>`;
       else if (s === 'grasp') act = pathsHtml();
@@ -277,16 +284,16 @@ export class UIPanels {
     };
     // the worm's XP, big and plain (December 19 playtest: the XP text was too small to notice)
     this.panel(`<h2>The Cathedral</h2><div class="xp-big">${GLYPH.xp}<b class="wxp">${r.xp}</b><span class="xp-k">XP</span></div>
-      <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
+      <div class="skillwrap ${!g.passivesOpen() ? '' : 'with-pas'} ${first ? 'first' : ''}"><div class="stree">${treeHtml()}</div><div class="sdetail frame">${detailHtml()}</div>
       ${!g.passivesOpen() ? '' : `<div class="pas-col frame ${onlyPas() ? 'only' : ''}"><div class="pas-h">Passives<small>You can buy one now</small></div><div class="pas-list">${pasHtml()}</div></div>`}</div>`);
     rollClip(this.over.querySelector('.sdetail'));
-    this.act('spick', (s) => { if (s === pick) return; pick = s; refresh(); });
+    this.act('spick', (s) => { if (s === pick || first) return; pick = s; refresh(); });
     // (a gift is chosen by clicking it, never by passing the mouse over it)
     this.act('learn', (s) => {
       if (!g.learnSpell(s)) return SFX.deny();
       SFX.tithe(); SFX.jackpot(1); refresh(); this.shine(`[data-act=spick][data-arg="${s}"]`); this.app.tutorialTouch?.('learn');
       // the gesture, big, over a foe; then the tree again if more can be learned, else the offer of a yard
-      setTimeout(() => { this.over.innerHTML = ''; this.spellDemo(s, () => { this.app.queuePractice(s); if (ids.some(k => g.skillState(k) === 'ready') || !this.app.askPending()) this.panelWorm(); }); }, 600);
+      setTimeout(() => { this.over.innerHTML = ''; this.spellDemo(s, () => { if (first) return this.app.openingNext(); this.app.queuePractice(s); if (ids.some(k => g.skillState(k) === 'ready') || !this.app.askPending()) this.panelWorm(); }); }, 600);
     });
     this.act('practice', (s) => { this.over.innerHTML = ''; this.app.startPractice([s], () => this.app.town()); });
     this.act('tier', (s) => { if (g.upgradeSpell(s)) { SFX.coin(); refresh(); this.shine(`[data-act=spick][data-arg="${s}"]`); } });

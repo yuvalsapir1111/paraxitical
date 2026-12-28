@@ -1152,11 +1152,11 @@ export class Battle {
     const c = this.contract; if (!c) return;
     if (cause === 'vortex' && !caught) return; // the Vortex contract counts foes caught, not killed
     if (e.eliteHalo) e.eliteHalo.visible = false;
-    if (c.elite && e.elite && !caught) { c.eliteDead = true; floatText(e.center.add(V(0, 1.6, 0)), 'CONTRACT MET', 'green'); SFX.coin?.(); }
+    if (c.elite && e.elite && !caught) { c.eliteDead = true; floatText(e.center.add(V(0, 1.6, 0)), 'BET WON', 'green'); SFX.coin?.(); }
     // 'pinned': any kill of a foe still pinned by Ground, however it dies. A slam also counts the foes that die under the one slammed
     else if (c.cause && (c.cause === cause || (c.cause === 'impact' && cause === 'crash') || (c.cause === 'pinned' && e.pinT > 0 && !caught)) && c.got < c.n) {
       c.got++;
-      floatText(e.center.add(V(0, 1.6, 0)), c.got >= c.n ? 'CONTRACT MET' : `${c.got} / ${c.n}`, 'green');
+      floatText(e.center.add(V(0, 1.6, 0)), c.got >= c.n ? 'BET WON' : `${c.got} / ${c.n}`, 'green');
       if (c.got >= c.n) SFX.coin?.();
     } else return;
     this.game.ui.contractHUD?.(c);

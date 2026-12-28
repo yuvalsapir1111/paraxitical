@@ -7,7 +7,7 @@ import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
 import { loadSet, setNow, LORD_EYE } from './world/set25.js';
 import { SCENE, buildArena, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
-import { initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
+import { FX, initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
 import { makeHostBody, makeEnemyBody } from './battle/actors.js';
 import { Battle } from './battle/combat.js';
 import { Game } from './game/game.js';
@@ -30,6 +30,7 @@ import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-share
 import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
 import { preloadFilm } from './tutorial/film.js';
+import { preloadTraitors } from './ui/story.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -256,6 +257,7 @@ class App {
       this._bossWait = true; this.ui.loading(true, 'Shaping the flesh');
       BAKED.lazy.then(() => { this.ui.loading(false); this.embark(mission, contract); this._bossWait = false; }); return;
     }
+    if (mission.boss) preloadTraitors(); // (the scene after the fight)
     const place = this.game.world.id; // the film set of this world
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
@@ -412,6 +414,7 @@ class App {
     render();
     this.ui.drawTrails(dt);
     this.coach.update(dt); youMark(this);
+    FX.noBolts = this.state !== 'title' && !!this.game.run?.tutorial;
     this.ui.tutBadge(this.state !== 'title' && !this.film && this.crawl?.phase !== 'born'); // (not in the film's Eye and tear: its Skip stood in the same place as the film's, and a second click there threw the whole tutorial away)
   }
 

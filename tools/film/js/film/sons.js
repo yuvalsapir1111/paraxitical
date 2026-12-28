@@ -231,4 +231,6 @@ export function shoot(t, { N = 1, shutter = 0.5, fps = 24 } = {}) {
   const A = S.acc; A.N = N; A.at = (i, n) => place(Math.max(sh.a, Math.min(sh.b - 1e-4, t + (n > 1 ? ((i + 0.5) / n - 0.5) * shutter / fps : 0))), i, n);
   place(t, 0, 1); render(); if (S.grade) S.grade.uniforms.uTime.value = t % 10; return true;
 }
+// the middle of its chest, a little in front of it, where the light of the worm stands
+export const chestAt = (b) => { const C = CHEST[b.n], p = V(), h = V(); b.root.updateMatrixWorld(true); b.torso.getWorldPosition(p); b.head.getWorldPosition(h); h.sub(p).multiplyScalar(C.y).add(p); h.z += C.f * b.sc * 0.5; return h; };
 export { R, THREE, V };

@@ -100,7 +100,7 @@ export class UITown {
     const fight = this.root.querySelector('.fight-btn'); fight?.classList.remove('lit');
     if (!g.run.tutorial && !g.run.slow) return;
     const f = g.run.fresh, host = this.root.querySelector('.host-card'); host?.classList.toggle('coach', f === 'host');
-    const id = g.run.tutorial ? 'weaponsmith' : f && !['board', 'host', 'ledger'].includes(f) ? f : 'missions';
+    const id = g.run.tutorial ? (g.isOpen('worm') ? 'worm' : 'weaponsmith') : f && !['board', 'host', 'ledger'].includes(f) ? f : 'missions';
     if (id === 'tower') return void this.root.querySelector('.tower-spot')?.insertAdjacentHTML('beforeend', '<div class="nudge-arrow" style="left:50%;top:20%"></div>');
     const s = SPOTS.find(x => x.id === id); if (!s) return;
     if (id === 'missions') fight?.classList.add('lit');
@@ -180,9 +180,10 @@ export class UITown {
     if (!g.isOpen(t)) return;
     document.querySelectorAll(`[data-arg="${t}"].coach, #hl-${t}.coach`).forEach(e => e.classList.remove('coach'));
     document.querySelector(`#hl-${t} .hnew`)?.remove();
-    if (!SELLERS[t]) g.touch(t === 'missions' ? 'board' : t);
+    if (!SELLERS[t] && !r.tutorial) g.touch(t === 'missions' ? 'board' : t); // (the opening's Cathedral goes on calling until a power is bought)
     if (t === 'missions' && r.slow && !r.open.includes('board')) return this.app.quickFight(); // no board yet: straight into a fight
     if (this.stationIntro(t, () => this.openTab(t))) return; // the first visit
+    if (SELLERS[t] && !g.meta.skipLessons && !g.meta.seenTips.gearTale) { g.meta.seenTips.gearTale = true; g.saveMeta(); return this.gearTale(() => this.openTab(t)); } // before the first shop of all: gear dies with its body
     if (t === 'missions') this.panelMissions();
     else if (SELLERS[t]) this.panelMarket(t);
     else if (t === 'advisors') this.panelAdvisors();

@@ -1,14 +1,17 @@
 // PARAXITICAL — the film before the opening, 65 seconds: the Lord's own voice tells who he is, that his children (worms of his soul)
 // betrayed him, which three must die, and what their hearts are to him (Yuval's text and voice, December 27). It was filmed with the
-// game's own models and sets (tools/film/sons). It ends on the worm falling out of the Eye as a tear: in the green flash where it lands
-// the game takes over, and the same worm lies on the game's own field (tear.js). The game builds the field behind it, so nothing is
-// waited for twice.
+// game's own models and sets (tools/film/sons). Its last picture is the Eye with a tear in it, and that Eye becomes the game's own: the storm round it
+// draws in, the field of the tutorial comes out behind it, and the Eye shrinks into its place in the game's sky, weeping (December 28, Ofek; before, the
+// film showed the fall itself over the hamlet, and its green flash cut to another place). The voice goes on over it; the tear with the worm in it is the
+// game's (tear.js). The game builds the field behind the film, so nothing is waited for twice.
 // No film (an old browser, no network): it is `lost`, and the Eye in the game's sky says the story in a few words (tear.js).
 import { AUDIO, playMusic, stopMusic } from '../engine/audio.js';
 import { LOOK25 } from '../sculpt/flag.js';
 
 const SRC = 'assets/film/opening.mp4';
-const END = 64.85, MELT = 0.6, TAIL = 1.4; // seconds: the flash, where the tear lands; how long the picture fades over the field; how long the last words go on
+const PASS = 59.95, HOLD = 60.72, WEEPS = 61.15, LAST = 65.75; // seconds of the film: its Eye sets out for the game's sky; the last picture of that shot; the tear begins to grow (so that it lands where the film has the sound of it); the last word is over
+const MOVE = 1.75, BLEND = 0.5;      // seconds: how long the Eye is on its way, and how long it takes to sink behind the trees of the game's field once it is there
+const EYE = { x: 0.502, y: 0.489, w: 0.3146 }; // the Eye in that last picture: the line between its corners, and half its width, in parts of the picture
 const PATIENCE = 8, WARM = 14;       // how long a picture that stands still is waited for; pictures the game draws behind it, so that its programs are ready
 // what he says, written under the picture: from, until, the words, 1 = big (the times of the recorded voice: tools/film/sons/cues.json)
 const SAID = [[1.2, 2.24, 'Worm...'], [2.26, 3.83, 'Little parasite...'], [3.85, 5.35, 'My son...'], [5.49, 8.45, 'You are the last of my loyal servants.'], [8.47, 10.4, 'My power is waning.'],
@@ -17,7 +20,7 @@ const SAID = [[1.2, 2.24, 'Worm...'], [2.26, 3.83, 'Little parasite...'], [3.85,
   [30.81, 32.42, 'The Mother of Hooks.', 1], [32.53, 34.3, 'The Flesh Colossus.', 1], [34.41, 35.8, 'The Bell Abbot.', 1], [35.96, 38.62, 'You are my secret weapon, son.'], [38.64, 43.35, 'The only one of my kin blessed with true, endless potential.'],
   [43.5, 45.3, 'Grow strong.', 1], [45.57, 48.95, 'And rip the beating hearts from their bodies.'], [49.1, 53.28, 'Rid the world of these filthy sacks of meat'], [53.3, 55.65, 'I once called my children.'],
   [55.83, 57.94, 'And I will make you the herald'], [57.96, 60.85, 'of the new world that is to come.'], [61.03, 63, 'Go, worm!', 1], [63.22, 65.64, 'And find your host.']];
-const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 let ready = null; // the film on its way, asked for while the title is up
 export function preloadFilm() {
@@ -42,21 +45,41 @@ export function startFilm(app) {
     skip.remove();
     if (how) { v.pause(); say.remove(); if (bus) bus.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, 0.08); }
   };
-  // it fades over the game's own field; after its real end the voice and its last words go on for a moment. By itself: the scene under it
-  // may be over before it is
+  // skipped or lost: it fades over the game's own field
   const melt = (dt) => {
-    k += dt; const cut = F.skipped || F.lost, u = k / (cut ? 0.45 : MELT); if (!cut) words();
-    el.style.backgroundColor = `rgba(0,0,0,${1 - ease(u * 1.4)})`; v.style.opacity = 1 - ease(u); if (u >= 1) el.style.pointerEvents = 'none';
-    if (k >= (cut ? 0.45 : TAIL)) F.end();
+    k += dt; const u = k / 0.45; el.style.backgroundColor = `rgba(0,0,0,${1 - ease(u * 1.4)})`; v.style.opacity = 1 - ease(u); if (u >= 1) F.end();
+  };
+  // its Eye becomes the Eye in the game's sky. The film's pictures are drawn on a canvas and cut out round the Eye, closer and closer: the storm draws in and
+  // the field comes out. Then the canvas carries the Eye to its place in that sky, gives its picture to the game to hang there (behind the trees, tear.js)
+  // and is gone. The film itself plays on unseen, for the voice and its last words
+  let sheet = null, pen = null, still0 = null, drawn = false, given = false;
+  const pass = (dt) => {
+    if (!sheet) { sheet = document.createElement('canvas'); sheet.width = v.videoWidth || 1280; sheet.height = v.videoHeight || 720; still0 = sheet.cloneNode(); pen = sheet.getContext('2d'); el.prepend(sheet); }
+    words(); k += dt; k = Math.max(k, v.currentTime - PASS); const t = k / MOVE, W = sheet.width, H = sheet.height, gone = clamp((k - MOVE * 0.88) / BLEND, 0, 1);
+    if (v.currentTime >= LAST || v.ended || v.error || k > LAST - PASS + 4) return F.end();
+    if (gone >= 1) { if (sheet.isConnected) { sheet.remove(); el.style.pointerEvents = 'none'; } return; }
+    if (v.currentTime < HOLD) { still0.getContext('2d').drawImage(v, 0, 0, W, H); drawn = true; }
+    if (!drawn) { k = MOVE + BLEND; el.style.backgroundColor = 'transparent'; v.style.visibility = 'hidden'; return; } // (a computer so slow that it missed the shot: the game's own Eye is there)
+    // (first the cut closes until the picture's own edges are out of it, and only then the picture moves)
+    const g = ease((t - 0.26) / 0.7), r = W * (t < 0.3 ? 1.02 - 0.57 * ease(t / 0.3) : 0.45 - 0.065 * ease((t - 0.3) / 0.55)), soft = pen.createRadialGradient(0, 0, r * 0.7, 0, 0, r);
+    pen.globalCompositeOperation = 'copy'; pen.drawImage(still0, 0, 0);
+    soft.addColorStop(0, '#000'); soft.addColorStop(1, 'transparent'); pen.globalCompositeOperation = 'destination-in'; pen.save(); pen.translate(EYE.x * W, EYE.y * H); pen.scale(1, 0.6); pen.fillStyle = soft; pen.fillRect(-2 * W, -3 * H, 4 * W, 6 * H); pen.restore();
+    if (gone > 0 && !given) { given = true; F.hang(sheet, EYE); }
+    // (the picture covers the window, like the film: where its Eye is in there, and where the game's is)
+    const c = Math.max(innerWidth / W, innerHeight / H), x = innerWidth / 2 + (EYE.x - 0.5) * W * c, y = innerHeight / 2 + (EYE.y - 0.5) * H * c, to = F.eyeAt(), s = 1 + (to[2] / (EYE.w * W * c) - 1) * g;
+    Object.assign(sheet.style, { left: `${(innerWidth - W * c) / 2}px`, top: `${(innerHeight - H * c) / 2}px`, width: `${W * c}px`, height: `${H * c}px`, transformOrigin: `${EYE.x * 100}% ${EYE.y * 100}%` }); sheet.style.transform = `translate(${(to[0] - x) * g}px, ${(to[1] - y) * g}px) scale(${s})`; sheet.style.opacity = 1 - ease(gone);
+    v.style.visibility = 'hidden'; el.style.backgroundColor = 'transparent';
   };
   const F = app.film = {
     over: false, skipped: false, lost: false, met: false, el,
+    eyeAt: null, // the middle of the Eye in the game's sky and half its width, in pixels; and hang(picture, where the Eye is in it): both set by tear.js
+    weeps: () => v.currentTime - WEEPS, // seconds since the tear began to grow, by the film's own clock: the fall keeps time with the voice
     // every frame, before the game's own: true while there is no need to draw the game
     tick(dt) {
-      if (F.over) { if (app.state !== 'crawl') F.end(); else if (F.met) melt(dt); return false; } // (met: the field under it is ready, tear.js)
+      if (F.over) { if (app.state !== 'crawl') F.end(); else if (F.met) (F.skipped || F.lost ? melt : pass)(dt); return false; } // (met: the field under it is ready, tear.js)
       const t = v.currentTime; still = t === last && !document.hidden ? still + dt : 0; last = t;
       if (v.error || still > PATIENCE) over(t > 1 ? 'skipped' : 'lost'); // (stuck in the middle: go on from the tear)
-      else if (t >= END || v.ended) over();
+      else if (t >= PASS || v.ended) over();
       if (t > 0.8) skip.classList.add('in');
       words();
       return !F.over && (app.state !== 'crawl' || ++warm > WARM);

@@ -23,8 +23,8 @@ export class UIResults {
     this.clear(); this.heldNotes = null;
     const g = this.game, r = g.run, h = g.host, won = !!rep.won, stake = Math.round(rep.stake || 0), tier = rep.tier, broken = won && !!rep.broken;
     const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)), fmtM = (v) => '×' + (Math.round(v * 10) / 10);
-    const head = won ? (tier ? 'The Contract Pays' : broken ? 'Contract Broken' : 'Victory') : (stake ? 'The Lord Takes All' : 'Body Lost');
-    const sub = won ? (tier ? `"${rep.contract.text}": honoured.` : broken ? `"${rep.contract.text}": not done. ${stake} essence kept by the Lord.` : '') : (stake ? `${stake} essence, gone.` : '');
+    const head = won ? (tier ? 'Bet Won' : broken ? 'Bet Lost' : 'Victory') : (stake ? 'The Lord Takes All' : 'Body Lost');
+    const sub = won ? (tier ? `"${rep.contract.text}": done.` : broken ? `"${rep.contract.text}": not done. ${stake} essence kept by the Lord.` : '') : (stake ? `${stake} essence, gone.` : '');
     // the reel: a strip of tempting multipliers that settles on the true one
     const pool = ['×0', '×1.5', '×2', '×2.5', '☠', '×1.5', '×2', '×0', '☠', '×2.5'];
     const strip = Array.from({ length: 26 }, () => pool[Math.floor(Math.random() * pool.length)]);

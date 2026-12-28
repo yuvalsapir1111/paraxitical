@@ -11,9 +11,10 @@
 //             blow ends them all. The giant runs off to the left. Whoever doesn't click watches the mage do it himself
 //   6 dead    THAT BODY IS DEAD: it burns to ash. TAKE A NEW ONE: three fall out of the light, each under a tag that says what it is
 //             good at. A click picks one, the worm crawls in by itself (crawl.js) and it gets up (December 27, Ofek; Omer agreed)
-//   7 word    the big Eye opens in the sky behind him: THE EYE SENT ME. KILL THE THREE TRAITORS. (December 27, Ofek; Omer agreed: who
-//             sent him and what for, instead of "you are the chosen one"). Time to read it, and he is gone in a flash of light
-// The giant gets away: it is the first of the three great ones the run is about, and BEAT ALL 3 shows it again.
+//   7 word    the player's new body asks: WHO ARE YOU? The big Eye opens in the sky behind the mage: THE EYE SENT ME. Then, by itself, what for:
+//             NOW GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. (December 28, Ofek: a question and two answers, never two of them on
+//             the screen at once). Time to read each, and he is gone in a flash of light
+// The giant gets away: it is the first of the three great ones the run is about, and KILL THE 3 TRAITORS shows it again.
 import { BAKED } from '../sculpt/dress25.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { R, addShake, addKick, screenToWorld, worldToScreen } from '../engine/render.js';
@@ -28,7 +29,8 @@ import { skyEye } from './tear.js';
 import { GLYPH } from '../ui/glyphs.js';
 
 const DEAD = ['THAT BODY IS DEAD.', 'TAKE A NEW ONE.'], NEAR = 2.4, APART = 3.4; // the first of the three lies this far from the worm, and they lie this far from each other
-const LINE = ['THE EYE SENT ME.', 'KILL THE THREE TRAITORS.'];
+// who says it ('me': the player's body), what, and from when to when
+const TALK = [['me', 'WHO ARE YOU?', 0.5, 2.4], ['mage', 'THE EYE SENT ME.', 2.7, 5.2], ['mage', 'NOW GO. KILL THE WORMS<br>OF YOUR THREE TRAITOR BROTHERS.', 5.5, 10.2]];
 const PACE = 3;            // the giant's walk
 const AWAY = 7.5;          // how far from the body it stops
 const RISERS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
@@ -171,7 +173,7 @@ function tell(S, app, b, h, go, dt) {
       ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 8, 0.7); ring(m.center, 0x9dffb0, 4, 0.5, false); magicFx(m.center.clone().setZ(0.8), 0x9dffb0, 2.4); dustFx(m.pos, 8, 2); addShake(1); b.hitstop = 0.08; SFX.slam?.(1.2);
       for (const o of swarm(S, b)) { o.hp = o.hpMax = 60; o.rise = 0; o.pos.y = Math.max(0, o.pos.y); const d = o.pos.x - m.pos.x, k = Math.max(0.35, 1 - Math.abs(d) / 9); b.launch(o, V((Math.sign(d) || 1) * 9 * k, 6 * k, 0)); }
       b.noTips = true; // (no tips over a storm that is not the player's; not `staged`, which is for the body's own death and stops drawing it)
-      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ smite: 2, vortex: 1 }[id] || 3); b.throwTier = () => 3; // all the gifts there are (one bolt for one click, and a whirl that leaves room for the rest)
+      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ vortex: 1 }[id] || 3); b.throwTier = () => 3; // all the gifts there are (a whirl that leaves room for the rest)
       b.castFlourish = () => {}; // (the sign of the player's own worm: ten of them a second are only a green fog)
       go('purge');
     }
@@ -179,11 +181,10 @@ function tell(S, app, b, h, go, dt) {
   else if (S.phase === 'dead') newBodies(S, app, b, h, dt, go, out);
   else if (S.phase === 'word') {
     m.look(b.host.pos.x - m.pos.x, 0); m.mode = 'idle';
-    if (!S.eye) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5, true); if (!LOOK25) S.eye.position.y -= 1.3; S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
-    if (!S.say && S.t > 0.5) S.say = add(S, 'mage-say under', `<b>${LINE[0]}</b><b>${LINE[1]}<i>${GLYPH.soul.repeat(3)}</i></b>`);
-    if (S.say) atFeet(S.say, m);
-    if (S.t > 2.5 && S.say && !S.two) { S.two = true; S.say.classList.add('two'); S.say.forW = 0; } // (wider now: measured again)
-    if (S.t > 6.2) { S.say.classList.add('out'); go('gone'); }
+    const n = S.said || 0, L = TALK[n]; if (!S.eye && n > 0) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5, true); if (!LOOK25) S.eye.position.y -= 1.3; S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
+    if (L && !S.say && S.t > L[2]) { S.say = add(S, 'mage-say ' + (L[0] === 'me' ? 'me' : 'under'), `<b>${L[1]}</b>${n === TALK.length - 1 ? `<i>${GLYPH.soul.repeat(3)}</i>` : ''}`); if (L[0] === 'me') SFX.whisper?.(); }
+    if (S.say) { if (L[0] === 'me') overHead(S.say, b.host, 3); else atFeet(S.say, m); }
+    if (S.say && S.t > L[3]) { const old = S.say; old.classList.add('out'); setTimeout(() => old.remove(), 350); S.say = null; S.said = n + 1; if (S.said === TALK.length) go('gone'); }
   } else if (S.phase === 'gone') { // a flash of light, and nobody stands there any more
     if (S.t > 0.3 && !S.left) { S.left = true; possessFx(m.center.clone().setZ(0.8), 0.9); ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 5, 0.6); R.spellLight.position.copy(m.center).add(V(0, 0, 3)); R.spellLight.intensity = 70; SFX.possess(); m.body.setFlash(1, 0xeafff0); }
     if (S.left) { const k = clamp(1 - (S.t - 0.3) / 0.22, 0, 1); m.body.root.scale.set(Math.max(0.02, k), 1 + (1 - k) * 0.7, Math.max(0.02, k)); if (!k) m.body.root.visible = m.body.shadow.visible = false; }
@@ -244,11 +245,11 @@ function newBodies(S, app, b, h, dt, go, out) {
 // ---------- the mage's power, in the player's hand ----------
 const MOUSE = '<svg viewBox="-60 -60 120 130"><circle class="mc-ring" r="52"/><g class="mc-m"><rect x="-19" y="-29" width="38" height="58" rx="19" fill="#10160f" stroke="#f2ecd8" stroke-width="3.4"/><path class="mc-l" d="M-1.6 -27 V-6 H-17 V-10 A17 17 0 0 1 -1.6 -27 Z" fill="#9dffb0"/><path d="M0 -29 V-5 M-19 -5 H19" stroke="#f2ecd8" stroke-width="2.6"/></g></svg>';
 const near = (L, x, r) => L.filter(o => !o.dead && Math.abs(o.pos.x - x) < r).sort((p, q) => Math.abs(p.pos.x - x) - Math.abs(q.pos.x - x));
-// each gift where it was clicked, and something to see there even when nobody stands on the spot. False: not now, take another
+// each gift where it was clicked, and something to see there even when nobody stands on the spot. False: not now, take another. All but Smite: no lightning
+// in the tutorial (December 28, Ofek)
 const GIFTS = {
   GROUND: (S, b, p, L) => { const at = V(p.x, 0, LANE); groundFx(at); spikes(at, 9, 2.2, 1.6); dustFx(at, 7, 2); SFX.slam?.(); addShake(0.4); for (const o of near(L, p.x, 2.6)) { b.damage(o, 55, { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' }); if (!o.dead) b.launch(o, V(0, 9, 0)); } },
   VORTEX: (S, b, p) => { if (b.vortexes.length) return false; b.castVortex(p); b.vortexes.at(-1).dur = 1.5; },
-  SMITE: (S, b, p) => { if (S.t < (S.boltT || 0)) return false; S.boltT = S.t + 1; b.castSmite(p); }, // (a white flash: never more than one a second)
   SEVER: (S, b, p) => { const a = (Math.random() - 0.5) * 0.9, d = V(Math.cos(a), Math.sin(a), 0), at = V(p.x, clamp(p.y, 0.6, 1.8), LANE); b.castSever(at.clone().sub(d), at.clone().add(d), true); },
   BOIL: (S, b, p, L) => { const o = near(L, p.x, 4)[0]; if (!o) return false; b.boilBurst(o); SFX.boil?.(); },
   REND: (S, b, p, L) => { const A = near(L, p.x, 3).slice(0, 2); if (!A.length) return false; for (const o of A) b.kill(o, 'rend', V(0, 1, 0), 99); ring(A[0].center, 0xff4a3a, 3, 0.4, false); },
@@ -312,7 +313,7 @@ function clearDead(b) {
 }
 // (a box is measured once for each window size: asking every frame makes the browser lay the whole page out again)
 function sizeOf(el) { if (el.forW !== innerWidth) { el.forW = innerWidth; el.w2 = el.offsetWidth / 2; el.h1 = el.offsetHeight; } return el; }
-function overHead(el, m) { const p = worldToScreen(m.pos.clone().setY(3.9 * m.scale)), w = sizeOf(el).w2 + 16; el.style.left = clamp(p.x, w, innerWidth - w - 110) + 'px'; el.style.top = Math.max(p.y, el.h1 + 12) + 'px'; }
+function overHead(el, m, y = 3.9) { const p = worldToScreen(m.pos.clone().setY(y * m.scale)), w = sizeOf(el).w2 + 16; el.style.left = clamp(p.x, w, innerWidth - w - 110) + 'px'; el.style.top = Math.max(p.y, el.h1 + 12) + 'px'; }
 // (under him, when the sky over him has the Eye in it)
 function atFeet(el, m) { const p = worldToScreen(m.pos.clone().setY(-0.35)), w = sizeOf(el).w2 + 16; el.style.left = clamp(p.x, w, innerWidth - w) + 'px'; el.style.top = Math.min(p.y, innerHeight - el.h1 - 10) + 'px'; }
 function add(S, cls, html) { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; document.body.appendChild(el); S.dom.push(el); return el; }

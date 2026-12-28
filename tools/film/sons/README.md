@@ -1,6 +1,6 @@
 # The Lord's children: the film before the opening (`assets/film/opening.mp4`)
 
-67 seconds, of which the game shows 65: at the flash where the tear lands (64.85 s, `END` in `js/tutorial/film.js`) its own field takes over. The words are Yuval's, and so is the recorded voice (`voice.mp3`: not in the repository, ask Yuval for it). The
+67 seconds, of which the game shows the picture of the first 60.7: from there its Eye becomes the Eye in the game's own sky and weeps the worm there, while the voice of the film goes on to its last word (`PASS`, `HOLD`, `WEEPS` and `LAST` in `js/tutorial/film.js`: change them with the film). The words are Yuval's, and so is the recorded voice (`voice.mp3`: not in the repository, ask Yuval for it). The
 picture is `../js/film/sons.js`, filmed with the game's own engine; the effects are the game's own bank (`assets/sfx`).
 
 1. Copy the game to a folder, copy `tools/film/js/film` into its `js`, and serve it on port 8797.

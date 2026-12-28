@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { NOISE } from './props.js';
 export function filmEye(w, h) {
-  const u = { uT: { value: 0 }, uO: { value: 1 }, uP: { value: 0 }, uL: { value: new THREE.Vector2() }, uPup: { value: 0.05 }, uWell: { value: 0 }, uRip: { value: -1 }, uShow: { value: 1 }, uAsp: { value: w / h }, uHalf: { value: w / 2 / 36.585 }, uSq: { value: 0 } };
+  const u = { uT: { value: 0 }, uO: { value: 1 }, uP: { value: 0 }, uL: { value: new THREE.Vector2() }, uPup: { value: 0.05 }, uWell: { value: 0 }, uRip: { value: -1 }, uShow: { value: 1 }, uAsp: { value: w / h }, uHalf: { value: w / 2 / 36.585 }, uSq: { value: 0 }, uBolt: { value: 1 /* lightning in the red storm */ } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ transparent: false, depthWrite: false, uniforms: u,
     vertexShader: 'varying vec2 u; void main(){ u=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec2 u; uniform float uT,uO,uP,uPup,uWell,uRip,uShow,uAsp,uSq,uHalf; uniform vec2 uL; ${NOISE}
+    fragmentShader: `varying vec2 u; uniform float uT,uO,uP,uPup,uWell,uRip,uShow,uAsp,uSq,uHalf,uBolt; uniform vec2 uL; ${NOISE}
     float ridge(float v){ return 1.-abs(v*2.-1.); }
     float shut(float x){ float k=max(0.,1.-x*x); return -.075*k-.02*x+.012*sin(x*9.)*k*uSq; }
     float topY(float x){ float k=max(0.,1.-x*x); return mix(shut(x), .455*pow(k,1.12)+.035*k*x-.02*x, uO); }
@@ -63,7 +63,7 @@ export function filmEye(w, h) {
       float s0=fb(w1*1.5+vec2(uT*.03,0.)), s=fb(w1*2.4+s0*1.9), s2=fb(p*4.6+s*2.2-uT*.05); float dens=smoothstep(.22,.86,s*.75+s2*.38); float body=smoothstep(.30,.74,s0*.5+s*.62);
       float lit=clamp((fb(w1*2.4+s0*1.9+vec2(-.09,.13))-s)*4.6+.5,0.,1.);
       vec3 smk=mix(vec3(.018,.024,.028),vec3(.13,.165,.15),body)*(.55+.95*lit); smk+=mix(vec3(.06,.34,.12),vec3(.80,.12,.03),uP)*exp(-max(0.,rr-.62)*2.6)*(.16+.75*body*lit)*mix(.75,1.15,uP); smk=mix(smk,smk*vec3(1.75,.55,.45)+vec3(.05,.0,.0),uP*.8);
-      float fl=pow(ridge(fb(p*2.6+vec2(uT*.4,3.))),18.)*uP; smk+=vec3(1.5,.35,.12)*fl*.55*smoothstep(.5,1.,rr)*smoothstep(1.9,1.,rr);
+      float fl=pow(ridge(fb(p*2.6+vec2(uT*.4,3.))),18.)*uP*uBolt; smk+=vec3(1.5,.35,.12)*fl*.55*smoothstep(.5,1.,rr)*smoothstep(1.9,1.,rr);
       smk*=mix(1.,.30,smoothstep(.95,2.3,rr)); float lidR=smoothstep(1.24,.74,length(q*vec2(.90,1.62))+(s-.5)*.45); vec3 outc=mix(smk,skin,lidR);
       col=mix(outc,col,in_); col=mix(col,smk*1.5,smoothstep(.60,.95,s2*.6+s*.5)*.16*(1.-smoothstep(.0,.5,r)*0.)*in_*.6);
       col+=mix(vec3(.10,.40,.13),vec3(.95,.16,.04),uP)*exp(-r*3.4)*.07*uO;

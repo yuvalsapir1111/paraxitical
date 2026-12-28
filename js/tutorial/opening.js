@@ -5,16 +5,17 @@
 //             player's part (coach.js): HOLD a foe, THROW! it into another. Four more, two at a time. Then a giant walks in
 //             and calls up a swarm the body can't hold; a mage ends it, throws down three new bodies, a click takes one, and he says who sent him (giant.js).
 //   Fight 2   straight away: four foes gather, too many for one throw, and a powder keg stands before them: HOLD it, THROW! it into
-//             the middle (December 27). Then the mage's gift: two more foes, and the mouse shows a line to DRAW down over each (drawBeat, December 27).
+//             the middle (December 27).
 //             Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
-//   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
+//   Goal      KILL THE 3 TRAITORS: the giant again and two more under the Eye. That is the game.
+//   Power     one place is lit, the Cathedral, with the XP for one power, Ground: it has to be bought, and drawn once on the page (December 28, Ofek).
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, DRAW!, A NEW POWER, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT.
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's two sentences, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, BUY YOUR FIRST POWER, SWIPE DOWN, FIGHT.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
-// armour, the Cathedral, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
+// armour, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
 // meets is where Ground and the lift are taught (heavyTeach).
 // These methods are part of the App class (js/main.js joins them in with mixin).
 import * as THREE from 'three';
@@ -31,6 +32,7 @@ import { startGiant, stopGiant } from './giant.js';
 import { startCrawl, endCrawl, wormShown } from './crawl.js';
 import { tearFalls } from './tear.js';
 import { startFilm } from './film.js';
+import { preloadTraitors } from '../ui/story.js';
 
 // the foes of the two fights (light ones only, nothing here is too heavy). First two at a time: one is thrown into the other. Then four at once, for the keg
 const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul', 'ghoul', 'grunt']] };
@@ -55,6 +57,7 @@ export class AppOpening {
     const step = this.game.openStep();
     if (step === 'fight2') return this.embark(this.openingMission(), null);
     if (step === 'goal') return this.openingGoal();
+    if (step === 'power' && this.game.run.spells[this.game.constructor.OPENING.gift]) return this.openingOver();
     this.town();
   }
   openingMission() {
@@ -129,7 +132,6 @@ export class AppOpening {
       if (F.beat !== 'free') { b.lessonSlow = 0; document.getElementById('hud')?.classList.add('gifted'); this.openingBeat('free'); F.first = true; }
       return;
     }
-    if (F.beat === 'draw') return this.drawBeat(F, b, C, foes);
     // while the player's part is shown the second foe keeps its distance: there has to be somebody to throw at
     if (F.beat !== 'free' && other && foes.length > 1 && !other.airborne) { const o = held ? other : foes[1], x = b.host.pos.x + 4.2; if (o.pos.x > b.host.pos.x) o.pos.x = Math.max(o.pos.x, x); }
     // and the body stands still while a foe hangs in the hand: the way to throw it doesn't run off
@@ -162,38 +164,7 @@ export class AppOpening {
     if ((F.clear = (F.clear || 0) + dt) < (F.left.length ? 0.5 : 1.1)) return;
     F.clear = 0;
     if (F.left.length) { this.nextPair(); if (F.n === 1 && F.first) { F.first = false; this.ui.bigWord('AGAIN!'); } return; }
-    if (F.n === 1) startGiant(this, () => this.bodyRose()); else this.startDraw(F, b);
-  }
-  // the last thing the opening teaches: the powers are drawn (December 27 playtest: drawing was the best of the game, and it came too late to be
-  // found). The worm keeps one of the mage's powers, Ground, and two foes come one by one. Only drawing works here, so a press on a foe is a line too
-  startDraw(F, b) {
-    const g = this.game;
-    g.run.spells.ground = Math.max(1, g.run.spells.ground || 0); // (saved with the purse, in openingWon)
-    b.has = (id) => id === 'ground';
-    F.casts = 0; F.shapes = ['grunt', 'ghoul'];
-    const cast = b.castGround.bind(b), up = b.pointerUp.bind(b);
-    b.castGround = (ts) => { if (b.ready('ground', true)) { F.casts++; b.lessonSlow = 0; this.coach.clear(); } cast(ts); };
-    b.pointerUp = (x, y) => { const n = F.casts, drew = b.pointer.down; up(x, y); if (drew && F.casts === n) this.coach.again(); }; // a click, or a line that is none: watch the hand again
-    this.ui.hudGift('ground'); SFX.good?.();
-    this.ui.bigWord('A NEW POWER', 'slow', 'Draw it with the mouse');
-    this.openingBeat('draw');
-  }
-  drawBeat(F, b, C, foes) {
-    const alive = b.enemies.some(e => !e.dead) || b.spawnQueue.length, e = foes[0];
-    if (alive) {
-      F.clear = 0;
-      const show = e && !e.airborne && flat(e.pos, b.host.pos) < 5 && b.ready('ground', true);
-      b.lessonSlow = show ? 0.04 : 0;
-      if (show) C.show('draw', e); else C.clear();
-      return;
-    }
-    b.lessonSlow = 0; C.clear();
-    if (F.shapes.length) {
-      if (F.shapes.length === 1) this.ui.bigWord('AGAIN!');
-      return void b.spawnQueue.push({ t: F.shapes.length > 1 ? 1.2 : 0.6, type: F.shapes.shift(), side: 1 });
-    }
-    if (F.t - (F.clear ||= F.t) < 1.1) return;
-    delete b.has; this.firstFight = null; b.win();
+    if (F.n === 1) startGiant(this, () => this.bodyRose()); else { this.firstFight = null; C.clear(); b.win(); } // (no power is given here: the first one is bought at the very end, openingPower)
   }
   // a crowd that is too many for one throw, and a keg to throw into it. The world waits until it has burst; whoever throws a foe instead may
   kegBeat(F, b, C, held, foes, dt) {
@@ -269,7 +240,7 @@ export class AppOpening {
 
   // ---------- the first thing a player does: a worm, a floor, a body ----------
   openingCrawl() {
-    const b = this.battle, h = b.host;
+    const b = this.battle, h = b.host; setTimeout(preloadTraitors, 9000); // (the pictures of the goal: not while the film loads)
     BAKED.first = this.game.decree.steps[0].boss; // the giant of this fight is downloaded before the other late models
     this.intro = { crawl: true }; // no gifts, no fight, no HUD
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();
@@ -294,7 +265,14 @@ export class AppOpening {
   openingGoal() {
     this.state = 'results'; this.teardownTown(); this.ui.clear();
     log('opening', { beat: 'goal' });
-    this.ui.goalScene(() => this.openingOver());
+    this.ui.goalScene(() => this.openingPower());
+  }
+  // the last step: the first power is bought, not given. There is XP for exactly one, and one place open, the Cathedral
+  // (panelWorm sells nothing else yet). The first real fight is where it is drawn for the first time over a foe (js/tutorial/teach.js)
+  openingPower() {
+    const g = this.game, r = g.run; if (!r?.tutorial) return;
+    r.tut.goal = true; g.payForGift(); g.saveRun(); log('opening', { beat: 'power' });
+    this.openingNext(); if (g.run.tutorial) this.ui.bigWord('BUY YOUR FIRST POWER', 'slow long low', `You have ${r.xp} XP`);
   }
 
   // ---------- after the mage (giant.js) ----------
@@ -326,7 +304,7 @@ export class AppOpening {
     log('opening_skip', { step: g.openStep(), state: this.state });
     if (r.missionsDone > 1 && g.host) {
       this.ui.stopStory?.(); this.battle?.dispose(); this.battle = null; document.body.classList.remove('victory');
-      g.endTutorial(true); this.basicsTrained();
+      g.endTutorial(true); g.payForGift(); g.saveRun(); this.basicsTrained(); // (the XP of the last step is theirs too)
       return this.town();
     }
     this.stopOpening();
