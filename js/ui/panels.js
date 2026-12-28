@@ -100,7 +100,7 @@ export class UIPanels {
   warnThin(left, go) {
     document.querySelector('.hard-warn')?.remove();
     const el = document.createElement('div'); el.className = 'tut-skip-ask hard-warn';
-    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">This takes almost all your life</div>
+    el.innerHTML = `<div class="tsa frame"><div class="tsa-t">This leaves you with little life</div>
       <div class="hw-row"><i><span class="flame"></span></i><span>Only ${left} will be left</span></div><div class="hw-row"><i>${GLYPH.skull}</i><span>If this body dies, that may not pay for a new one, and the run ends</span></div>
       <div class="tc-btns"><button class="btn" data-k="n">◂ Keep it</button><button class="btn red" data-k="y">Buy</button></div></div>`;
     document.body.appendChild(el); SFX.lord?.();
