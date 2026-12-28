@@ -8,10 +8,10 @@
 //             the middle (December 27). Then the mage's gift: two more foes, and the mouse shows a line to DRAW down over each (drawBeat, December 27).
 //             Their green fire flies into the player's purse.
 //   Town      one place is lit, WEAPONS: two clicks, shown by a hand.
-//   Goal      BEAT ALL 3: the giant again, and two dark shapes beside it. That is the game.
+//   Goal      KILL THE 3 TRAITORS: the giant again and two more under the Eye. That is the game.
 //   Town      one button is lit, FIGHT, and it starts the first real fight. From here the run is a run like any other
 //             (Game.beginRun); its town opens one place at a time (Game.openNext).
-// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, DRAW!, A NEW POWER, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., the mage's two sentences, WEAPONS, BEAT ALL 3, FIGHT.
+// The most words ever on the screen: YOU, THE BODY FIGHTS BY ITSELF, HOLD, THROW!, AGAIN!, DRAW!, A NEW POWER, USE MY POWER. CLICK!, THAT BODY IS DEAD. TAKE A NEW ONE., WHO ARE YOU?, the mage's two sentences, WEAPONS, YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL., KILL THE 3 TRAITORS, FIGHT.
 // The player does all of the killing: whoever only watches never wins, and never loses either.
 // It plays on a profile's first run, and again from Settings or How to play. What it leaves out is shown when it comes:
 // armour, the Cathedral, contracts, old age and the Black Well (Game.openNext), and the first heavy foe a worm with Ground
@@ -31,6 +31,7 @@ import { startGiant, stopGiant } from './giant.js';
 import { startCrawl, endCrawl, wormShown } from './crawl.js';
 import { tearFalls } from './tear.js';
 import { startFilm } from './film.js';
+import { preloadTraitors } from '../ui/story.js';
 
 // the foes of the two fights (light ones only, nothing here is too heavy). First two at a time: one is thrown into the other. Then four at once, for the keg
 const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul', 'ghoul', 'grunt']] };
@@ -269,7 +270,7 @@ export class AppOpening {
 
   // ---------- the first thing a player does: a worm, a floor, a body ----------
   openingCrawl() {
-    const b = this.battle, h = b.host;
+    const b = this.battle, h = b.host; setTimeout(preloadTraitors, 9000); // (the pictures of the goal: not while the film loads)
     BAKED.first = this.game.decree.steps[0].boss; // the giant of this fight is downloaded before the other late models
     this.intro = { crawl: true }; // no gifts, no fight, no HUD
     h.pos.set(1.5, 0, 0); h.fall = 1; h.mode = 'down'; h.body.setEyes(null); wormShown(h.body, false); h.sync();

@@ -30,6 +30,7 @@ import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-share
 import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
 import { preloadFilm } from './tutorial/film.js';
+import { preloadTraitors } from './ui/story.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -256,6 +257,7 @@ class App {
       this._bossWait = true; this.ui.loading(true, 'Shaping the flesh');
       BAKED.lazy.then(() => { this.ui.loading(false); this.embark(mission, contract); this._bossWait = false; }); return;
     }
+    if (mission.boss) preloadTraitors(); // (the scene after the fight)
     const place = this.game.world.id; // the film set of this world
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;

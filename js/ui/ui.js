@@ -208,7 +208,7 @@ export class UI {
       ['THROW!', `${man(40, 66, '#d8a24a', 0.9, -30)}${man(130, 64, '#d8a24a')}<path d="M48 40 Q84 4 118 34 M106 34 L119 36 L118 22" stroke="${G}" stroke-width="4" fill="none"/>${mouse(78, 78, false)}`],
       ['FIGHT', `${man(56, 62, '#54665a')}<path d="M70 58 L96 34" stroke="#f2ecd8" stroke-width="5"/><text x="124" y="76" font-size="34" text-anchor="middle" fill="${G}">♦</text>`],
       ['WEAPONS', `<g transform="translate(53 26) scale(1.05)">${SHOP_SIGN.weaponsmith}</g>`],
-      ['BEAT ALL 3', [[38, 0.95], [80, 1.25], [124, 0.95]].map(([x, k], i) => man(x, 62, i === 1 ? '#b5503a' : '#2a2f2b', k)).join('')],
+      ['KILL THE 3', [[38, 0.95], [80, 1.25], [124, 0.95]].map(([x, k], i) => man(x, 62, i === 1 ? '#b5503a' : '#2a2f2b', k)).join('')],
     ].map(([w, svg]) => `<div class="how-t"><svg viewBox="0 0 160 110" aria-hidden="true">${svg}</svg><b>${w}</b></div>`).join('');
     const gifts = SPELL_ORDER.map(s => `<div class="how-g"><i>${SPELL_ICON[s]}</i><b>${SPELLS[s].name}</b><span>${SPELLS[s].gesture}</span></div>`).join('');
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame how">

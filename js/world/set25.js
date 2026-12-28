@@ -117,9 +117,11 @@ export function placeSet(S) {
   R.animated.push((t) => { T.value = t % 1000; });
 }
 function skyWall(tex, town) { // a painted cloth, curved toward the camera at both ends
-  const w = town ? 150 : 46, h = town ? 56 : 10.2, g = new THREE.PlaneGeometry(w, h, 24, 1), p = g.attributes.position;
+  const w = town ? 150 : 46, h = town ? 56 : 10.2, g = new THREE.PlaneGeometry(w, h, 24, town ? 1 : 2), p = g.attributes.position, lit = new Float32Array(p.count * 3).fill(1);
+  if (!town) for (let i = 0; i < 25; i++) { p.setY(i, h / 2 + 5); g.attributes.uv.setY(i, 0.78); p.setY(25 + i, h / 2); g.attributes.uv.setY(25 + i, 1); lit.fill(0.06, i * 3, i * 3 + 3); } // (over the field its top goes on, mirrored and into the dark: a tall window sees above it)
+  g.setAttribute('color', new THREE.BufferAttribute(lit, 3));
   for (let i = 0; i < p.count; i++) p.setZ(i, (p.getX(i) / (w / 2)) ** 2 * (town ? 18 : 3));
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, fog: false, color: town ? 0x9a9a9a : 0x8c8c8c })); m.position.set(0, town ? 13 : 3.05, town ? -52 : -14.6); m.name = 'sky'; return m;
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, fog: false, vertexColors: true, color: town ? 0x9a9a9a : 0x8c8c8c })); m.position.set(0, town ? 13 : 3.05, town ? -52 : -14.6); m.name = 'sky'; return m;
 }
 function glassMat() {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true });

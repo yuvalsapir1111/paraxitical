@@ -183,6 +183,7 @@ export class UITown {
     if (!SELLERS[t]) g.touch(t === 'missions' ? 'board' : t);
     if (t === 'missions' && r.slow && !r.open.includes('board')) return this.app.quickFight(); // no board yet: straight into a fight
     if (this.stationIntro(t, () => this.openTab(t))) return; // the first visit
+    if (SELLERS[t] && !g.meta.skipLessons && !g.meta.seenTips.gearTale) { g.meta.seenTips.gearTale = true; g.saveMeta(); return this.gearTale(() => this.openTab(t)); } // before the first shop of all: gear dies with its body
     if (t === 'missions') this.panelMissions();
     else if (SELLERS[t]) this.panelMarket(t);
     else if (t === 'advisors') this.panelAdvisors();

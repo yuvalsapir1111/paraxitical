@@ -40,10 +40,12 @@ power against him. Without the parts of his soul that lie in their hearts he fad
 the hearts out, and be the herald of his new world. (Yuval's text and voice. Players did not understand what the game wants of them, so
 all of it is told at the start.)
 
-1. **The film** (65 seconds, `js/tutorial/film.js`): the Lord says all of this himself and names the three. "Go, worm! And find your host."
-2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. A mage saves you: "The Eye sent me. Kill the three traitors."
-3. **BEAT ALL 3** (`goalScene`): the three stand under the Eye, each with a green light beating deep in the chest, where the worm is, and a thread from it to the Eye.
-   "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body.
+1. **The film** (a minute, `js/tutorial/film.js`): the Lord says all of this himself and names the three. "Go, worm! And find your host." With these words
+   his Eye goes from the film into the sky of the game's own field and weeps the worm there.
+2. **You are a worm**, his tear. A giant breaks your first body, and its name lands on the screen: THE MOTHER OF HOOKS, THE FIRST TRAITOR. A mage saves you. "Who are you?" "The Eye sent me." "Now go. Kill the worms of your three traitor brothers."
+3. **KILL THE 3 TRAITORS** (`goalScene`, before December 28 BEAT ALL 3): the film's big picture, alive. The Eye fills the storm; the three step out of the dark one by one in
+   front of it, each with a green light beating deep in the chest, where the worm is, and a thread from it to the Eye; the Eye turns to rage, with lightning.
+   "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body. It waits for a click.
 4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
 5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
    beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then climbs its thread
@@ -54,7 +56,7 @@ all of it is told at the start.)
 **The sign of it, everywhere:** a worm curled into a ring, glowing green and beating like a heart: in the film, over the mage's
 words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
 **The worm is inside them, always** (December 27, Yuval): only the film shows it in their chests. Everywhere else (a boss's entrance, the fight, the giant of the
-opening, BEAT ALL 3) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
+opening, KILL THE 3 TRAITORS) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
 **Planned, not built:** a short film of its own before each of the three fights, in the Lord's voice, telling who that child was (Yuval has the texts).
 
 Rules that keep it straight:
@@ -62,7 +64,7 @@ Rules that keep it straight:
   hooks, four more arms that end in hooks, a skirt of dead heads and hands; The Flesh Colossus, a heap of singing faces with organ pipes on its
   back and monks in its robe; the Bell Abbot, his head inside a bell with a crown of candles, in a bishop's cope; the Rival, a knight whose own
   worm has burst out of his back and does the looking. Their extra arms, pipes and worm sway while they stand and swing with the blow. Nothing
-  about how they fight has changed. The film, the menus and BEAT ALL 3 show the same bodies.
+  about how they fight has changed. The film, the menus and KILL THE 3 TRAITORS show the same bodies.
 - **One name per great one, everywhere:** The Mother of Hooks, The Flesh Colossus (The Choir Colossus until December 27: the film's voice calls him so),
   The Bell Abbot, The Rival. The Decrees used to call them something else on the board and the Goal page ("The Hook-Choir").
 - **A great one dies once.** The weaker ones in Hard jobs and in the Tower are announced as "THE SHADE OF" it: they carry no worm, and killing them gives the Lord nothing back.
@@ -987,14 +989,14 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
 
 | Step | What the player does | Words on screen |
 |---|---|---|
-| The film | Nothing: 65 seconds, once in a run, with a Skip. The Lord tells the story in his own voice, with every line written under the picture: the Eye, the three traitors by name with his worm in each chest, and the new world. It ends on the worm falling from the Eye as a tear, over the hamlet (December 27, Yuval, `js/tutorial/film.js`, made with `tools/film/sons`). It follows the volume settings. It is fetched only for a player who has not finished the opening yet, while the title is up, and plays while it loads |
-| The tear | Nothing. After the film: where the tear lands, in the same green flash, the game takes over and the same worm lies on the floor under the YOU arrow. After a skip the tear grows and falls in the game's own sky: "GO, WORM! AND FIND YOUR HOST." If there is no film, the Eye tells the story first in four short lines, and a click goes on to the next (`js/tutorial/tear.js`) |
-| Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening | YOU |
+| The film | Nothing: 65 seconds, once in a run, with a Skip. The Lord tells the story in his own voice, with every line written under the picture: the Eye, the three traitors by name with his worm in each chest, and the new world. It ends on the Eye, wide open and about to weep: the storm round it draws in, the game's own field comes out, and the Eye takes its place in that sky (December 28, Ofek) (December 27, Yuval, `js/tutorial/film.js`, made with `tools/film/sons`). It follows the volume settings. It is fetched only for a player who has not finished the opening yet, while the title is up, and plays while it loads |
+| The tear | Nothing. The film's Eye hangs in the sky over the field and weeps, while its voice says the last words: the tear grows at its lower lid with the worm curled up in it, under the YOU arrow, falls and bursts, and the worm lies there (December 28, Ofek). After a skip the same happens with the game's own Eye: "GO, WORM! AND FIND YOUR HOST." If there is no film, the Eye tells the story first in four short lines, and a click goes on to the next (`js/tutorial/tear.js`) |
+| Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening, but not while its body lies dead and the mage has not come yet (December 28, Ofek) | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. THE EYE SENT ME. KILL THE THREE TRAITORS. |
+| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them his power and throws them three new bodies: a click takes one. About 40 seconds, see [below the table](#the-opening-for-everyone-dec-25) | USE MY POWER. CLICK! THAT BODY IS DEAD. TAKE A NEW ONE. THE MOTHER OF HOOKS. WHO ARE YOU? THE EYE SENT ME. NOW GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Then a new power, Ground: two more foes come one by one, and the mouse is drawn pulling a line down over each (December 27, `drawBeat`). Their fire flies into the purse | HOLD, THROW!, A NEW POWER, DRAW!, AGAIN! |
-| Weapons | One place is lit in town. A hand shows two clicks | WEAPONS |
-| The goal | The giant again and two dark shapes, photographed from their 3D bodies, a green light beating in each chest. Three beats, a green thread from each chest to the Eye (December 27) | BEAT ALL 3. RIP MY SOUL OUT OF THEIR HEARTS |
+| Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
+| The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest and a thread from it to the Eye, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
 | The town | One button is lit and it starts the first real fight | FIGHT |
 
 - **The giant and the mage (December 25; Omer's own story, the second version).** The body stays where it killed its last foe. (1) The giant walks in
@@ -1013,7 +1015,7 @@ the order of December 24 below. Code: `js/tutorial/opening.js` (the script), `js
   him, before the trees, so that nothing cuts it: "The Eye sent me. Kill the three traitors", about six seconds to read, and he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
-  spells can't touch him or the giant. The giant gets away because BEAT ALL 3 shows it again, and that time it is the player's. The player
+  spells can't touch him or the giant. The giant gets away because KILL THE 3 TRAITORS shows it again, and that time it is the player's. The player
   keeps the new body. **The choice changes nothing about how fast the game goes:** all three are 20 years old with 64 to live, carry a plain
   starting weapon, and are worth what the first body was (blows a second x damage x health within 2.5%): `Game.newBodies`. Butcher: Power.
   Guard: Health. Squire: Speed.
@@ -1083,6 +1085,7 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
   in the Cathedral on new spells and upgrades. Once per profile, and not for a player who skipped the tutorial. Unlock notes wait until it is over.
 - **A body is a candle** (`bodyTale`, December 27): once, after the first job, the body's candle burns down to the end, and the worm (the same 3D worm
   as in the crawl) goes on into the next one. EVERY FIGHT, YOUR BODY GROWS OLD. YOU TAKE A NEW ONE.
+- **Gear dies with the body** (`gearTale`, December 28): the same kind of scene, once, before the first shop opens. It waits for a click.
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
   second run on they come first, as before.
 - **Guidance:** one arrow over one building; only the places the step needs are open. The shops can be walked past: the Fight button is there.
