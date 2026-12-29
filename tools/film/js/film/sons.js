@@ -131,7 +131,7 @@ class Mean {
   render(gl, _w, read) {
     const m = this.q.material, auto = gl.autoClear; gl.autoClear = false; gl.setRenderTarget(this.sum); gl.setClearColor(0, 0); gl.clear();
     for (let i = 0; i < this.N; i++) { this.at(i, this.N); gl.setRenderTarget(this.rt); gl.clear(); gl.render(this.scene, this.camera); m.uniforms.t.value = this.rt.texture; m.uniforms.k.value = 1 / this.N; gl.setRenderTarget(this.sum); this.q.render(gl); }
-    m.uniforms.t.value = this.sum.texture; m.uniforms.k.value = 1; gl.setRenderTarget(read); gl.clear(); this.q.render(gl); gl.autoClear = auto;
+    m.uniforms.t.value = this.sum.texture; m.uniforms.k.value = S.gain ?? 1; gl.setRenderTarget(read); gl.clear(); this.q.render(gl); gl.autoClear = auto;
   }
 }
 const HAL = (i, b) => { let f = 1, r = 0; i++; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
@@ -233,4 +233,4 @@ export function shoot(t, { N = 1, shutter = 0.5, fps = 24 } = {}) {
 }
 // the middle of its chest, a little in front of it, where the light of the worm stands
 export const chestAt = (b) => { const C = CHEST[b.n], p = V(), h = V(); b.root.updateMatrixWorld(true); b.torso.getWorldPosition(p); b.head.getWorldPosition(h); h.sub(p).multiplyScalar(C.y).add(p); h.z += C.f * b.sc * 0.5; return h; };
-export { R, THREE, V };
+export { R, THREE, V, lerpKeys, dimsOf, cam, boss, pose, stage, mist, dust, worm, spiral, glowCard, tether, breathe, Mean, HAL }; // (falls.js films with them too)

@@ -4,6 +4,7 @@
 import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, GEAR, RULES } from '../game/data.js';
 import { startGiant } from '../tutorial/giant.js';
 import { crawlTo } from '../tutorial/crawl.js';
+import { startBossFilm, hasFilm } from '../ui/bossfilm.js';
 
 const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
 // the opening's steps, in order: [name, label, fights behind it] (js/tutorial/opening.js)
@@ -153,6 +154,7 @@ export function initDev(app) {
       <div class="db"><select id="d-foe">${Object.keys(ENEMIES).map(k => `<option value="${k}">${ENEMIES[k].name}</option>`).join('')}</select>${btn('spawn', 'Add foe')}</div>
       <div class="db"><select id="d-boss">${Object.keys(BOSSES).map(k => `<option value="${k}">${BOSSES[k].name}</option>`).join('')}</select>${btn('boss', 'Add boss')}</div>
       <h4>Go to</h4><div class="db">${btn('quick', 'New run, in town', '', 'hot')}${steps.map((s, i) => btn('bossFight', `Boss ${i + 1}: ${s.name}`, i)).join('')}${btn('years', '10 years pass')}</div>
+      <h4>Watch a film</h4><div class="db">${Object.keys(BOSSES).filter(k => hasFilm({ decree: true, boss: k })).map(k => btn('film', BOSSES[k].name, k)).join('')}</div>
       <h4>The opening</h4><div class="db">${OPENING_STEPS.map(([k, l]) => btn('opening', l, k)).join('')}</div>
       <h4>Saves</h4><div class="db">${btn('slotSave', 'Keep this moment')}${btn('slotLoad', 'Go back to it', '', localStorage.getItem(SLOT_KEY) ? '' : 'off')}${btn('resetRun', 'End this run')}${btn('meta', 'Unlock all worms')}</div>
       <details ${tuningOpen ? 'open' : ''}><summary>Tuning sliders</summary>${sliders}
@@ -208,6 +210,7 @@ export function initDev(app) {
       m.waves = []; // the boss comes by itself after the last wave
       app.embark(m, null);
     },
+    film: (id) => { open(false); if (!startBossFilm(app, { decree: true, boss: id })) toast('No film to show here'); return true; },
     years: () => { if (!G.run || !G.host) return toast('Needs a run and a body'); G.passYears(10); refresh(); toast('10 years pass'); },
     opening: (where) => toOpening(where),
     slotSave: () => { if (!G.run) return toast('No run to keep'); if (app.state === 'town' || app.state === 'chart') G.saveRun(); localStorage.setItem(SLOT_KEY, JSON.stringify({ meta: G.meta, run: localStorage.getItem('hostbound_run_v1') })); toast(app.state === 'battle' ? 'Kept: just before this fight' : 'Kept'); },

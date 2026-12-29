@@ -1,0 +1,18 @@
+# The three falls: the film before each great one's fight (`assets/film/mother.mp4`, `colossus.mp4`, `abbot.mp4`)
+
+About 22 seconds each, 1280x720, 24 fps, played by `js/ui/bossfilm.js`. The words and the voice are Yuval's (December 29; the recordings are not in the
+repository, ask Yuval for them). Each shows what the voice says: the child in its first shape, how it fell, and the great one sending every kind of foe of its land.
+
+- `../js/film/falls.js`: what the three share (the people and foes, how they walk and stand, light, water, bugs, one frame of film).
+- `../js/film/fall_mother.js`, `fall_colossus.js`, `fall_abbot.js`: one film each, shot by shot. A shot is a function of the time alone, so any frame can be taken by itself.
+- `../../foes/folk.py`: the people who are only in these films (the young woman, the monk, two brothers, the Pope).
+
+1. Copy the game to a folder, copy `tools/film/js/film` into its `js`, and serve it on port 8797.
+2. The films' people: in `tools/foes`, `python make.py film_maiden film_monk film_brotherA film_brotherB film_pope`, then `OUT=<that copy>/assets/models BODY=60000 node
+   tools/blender/pack.mjs tools/foes/raw film_maiden film_monk film_brotherA film_brotherB film_pope` (`BODY=110000` for the maiden, who is seen from close by). The game itself does not need them.
+3. `node shoot.js still mother out/s 1,5,9` for stills; `W=1280 node shoot.js run mother frames 0 518 3 0 auto` for the frames (offsets 0, 1 and 2 at once: each takes
+   every third frame). The Mother has 518 frames, the Colossus 538, the Abbot 521.
+4. `python mix.py mother <the voice> mother.wav`: the voice, 0.6 s into the film, over the great one's own song and effects out of the game's bank.
+5. `ffmpeg -framerate 24 -i frames/%04d.jpg -i mother.wav -c:v libx264 -preset veryslow -crf 25 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -shortest mother.mp4`
+
+The words under the picture are written by the game (`FILMS` in `js/ui/bossfilm.js`). When a recording changes, change their times, and the shots' (`shots` in each film), with it.

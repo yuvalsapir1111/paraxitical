@@ -34,6 +34,7 @@ import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
 import { preloadFilm } from './tutorial/film.js';
 import { preloadTraitors } from './ui/story.js';
+import { startBossFilm, preloadBossFilm } from './ui/bossfilm.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -274,7 +275,7 @@ class App {
     // a fight waits for the models of everybody in it: the people of its land, and the great one himself
     const land = mission.land || landAt(placeOf(mission, this.game.world)), cast = mission.lesson ? [...foesOf(land, 'soldier'), ...foesOf(land, 'fast')] : mission.boss ? [...PEOPLE[land], mission.boss] : PEOPLE[land];
     if (this.foesLate(cast, mission)) return this.whenFoes(cast, () => this.embark(mission, contract));
-    if (mission.boss) preloadTraitors(); // (the scene after the fight)
+    if (mission.boss) { preloadTraitors(); preloadBossFilm(this, mission); } // (the scene after the fight, and the film before it)
     const place = placeOf(mission, this.game.world); // the film set it is fought in
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
@@ -300,6 +301,7 @@ class App {
     this.ui.battleHUD(this.battle);
     this.setMusic('battle'); // a great one's song waits for it to roar (js/battle/entrance.js)
     if (mission.boss && this.audioOn) preloadMusic(mission.boss);
+    startBossFilm(this, mission, { once: true }); // who the great one was, before the first fight with it
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
