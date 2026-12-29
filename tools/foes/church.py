@@ -147,7 +147,110 @@ def church_seraph():
     L = light(B, 'burn', 'faF', 1.1)
     for i in range(26): t = .08 + .9 * i / 25; s = 1 if i % 2 else -1; q = a + d * (t * 1.02) + V3(-d[1], d[0], 0) * s * .034 * (1 - .4 * t); e = q + (d * (.06 + .05 * r.rand()) + V3(-d[1], d[0], 0) * s * (.028 + .03 * r.rand()) + V3(0, 0, .02 * r.randn())); L.cap(q - d * .02, e, .0125, .0012, c=mix(0xffb347, 0xff6a1c, r.rand()), k=.008)
     [glow(B, 'faF', a + d * t, 0xff7a2a, .3) for t in (.2, .5, .8)]; B.weapon = 'none'; return B
+# ---------------------------------------------------------------- the two that will not fall
+def key(P, o, d, side, L, r, c, pat='gold', bow=.09, bit=(.2, .19), th=.03, cut=True, k=.003):
+    """a key: a trefoil to hold at o, a shaft along d, the bit on `side`"""
+    o = np.asarray(o, float); d = unit(d); s = np.asarray(side, float); s = unit(s - d * (d @ s)); n = np.cross(d, s); K = dict(c=c, pat=pat, k=k); P.cap(o, o + d * L, r, **K)
+    for q in (o - d * bow * 1.5, o - d * bow * .55 + s * bow * .8, o - d * bow * .55 - s * bow * .8): P.line([q + (d * np.cos(a) + s * np.sin(a)) * bow * .55 for a in np.linspace(0, 6.283, 19)], r * .8, **K)
+    for t in (.03, .12, .82 - bit[0] / L * .4): P.cap(o + d * L * t, o + d * (L * t + r * .9), r * 1.7, **K)
+    R = np.stack([d, s, n], 1); m = o + d * (L - bit[0] * .62) + s * bit[1] * .5; g = max(bit) * .85 + r
+    def f(X, Y, Z):
+        q = np.stack([X - m[0], Y - m[1], Z - m[2]], -1) @ R; u, v, w = q[..., 0], q[..., 1], q[..., 2]; e = np.maximum(np.maximum(np.abs(u) - bit[0] / 2, np.abs(v) - bit[1] / 2 - r * .5), np.abs(w) - th)
+        if cut: a, b = bit[0] * .075, bit[1]; e = np.maximum(e, -np.minimum(np.maximum(np.abs(u) - a, np.abs(v) - b * .33), np.maximum(np.abs(v - b * .12) - a, np.abs(u) - bit[0] * .24))); e = np.maximum(e, -np.maximum(np.abs(np.abs(u) - bit[0] * .3) - a, b * .36 - v))
+        return e * .85
+    P.fn(m - g, m + g, f, soft=False, **K)
+
+
+def church_gate():
+    """Peter's keys, and nobody gets in: the lock is shut on his head, the church's own door is his shield"""
+    B = Body(skin=0xa98a74, scale=1.3, eyes=0, chest=[.215, .22, .28], belly=[.225, .2, .25], pelvis=[.18, .13, .225], sw=.33, hw=.13, arm=[.11, .09, .09, .068], leg=[.12, .094, .094, .068], ua=.32, fa=.3, neck=.085, hand=1.7, foot=1.3, hipY=.92); nude(B, jaw=1.15, nose=1.1, brow=1., age=.8, gaunt=.8, mouth=.9); T, P, H, F, N = B.p('torso'), B.p('pelvis'), B.p('head'), B.p('faF'), B.p('faN')
+    armoured(B, metalc(0x4d4843, .5)); ir = 0x4b453f; m = metalc(ir, .5, 5); dk = metalc(0x37322e, .45, 2); go = blotch(GOLD, 0x4a3414, 14); ml = metalc(0x4d4843, .5); RD = 0x5c1d18
+    # a brigandine: red cloth over iron, a brass nail wherever they meet
+    def nail(X, Y, Z): u = np.arctan2(Z / .27, X / .24) / 6.283 * 26; v = Y / .062; u = u + .5 * (np.floor(v) % 2); return np.hypot((u % 1) - .5, (v % 1) - .5)
+    coat(B, 0, 'mail', .014, creases(.004, 18), sleeves=.85, top=.5, col=ml); rc = clothc(RD, 3); T.shell(snapshot(T), .016, below=.475, c=lambda X, Y, Z: np.where((nail(X, Y, Z) < .17)[..., None], rgb(GOLD) * .95, rc(X, Y, Z) * (1 - .35 * smooth(.42, .5, np.abs((Y / .062) % 1 - .5)))[..., None]), pat=lambda X, Y, Z: np.where(nail(X, Y, Z) < .17, PAT['gold'], PAT['cloth']), k=.004, soft=False, disp=lambda X, Y, Z: .009 * (1 - smooth(.08, .2, nail(X, Y, Z))) - .004 * smooth(.42, .5, np.abs((Y / .062) % 1 - .5)))
+    skirt(B, .06, -.36, .235, .3, ml, 'mail', n=6, amp=.01, rag=.006); [panel(B, 'pelvis', .275, .08, -.62, .15, .19, WHITE, out=.09, rag=.1, amp=.015, back=b, seed=15 + b, rows=24, seg=25) for b in (0, 1)]; flatcross(P, (.365, -.3, 0), (1, .13, 0), .25, 0x74201a, 'cloth', w=.14, th=.03)
+    belt(B, C['leatherD'], r=.262, w=.036, pouch=False); [T.cap((.02, .5 - .0 * s, .1 * s), (.0, .52, .15 * s), .05, c=ml, pat='mail', k=.03) for s in (1, -1)]
+    # the crossed keys on his chest, hanging bits down like the cross
+    [key(T, (.268 + .012 * s, .36, .105 * s), (0.03, -1, -.8 * s), (0, -.5, s), .31, .0115, go, bow=.04, bit=(.07, .075), th=.009, cut=False) for s in (1, -1)]
+    pauldrons(B, ir, 4, .175, .5); gauntlets(B, ir); greaves(B, ir); trousers(B, 0, 'mail', .013, disp=creases(.004, 18), col=ml); boots(B, C['leatherD'], .1, False)
+    # the padlock: shut over his eyes, only the mouth is left out
+    beard(H, 0x6b6257, .07); sm = lambda X, Y, Z: (lambda a, b, c: np.linalg.norm(np.stack([np.maximum(a, 0), np.maximum(b, 0), np.maximum(c, 0)], -1), axis=-1) + np.minimum(np.maximum(a, np.maximum(b, c)), 0) - .035)(np.abs(X - .006) - .112, np.abs(Y - .195) - .088, np.abs(Z) - .108 + .22 * np.maximum(0, .15 - Y))
+    H.fn((-.16, .05, -.16), (.17, .34, .16), sm, c=m, pat='metal', k=.004, soft=False, rough=(.003, 14)); [H.box((.006, y, 0), (.151, .013, .147 - (.012 if y < .15 else 0)), e=.03, c=dk, pat='metal', k=.003, soft=False) for y in (.285, .105)]
+    H.line([(.006, .29, .088 * np.cos(a) * 1.0) if a in (0, np.pi) else (.006, .33 + .12 * np.sin(a), .088 * np.cos(a)) for a in np.linspace(0, np.pi, 17)], .026, c=dk, pat='metal', k=.004, rough=(.002, 20)); [H.cap((.006, .3, .088 * s), (.006, .325, .088 * s), .037, c=m, pat='metal', k=.004) for s in (1, -1)]
+    H.fn((.13, .11, -.08), (.185, .29, .08), lambda X, Y, Z: np.maximum(np.sqrt(((Y - .2) * .82) ** 2 + Z ** 2) - .06 - .006 * np.cos(np.arctan2(Y - .2, Z) * 8), np.abs(X - .157) - .009), c=go, pat='gold', k=.002, soft=False); H.sub('ell', at=(.16, .218, 0), r=(.075, .026, .026), c=0x070302, k=.002).sub('cap', a=(.16, .21, 0), b=(.16, .163, 0), r1=.0085, r2=.0165, c=0x070302, k=.002)
+    light(B, 'keyhole', gain=1.3).ell((.118, .218, 0), (.005, .024, .024), c=0xff9a3a, k=.001).cap((.118, .21, 0), (.118, .165, 0), .0075, .0145, c=0xff8a2a, k=.001); glow(B, 'head', (.185, .2, 0), 0xff7a2a, .13)
+    [H.ell((.146, y, z), .0125, c=go, pat='gold', k=.002) for y in (.285, .105) for z in (.1 if y > .2 else .088, -.1 if y > .2 else -.088)]; [flatcross(H, (.006, .195, .152 * s), (0, 0, s), .08, GOLD, th=.1) for s in (1, -1)]; [H.line([(.126, .085, z), (.128, .055, z * 1.05), (.118, .02 - .03 * i, z * 1.1)], [.006, .0055, .003], c=0x5a100c, pat='wet', k=.004) for i, z in enumerate((.05, -.03, -.062))]
+    # the door, torn out of its frame
+    w0 = V3(.03, -.1, .155); hw, sp, bot = .27, .1, -.5; r = rnd(9)
+    wd = lambda X, Y, Z: np.clip((rgb(0x58402c) * (1 + .22 * (np.sin(np.floor((X - w0[0]) / .09) * 7.3) * .5))[..., None]) * (1 + .16 * np.sin(X * 210 + 7 * noise(X * 26, Y * 2.4, 1)) - .4 * smooth(.1, .6, noise(X * 32, Y * 3, 4)))[..., None], 0, 1)
+    def door(X, Y, Z):
+        x, y, z = X - w0[0], Y - w0[1], Z - w0[2] + .35 * (X - w0[0]) ** 2; a = np.maximum(np.abs(x) - hw, bot - y + .035 * np.abs(noise(np.floor(x / .09) * 3.1, 1, 2)) + .02 * noise(x * 60, 3, 1)); b = np.maximum(np.hypot(x + hw * .5, y - sp), np.hypot(x - hw * .5, y - sp)) - hw * 1.5; e = np.where(y < sp, a, b); gr = .008 * (1 - smooth(.0, .06, np.abs((x / .09 + .5) % 1 - .5)))
+        return np.maximum(e, np.abs(z) - .03 + gr) * .85
+    N.fn(w0 + (-hw - .03, bot - .05, -.09), w0 + (hw + .03, .52, .06), door, c=wd, pat='wood', k=.003, soft=False); zf = lambda x: w0[2] - .35 * x * x + .032; at = lambda x, y, u=0.: V3(w0[0] + x, w0[1] + y, zf(x) + u)
+    rim = [(-hw, bot + .05), (-hw, sp)] + [(-(1.5 * np.cos(a) - .5) * hw, sp + 1.5 * hw * np.sin(a)) for a in np.linspace(.1, 1.23, 9)] + [((1.5 * np.cos(a) - .5) * hw, sp + 1.5 * hw * np.sin(a)) for a in np.linspace(1.23, .1, 9)] + [(hw, sp), (hw, bot + .05)]; N.line([at(x * .97, y, -.006) for x, y in rim], .017, c=dk, pat='metal', k=.003, flat=None)
+    for y in (.2, -.33):
+        w = hw * (.99 if y < 0 else .9); N.line([at(x, y, .002) for x in np.linspace(-w, w * .62, 9)], [.028 - .0012 * i for i in range(9)], c=m, pat='metal', k=.003); [N.line([at(w * (.6 + .28 * np.sin(a * 1.15)), y + s * (.075 - .075 * np.cos(a * 1.1)), .003) for a in np.linspace(0, 2.6, 10)], [.0165 - .0009 * i for i in range(10)], c=m, pat='metal', k=.003) for s in (1, -1)]; rivets(N, [at(x, y, .026) for x in (-.21, -.12, -.03, .06)], .0125, go); N.cap(at(-hw - .015, y - .045, -.02), at(-hw - .015, y + .045, -.02), .026, c=dk, pat='metal', k=.004)
+    flatcross(N, at(.0, -.04, .012), (0, 0, 1), .31, GOLD, w=.13, th=.06); c0 = at(.18, -.13, .03); N.ell(c0, .024, c=dk, pat='metal', k=.004); N.line([c0 + V3(np.sin(a) * .05, -.05 + np.cos(a) * .05, .012) for a in np.linspace(0, 6.283, 21)], .0095, c=dk, pat='metal', k=.002)
+    # what people nailed to it, and what they shot at it
+    for i, (x, y, l) in enumerate(((-.17, .08, .17), (-.13, -.12, .2), (.15, .08, .15))): parchment(N, at(x, y, .008), (0, 0, 1), l, .05, 20 + i, wax=False); N.ell(at(x, y - .01, .02), .011, c=dk, pat='metal', k=.002)
+    for x, y, d in ((.09, .33, (.3, .25, 1)), (-.06, .37, (-.1, .35, 1)), (.2, -.23, (.35, .1, 1))): d = unit(d); a = at(x, y, 0); N.cap(a, a + d * .2, .0072, c=C['wood'], pat='wood', k=.002); [N.cap(a + d * (.13 + .02 * j), a + d * (.16 + .02 * j), .011, .016, c=0x8f887c, pat='cloth', k=.002) for j in (0, 1)]
+    # keys on his belt, and the great one
+    q = V3(.17, -.02, -.225); P.line([q + V3(np.cos(a) * .035, np.sin(a) * .085, -np.cos(a) * .075) for a in np.linspace(0, 6.283, 23)], .0095, c=dk, pat='metal', k=.002); [key(P, q + V3(.02 * (i - 2) * -1, -.1, .035 * (i - 2) - .01), (.03 * (i - 2), -1, -.1 + .16 * (i - 2)), (.4, 0, 1 if i % 2 else -1), .13 + .02 * (i % 3), .0075, [dk, go, m][i % 3], 'metal' if i % 3 != 1 else 'gold', bow=.026, bit=(.036, .036), th=.006, cut=False) for i in range(5)]
+    h = B.sp['hand']; o = V3(.012, -B.sp['fa'] - .055 * h, 0); d = unit((1, .1, 0)); key(F, o - d * .12, d, (0, -1, 0), 1.12, .027, metalc(0x5d5347, .45, 8), 'metal', .105, (.25, .25), .036); F.cap(o - d * .1, o + d * .1, .031, c=blotch(C['leatherD'], 0x1a100a, 20), pat='leather', k=.003, disp=lambda X, Y, Z: .003 * np.sin((X + Y) * 200))
+    scripture(T, [((.2, .44, .19), (.7, .3, .6)), ((.2, .44, -.2), (.7, .3, -.6))], 31, .2, .038); B.weapon = 'none'; return B
+
+
+def stonec(c=0x9c9b95, seed=0, blood=.5, f=5.):
+    """old carved stone, soot in the hollows, and cracks that bleed: (colour, relief)"""
+    a = rgb(c); ck = lambda X, Y, Z: np.abs(noise(X * f + seed, Y * f * .8, Z * f) + .35 * noise(X * f * 2.7, Y * f * 2.3 + seed, Z * f * 2.7))
+    def col(X, Y, Z):
+        q = ck(X, Y, Z); t = smooth(-.2, .55, fbm(X * 5 + seed, Y * 4, Z * 5))[..., None]; g = (1 + .13 * noise(X * 90, Y * 90, Z * 90))[..., None]; s = a * (1 - .34 * t) * [1, .995, .975] * g; s = s * (1 - .3 * smooth(.2, .5, noise(X * 26, Y * 4 + seed, Z * 26))[..., None])
+        b = (smooth(-.12, .16, noise(X * 3 + seed, Y * 3, Z * 3 + 7)) * blood * 2).clip(0, 1); w = (1 - smooth(.008, .034, q))[..., None]; run = ((1 - smooth(.0, .16, ck(X, Y + .05, Z))) * b * smooth(.05, .4, noise(X * 40, Y * 3, Z * 40)))[..., None] * .75
+        s = s * (1 - run) + rgb(0x5a1712) * run; k = rgb(0x1b1512) * (1 - b[..., None]) + rgb(0x6d1410) * b[..., None]; return np.clip(s * (1 - w) + k * w, 0, 1)
+    return col, lambda X, Y, Z: -.009 * (1 - smooth(.0, .03, ck(X, Y, Z))) - .0025 * smooth(.35, .6, noise(X * 34, Y * 34, Z * 34))
+
+
+def petrify(B, parts, seed=0, c=0x9c9b95, blood=.5):
+    for i, n in enumerate(parts):
+        col, rel = stonec(c, seed + 3 * i, blood)
+        for o in B.S[n].ops if n in B.S else ():
+            if o.get('tint'): continue
+            o['c'] = col; o['pat'] = 'stone'; d = o.get('disp')
+            if not o.get('sub') and (o['t'] in ('shell', 'fn') or not d): o['disp'] = (lambda d, rel: lambda X, Y, Z: rel(X, Y, Z) + (d(X, Y, Z) if d else 0))(d, rel)
+        for M in B.X.get(n, ()): v = M['v']; l = M['c'].mean(1); M['c'] = np.clip(col(v[:, 0], v[:, 1], v[:, 2]) * (.45 + .6 * l / max(1e-3, np.percentile(l, 90)))[:, None], 0, 1).astype(np.float32); M['p'] = np.full_like(M['p'], PAT['stone'])
+
+
+def church_stone():
+    """the saint off his own tomb. They walled a living man in it, and the cracks still bleed"""
+    B = Body(skin=0x9c5a4c, scale=1.32, eyes=0, chest=[.2, .22, .27], belly=[.185, .19, .235], pelvis=[.17, .13, .22], sw=.325, hw=.125, arm=[.108, .088, .088, .068], leg=[.116, .09, .092, .066], ua=.32, fa=.3, neck=.09, hand=1.75, foot=1.35, hipY=.93, head=1.12); nude(B, jaw=1.05, nose=1.1, brow=1.1, age=.5, gaunt=.5); T, P, H, F, N = B.p('torso'), B.p('pelvis'), B.p('head'), B.p('faF'), B.p('faN'); B.S['head'].ops = []
+    habit(B, WHITE, -.9, .43, 71, .02, 13, .06, hem=.4, puff=.03); stole(B, WHITE, WHITE, -.6, 'icross', .13, .3, .1, .055); mantle(B, clothc(WHITE), (.27, .37), (.54, .24), .015, seed=9, n=11, amp=.022, th=.016); panel(B, 'pelvis', .29, .05, -.66, .1, .14, WHITE, out=.09, rag=.01, amp=.006, seed=5, rows=24, seg=25)
+    T.line(spline([(-.1, .545, .16), (.12, .5, .15), (.27, .4, .05), (.285, .34, 0), (.27, .4, -.05), (.12, .5, -.15), (-.1, .545, -.16)], 25), .02, c=0, k=.005); flatcross(T, (.31, .24, 0), (1, .1, 0), .2, 0, 'stone', w=.15, th=.12); petrify(B, [n for n in B.S if n != 'head'], 5, blood=.55)
+    # the man inside
+    head(B, jaw=1.05, nose=1.15, brow=1.2, age=.7, gaunt=1.6); mt = meat(0x8a3a30, 4); [o.update(c=mt, pat='wet') for o in H.ops if not o.get('tint') and not o.get('sub')]; crowd.scream(H, mt, .95, 0xb9a87f)
+    # the face they carved over him: calm, eyes shut; a third of it has come away
+    col, rel = stonec(0xa9a8a2, 40, .8, 7.); brk = lambda X, Y, Z: (lambda q: q)(np.sqrt(((Y - .115) / .115) ** 2 + ((Z + .062) / .073) ** 2 + (np.minimum(0, X - .02) / .05) ** 2) - 1 + .3 * noise(Y * 34, Z * 34, 3) + .14 * noise(Y * 90, Z * 90, 5)) * .06; K = dict(c=col, pat='stone', soft=False, clip=lambda X, Y, Z: -brk(X, Y, Z))
+    skull = lambda X, Y, Z: np.sqrt((X / 1.16) ** 2 + ((Y - .115) * .8) ** 2 + (Z * 1.08) ** 2) - .142; H.fn((-.18, -.05, -.16), (.2, .3, .16), lambda X, Y, Z: np.maximum(skull(X, Y, Z), -(skull(X, Y, Z) + .017) * 1. - 9 * (X < -.02)), k=.003, disp=rel, **K); G = dict(c=col, pat='stone', clip=K['clip'])
+    H.line([(.152, .17, 0), (.18, .1, 0), (.172, .083, 0)], [.013, .019, .015], k=.014, **G); [H.line([(.156, .175, .015 * s), (.153, .19, .048 * s), (.122, .175, .09 * s)], [.008, .0095, .006], k=.01, **G).ell((.139, .14, .05 * s), (.02, .017, .028), k=.006, **G).line([(.158, .131, .026 * s), (.157, .126, .05 * s), (.142, .131, .075 * s)], .0032, c=0x1b1512, sub=True, k=.002, clip=K['clip']) for s in (1, -1)]; H.line([(.156, .042, .034), (.168, .036, .013), (.168, .036, -.013), (.156, .042, -.034)], [.005, .0095, .0095, .005], k=.005, **G).line([(.166, .043, .03), (.176, .041, 0), (.166, .043, -.03)], .0028, c=0x1b1512, sub=True, k=.002)
+    b2 = lambda X, Y, Z: .012 * np.sin(np.arctan2(X, Z) * 16 + 14 * Y); H.fn((-.0, -.2, -.13), (.2, .05, .13), lambda X, Y, Z: np.sqrt(((X - .085) / .8) ** 2 + ((Y + .03) * .62) ** 2 + (Z / 1.05) ** 2) - .085 + .35 * np.maximum(0, Y - .01), c=col, pat='stone', k=.012, disp=b2)
+    # his mitre, cracked
+    H.fn((-.18, .18, -.17), (.19, .68, .17), lambda X, Y, Z: np.maximum(np.maximum(np.abs(X - .005) - (.155 - .3 * np.maximum(0, Y - .26)), np.abs(Z) - .152 * np.clip((.62 - Y) / .24, 0, 1) ** .7 - .001), .2 - Y) * .75, c=col, pat='stone', k=.004, soft=False, disp=rel); H.box((.005, .225, 0), (.164, .024, .158), e=.014, c=col, pat='stone', k=.004); flatcross(H, (.14, .385, 0), (1, .3, 0), .19, col, 'stone', w=.15, th=.12); H.sub('ell', at=(.05, .6, -.13), r=(.2, .1, .085), c=col, k=.004, disp=lambda X, Y, Z: .02 * noise(X * 30, Y * 30, Z * 30))
+    [H.line([V3(.158 - .3 * max(0, y - .26), y, z) for y, z in ((.27, .14), (.42, .13), (.51, .085), (.6, 0))], .009, c=col, pat='stone', k=.003)]
+    ember(B, 'eye', 'head', (.108, .142, -.044), .0135, 0xffb45a, .11); [H.line([(.13, .06 - .0 * i, -.03 - .018 * i), (.15, .0, -.034 - .02 * i), (.15, -.06 - .03 * i, -.036 - .02 * i)], [.006, .007, .003], c=0x5a100c, pat='wet', k=.004) for i in range(3)]
+    # more of him shows where the stone broke
+    wound(T, (.235, .29, -.15), (1, .1, -.6), (.085, .11), .045, 4, 0x6a1712, 0x7d766a, 6); wound(B.p('uaF'), (.05, -.17, -.09), (.5, 0, -1), (.05, .085), .035, 0, 0x6a1712, 0x7d766a, 9)
+    # candles people lit on him, prayers they stuck to him
+    for i, (x, z, hh, r) in enumerate(((-.02, .29, .11, .024), (.06, .27, .07, .02), (-.09, .27, .06, .021), (-.03, -.29, .08, .023), (.05, -.265, .12, .02))): candlelit(B, T, 'flames', 'torso', x, .475 - .25 * abs(abs(z) - .24), z, hh, r, 60 + i)
+    scripture(T, [((.26, .37, .13), (.9, .3, .35)), ((.27, .3, .17), (.9, .1, .5))], 51, .17, .036); scripture(P, [((.31, .03, -.13), (1, 0, -.3)), ((.3, .02, .15), (1, 0, .4))], 61, .26, .042); rosary(N, [(np.cos(a) * (.1 + .012 * np.sin(a * 2)), -.13 - .02 * np.sin(a), np.sin(a) * .1) for a in np.linspace(0, 6.283, 9)], 0x3a2014, .013, tail=((.1, -.13, .03), (.13, -.32, .05)), s=.05)
+    # a piece of the church for a club: a column, held by the iron that was inside it
+    cc, cr = stonec(0x8f8e88, 77, .35, 6.); h = B.sp['hand']; o = V3(.012, -B.sp['fa'] - .055 * h, 0); d = unit((1, .1, 0)); R = frame(d, (0, 1, 0)); e = o + d * .2; F.cap(o - d * .14, o + d * .3, .024, c=metalc(0x4a4038, .7), pat='metal', k=.004, rough=(.003, 30))
+    def column(X, Y, Z):
+        q = np.stack([X - e[0], Y - e[1], Z - e[2]], -1) @ R; x, r0 = q[..., 0], np.hypot(q[..., 1], q[..., 2]); a = np.arctan2(q[..., 2], q[..., 1]); w = .082 - .009 * np.abs(np.cos(a * 6)) + .0 * x; w = np.where(x > .5, .098 + .09 * smooth(.5, .66, x), w); w = np.where((x > .47) & (x < .515), .108, w); sq = np.maximum(np.maximum(np.abs(q[..., 1]), np.abs(q[..., 2])) - .175, np.abs(x - .7) - .045)
+        return np.minimum(np.maximum(np.maximum(r0 - w, x - .68), -x + .03 + .05 * noise(q[..., 1] * 22, q[..., 2] * 22, 1)), sq) * .8
+    m = e + d * .36; F.fn(m - .56, m + .56, column, c=cc, pat='stone', k=.003, soft=False, disp=cr); y, z = R @ V3(0, 1, 0), R @ V3(0, 0, 1); [flatcross(F, e + d * .6 + v * .165, v, .1, cc, 'stone', up=-d, th=.14) for v in (z, -z)]; [F.ell(e + d * .7 + (y * a + z * b) * .172, .04, c=cc, pat='stone', k=.012) for a in (1, -1) for b in (1, -1)]
+    F.tint(e + d * .68, (.12, .14, .2), 0x4a120e, .55); chain(F, [o + d * .02 + V3(0, .0, .06), V3(.06, -.2, .075), V3(-.05, -.12, .06), V3(-.07, -.1, -.05), V3(.05, -.16, -.09), o + d * .08 + V3(0, .02, -.05)], .024); B.weapon = 'none'; return B
+
+
 def mix_i(a, b, t): return crowd.mix_int(a, b, t)
 
 
-FOES = {f.__name__: f for f in (church_soldier, church_bowman, church_bearer, church_templar, church_saint, church_censer, church_bellhead, church_seraph)}
+FOES = {f.__name__: f for f in (church_soldier, church_bowman, church_bearer, church_templar, church_saint, church_censer, church_bellhead, church_seraph, church_gate, church_stone)}

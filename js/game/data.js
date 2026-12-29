@@ -193,6 +193,15 @@ export const ENEMIES = {
   church_censer: { name: 'Coal Deacon',   zone: 'bellAbbot', hp: 30, dmg: 6, speed: 1.9, range: 8, cd: 2.5, weight: 'light', xp: 4, plunder: 2, scale: 1.0, weapon: 'none', armor: 0, ranged: true },
   church_bellhead: { name: 'Bell-Head',   zone: 'bellAbbot', hp: 30, dmg: 8, speed: 4.0, range: 1.3, cd: 0.85, weight: 'light', xp: 3, plunder: 1, scale: 0.98, weapon: 'none', armor: 0 },
   church_seraph: { name: 'Fallen Seraph', zone: 'bellAbbot', hp: 195, dmg: 18, speed: 1.4, range: 2.2, cd: 2.0, weight: 'heavy', xp: 10, plunder: 7, scale: 1.32, weapon: 'none', armor: 0.3 },
+  church_gate:   { name: 'Gatekeeper',    zone: 'bellAbbot', hp: 160, dmg: 15, speed: 1.3, range: 2.1, cd: 1.9, weight: 'heavy', xp: 10, plunder: 7, scale: 1.3, weapon: 'none', armor: 0.45 },
+  church_stone:  { name: 'Stone Saint',   zone: 'bellAbbot', hp: 215, dmg: 17, speed: 1.0, range: 2.1, cd: 2.2, weight: 'heavy', xp: 10, plunder: 7, scale: 1.32, weapon: 'none', armor: 0.2 },
+  // one of the air for every zone
+  sea_ray: { name: 'Stingray Monk', zone: 'motherHooks', hp: 46, dmg: 8, speed: 3.0, range: 1.6, cd: 1.4, weight: 'light', xp: 5, plunder: 3, scale: 1.0, weapon: 'none', armor: 0, flying: true },
+  sea_jelly: { name: 'Sister Medusa', zone: 'motherHooks', hp: 38, dmg: 7, speed: 2.0, range: 7, cd: 2.4, weight: 'light', xp: 5, plunder: 3, scale: 1.0, weapon: 'none', armor: 0, ranged: true, flying: true },
+  flesh_moth: { name: 'Moth Abbess', zone: 'choirColossus', hp: 44, dmg: 6, speed: 2.6, range: 8, cd: 2.6, weight: 'light', xp: 5, plunder: 3, scale: 1.0, weapon: 'none', armor: 0, ranged: true, flying: true },
+  flesh_cherub: { name: 'Cherub', zone: 'choirColossus', hp: 52, dmg: 7, speed: 2.2, range: 9, cd: 2.6, weight: 'light', xp: 5, plunder: 3, scale: 1.0, weapon: 'none', armor: 0, ranged: true, flying: true },
+  church_gargoyle: { name: 'Gargoyle', zone: 'bellAbbot', hp: 58, dmg: 9, speed: 2.4, range: 7, cd: 2.6, weight: 'light', xp: 5, plunder: 3, scale: 1.0, weapon: 'none', armor: 0, ranged: true, flying: true },
+  church_angel: { name: 'Bone Angel', zone: 'bellAbbot', hp: 42, dmg: 7, speed: 2.6, range: 8, cd: 2.6, weight: 'light', xp: 5, plunder: 3, scale: 1.0, weapon: 'none', armor: 0, ranged: true, flying: true },
 };
 
 export const BOSSES = {

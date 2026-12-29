@@ -152,6 +152,8 @@ export function livePose(b, dt, st) {
   else if (st.mode === 'attack') { if (st.t < S.last) S.swing++; S.last = st.t; attack(b, st.t, S); rate = 60; }
   else if (st.mode === 'act') { const p = st.pose; for (const n of K) T[n] = p[n] || 0; feet(b.sp25, p.fL ?? 0.17, p.yL || 0, p.fR ?? -0.17, p.yR || 0); rate = st.rate || 12; } // a scene poses it by hand (js/battle/harvest.js)
   if (st.mode !== 'attack' && S.last >= 0) { S.swing++; S.last = -1; }
+  const air = b.sp25.air; // it never touches the ground: the legs hang the way it was built to carry them [thigh, knee, thigh, knee, lean]
+  if (air && rate) { const w = Math.sin(S.t * 2.1 + S.seed) * 0.07; T.hy = 0; T.hx = air[4]; T.Lx = air[0] + w; T.kl = air[1] - w; T.Rx = air[2] - w; T.kr = air[3] + w; }
   if (st.reach && st.mode !== 'grip') { T.lx = lx; T.lz = lz; T.el = -0.2; } // the off hand is busy with a gift
   if (!S.cur) S.cur = { ...T };
   if (rate) S.blend = 0.22; else if (S.blend > 0) { S.blend -= dt; rate = 18; } // out of our pose and into the game's
