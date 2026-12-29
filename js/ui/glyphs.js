@@ -26,7 +26,6 @@ export const GLYPH = {
   dmg: S(`<path fill="currentColor" d="M16 3 L19 12 L28 12 L21 18 L24 28 L16 22 L8 28 L11 18 L4 12 L13 12 Z"/>`),
   speed: S(`<path ${ink} d="M4 10 H18 M2 16 H22 M6 22 H18 M20 8 L28 16 L20 24"/>`),
   armour: S(`<path fill="currentColor" d="M16 3 L27 7 C27 18 23 25 16 29 C9 25 5 18 5 7 Z"/>`),
-  lie: S(`<path ${ink} d="M3 16 C8 8 24 8 29 16 C24 24 8 24 3 16 Z M5 27 L27 5"/>`),
   lock: S(`<rect x="7" y="14" width="18" height="13" rx="2" fill="currentColor"/><path ${ink} d="M11 14 V10 C11 4 21 4 21 10 V14"/>`),
   boss: S(`<path fill="currentColor" d="M4 24 L6 9 L11 15 L16 6 L21 15 L26 9 L28 24 Z"/><rect x="4" y="25" width="24" height="3" fill="currentColor"/>`),
   // host classes
@@ -47,7 +46,7 @@ export const GLYPH = {
 // how a raw stat (3..20) reads as arrows: -2..+2
 export function level(v) { return v <= 6 ? -2 : v <= 9 ? -1 : v <= 12 ? 0 : v <= 15 ? 1 : 2; }
 
-// arrows under an icon. good=true means up is good (green). For Will, up is bad.
+// arrows under an icon. good=true means up is good (green)
 export function arrows(lv, { good = true, guess = false } = {}) {
   if (lv === 0) return `<span class="arw flat ${guess ? 'guess' : ''}"><i></i></span>`;
   const up = lv > 0, pos = up === good;
@@ -58,10 +57,12 @@ export function arrows(lv, { good = true, guess = false } = {}) {
 
 // one word under each stat picture, and a short line on hover
 export const STAT_WORD = {
-  might: ['Power', 'Hits harder'], vigor: ['Health', 'Can take more hits'], wits: ['Luck', 'More big hits'],
-  grace: ['Speed', 'Swings and moves faster'], will: ['Will', 'High will fights the worm: costs more to ride'],
+  might: ['Power', 'Hits harder'], vigor: ['Health', 'Can take more hits'],
+  grace: ['Attack Speed', 'Swings and moves faster'],
   life: ['Lifespan', 'How long this body lives'],
 };
+// a stat as the player reads it, from 1 to 10 (in the game it goes to 20)
+export const mark = (v) => Math.max(1, Math.min(10, Math.round(v / 2)));
 // one picture-tile: icon, arrows, a word below, a short tip on hover
 export function tile(icon, lv, { good = true, guess = false, num = '', tip = '', cls = '', key = '' } = {}) {
   const w = STAT_WORD[key];
@@ -72,15 +73,3 @@ export function tile(icon, lv, { good = true, guess = false, num = '', tip = '',
 // beard length from a lifespan: short beards die young
 export function lifeLevel(age) { return age < 52 ? -2 : age < 62 ? -1 : age < 72 ? 0 : age < 84 ? 1 : 2; }
 export function beard(age) { return GLYPH.life(Math.max(0.2, (lifeLevel(age) + 2) / 2)); }
-
-// what a world whisper means, as a picture
-export const ATTR_GLYPH = {
-  strong: ['might', 1], weak: ['might', -1], clever: ['wits', 1], dull: ['wits', -1],
-  swift: ['grace', 1], slow: ['grace', -1], hardy: ['vigor', 1], frail: ['vigor', -1],
-  devout: ['will', 1], hollow: ['will', -1], longlived: ['life', 1], shortlived: ['life', -1],
-};
-export function whisperTile(attr, text) {
-  const [k, lv] = ATTR_GLYPH[attr] || ['wits', 0];
-  const icon = k === 'life' ? GLYPH.life(lv > 0 ? 1.6 : 0.3) : GLYPH[k];
-  return tile(icon, lv * 2, { good: k !== 'will', tip: text, cls: 'k-' + k, key: k });
-}

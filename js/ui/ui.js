@@ -12,6 +12,9 @@ import { UISetup } from './setup.js';
 import { UILessons } from './lessons.js';
 import { UITower } from './tower.js';
 import { UIChart } from './chart.js';
+import { UITombs } from './tombs.js';
+import { UIGates } from './gates.js';
+import { UIBodyRoom } from './bodyroom.js';
 import { UITown } from './town.js';
 import { UIPanels } from './panels.js';
 import { UIHud } from './hud.js';
@@ -228,4 +231,4 @@ export class UI {
       ${extra}</div>`;
   }
 }
-mixin(UI, UISetup, UILessons, UITower, UIChart, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIAchievements, UIGallery, UIStory, UIWorldMap);
+mixin(UI, UISetup, UILessons, UITower, UIChart, UITombs, UIGates, UIBodyRoom, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIAchievements, UIGallery, UIStory, UIWorldMap);

@@ -3,7 +3,7 @@
 // each on a laptop. So one sample of everything the game draws is made here, with the game's own materials, and their
 // programs are asked for early, on the browser's other threads:
 //   warmFights  what a fight needs. Starts at once, while the models are still downloading; the curtain waits for it.
-//   warmRest    the hamlet, the crawl and the portraits: behind the title.
+//   warmRest    the hamlet, the crawl and the portraits, and then the crypt: behind the title.
 // A new kind of material? Add a sample of it to the list it belongs to. Only what is really drawn: each one costs a second.
 import * as THREE from 'three';
 import { R, toon } from './render.js';
@@ -15,7 +15,7 @@ import { litMat } from '../sculpt/dress25.js';
 import { wormMat } from '../battle/actors.js';
 import { streakSample } from '../battle/motion.js';
 import { shadowSample } from '../battle/blink.js';
-import { meat } from './flesh.js';
+import { meat, wet } from './flesh.js';
 import { slimeSample } from '../tutorial/wormbody.js';
 import { skinSample } from '../tutorial/wormskins.js';
 import { tearSample } from '../tutorial/tear.js';
@@ -25,6 +25,7 @@ import { setSamples, eyeSample } from '../world/set25.js';
 import { spriteSample } from './fx.js';
 import { swarmSamples } from './swarm.js';
 import { grunge } from './textures.js';
+import { cryptSamples } from '../ui/crypt.js';
 
 const plane = new THREE.PlaneGeometry(1, 1), painted = new THREE.PlaneGeometry(1, 1);
 painted.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(16), 4, true)); // the models carry their paint
@@ -75,12 +76,20 @@ export async function readyScene(ms = 6000) {
   await Promise.race([warmFights(), new Promise(r => setTimeout(r, ms))]); // never holds the game up for longer than that
 }
 
+// the crypt has three lamps more than any other place (js/ui/crypt.js), and with other lights every program is another one
+function warmCrypt() {
+  const s = lights(true); for (let i = 0; i < 3; i++) s.add(new THREE.SpotLight());
+  return build([...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(litMat(), painted), mesh(new THREE.MeshStandardMaterial()), slimeSample(), skinSample(), mesh(wet(0.3), painted), meat(), soulSample(), spriteSample(),
+    ...cryptSamples(), spr({}), spr({ fog: false }), basic({}), basic({ ...T }), basic({ map: grunge(), ...T }), basic(FLAT), new THREE.Points(plane, new THREE.PointsMaterial(T)), ...R.fx.children.slice()], s, picture());
+}
+
 export async function warmRest(portrait) {
   if (!LOOK25) return;
   await fights;
   const room = portrait();
   await build([eyeSample(), slimeSample(), skinSample(), tearSample(), beamSample(), basic({ map: grunge(), ...FLAT, fog: true }), new THREE.Points(plane, new THREE.PointsMaterial(T)), spr({}), spr({ fog: false })], lights(true), picture());
   await build([...body(), basic({}), spr({ fog: false })], room.scene, room.target);
+  await warmCrypt();
   warmRest.done = true;
 }
 

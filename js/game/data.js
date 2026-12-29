@@ -9,10 +9,9 @@ export const TUNE = {
   enemyStats: 1,      // enemy HP and damage
   enemyCount: 1,      // enemies per wave
   startLE: 1000,      // life essence at run start
-  upkeep: 8,          // LE per in-game year while possessing
+  upkeep: 10,         // LE per in-game year while possessing (8 until December 29, when a strong Will and some traits added a quarter on average)
   cooldowns: 1,       // multiplier on spell cooldowns
   aging: 1,           // years per mission multiplier
-  whisperAccuracy: 0.7,
   wagerMult: 1,       // multiplier on wager payouts
   contractsAt: 3,     // fights finished before the Lord offers contracts (the hard kind 2 fights later, the elite 4)
   blows: 0.75,        // how hard blows land on the body (the player has no dodge: this is what one gave, a blow in four)
@@ -30,7 +29,6 @@ export const TUNE_SPEC = [
   ['upkeep', 'Upkeep per year (LE)', 0, 50, 1, ''],
   ['cooldowns', 'Spell cooldowns', 0, 3, 0.05, 'x'],
   ['aging', 'Aging speed (years per mission)', 0.25, 3, 0.05, 'x'],
-  ['whisperAccuracy', 'Whisper accuracy', 0, 1, 0.05, '%'],
   ['wagerMult', 'Wager multipliers', 0.5, 3, 0.05, 'x'],
   ['contractsAt', 'Fights before contracts', 0, 20, 1, ''],
   ['blows', 'Damage the body takes', 0.25, 2, 0.05, 'x'],
@@ -52,73 +50,51 @@ export const RULES = {
   focusRegen: 14,              // per second
 };
 
-export const STAT_KEYS = ['might', 'vigor', 'wits', 'grace', 'will'];
-export const STAT_NAMES = { might: 'Might', vigor: 'Vigor', wits: 'Wits', grace: 'Grace', will: 'Will' };
-export const STAT_DESC = {
-  might: 'Damage of every blow',
-  vigor: 'Health and endurance',
-  wits: 'Critical strikes and faster spell recovery',
-  grace: 'Speed of movement and attacks',
-  will: 'Resists the worm: raises upkeep',
-};
-
-// ---------- Whispers: world attributes ----------
-export const ATTRS = {
-  strong:     { text: 'Its people are strong of arm.',              opp: 'weak',       mod: { might: 4 } },
-  weak:       { text: 'Its people are thin-boned and weak.',        opp: 'strong',     mod: { might: -3 } },
-  clever:     { text: 'They are sharp and cunning of mind.',        opp: 'dull',       mod: { wits: 4 } },
-  dull:       { text: 'They are dull, slow of thought.',            opp: 'clever',     mod: { wits: -3 } },
-  longlived:  { text: 'They live to a great age.',                  opp: 'shortlived', life: 20 },
-  shortlived: { text: 'Few there see their fortieth winter.',       opp: 'longlived',  life: -16 },
-  swift:      { text: 'They move like thrown knives.',              opp: 'slow',       mod: { grace: 4 } },
-  slow:       { text: 'They are heavy-footed and slow.',            opp: 'swift',      mod: { grace: -3 } },
-  hardy:      { text: 'Their flesh knits fast and holds.',          opp: 'frail',      mod: { vigor: 4 } },
-  frail:      { text: 'Their bodies break like dry reeds.',         opp: 'hardy',      mod: { vigor: -3 } },
-  devout:     { text: 'They pray hard, and fight what rides them.', opp: 'hollow',     mod: { will: 5 } },
-  hollow:     { text: 'Their minds are hollow, easy to ride.',      opp: 'devout',     mod: { will: -4 } },
-};
+// Three things tell one body from another, and its years (December 29; Wits, Will and the special traits are gone). Raw 3 to 20, shown as 1 to 10
+export const STAT_KEYS = ['might', 'vigor', 'grace'];
 
 // ---------- Worlds ----------
+// like: what its bodies are better and worse at (added to each body's stats, and shown on its gate). life: the ages they die at, first and last
 // palette: sky top, sky bottom, fog, ground, stone, accent (moon / light)
 export const WORLDS = [
   {
-    id: 'oruth', name: 'Oruth', epithet: 'The Bell-Cities', attrs: ['strong', 'dull', 'devout'], life: [58, 80], tier: 2,
+    id: 'oruth', name: 'Oruth', epithet: 'The Bell-Cities', like: { might: 4 }, life: [56, 78], tier: 2,
     palette: { skyTop: 0x0b0f0e, skyBot: 0x26302c, fog: 0x1b2420, ground: 0x2f3532, stone: 0x4a5250, accent: 0x9fd3a8, cloth: 0x5a2020 },
     style: 'spires', roster: { grunt: 4, archer: 2, zealot: 2, knight: 2, brute: 1 }, boss: 'bellAbbot',
     lore: 'Towers of black bells ring every hour for a god that is not yours.',
   },
   {
-    id: 'vhal', name: 'Vhal Marrow', epithet: 'The Bone Marshes', attrs: ['hardy', 'shortlived', 'hollow'], life: [44, 62], tier: 1,
+    id: 'vhal', name: 'Vhal Marrow', epithet: 'The Bone Marshes', like: { vigor: 4 }, life: [37, 55], tier: 1,
     palette: { skyTop: 0x080b0a, skyBot: 0x1f2b22, fog: 0x18241c, ground: 0x263023, stone: 0x3a4436, accent: 0x7fbf8a, cloth: 0x3e5b4a },
     style: 'marsh', roster: { ghoul: 4, grunt: 3, archer: 2, brute: 2 }, boss: 'motherHooks',
     lore: 'Stilt-villages over black water, where the drowned are fished up and eaten.',
   },
   {
-    id: 'celest', name: 'Celestine Rot', epithet: 'The Rotting Choir', attrs: ['longlived', 'frail', 'clever'], life: [70, 96], tier: 3,
+    id: 'celest', name: 'Celestine Rot', epithet: 'The Rotting Choir', like: { vigor: -3 }, life: [74, 100], tier: 3,
     palette: { skyTop: 0x0d0c10, skyBot: 0x2b2830, fog: 0x221f26, ground: 0x302c33, stone: 0x56505a, accent: 0xc9c2b0, cloth: 0x6b1a1a },
     style: 'cathedral', roster: { zealot: 3, grunt: 3, archer: 2, knight: 2 }, boss: 'choirColossus',
     lore: 'An ancient choir sings without breath. Its singers rot but never stop.',
   },
   {
-    id: 'kharn', name: 'Kharn Ash', epithet: 'The Iron Steppe', attrs: ['swift', 'strong', 'shortlived'], life: [42, 60], tier: 2,
+    id: 'kharn', name: 'Kharn Ash', epithet: 'The Iron Steppe', like: { might: 4, grace: 4 }, life: [35, 53], tier: 2,
     palette: { skyTop: 0x100b0a, skyBot: 0x3a2622, fog: 0x2a1c18, ground: 0x33282a, stone: 0x4d4040, accent: 0xd06a4a, cloth: 0x8e1b1b },
     style: 'steppe', roster: { grunt: 3, zealot: 3, archer: 3, brute: 2 }, boss: 'rivalParasite',
     lore: 'Ash-plains of horse-lords who burn their dead and their living.',
   },
   {
-    id: 'ysmere', name: 'Ysmere', epithet: 'The Drowned Abbeys', attrs: ['clever', 'slow', 'longlived'], life: [66, 90], tier: 3,
+    id: 'ysmere', name: 'Ysmere', epithet: 'The Drowned Abbeys', like: { grace: -3 }, life: [70, 94], tier: 3,
     palette: { skyTop: 0x070b0d, skyBot: 0x1c2a2e, fog: 0x15222a, ground: 0x223036, stone: 0x3d4b52, accent: 0x8fc7c0, cloth: 0x2a3e44 },
     style: 'abbey', roster: { grunt: 3, ghoul: 2, knight: 3, archer: 2 }, boss: 'motherHooks',
     lore: 'Abbeys half sunk in a grey sea. The monks breathe water now.',
   },
   {
-    id: 'gallow', name: 'Gallow Reach', epithet: 'The Hanging Woods', attrs: ['hardy', 'dull', 'swift'], life: [50, 72], tier: 1,
+    id: 'gallow', name: 'Gallow Reach', epithet: 'The Hanging Woods', like: { vigor: 4, grace: 4 }, life: [48, 70], tier: 1,
     palette: { skyTop: 0x0a0c09, skyBot: 0x262b1f, fog: 0x1d2118, ground: 0x2a2e22, stone: 0x434838, accent: 0xb5c46a, cloth: 0x4b3a20 },
     style: 'woods', roster: { grunt: 4, ghoul: 3, brute: 2, archer: 1 }, boss: 'choirColossus',
     lore: 'Every tree bears a hanged man. Some of them still kick.',
   },
   {
-    id: 'sepulch', name: 'Sepulchra', epithet: 'The City of Tombs', attrs: ['devout', 'frail', 'longlived'], life: [64, 88], tier: 2,
+    id: 'sepulch', name: 'Sepulchra', epithet: 'The City of Tombs', like: { vigor: -3 }, life: [68, 92], tier: 2,
     palette: { skyTop: 0x0c0a0c, skyBot: 0x2a2228, fog: 0x1f1a1e, ground: 0x2d282a, stone: 0x544a4e, accent: 0xd89a9a, cloth: 0x5a2030 },
     style: 'tombs', roster: { knight: 3, zealot: 3, grunt: 2, archer: 2 }, boss: 'bellAbbot',
     lore: 'A city where the dead outnumber the living a thousand to one, and vote.',
@@ -145,23 +121,6 @@ export const OMENS = [
   'Once carried an ox out of a fire.',
   'Speaks in their sleep in a tongue no one knows.',
 ];
-
-// ---------- Host traits (always shown, on the body's card and its own page) ----------
-export const TRAITS = {
-  berserker: { name: 'Berserker', good: true,  desc: 'Never retreats. +25% damage, takes +10% damage.' },
-  ironHide:  { name: 'Iron Hide', good: true,  desc: 'Takes 20% less damage.' },
-  quick:     { name: 'Quick Hands', good: true, desc: 'Attacks 25% faster.' },
-  twinSoul:  { name: 'Twin Soul', good: true,  desc: 'Survives one death blow per life.' },
-  painDrunk: { name: 'Pain-Drunk', good: true, desc: 'Deals more damage the more wounded they are.' },
-  glutton:   { name: 'Glutton', good: true,    desc: 'Heals a little from every kill.' },
-  longArm:   { name: 'Long Reach', good: true, desc: '+35% melee reach.' },
-  brittle:   { name: 'Brittle Bones', good: false, desc: 'Takes 25% more damage.' },
-  devoutR:   { name: 'Devout and Resisting', good: false, desc: 'Fights the worm: upkeep +40%.' },
-  drunkard:  { name: 'Drunkard', good: false, desc: '-15% damage, +10% health.' },
-  cursed:    { name: 'Cursed Blood', good: false, desc: 'Ages 30% faster.' },
-  plague:    { name: 'Plague-Touched', chip: 'Plague-Touched: -20% health', good: false, desc: '-20% health until cured. You can buy the cure, the Leech-Doctor\'s Tonic, in the Potions shop.' },
-};
-
 
 // ---------- Host classes: every kind of body has one gift of its own ----------
 export const CLASSES = {
@@ -364,18 +323,9 @@ export const UPGRADES = {
   scar:   { name: 'Scar Ritual', max: 2, cost: [75, 225], desc: '-10% damage taken per rank.' },
   draught:{ name: 'Black Draught', max: 2, cost: [60, 180], desc: '+15% attack speed per rank.' },
   splint: { name: 'Bone Splint', max: 1, cost: [100], desc: 'Halves the decline of old age.' },
-  leech:  { name: 'Leech-Doctor', max: 1, cost: [110], desc: 'Cures the plague and the health it takes.' },
   thorns: { name: 'Barbed Mail', max: 2, cost: [70, 210], desc: 'Attackers take 25% of the damage back per rank.' },
   cup:    { name: 'Blood Cup', max: 2, cost: [80, 240], desc: 'The host heals 5% of the damage it deals per rank.' },
   banner: { name: 'War Banner', max: 1, cost: [120], desc: 'Each swing strikes one more enemy.' },
-};
-
-// ---------- Advisors ----------
-export const ADVISORS = {
-  boneReader: { name: 'The Bone Reader', cost: 30, unlockAt: 3, desc: 'Reads the true stats in the bones.' },
-  chronicler: { name: 'The Chronicler', cost: 25, unlockAt: 5, desc: 'Tells the host\'s past and one hidden trait.' },
-  mourner:    { name: 'The Mourner', cost: 40, unlockAt: 7, desc: 'Tells how and when the host will die.' },
-  augur:      { name: 'The Augur', cost: 50, unlockAt: 9, desc: 'Names the host\'s best and worst missions.' },
 };
 
 // ---------- Parasites (unlockable characters) ----------
@@ -396,9 +346,9 @@ export const PARASITES = {
     did: 'You tore 50 foes apart in one run.', mods: { melee: 1.3, graspCost: 0.5, rendCost: 0.5, vortexDmg: 0.6 },
   },
   crown: {
-    name: 'The Crown', where: 'Replaces the whole head', style: 'Host has no Will. Puppets last twice as long and cost less. Host stats -20%.',
+    name: 'The Crown', where: 'Replaces the whole head', style: 'Puppets last twice as long and cost less. A body costs 10% less to keep. Host stats -20%.',
     task: 'Turn 20 foes into puppets', count: (s) => s.puppets, of: 20, good: 'Puppets last twice as long', bad: 'Your body is 20% weaker',
-    did: 'You made puppets of 20 foes in one run.', mods: { noWill: true, puppetDur: 2, puppetCost: 0.6, hostStats: 0.8 },
+    did: 'You made puppets of 20 foes in one run.', mods: { upkeep: 0.9, puppetDur: 2, puppetCost: 0.6, hostStats: 0.8 },
   },
   spineLeech: {
     name: 'Spine Leech', where: 'Coiled around the spine', style: 'Host moves and attacks 50% faster, but ages 40% faster.',
@@ -471,9 +421,7 @@ export const LORD = {
     ground: 'STRIKE DOWN WITH A SWIFT STROKE. PRESS THEM INTO THE EARTH.',
     wager: 'WAGER YOUR ESSENCE ON A MISSION. WIN, AND MY PLEASURE MULTIPLIES.',
     aging: 'YOUR HOST AGES WITH EVERY MISSION. LEAVE IT BEFORE IT ROTS, OR RIDE IT INTO THE GRAVE.',
-    advisors: 'MY ADVISORS SEE TRUTH. THEY ARE NOT FREE.',
     vortex: 'DRAW A CIRCLE. HOLD THEM HELPLESS, THEN FINISH THEM.',
-    lies: 'WHISPERS LIE NOW, WORM. TRUST NOTHING THAT IS FREE.',
     boss: 'A GREAT ONE STANDS IN MY WAY. BREAK IT.',
     tome: 'A FORBIDDEN TOME. READ IT. LEARN.',
   },
@@ -547,14 +495,13 @@ export const GEAR = {
   hobnails:   { slot: 'feet', name: 'Hobnail Boots', cost: 60, desc: 'Sure footing.', stats: { move: 0.05, hp: 0.05 }, look: { kind: 'boots', c: '#4a3020', c2: '#2a1a10' } },
   runners:    { slot: 'feet', name: 'Courier\'s Boots', cost: 320, desc: 'Soft soles. The whole body moves quicker.', stats: { move: 0.15, atk: 0.1 }, look: { kind: 'tall', c: '#5a3a22', c2: '#b89a52' } },
   sabatons:   { slot: 'feet', name: 'Iron Sabatons', cost: 255, desc: 'Plated feet. Planted, and slow.', stats: { guard: 0.08, move: -0.05 }, look: { kind: 'sabatons', c: '#8a9198', c2: '#5d6368' } },
-  // potions: drunk before the next mission, used up by it (the Tonic cures at once)
+  // potions: drunk before the next mission, used up by it
   blackDraught: { slot: 'potion', name: 'Black Draught', cost: 35, desc: 'The body swings faster for one mission.', stats: { atk: 0.2 }, look: { c: '#1a1a1a' } },
   ironTincture: { slot: 'potion', name: 'Tincture of Iron', cost: 35, desc: 'The skin hardens for one mission.', stats: { guard: 0.15 }, look: { c: '#5d6368' } },
   bloodCup:     { slot: 'potion', name: 'Blood Cup', cost: 40, desc: 'Hits heal the body, for one mission.', stats: { lifesteal: 0.08 }, look: { c: '#8e1b1b' } },
-  leechTonic:   { slot: 'potion', name: 'Leech-Doctor\'s Tonic', cost: 200, desc: 'Cures the plague for good: a Plague-Touched body gets its lost health back.', stats: { cure: 1 }, look: { c: '#3e6b3a' } },
 };
 // the plain-word marks a stall shows instead of numbers
-export const GEAR_WORDS = { dmg: 'Damage', hp: 'Health', guard: 'Armour', atk: 'Swing speed', move: 'Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well', cure: 'Cures plague' };
+export const GEAR_WORDS = { dmg: 'Damage', hp: 'Health', guard: 'Armour', atk: 'Swing speed', move: 'Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well' };
 export const STARTER_WEAPON = { sword: 'rustSword', axe: 'woodAxe', spear: 'oldSpear' };
 
 // ---------- Wager contracts: the Lord offers a few bets on how a fight goes ----------

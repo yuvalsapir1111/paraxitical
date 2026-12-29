@@ -11,7 +11,7 @@ import { SFX } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { LANE } from '../battle/parts.js';
 import { WormBody } from './wormbody.js';
-import { GLYPH, STAT_WORD } from '../ui/glyphs.js';
+import { GLYPH, STAT_WORD, mark } from '../ui/glyphs.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -90,7 +90,7 @@ export function startCrawl(app, o) {
   return C;
 }
 // what a body is good at, over it: who it was, three marks from 1 to 10 with a bar each (its best one in gold), and the years it has left
-const SHOWN = ['might', 'vigor', 'grace'], mark = (v) => clamp(Math.round(v / 2), 1, 10); // (a stat of the game goes to 20)
+const SHOWN = ['might', 'vigor', 'grace'];
 function tagFor(C, b) {
   const s = b.data.stats, most = Math.max(...SHOWN.map(k => s[k] - (k === 'grace' ? 0 : 3))), left = b.data.lifespan - b.data.age, el = b.tag = document.createElement('button'); el.className = 'body-tag';
   el.innerHTML = `<b>${b.data.title}</b>${SHOWN.map(k => `<span class="${s[k] - (k === 'grace' ? 0 : 3) === most ? 'best' : ''}">${GLYPH[k]}<em>${STAT_WORD[k][0]}</em><i><u style="width:${mark(s[k]) * 10}%"></u></i><q>${mark(s[k])}</q></span>`).join('')}<small>${GLYPH.hourglass}<q>${left}</q> years left</small>`;

@@ -23,6 +23,11 @@
    "lazy": true
   },
   {
+   "file": "crypt.bin",
+   "kind": "crypt",
+   "lazy": true
+  },
+  {
    "file": "gear.bin",
    "kind": "gear"
   },
@@ -174,6 +179,7 @@
   "sky_ysmere.webp": "274e7c1f25",
   "set_void.bin": "a980de47a5",
   "set_town.bin": "4c231eff86",
-  "set_sepulch.bin": "5b24df03ea"
+  "set_sepulch.bin": "5b24df03ea",
+  "crypt.bin": "40483b3922"
  }
 }

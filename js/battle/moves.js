@@ -17,7 +17,7 @@ export const MOVE = {
 
 export class BattleMoves {
   // The body walks and strikes by itself; the player has only the mouse (December 24, Ofek: the steering keys and the dodge are gone)
-  hostReach(e) { const h = this.host; return h.range * (this.hostData.traits.includes('longArm') ? 1.35 : 1) + (e?.weight === 'colossal' ? e.scale * 0.45 : 0); }
+  hostReach(e) { const h = this.host; return h.range + (e?.weight === 'colossal' ? e.scale * 0.45 : 0); }
 
   // ---------- the crowd ----------
   // The nearest melee foe on each side strikes (two from one side when the other is empty). The rest wait two abreast, beside and
