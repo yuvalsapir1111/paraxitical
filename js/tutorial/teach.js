@@ -106,7 +106,6 @@ export class Teacher {
     let pool = foes;
     if (['grasp', 'rend'].includes(id)) pool = foes.filter(e => e.grabbable() && e.light);
     if (id === 'ground') pool = foes.filter(e => e.weight === 'heavy').length ? foes.filter(e => e.weight === 'heavy') : foes;
-    if (id === 'puppet') pool = foes.filter(e => e.weight !== 'light').length ? foes.filter(e => e.weight !== 'light') : foes;
     pool.sort((a, c) => flat(a.pos, h.pos) - flat(c.pos, h.pos));
     if (id === 'vortex' && pool.length) { // the middle of the nearest cluster
       const c = pool[0]; const group = pool.filter(e => flat(e.pos, c.pos) < 4);

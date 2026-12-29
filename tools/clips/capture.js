@@ -17,7 +17,7 @@ const CLIPS = {
   sever: { secs: 2.6, foes: [['grunt', 3.4, 40], ['zealot', 4.8, 40], ['grunt', 6.2, 40]], hand: [{ t: 0.6, dur: 0.2, pts: line([-285, 20], [270, -40]), end: true }] },
   smite: { secs: 3, foes: [['grunt', 3.2, 40], ['ghoul', 4.6, 60], ['grunt', 6, 60]], hand: [{ t: 0.5, dur: 0.5, pts: along([-95, -190], [95, -180], [-95, 20], [95, 30]), end: true }] },
   boil: { secs: 4.6, foes: [['grunt', 3.8, 60]], on: 0, hand: [0.5, 0.75, 1, 1.25].map(t => ({ t, dur: 0.05, pts: [[0, 0], [0, 0]], end: true })) },
-  puppet: { secs: 5, foes: [['grunt', 3.2, 80], ['ghoul', 5.4, 16], ['zealot', 6.8, 16]], on: 0, free: true, hand: [{ t: 0.5, dur: 0.8, pts: ring(175, 2.6, 1, 60).reverse(), end: true }] },
+  puppet: { secs: 5, foes: [['grunt', 4.6, 34], ['ghoul', 5.8, 26], ['zealot', 7, 26]], free: true, hand: [{ t: 0.5, dur: 0.8, pts: ring(120, 2.6, 1, 60).reverse().map(([x, y]) => [x * 0.8 - 385, y * 0.8 - 45]), end: true }] },
   // (host: where the body stands. The foes round it stay with its shadow)
   blink: { secs: 3.7, host: 1.9, foes: [['grunt', 0.7, 80], ['ghoul', 3, 80], ['zealot', 3.7, 80]], on: 0, free: true, hand: [{ t: 0.5, dur: 0.5, pts: along([565, -130], [620, 85], [675, -130]), end: true }] },
 };

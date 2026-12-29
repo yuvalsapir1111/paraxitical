@@ -48,9 +48,9 @@ const SCENES = {
     <rect x="148" y="0" width="20" height="100" fill="${G}" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0.4;0" keyTimes="0;0.35;0.4;0.5;0.7" dur="${D}s" ${R}/></rect>
     <rect x="155" y="0" width="6" height="100" fill="#e8ffe8" opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.35;0.4;0.55" dur="${D}s" ${R}/></rect>
     <ellipse cx="158" cy="100" rx="10" ry="4" fill="none" stroke="${G}" stroke-width="3" opacity="0"><animate attributeName="rx" values="10;10;50" keyTimes="0;0.4;0.7" dur="${D}s" ${R}/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.4;0.42;0.75" dur="${D}s" ${R}/></ellipse>`,
-  puppet: () => `<g>${foeBody()}<g opacity="0">${foeBody('#2f6a3a')}${fade([[0, 0], [0.25, 0], [0.32, 1], [1, 1]])}</g>${move([[0, 130, 100], [0.35, 130, 100], [0.6, 180, 100], [0.7, 184, 100], [1, 184, 100]])}</g>
-    ${[-6, 0, 6].map(dx => `<path stroke="${G}" stroke-width="1.2" opacity="0"><animate attributeName="d" values="M${130 + dx} 0 V60;M${130 + dx} 0 V60;M${180 + dx} 0 V60;M${184 + dx} 0 V60" keyTimes="0;0.35;0.6;1" dur="${D}s" ${R}/>${fade([[0, 0], [0.15, 0], [0.25, 1], [1, 1]])}</path>`).join('')}
-    ${foe([[0, 205, 100], [0.62, 205, 100], [0.75, 225, 100], [1, 225, 100]], spin([[0, 0], [0.62, 0], [0.75, 90], [1, 90]]))}${splat(200, 78, 0.65)}`,
+  // three green bodies climb out of the ground and go for the foe
+  puppet: () => `${[[64, 162], [88, 176], [112, 188]].map(([x, to], i) => foe([[0, x, 145], [0.12, x, 145], [0.32, x, 100], [0.4, x, 100], [0.62, to, 100], [1, to, 100]], '', i === 1 ? '#4adf7a' : '#2f9a50')).join('')}
+    ${ground}${foe([[0, 208, 100], [0.66, 208, 100], [0.78, 226, 100], [1, 226, 100]], spin([[0, 0], [0.66, 0], [0.78, 90], [1, 90]]))}${splat(204, 78, 0.68)}`,
   // the body goes to the tip of the V; the two foes beside it go on striking its shadow
   blink: () => `<path d="M186 34 L206 92 L226 34" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="130" stroke-dashoffset="130"><animate attributeName="stroke-dashoffset" values="130;130;0;0" keyTimes="0;0.08;0.32;1" dur="${D}s" ${R}/>${fade([[0, 1], [0.36, 1], [0.44, 0], [1, 0]])}</path>
     <g transform="translate(92 100)">${foeBody('#5a6a5a')}${fade([[0, 1], [0.35, 1], [0.36, 0], [1, 0]])}</g>

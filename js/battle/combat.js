@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx, puppetMarkFx } from '../engine/fx.js';
+import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
 import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
@@ -19,6 +19,7 @@ import { BattleMoves, MOVE } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
 import { BattleBlink } from './blink.js';
+import { BattleThralls } from './thralls.js';
 import { BattleBosses } from './bosses.js';
 import { BattleEntrance } from './entrance.js';
 import { BattleHarvest } from './harvest.js';
@@ -41,6 +42,7 @@ export class Battle {
     this.ambient = /Burning|Siege|Fall of|Storming/.test(mission?.title || '') || mission?.type === 'siege' ? 'fire' : 'mist';
     this.t = 0;
     this.enemies = [];
+    this.thralls = [];    // Summon Thrall: they are not in this.enemies, so no gift can hit them (js/battle/thralls.js)
     this.corpses = [];
     this.arrows = [];
     this.vortexes = [];
@@ -261,6 +263,7 @@ export class Battle {
     this.pickAttackers();
     if (!this.gather) this.updateHost(dt);
     for (const e of this.enemies) this.updateEnemy(e, dt);
+    this.updateThralls(dt);
     this.updatePress();
     this.updateGrab(dt);
     this.updateArrows(dt);
@@ -293,6 +296,7 @@ export class Battle {
     // animate all bodies and sync roots
     if (this.gather) this.updateGather(rawDt); else if (!this.staged) this.animateActor(this.host, dt);
     for (const e of this.enemies) this.animateActor(e, dt);
+    for (const t of this.thralls) this.animateActor(t, dt);
 
     // lord's eye follows the action
     this.game.ui.hud(this);
@@ -436,11 +440,6 @@ export class Battle {
       if (e.boil <= 0) this.boilBurst(e);
       if (e.dead) return;
     }
-    if (e.ally > 0) {
-      e.ally -= dt;
-      if (!e.champion) puppetMarkFx(e.center.clone().add(V(0, 1.3 * e.scale, 0.9)));
-      if (e.ally <= 0) this.unpuppet(e);
-    }
     if (e.grabbed) { e.mode = 'flail'; return; }
     if (e.airborne) { this.updateAirborne(e, dt); return; }
     if (!e.def?.flying && e.pos.y > 0.05) { e.airborne = true; e.vel.set(0, 0, 0); return; } // never left hanging in the air
@@ -460,7 +459,7 @@ export class Battle {
     if (e.boss) { this.updateBoss(e, dt); if (e.dead || e.bossBusy || e.eating || e.skipAI) { e.skipAI = false; return; } }
 
     // spikes field damages walkers
-    if (this.spikeField > 0) {
+    if (this.spikeField > 0 && !e.thrall) {
       const s = activeSpikesNear(e.pos.x, e.pos.z, 0.9);
       if (s && this.t - (e.spikeHit || -9) > 1) { e.spikeHit = this.t; this.damage(e, 30 * this.spellMul(), { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' }); if (e.dead) return; }
     }
@@ -468,16 +467,12 @@ export class Battle {
     // pick target
     let target;
     if (e.ally > 0) {
-      let best = 1e9;
-      // hold the mouse down to steer your puppets onto whoever is under the cursor
-      const P = this.pointer, steer = this.steerTarget;
-      if (steer && !steer.dead && P.down && P.mode !== 'grab' && P.mode !== 'stir') target = steer;
-      else for (const o of this.enemies) if (o !== e && !o.dead && !(o.ally > 0) && !o.grabbed) { const d = flat(o.pos, e.pos); if (d < best) { best = d; target = o; } }
+      target = this.preyOf(e);
       if (!target) { e.mode = 'idle'; return; }
     } else {
       target = this.fooled(e) ? this.decoy : this.host;
       let best = flat(target.pos, e.pos);
-      for (const o of this.enemies) if (o.ally > 0 && !o.dead) { const d = flat(o.pos, e.pos); if (d < best - 1) { best = d; target = o; } }
+      for (const o of this.friends()) { const d = flat(o.pos, e.pos); if (d < best - 1) { best = d; target = o; } }
       if (this.host.dead) { e.mode = 'idle'; return; }
     }
     const to = toward(e.pos, target.pos), ad = to.d;
@@ -549,7 +544,7 @@ export class Battle {
     if (target === this.host) {
       this.hurtHost(dmg, e);
     } else {
-      this.damage(target, dmg * 1.4, { cause: 'melee', dir: V(e.hx, 0.3, e.hz), source: 'enemy' });
+      this.damage(target, dmg * 1.4, { cause: e.thrall ? 'puppet' : 'melee', dir: V(e.hx, 0.3, e.hz), source: e.thrall ? 'thrall' : 'enemy' });
       SFX.hit(target.armor > 0.2);
     }
   }
@@ -644,7 +639,7 @@ export class Battle {
     }
     if (e.boss && e.boss.id === 'bellAbbot' && o.cause !== 'impact') dmg *= 0.3;
     if (e.boss && e.boss.vulnerable > 0) dmg *= 1.5;
-    if (e.def?.shell && o.cause === 'melee' && !(e.down > 0) && !e.airborne && Math.sign(o.dir?.x || 0) === -e.facing) {
+    if (e.def?.shell && (o.cause === 'melee' || o.source === 'thrall') && !(e.down > 0) && !e.airborne && Math.sign(o.dir?.x || 0) === -e.facing) {
       dmg *= 0.3; // the carapace turns blows from the front
       metalSparkFx(e.center.clone().add(V(-(o.dir?.x || 1) * 0.4, 0.2, 0.7)), o.dir, 0.7); // the blow glances off the carapace
       if (this.t - (e.shellMsg || 0) > 1.2) { floatText(e.center.add(V(0, e.scale * 0.8, 0)), 'SHELL', 'grey'); e.shellMsg = this.t; SFX.clink(); }
@@ -674,6 +669,7 @@ export class Battle {
 
   kill(e, cause, dir = V(0, 1, 0), dmg = 0, o = {}) {
     if (e.dead) return;
+    if (e.thrall) return this.thrallEnds(e, dir);
     at(e.pos.x);
     if (!e.boss && Math.random() < 0.45) SFX.voice?.(VOICE[e.kind], 0.8);
     e.dead = true; e.hp = 0;
@@ -706,7 +702,7 @@ export class Battle {
       if (goreRoll) { const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const l = b.nextLimb(); if (l) b.sever(l, dir.clone().multiplyScalar(6).add(V(0, 5, 0))); } }
       if (dmg > 45) { b.splitTorso(dir.clone().multiplyScalar(5).add(V(0, 6, 0))); bloodMist(e.center, 0.8); corpse = false; }
       SFX.splatter(0.7);
-    } else if (cause === 'melee') {
+    } else if (cause === 'melee' || cause === 'puppet') {
       if (goreRoll) {
         const r = Math.random();
         if (r < 0.4) b.sever('head', V(dir.x * 5, 7, (Math.random() - 0.5) * 3), 16);
@@ -738,7 +734,7 @@ export class Battle {
       this.stats.le += le; this.slew(e, le);
       if (creative) { this.stats.creative++; this.stats.style += 1; }
       this.contractKill(e, cause);
-      if (this.mission.attrition && !(e.ally > 0) && (creative || o.source === 'enemy')) this.mend(); // killed by a gift, or by a puppet
+      if (this.mission.attrition && !(e.ally > 0) && (creative || o.source === 'enemy')) this.mend(); // killed by a gift, or by a thrall
       if (this.mods.killHeal && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.mods.killHeal);
       if (this.hostData.traits.includes('glutton') && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + 3);
       this.stats.combo++; this.comboT = 2.2;
@@ -1054,6 +1050,8 @@ export class Battle {
           if (flat(a.m.position, c) < 0.6 && Math.abs(a.m.position.y - c.y) < 1.0) {
             this.shotFrom = Math.sign(a.vel.x); this.hurtHost(a.dmg, null); this.shotFrom = 0; a.life = 0;
           }
+          const t = a.life > 0 && this.friends().find(o => o.thrall && flat(a.m.position, o.pos) < 0.6 && Math.abs(a.m.position.y - o.center.y) < 1); // a thrall in the way takes it
+          if (t) { this.damage(t, a.dmg * 1.4, { cause: 'melee', dir: V(Math.sign(a.vel.x), 0, 0), source: 'enemy' }); a.life = 0; }
         } else if (a.team === 'host') {
           for (const o of this.enemies) if (!o.dead && !(o.ally > 0) && flat(a.m.position, o.pos) < 0.6 && Math.abs(a.m.position.y - o.center.y) < 1) { this.damage(o, a.dmg * 1.4, { cause: 'melee', dir: V(Math.sign(a.vel.x), 0, 0) }); a.life = 0; break; }
         }
@@ -1134,7 +1132,7 @@ export class Battle {
   }
   cdMul(id) {
     const m = this.mods;
-    const own = id === 'grasp' ? m.graspCost : id === 'rend' ? m.rendCost : id === 'puppet' ? m.puppetCost : 1;
+    const own = id === 'grasp' ? m.graspCost : id === 'rend' ? m.rendCost : 1;
     return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1);
   }
   startCd(id, sec = SPELLS[id].cd) {
@@ -1184,7 +1182,7 @@ export class Battle {
   }
   lose() {
     if (this.result) return;
-    this.result = { win: false };
+    this.result = { win: false }; this.clearThralls();
     this.game.ui.waveText('YOUR HOST IS DEAD');
     this.slowmo = Math.max(this.slowmo, 1.2); R.punchTarget = 0.2;
     document.getElementById('hint')?.classList.remove('show'); this.game.ui.clearGhost?.();
@@ -1196,6 +1194,7 @@ export class Battle {
     R.punchTarget = 0; R.punch = 0; R.hurtTarget = 0; R.impact = 0; setMuffle(0); document.body.classList.remove('dying', 'victory');
     this.releaseGrab(true); this.endHarvest(); this.endGather();
     for (const e of this.enemies) e.remove();
+    this.clearThralls();
     for (const p of this.props || []) p.remove();
     this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
     for (const a of this.arrows) a.m.parent?.remove(a.m);
@@ -1208,4 +1207,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleBosses, BattleEntrance, BattleHarvest, BattleGather, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleBosses, BattleEntrance, BattleHarvest, BattleGather, BattleInput);

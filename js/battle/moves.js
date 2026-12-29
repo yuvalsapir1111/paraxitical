@@ -86,7 +86,7 @@ export class BattleMoves {
 
   // ---------- room for everybody ----------
   separateLine() {
-    const L = this.enemies, h = this.host, up = (a) => !a.dead && !a.airborne && !a.grabbed && !(a.rise > 0);
+    const L = [...this.enemies, ...this.thralls], h = this.host, up = (a) => !a.dead && !(a.sink > 0) && !a.airborne && !a.grabbed && !(a.rise > 0);
     const part = (a, b, r, ka, kb) => {
       const dx = b.pos.x - a.pos.x, d = Math.abs(dx); if (d >= r) return;
       const p = (r - d) * (Math.sign(dx) || (a.id < b.id ? 1 : -1));
@@ -99,7 +99,7 @@ export class BattleMoves {
       for (let j = i + 1; j < L.length; j++) {
         const b = L[j], bigB = b.weight === 'colossal'; if (!up(b) || flyA !== b.pos.y > 1.6) continue;
         if (bigA !== bigB && past(bigA ? b : a, bigA ? a : b)) continue;
-        if (a.ally > 0 !== b.ally > 0 && !bigA && !bigB) { part(a, b, 0.42 * (a.scale + b.scale), 0.2, 0.2); continue; } // a puppet and its prey stand toe to toe
+        if (a.ally > 0 !== b.ally > 0 && !bigA && !bigB) { part(a, b, 0.42 * (a.scale + b.scale), 0.2, 0.2); continue; } // a thrall and its prey stand toe to toe
         if (a.round || b.round) continue; // whoever goes round passes them all
         part(a, b, (a.lane && b.lane && a.lane !== b.lane ? 0.25 : 0.6) * (a.scale + b.scale), bigA ? 0 : 0.25, bigB ? 0 : 0.25);
       }
@@ -127,7 +127,7 @@ export class BattleMoves {
   }
   // whatever pushed them, every body and object is on the line
   holdLine() {
-    for (const L of [[this.host], this.enemies, this.props || []]) for (const a of L) if (a) { a.pos.z = LANE; a.vel.z = 0; }
+    for (const L of [[this.host], this.enemies, this.thralls, this.props || []]) for (const a of L) if (a) { a.pos.z = LANE; a.vel.z = 0; }
   }
 
   // ---------- the camera ----------
