@@ -57,7 +57,9 @@ all of it is told at the start.)
 words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
 **The worm is inside them, always** (December 27, Yuval): only the film shows it in their chests. Everywhere else (a boss's entrance, the fight, the giant of the
 opening, KILL THE 3 TRAITORS) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
-**Planned, not built:** a short film of its own before each of the three fights, in the Lord's voice, telling who that child was (Yuval has the texts).
+**Planned, not built:** a short film of its own before each of the three fights, about 20 seconds, in the Lord's voice, telling who that child was (Yuval has the texts).
+The picture shows what the voice says, and it ends with the great one sending its followers at the player, every kind of foe of its zone among them. So the films
+are made only after the vote on the foes of the three zones (December 29, Yuval).
 
 Rules that keep it straight:
 - **What the great ones look like** (sculpted anew on December 27, Ofek; `tools/bosses`): The Mother of Hooks, hair over a gaunt face, a halo of
