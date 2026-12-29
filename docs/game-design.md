@@ -374,7 +374,7 @@ and touched by hand; warm candles stand against cold blue fog; colours are muted
 **Green belongs to magic only**: the worm, the Lord's Eye and the gifts. Film grain, a soft glow and slightly faded
 colour lie over everything, and fighters keep a bright side and a cold edge so a fight stays readable.
 
-- All bodies, armour, weapons, props, the seven arenas, the hamlet and the Lord's window are modelled by scripts in
+- All bodies, armour, weapons, props, the arenas, the hamlet and the Lord's window are modelled by scripts in
   Blender 5.3.1 (`tools/blender/`). The light of each place is baked into its model.
 - Hosts age in front of the player: hair greys, skin pales, old wounds show. The faces on the cards and in the fight are
   photographs of the 3D bodies.
@@ -1214,6 +1214,37 @@ more than the hardest job.
   (`Game.makeMissions`). What Hard still needs stands beside them.
 - A click opens the job's page, with the way back and FIGHT (since December 26 for the first jobs too, which used to set out at once).
 - In a first run the map opens when the board did (after 2 fights). Favour in numbers waits until the Lord has told of it.
+
+**The map is three lands (December 29, Yuval's request)** (`js/ui/mapland.js` draws the sheet, `ZONES` in `js/game/data.js` says what each land is).
+- Each great one has a land of its own, and the map is three sheets sewn together: the Mother of Hooks has **the Drowned Shore** (wet
+  sailcloth, a sand spit in the sea, wrecks, hooks, arms out of the water), the Flesh Colossus **the Swallowed Abbey** (skin with veins,
+  mouths, eyes, hands, trees that grow faces), the Bell Abbot **the See of the False God** (a gilded page, churches, bells, crosses turned
+  over). In the other decrees the Rival has a land too, **the Rival's Burrow** (burnt earth, holes). The lands lie in the order of the decree.
+- The jobs always lie in the land the body stands in, on slips of paper. That land opens wider at the bottom to hold them.
+- **A job is fought in its land.** The three jobs of a map go round the land's places, and their names and lines belong to it.
+  A great one, and its shade, is always met in its own lair. The tutorial, the tower and jobs in old saves keep the world's arena.
+
+| Land | Places of its jobs | Lair |
+|---|---|---|
+| The Drowned Shore | the wreck beach (new), Vhal Marrow's bone marsh, Ysmere's drowned abbey | under the bow of the ship she was hung from, low in the water, a ring with a hook over it (new) |
+| The Swallowed Abbey | the swallowed cloister (new), the orchard of hands (new), Sepulchra's tombs | the altar that is a mouth, between ribs (new) |
+| The See of the False God | the templars' gate (new), Oruth's bell-city, Celestine's rotting choir | the belfry: throne, rose window, bells (new) |
+| The Rival's Burrow | Kharn's iron steppe, Gallow Reach's hanging woods | the iron steppe |
+
+- Signs that say whose land it is: a hook through a ring (sea), a cross in an open mouth with rays (flesh), the inverted cross (church).
+  Green stays for magic only.
+- **Stones and powder kegs are made of their land** (`tools/blender/landprops.py`; they play as before). Sea: black wet stone with
+  barnacles and wrack, a cask that was under water, bound with rope, her sign nailed to it. Flesh: meat grown over abbey stone, a
+  face that is still being swallowed, a cask hooped with ribs that has a mouth. Church: a column drum, the struck-off head of a
+  saint, a corner of the altar, a gilded cask with the inverted cross and candles on its lid. Everywhere else: plain boulders and
+  the skull keg. Each place also tints them to its own light (`LAND_AIR` in `js/sculpt/dress25.js`).
+- The Mother of Hooks throws and holds with a real chain now: iron links and a great hook at its end (`Chain` in `js/battle/parts.js`).
+- The enemies are still the world's own. What the team voted for (December 29) comes next, each land with its own:
+  - *The Drowned Shore:* Shackled, Netted, Cannoneer, Drowned Preacher, Anchor-Hand, Boatswain, Helmsman, Sister Medusa (flies).
+  - *The Swallowed Abbey:* Maggot Novice (half eaten, a skeleton in places), Half-Eaten Monk, Three Throats, Praying Mantis, Reliquary
+    Beetle, Two Deacons, Moth Abbess (flies; her dust hurts and slows, it does not blind). Bugs live in the mouths of the Colossus.
+  - *The See of the False God:* Gilded Saint, Psalm Bowman, Coal Deacon, Bell-Head (a cross on its back; sometimes it opens the fight by
+    running in and smashing it down), Unholy Templar, Fallen Seraph, Stone Saint, Gatekeeper, Gargoyle and Bone Angel (fly).
 
 ### Music: six songs in place of the generated track (December 25)
 

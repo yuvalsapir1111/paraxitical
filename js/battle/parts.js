@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { R, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { propMesh } from '../sculpt/dress25.js';
+import { propMesh, rockKinds } from '../sculpt/dress25.js';
 import { claimGlows, claimDisc } from '../engine/swarm.js';
 import { dropStreak } from './motion.js';
 export const hasRelic = (run, k) => !!run.relics?.includes(k);
@@ -44,6 +44,48 @@ export class Ribbon {
     this.mesh.geometry.attributes.position.needsUpdate = true;
   }
   dispose() { this.mesh.parent?.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+}
+
+// ---------- An iron chain with a great hook at its end (the Mother of Hooks) ----------
+// set(points) like a Ribbon's. The links are laid from the hook backwards, so they travel with it
+const LINK = 0.27, LINKS = 60, HOOK = 0.42; // how far apart the links are, how many at most, how long the hook's shaft is
+let chainParts = null, chainMat = null;
+function chainBase() {
+  if (chainParts) return chainParts;
+  const link = new THREE.TorusGeometry(0.075, 0.034, 6, 12), lp = link.attributes.position;
+  for (let i = 0; i < lp.count; i++) lp.setX(i, lp.getX(i) + Math.sign(Math.round(lp.getX(i) * 1e4)) * 0.075); // drawn out long
+  const way = new THREE.CatmullRomCurve3([[-HOOK, 0], [-0.2, 0.01], [0, 0], [0.17, 0.08], [0.22, 0.26], [0.1, 0.41], [-0.08, 0.38], [-0.15, 0.24]].map(([x, y]) => new THREE.Vector3(x, y - 0.12, 0)));
+  const hook = new THREE.TubeGeometry(way, 26, 0.052, 7), hp = hook.attributes.position, c = new THREE.Vector3();
+  for (let i = 0; i <= 26; i++) { way.getPointAt(i / 26, c); const k = i < 15 ? 1 : Math.max(0.05, 1 - (i - 14) / 12.4); for (let j = 0; j <= 7; j++) { const n = i * 8 + j; hp.setXYZ(n, c.x + (hp.getX(n) - c.x) * k, c.y + (hp.getY(n) - c.y) * k, hp.getZ(n) * k); } } // to a point
+  return chainParts = { link, hook };
+}
+export class Chain {
+  constructor() {
+    const { link, hook } = chainBase(), nh = hook.attributes.position.count, nl = link.attributes.position.count, g = new THREE.BufferGeometry(), idx = [...hook.index.array];
+    for (let i = 0; i < LINKS; i++) for (const k of link.index.array) idx.push(nh + i * nl + k);
+    for (const a of ['position', 'normal']) g.setAttribute(a, new THREE.BufferAttribute(new Float32Array((nh + LINKS * nl) * 3), 3));
+    g.setIndex(idx); this.mesh = new THREE.Mesh(g, chainMat ||= toon(0x58412f)); this.mesh.frustumCulled = false; this.mesh.visible = false; R.fx.add(this.mesh);
+  }
+  // one part, its x along (tx, ty, tz); turn: a quarter turn round itself
+  lay(part, at, x, y, z, tx, ty, tz, turn) {
+    const h = Math.hypot(tx, tz) || 1e-6, ux = -tx * ty / h, uy = h, uz = -tz * ty / h, sx = -tz / h, sz = tx / h; // up and side of the chain there
+    const [ax, ay, az, bx, by, bz] = turn ? [sx, 0, sz, -ux, -uy, -uz] : [ux, uy, uz, sx, 0, sz], { position: P, normal: N } = part.attributes, p = this.mesh.geometry.attributes.position.array, n = this.mesh.geometry.attributes.normal.array;
+    for (let i = 0, o = at * 3; i < P.count; i++, o += 3) for (const [A, B, w] of [[P, p, 1], [N, n, 0]]) {
+      const a = A.array[i * 3], b = A.array[i * 3 + 1], c = A.array[i * 3 + 2]; B[o] = x * w + tx * a + ax * b + bx * c; B[o + 1] = y * w + ty * a + ay * b + by * c; B[o + 2] = z * w + tz * a + az * b + bz * c;
+    }
+  }
+  set(pts) {
+    const { link, hook } = chainBase(), nh = hook.attributes.position.count, nl = link.attributes.position.count; let k = pts.length - 1, end = pts[k], left = HOOK + 0.06, n = 0;
+    const dir = (a, b) => { const x = a.x - b.x, y = a.y - b.y, z = a.z - b.z, l = Math.hypot(x, y, z) || 1e-6; return [x / l, y / l, z / l, l]; };
+    const back = pts[Math.max(0, k - 2)], [hx, hy, hz] = dir(end, back); this.lay(hook, 0, end.x, end.y, end.z, hx, hy, hz, false);
+    for (; k > 0 && n < LINKS; k--) { // walk the line from the hook back to the hand
+      const [tx, ty, tz, l] = dir(pts[k], pts[k - 1]);
+      for (; left <= l && n < LINKS; left += LINK, n++) this.lay(link, nh + n * nl, pts[k].x - tx * left, pts[k].y - ty * left, pts[k].z - tz * left, tx, ty, tz, n % 2 === 1);
+      left -= l;
+    }
+    const g = this.mesh.geometry; g.setDrawRange(0, hook.index.count + n * link.index.count); g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; this.mesh.visible = true;
+  }
+  dispose() { this.mesh.parent?.remove(this.mesh); this.mesh.geometry.dispose(); }
 }
 
 // ---------- Actor ----------
@@ -139,16 +181,16 @@ export class PropBody {
     this.root = new THREE.Group();
     let mesh;
     if (LOOK25) { // the sculpted keg and boulders, centred so they tumble about their middle when thrown
-      const k = kind === 'keg' ? 'keg' : 'rock' + Math.floor(Math.random() * 4);
+      const k = kind === 'keg' ? 'keg' : 'rock' + Math.floor(Math.random() * rockKinds());
       mesh = new THREE.Group();
       const m = propMesh(k); mesh.add(m);
       if (kind === 'keg') {
-        m.scale.setScalar(2.0); m.position.y = -0.68; mesh.position.y = 0.68;
+        m.scale.setScalar(2.0); m.position.y = -0.68; mesh.position.y = 0.68; mesh.rotation.y = (Math.random() - 0.5) * 0.9; // its sign is to us
         // the red band glows: it will go off
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.022, 6, 28), new THREE.MeshBasicMaterial({ color: 0x8a2a0e, transparent: true, opacity: 0.7, depthWrite: false }));
         band.rotation.x = Math.PI / 2; band.position.y = 0.0; mesh.add(band);
       } else {
-        m.scale.setScalar(0.85); m.position.y = -0.32; mesh.position.y = 0.4; mesh.rotation.y = Math.random() * 6;
+        m.scale.setScalar(0.85); m.position.y = -0.37; mesh.position.y = 0.4; mesh.rotation.y = (Math.random() - 0.5) * 1.3;
       }
     } else if (kind === 'keg') {
       mesh = inked(new THREE.CylinderGeometry(0.62, 0.55, 1.35, 14), toon(0x6a3a1a));

@@ -1,13 +1,14 @@
 // PARAXITICAL — how fast the game runs. F2 shows a small meter; adding ?bench (or #bench) to the address, or Settings, Speed test, plays a fight in every
-// world by itself (the title's silent fight, js/battle/menufight.js) and ends with a table to read or screenshot.
+// arena by itself (the title's silent fight, js/battle/menufight.js) and ends with a table to read or screenshot.
 // Nothing leaves the computer: the numbers are only shown.
 import { R, setView } from '../engine/render.js';
 import { GFX } from '../engine/gfx.js';
-import { WORLDS } from '../game/data.js';
+import { WORLDS, ZONES } from '../game/data.js';
 import { SCENE } from '../world/scenes.js';
 import { setNow } from '../world/set25.js';
 
-const WARM = 4, MEASURE = 10; // seconds: let shaders and shadows settle, then count
+const ARENAS = [...new Set([...WORLDS.map(w => w.id), ...Object.values(ZONES).flatMap(z => [...z.places, z.lair])])];
+const WARM = 3, MEASURE = 7; // seconds: let shaders and shadows settle, then count
 export const wantsBench = /[?&]bench\b/.test(location.search) || location.hash === '#bench';
 
 // frame times in seconds → what a player feels: the average, and the slowest hundredth
@@ -56,8 +57,8 @@ export class Speed {
   }
   nextWorld() {
     const B = this.bench; B.i++; B.t = 0; B.frames = []; B.work = [];
-    if (B.i >= WORLDS.length) return this.finish();
-    const F = this.app.menuFight; F.worldI = B.i; F.build();
+    if (B.i >= ARENAS.length) return this.finish();
+    const F = this.app.menuFight; F.worldI = B.i; F.build(ARENAS[B.i]);
   }
   stepBench(raw, work) {
     const B = this.bench;
@@ -68,15 +69,15 @@ export class Speed {
     B.frames.push(raw); B.work.push(work);
     if (B.t < WARM + MEASURE) return;
     const s = sum(B.frames);
-    B.rows.push({ world: WORLDS[B.i].name, fps: s.fps, low: s.low, work: B.work.reduce((a, b) => a + b, 0) / B.work.length, draws: this.calls, tris: this.tris, size: size(), gfx: GFX.low ? 'Low' : GFX.mid ? 'Medium' : R.noFilm ? 'High, no film' : 'High' });
+    B.rows.push({ world: ARENAS[B.i], fps: s.fps, low: s.low, work: B.work.reduce((a, b) => a + b, 0) / B.work.length, draws: this.calls, tris: this.tris, size: size(), gfx: GFX.low ? 'Low' : GFX.mid ? 'Medium' : R.noFilm ? 'High, no film' : 'High' });
     this.nextWorld();
   }
   finish() {
     const B = this.bench; B.done = true;
     const worst = Math.min(...B.rows.map(r => r.fps)), ok = worst >= 58;
     const d = document.createElement('div'); d.className = 'bench';
-    d.innerHTML = `<h2>${ok ? 'Smooth: 60 frames a second' : `Slowest world: ${Math.round(worst)} frames a second`}</h2>
-      <table><tr><th>World</th><th>FPS</th><th>Slowest 1%</th><th>Game logic</th><th>Draws</th><th>Picture</th><th>Graphics</th></tr>
+    d.innerHTML = `<h2>${ok ? 'Smooth: 60 frames a second' : `Slowest arena: ${Math.round(worst)} frames a second`}</h2>
+      <table><tr><th>Arena</th><th>FPS</th><th>Slowest 1%</th><th>Game logic</th><th>Draws</th><th>Picture</th><th>Graphics</th></tr>
       ${B.rows.map(r => `<tr><td>${r.world}</td><td>${Math.round(r.fps)}</td><td>${Math.round(r.low)}</td><td>${r.work.toFixed(1)} ms</td><td>${r.draws}</td><td>${r.size}</td><td>${r.gfx}</td></tr>`).join('')}</table>
       <p></p><p>A screenshot of this table is all that is needed. <button class="btn" type="button">Back to the game</button></p>`;
     d.querySelector('p').textContent = card();

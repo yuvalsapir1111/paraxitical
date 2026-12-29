@@ -180,6 +180,24 @@
   "set_void.bin": "a980de47a5",
   "set_town.bin": "4c231eff86",
   "set_sepulch.bin": "5b24df03ea",
-  "crypt.bin": "40483b3922"
+  "crypt.bin": "40483b3922",
+  "set_cloister.bin": "68daa5a694",
+  "set_gate.bin": "8960da9cf1",
+  "set_wreck.bin": "8789b58e67",
+  "sky_belfry.webp": "432553a419",
+  "sky_cloister.webp": "a774e3b9a5",
+  "sky_gate.webp": "ab5835595a",
+  "sky_hooks.webp": "527eafc6ee",
+  "sky_maw.webp": "7f8d8536c0",
+  "sky_orchard.webp": "b6177a0aa9",
+  "sky_wreck.webp": "d496a085ee",
+  "set_hooks.bin": "0e6381fda9",
+  "set_orchard.bin": "4b79e66cc9",
+  "set_belfry.bin": "15476b94a9",
+  "set_maw.bin": "2e2ec30a9d",
+  "props_church.bin": "36fea08cba",
+  "props_flesh.bin": "5ec23c4490",
+  "props_sea.bin": "4227a4c709",
+  "props_wild.bin": "753625ad54"
  }
 }

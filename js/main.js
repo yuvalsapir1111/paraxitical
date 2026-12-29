@@ -7,7 +7,7 @@ import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
 import { loadSet, setNow, LORD_EYE } from './world/set25.js';
 import { cryptHere, cryptComes } from './ui/crypt.js';
-import { SCENE, buildArena, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
+import { SCENE, buildArena, placeOf, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
 import { FX, initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
 import { makeHostBody, makeEnemyBody } from './battle/actors.js';
 import { Battle } from './battle/combat.js';
@@ -270,7 +270,7 @@ class App {
       BAKED.lazy.then(() => { this.ui.loading(false); this.embark(mission, contract); this._bossWait = false; }); return;
     }
     if (mission.boss) preloadTraitors(); // (the scene after the fight)
-    const place = this.game.world.id; // the film set of this world
+    const place = placeOf(mission, this.game.world); // the film set it is fought in
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
     const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's two fights (js/tutorial/opening.js)
@@ -283,7 +283,7 @@ class App {
     this.state = 'battle';
     this.teardownTown();
     clearFX();
-    buildArena(g.world);
+    buildArena(g.world, place);
     setView('box'); R.camZoom = BATTLE_ZOOM; R.camY = 0;
     if (LOOK25 && !lesson && g.lastJob(mission)) loadWither(); // its last job: how a body dies of age (js/battle/wither.js)
     if (LOOK25) loadWither('fall');

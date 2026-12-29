@@ -213,6 +213,48 @@ export const MISSION_TYPES = {
   ritual: { label: 'Ritual', waves: [2, 3], mix: { zealot: 4, grunt: 2, archer: 1 } },
 };
 
+// The map is three lands, one for each great one (December 29, Yuval's request). places: the film sets its jobs are fought in, lair: where
+// the great one itself is met (js/world/set25.js loads them, tools/blender/sets.py and lairs.py make them). names: what its jobs are called after
+export const ZONES = {
+  motherHooks: {
+    name: 'The Drowned Shore', lair: 'hooks', places: ['wreck', 'vhal', 'ysmere'],
+    names: ['Hangman\'s Shoal', 'the Drowned Abbey', 'Hook Harbour', 'the Black Tide', 'Saint Orrin\'s Wreck', 'the Net-Menders\' Quay', 'Low Water', 'the Salt Graves', 'Gaff Island', 'the Sunken Chapel'],
+    texts: {
+      purge: ['The fishermen here pray to a hook. Stop them praying.', 'A ship came home with nobody alive on it. Somebody is unloading it.'],
+      horde: ['The tide went out. What it left behind is walking.', 'Everyone who drowned this winter is coming up the beach.'],
+      hunt: ['Something heavy drags its chain along the shore at night.', 'It pulled a whole boat under. Find it.'],
+      siege: ['They hold the wreck, and they have made its guns work.', 'The harbour is shut with chains. Break in.'],
+      ritual: ['They hang people from the bow and sing until the water answers.', 'Lights under the water. Somebody is calling them up.'],
+    },
+  },
+  choirColossus: {
+    name: 'The Swallowed Abbey', lair: 'maw', places: ['cloister', 'orchard', 'sepulch'],
+    names: ['the Swallowed Cloister', 'the Orchard of Hands', 'the Red Refectory', 'the Breathing Dormitory', 'Saint Maw\'s Well', 'the Chewed Chapel', 'the Monks\' Garden', 'the Soft Stair', 'the Hungry Gate', 'the Warm Cellar'],
+    texts: {
+      purge: ['The walls of this abbey are warm. Cut until they are cold.', 'The last monks still set the table. For him.'],
+      horde: ['The abbey is empty. Everyone who lived in it is outside.', 'He coughed, and they came crawling out.'],
+      hunt: ['Something heavy walks the orchard at night.', 'A piece of him came loose, and it is hungry too.'],
+      siege: ['They wait behind the cloister wall, and the wall waits with them.', 'Every door of this abbey has teeth. Go in anyway.'],
+      ritual: ['They kneel in front of a mouth and climb in, one by one.', 'The evening prayer has not stopped for a year.'],
+    },
+  },
+  bellAbbot: {
+    name: 'The See of the False God', lair: 'belfry', places: ['gate', 'oruth', 'celest'],
+    names: ['Bell-Tower Wake', 'the Abbot\'s Square', 'the Templars\' Gate', 'the Low Chapel', 'the Pilgrim Road', 'the Turned Cross', 'the Gilded Nave', 'Saint Nobody\'s Shrine', 'the Tithe-Barn', 'the Hall of Bells'],
+    texts: {
+      purge: ['They pray to an abbot here, and not to me.', 'His priests sell places in a heaven that he made up.'],
+      horde: ['The bell rang, and the whole city is walking to it.', 'A mob with torches. A great many torches.'],
+      hunt: ['His best knights are looking for you. Be found.', 'One of his templars has never lost. Ruin him.'],
+      siege: ['The templars have shut the gate of the square.', 'Take the walled chapel. They have bows.'],
+      ritual: ['They turn the crosses over and kneel. Interrupt them.', 'Bells ring with no ringer. The faithful follow the sound.'],
+    },
+  },
+  rivalParasite: {
+    name: 'The Rival\'s Burrow', lair: 'kharn', places: ['kharn', 'gallow'],
+    names: ['Gallows Hill', 'the Ash Procession', 'the Charnel Fields', 'Black Mill', 'Hollow Cross', 'the Burnt Camp'], texts: {},
+  },
+};
+
 export const MISSION_TEXTS = {
   purge: [
     'The tithe-collectors have not returned from the lower wards.',

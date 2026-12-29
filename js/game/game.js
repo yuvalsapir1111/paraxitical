@@ -1,5 +1,5 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
-import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, MISSION_TYPES, ZONES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
@@ -314,8 +314,16 @@ export class Game {
     const level = ratio >= READY.safe ? 'safe' : ratio >= READY.fight ? 'fight' : 'deadly';
     return { ratio, level };
   }
+  // the land the body stands in: the one of the great one it is on its way to
+  zone() { const S = this.decree.steps; return ZONES[S[Math.min(this.run.decreeStep, S.length - 1)].boss]; }
+  // where a job is fought. The three of a map go round the places of their land, so no two beside each other look the same
+  placeFor(o) {
+    if (this.run.tutorial) return this.world.id; // (the opening's own scenes are set there)
+    if (o.boss) return ZONES[o.boss].lair;
+    const P = this.zone().places, i = this._place = (this._place ?? Math.floor(R() * P.length)) + 1; return P[i % P.length];
+  }
   makeMissions() {
-    const r = this.run, w = this.world;
+    const r = this.run, w = this.world, near = this.decree.steps[Math.min(r.decreeStep, this.decree.steps.length - 1)].boss;
     const out = [];
     const yearD = 1 + r.year / 55;
     // always three jobs: an easy, a medium and a hard one, or a second medium until the hard ones open (December 25)
@@ -326,7 +334,7 @@ export class Game {
       const T = MISSION_TIERS[tier];
       const d = clamp(Math.round((base + T.dOff) * 2) / 2, T.min || 1, 10);
       const bossOk = tier === 'hard' && this.gate('boss') && d >= 3 && R() < 0.3;
-      if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: w.boss, text: BOSS_MISSION_TEXTS[w.boss] }));
+      if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: near, text: BOSS_MISSION_TEXTS[near] }));
       else out.push(this.makeMission({ type: types[i], tier, difficulty: d }));
     });
     // from the easiest on the left to the hardest on the right; the great one is not among them, it has its own place on the map
@@ -406,10 +414,10 @@ export class Game {
       reward = Math.round(((16 + dd * 10) * D.mul * yf + 60) * P); xpBonus = Math.round(((5 + dd * 3) * D.mul + 25) * P);
       satBase = Math.round(((4 + dd * 3) * D.mul * yf + 52) * P);
     }
-    const text = o.text || pick(MISSION_TEXTS[type]);
-    const title = o.name || titleFor(type, w);
+    const Z = r.tutorial ? null : this.zone(), text = o.text || pick(Z?.texts[type] || MISSION_TEXTS[type]);
+    const title = o.name || titleFor(type, Z);
     return {
-      id: Math.random().toString(36).slice(2), type, typeLabel: T.label, title, text, difficulty: d,
+      id: Math.random().toString(36).slice(2), place: this.placeFor(o), type, typeLabel: T.label, title, text, difficulty: d,
       dangerLo: Math.max(1, Math.round(d) - 1), dangerHi: Math.round(d) + 1,
       tier: o.decree ? "decree" : (o.tier || "medium"), tierLabel: TT.label, reward, xpBonus,
       waves, boss: o.boss || null, shade, decree: !!o.decree, years, satBase,
@@ -435,7 +443,7 @@ export class Game {
     const bosses = this.towerBosses();
     const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss: relicFloor && bosses.length ? pick(bosses) : null, name: `The Tower — floor ${n}` });
     m.waves = m.waves.slice(0, relicFloor || n < 8 ? 1 : 2);
-    m.tower = n; m.years = 1;
+    m.tower = n; m.years = 1; if (!m.boss) m.place = this.world.id;
     if (relicFloor && !m.boss) m.elite = strongest(m.waves.flat());
     return m;
   }
@@ -934,10 +942,10 @@ function weighted(obj, filter) {
   return keys[0];
 }
 
-function titleFor(type, w) {
+function titleFor(type, zone) {
   const A = { purge: ['The Burning of', 'The Cleansing of', 'The Purge of'], horde: ['The Endless Tide at', 'The Swarm at', 'The Tide of'] , hunt: ['The Hunt in', 'Beast of', 'The Thing in'], siege: ['Siege of', 'The Fall of', 'The Storming of'], ritual: ['The Choir of', 'Rites at', 'The Vigil of'] }[type];
   const B = ['the Drowned Abbey', 'Bell-Tower Wake', 'the Ash Procession', 'Saint Orrin\'s Gate', 'the Low Chapel', 'Gallows Hill', 'the Ossuary', 'the Tithe-Barn', 'Black Mill', 'the Weeping Bridge', 'the Charnel Fields', 'the Pilgrim Road', 'Hollow Cross'];
-  return pick(A) + ' ' + pick(B);
+  return pick(A) + ' ' + pick(zone?.names || B);
 }
 
 function makePast(arche, w) {

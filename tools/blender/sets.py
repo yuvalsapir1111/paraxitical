@@ -1,5 +1,6 @@
 """PARAXITICAL, The Cursed Reliquary: the film sets. Every place is a small stage inside a gilded relic box: a floor to fight
 on, crooked scenery behind it, candles along the front and a painted sky (backdrops.py) at the back.
+The places of the three great ones' lands are in lairs.py; they are made with the same command.
   python tools/blender/sets.py [names...] [--shot] [--save]
 The light is baked by Cycles into the vertex colours: warm candles in front, cold moon and fog behind.
 Set space (same as the game): x right, y up, z toward the camera, metres. The fight uses x -14..14, z -4.5..4.5."""
@@ -451,10 +452,12 @@ def bake(name, S, B, samples=192):
 
 
 if __name__ == '__main__':
+    sys.modules['sets'] = sys.modules['__main__']  # (lairs.py builds with the pieces above)
     import bpy, json, build as B
     want = [a for a in sys.argv[1:] if a[:2] != '--']; os.makedirs(B.OUT + '/raw', exist_ok=True)
     if not want or 'town' in want:
         import hamlet; SETS['town'] = (hamlet.town, 77)
+    if not want or set(want) - set(SETS): import lairs; SETS.update(lairs.LAIRS); AIR.update(lairs.LAIR_AIR)
     for n in want or SETS:
         t = time.time(); B.fresh(); f, seed = SETS[n]; S = Set(seed); f(S)
         if n != 'town': reliquary(S)

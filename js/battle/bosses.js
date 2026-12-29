@@ -4,7 +4,7 @@ import { R, addShake } from '../engine/render.js';
 import { blood, ring, timed, floatText, bossAuraFx } from '../engine/fx.js';
 import { TUNE } from '../game/data.js';
 import { SFX, turnMusic } from '../engine/audio.js';
-import { V, flat, toward, Ribbon } from './parts.js';
+import { V, flat, toward, Ribbon, Chain } from './parts.js';
 
 export class BattleBosses {
   // ---------- Bosses ----------
@@ -79,12 +79,12 @@ export class BattleBosses {
     } else if (B.id === 'motherHooks') {
       // hook throw: pull the host in
       const from = e.center.add(V(e.hx * 0.8, 0.8, e.hz * 0.8));
-      const rb = new Ribbon(16, 0.05, 0x5d6a6a, false);
+      const rb = new Chain();
       let t = 0;
       timed(null, 0.9, (ev, dt) => {
         t += dt;
         const end = t < 0.35 ? from.clone().lerp(h.center, t / 0.35) : h.center;
-        const pts = []; for (let i = 0; i < 16; i++) { const p = from.clone().lerp(end, i / 15); p.y += Math.sin(i / 15 * Math.PI) * 0.6; pts.push(p); }
+        const pts = []; for (let i = 0; i < 16; i++) { const p = from.clone().lerp(end, i / 15); const u = i / 15, s = Math.sin(u * Math.PI); p.y += t < 0.35 ? s * (0.35 + 0.3 * Math.sin(u * 9 - t * 40)) : s * -0.12 * Math.min(1, (t - 0.35) * 6); pts.push(p); } // it whips through the air, and pulls tight when it bites
         rb.set(pts);
         if (ev.t >= 0.88) rb.dispose();
       });
@@ -162,7 +162,7 @@ export class BattleBosses {
     for (let i = 0; i < 3; i++) {
       const m = this.spawnEnemy('ghoul', i === 1 ? -1 : 1);
       m.pos.x = boss.pos.x + (i - 1) * 3; m.entering = 0;
-      const rb = new Ribbon(14, 0.05, 0x7a8484, false);
+      const rb = new Chain();
       this.chains.push({ from: boss, to: m, rb, alive: true });
     }
     floatText(boss.center.add(V(0, 3, 0)), 'CHAINED TO HER BROOD', 'grey big');

@@ -187,7 +187,7 @@ export class UI {
         <div class="k">Gore</div>${pickOne('s-gore', TUNE.gore >= 1 ? '1' : TUNE.gore > 0 ? '0.4' : '0', [['1', drops(3) + 'Full'], ['0.4', drops(1) + 'Less'], ['0', drops(0) + 'Off']])}
         <div class="k">Graphics</div><div>${pickOne('s-gfx', GFX.pref, [['auto', 'Auto'], ['high', 'High'], ['mid', 'Medium'], ['low', 'Low']])}<div class="gfx-note" id="s-gfx-note"></div></div>
         ${title ? `<div class="k">The opening</div><div><button class="btn" data-act="replayOpening">▶ Play it again</button></div>
-        <div class="k">Speed test</div><div><button class="btn" type="button" id="s-speed" title="F2 shows the frame rate at any time">Run it</button><div class="gfx-note">Seven fights by themselves, about two minutes, then the frame rate.</div></div>` : ''}
+        <div class="k">Speed test</div><div><button class="btn" type="button" id="s-speed" title="F2 shows the frame rate at any time">Run it</button><div class="gfx-note">Fourteen fights by themselves, about two minutes, then the frame rate.</div></div>` : ''}
       </div>
       <p>PARAXITICAL contains explicit dismemberment. Recommended for ages 18 and over.</p>
     </div></div>`;

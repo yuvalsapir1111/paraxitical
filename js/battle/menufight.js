@@ -13,6 +13,8 @@ import { Game } from '../game/game.js';
 import { AUDIO } from '../engine/audio.js';
 import { WORLDS } from '../game/data.js';
 
+const PLACES = ['oruth', 'wreck', 'orchard', 'gate', 'kharn', 'cloister', 'ysmere', 'celest', 'gallow', 'vhal']; // the arenas behind the menu
+
 // a game that never touches the player's saves
 class DemoGame extends Game {
   saveMeta() {}
@@ -48,7 +50,7 @@ export class MenuFight {
     return new Proxy(t, { get: (o, k) => (k in o ? o[k] : noop) });
   }
 
-  build() {
+  build(place = PLACES[this.worldI % PLACES.length]) {
     this.dispose();
     const g = this.game = new DemoGame();
     g.ui = this.stubUI();
@@ -62,7 +64,7 @@ export class MenuFight {
     g.run.spells = { grasp: 2, rend: 1, ground: 1, vortex: 1, leech: 1, smite: 1, sever: 1, boil: 1, puppet: 1 }; g.run.throwLv = 2;
     const mission = g.makeMission({ type: 'purge', tier: 'easy', difficulty: 1 });
     mission.waves = [[]]; mission.title = 'The Worm Feeds'; mission.boss = null; mission.elite = null;
-    clearFX(); buildArena(world);
+    clearFX(); buildArena(world, place);
     if (!this.cam0) this.cam0 = { zoom: R.camZoom, y: R.camY };
     setView('box'); R.camZoom = this.zoom = LOOK25 ? 0.92 : BATTLE_ZOOM * 0.92; R.camY = 0;
     const b = this.battle = new Battle(g, mission);

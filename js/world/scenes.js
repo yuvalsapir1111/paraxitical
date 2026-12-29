@@ -8,6 +8,7 @@ import { mergeStatic, dropBatches, live } from './batch.js';
 import { claimGlows } from '../engine/swarm.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { loadSet, setNow, placeSet, lordEyeMesh } from './set25.js';
+import { setLand } from '../sculpt/dress25.js';
 import { hamletPlaces } from './hamlet25.js';
 
 const G = {};
@@ -457,7 +458,7 @@ function outdoorProp(style, x, z, mat, rng, layer, p) {
 // ---------- The Blender sets (js/world/set25.js) ----------
 // Puts a set up; if it is still downloading, it appears when it lands (unless the player has moved on).
 function stage(kind, name, extra) {
-  clearWorld(); SCENE.kind = kind; SCENE.set = name;
+  clearWorld(); SCENE.kind = kind; SCENE.set = name; setLand(name);
   R.scene.background.setHex(0x0b0c10); R.scene.fog.color.setHex(0x1a2028); R.scene.fog.near = 60; R.scene.fog.far = 400;
   const up = () => placeSet(setNow(name));
   if (setNow(name)) up();
@@ -466,8 +467,10 @@ function stage(kind, name, extra) {
 }
 
 // ---------- Public: build the fight arena ----------
-export function buildArena(world) {
-  if (LOOK25) return stage('arena', world.id);
+// where a job is fought (js/game/data.js ZONES). A job from an older save has no place of its own: it is fought where its body is from
+export const placeOf = (mission, world) => mission.place || world.id;
+export function buildArena(world, place = world.id) {
+  if (LOOK25) return stage('arena', place);
   geo(); clearWorld();
   SCENE.kind = 'arena';
   const p = world.palette;

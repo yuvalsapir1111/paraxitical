@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { R, worldToScreen, screenToWorld, pxPerUnit, addShake, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { propMesh } from '../sculpt/dress25.js';
+import { propMesh, rockKinds } from '../sculpt/dress25.js';
 import { blood, decal, ring, floatText, hitFx, dustFx, graspFx, graspStartFx, graspHoldFx, hurlReleaseFx, rendFx } from '../engine/fx.js';
 import { TUNE, THROW } from '../game/data.js';
 import { SFX } from '../engine/audio.js';
@@ -318,7 +318,7 @@ export class BattleGrab {
     const mat = toon(0x4a504c, { rimStr: 0.9 });
     for (let i = 0; i < 7; i++) {
       let m;
-      if (LOOK25) { m = new THREE.Group(); const r = propMesh('rock' + (i % 4)); r.scale.setScalar(0.32); r.position.y = -0.12; m.add(r); }
+      if (LOOK25) { m = new THREE.Group(); const r = propMesh('rock' + (i % rockKinds())); r.scale.setScalar(0.32); r.position.y = -0.12; m.add(r); }
       else m = inked(geo, mat, true, 0.02);
       m.scale.setScalar(0.6 + Math.random() * 1.2);
       m.position.copy(c).add(V((Math.random() - 0.5) * 2, -1 + Math.random(), (Math.random() - 0.5) * 1.5));

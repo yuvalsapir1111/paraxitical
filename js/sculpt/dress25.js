@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { defOf, anatomy, sculptWeapon, stumpCap, addCap, capGeo, glowSprite, PROP_SCULPTS } from './models.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { partMesh, loadSurfaces } from './look.js';
+import { partMesh, sculptMat, loadSurfaces } from './look.js';
 import { FusedBody } from './fuse.js';
 import { unpack } from './pack.js';
 import { getBytes, gunzip } from '../engine/load.js';
@@ -57,10 +57,23 @@ export function sculptGear(ids = GEAR_IDS) {
   for (const id of ids) for (const [part, sc] of Object.entries(sculptPiece(id, S, sp))) out[id + '/' + part] = sc.mesh(part === 'head' ? 0.008 : RES);
   return out;
 }
-// arena props: a powder keg and four boulders
+// arena props: a powder keg and a few boulders, made of what each land is made of (tools/blender/landprops.py). Every
+// land's are one file that comes down with its arena (js/world/set25.js); the plain ones in props.bin are the fallback
+const LAND_OF = { wreck: 'sea', hooks: 'sea', vhal: 'sea', ysmere: 'sea', cloister: 'flesh', orchard: 'flesh', maw: 'flesh', sepulch: 'flesh', gate: 'church', belfry: 'church', oruth: 'church', celest: 'church', kharn: 'wild', gallow: 'wild', void: 'wild' };
+// and they stand in that place's light: how much of each colour the air there leaves
+const LAND_AIR = { wreck: [0.62, 0.7, 0.76], hooks: [0.62, 0.66, 0.7], vhal: [0.66, 0.72, 0.68], ysmere: [0.62, 0.7, 0.76], cloister: [0.78, 0.62, 0.55], orchard: [0.86, 0.62, 0.52], maw: [0.82, 0.6, 0.53], sepulch: [0.78, 0.66, 0.56], gate: [0.84, 0.8, 0.74], belfry: [0.8, 0.72, 0.6], oruth: [0.7, 0.74, 0.8], celest: [0.76, 0.68, 0.62], kharn: [0.98, 0.62, 0.42], gallow: [0.62, 0.7, 0.62], void: [0.75, 0.72, 0.7] };
+const LANDS = new Map(); let land = null, air = null;
+export const setLand = (place) => { land = LAND_OF[place]; if (land) (air ||= sculptMat()).color.setRGB(...LAND_AIR[place]); };
+export function loadLand(place) {
+  const l = LAND_OF[place], file = `props_${l}.bin`; if (!l) return;
+  if (!LANDS.has(l)) LANDS.set(l, getBytes('assets/models/' + file + '?v=' + BAKED.v?.[file]).then(gunzip).then(unpack).then(({ parts }) => { for (const [k, g] of Object.entries(parts)) PCACHE.set(l + ':' + k, g); }).catch((e) => { LANDS.delete(l); console.warn('props did not load', l, e); }));
+  return LANDS.get(l);
+}
 export const PROP_KINDS = ['keg', 'rock0', 'rock1', 'rock2', 'rock3'];
 export function sculptProp(k) { return k === 'keg' ? PROP_SCULPTS.keg().mesh(0.011) : PROP_SCULPTS.rock(+k.slice(4) + 1, 0.6).mesh(0.032); }
+export const rockKinds = () => PCACHE.has(land + ':rock0') && !PCACHE.has(land + ':rock3') ? 3 : 4;
 export function propMesh(k) {
+  const own = PCACHE.get(land + ':' + k); if (own) return partMesh(own, { mat: air });
   if (!PCACHE.has(k)) PCACHE.set(k, sculptProp(k));
   return partMesh(PCACHE.get(k), { thick: k === 'keg' ? 0.012 : 0.018 });
 }
