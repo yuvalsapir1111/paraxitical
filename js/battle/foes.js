@@ -103,7 +103,7 @@ export class BattleFoes {
       else { sprite(Math.random() < 0.6 ? 'flame' : 'glow', q.setY(0.2), { size: rnd(0.25, 0.5), color: p.kind === 'lead' ? 0xffa050 : EMBER, opacity: 0.8 * fade, life: 0.4, grow: 0.3, vel: V(0, rnd(0.6, 1.4), 0) }); }
     }
     this.patches = L.filter(p => p.t < p.secs);
-    if (sum && (this.patchT = (this.patchT || 0) - dt) <= 0) { this.patchT = 0.5; if (slow) this.slowHost(slow); this.hurtHost(Math.min(sum, worst * 1.6) * 0.5, null); } // (a heap of coals burns little more than one)
+    if (sum && (this.patchT = (this.patchT || 0) - dt) <= 0) { this.patchT = 0.5; if (slow) this.slowHost(slow); this.hurtHost(Math.min(sum, worst * 1.6) * 0.5, null, true); } // (a heap of coals burns little more than one)
   }
 
   // ---------- shooting ----------
@@ -227,7 +227,7 @@ export class BattleFoes {
   run_grip(e, A, to, dt) {
     if (!A.held) return; const h = this.host; if (h.dead || to.d > 3.4) return this.endAct(e);
     h.stun = Math.max(h.stun || 0, 0.12); h.attackT = -1;
-    if ((A.bite = (A.bite ?? 0.55) - dt) <= 0) { A.bite = 0.55; this.hurtHost(this.actDmg(e), e); SFX.crunch(0.35); }
+    if ((A.bite = (A.bite ?? 0.55) - dt) <= 0) { A.bite = 0.55; this.hurtHost(this.actDmg(e), e, true); SFX.crunch(0.35); }
   }
   // Helmsman and Gatekeeper: the wheel, or the gate, in the face
   do_bash(e, A, to) { if (to.d > 2.6) return; this.hurtHost(this.actDmg(e), e); this.knockHost(e, 1.3); SFX.thud(0.9); SFX.clink(); addShake(0.2); this.later(0.3, () => this.stunHost(0.45, 'STAGGERED')); }
@@ -277,8 +277,9 @@ export class BattleFoes {
       if (blade) dmg *= 0.65; else if (o.cause === 'impact' || o.cause === 'crash') { dmg *= 1.6; dustFx(e.center, 5, 1, STONE); if (dmg > 12) floatText(e.center.add(V(0, e.scale, 0)), 'CRACKED', 'green'); }
       dustFx(V(e.pos.x, 0, LANE), 1, 0.7, STONE);
     }
-    if (d.trait === 'gilt' && blade && !e.gilt) { e.gilt = true; glance('GILDED'); sprite('burst', e.center.add(V(0, 0.3, 0.6)), { size: 1.4, color: GOLD, life: 0.25, fadeIn: 0.01 }); return dmg * 0.1; }
-    if (blade && !(e.down > 0) && !(e.stun > 0) && !e.airborne && Math.sign(o.dir?.x || 0) === -e.facing) {
+    const round = o.source === 'host' && this.eff.sunder; // the Flail goes round plates, shells and shields
+    if (d.trait === 'gilt' && blade && !e.gilt && !round) { e.gilt = true; glance('GILDED'); sprite('burst', e.center.add(V(0, 0.3, 0.6)), { size: 1.4, color: GOLD, life: 0.25, fadeIn: 0.01 }); return dmg * 0.1; }
+    if (blade && !round && !(e.down > 0) && !(e.stun > 0) && !e.airborne && Math.sign(o.dir?.x || 0) === -e.facing) {
       if (d.shell) { glance('SHELL'); return dmg * 0.3; }
       if (d.guard && Math.random() < d.guard) { glance('BLOCKED'); return dmg * 0.15; }
     }

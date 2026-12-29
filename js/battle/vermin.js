@@ -138,7 +138,7 @@ export class BattleVermin {
       return true;
     });
     B.mesh.count = k; B.mesh.instanceMatrix.needsUpdate = true;
-    if (biting && (B.biteT -= dt) <= 0) { B.biteT = VERMIN.every; this.hurtHost(Math.min(biting, VERMIN.bite * 7), null); }
+    if (biting && (B.biteT -= dt) <= 0) { B.biteT = VERMIN.every; this.hurtHost(Math.min(biting, VERMIN.bite * 7), null, true); }
   }
   clearVermin() { this.bugs?.mesh.removeFromParent(); this.bugs?.mesh.dispose(); this.bugs = null; }
 }

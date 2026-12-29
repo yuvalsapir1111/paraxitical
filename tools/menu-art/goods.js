@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { partMesh } from '../../js/sculpt/look.js';
 import { weaponGeo, loadBaked, BAKED } from '../../js/sculpt/dress25.js';
-import { WEAPON_OF } from '../../js/sculpt/gear25.js';
+import { WEAPON_OF, SHIELD_OF } from '../../js/sculpt/gear25.js';
 import { makeHostBody } from '../../js/battle/actors.js';
 import { GEAR } from '../../js/game/data.js';
 
@@ -22,6 +22,12 @@ export function weapon(id) {
   const ax = z.x > z.y && z.x > z.z ? 'x' : z.z > z.y ? 'z' : 'y', L = Math.max(z.x, z.y, z.z); if (ax === 'x') g.rotation.z = Math.PI / 2; if (ax === 'z') g.rotation.x = Math.PI / 2;
   const o = new THREE.Group(); o.add(g); if (GEAR[id].kind === 'sword') g.rotation.z += Math.PI; o.rotation.y = 0.5; if (ax === 'z' ? z.x < z.y : z.x < z.z) o.rotation.y += Math.PI / 2; s.add(o);
   const H = L * 1.06, W = H * 0.42, cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.01, 50); cam.position.set(0, 0, 10); return still(252, 600, s, cam);
+}
+
+// a shield, its face to the room, turned a little so that its curve shows
+export function shield(id) {
+  const s = lit(new THREE.Scene(), 5.4, 3), m = partMesh(weaponGeo(SHIELD_OF[id])), g = new THREE.Group(), b = new THREE.Box3().setFromObject(m); m.position.sub(b.getCenter(V())); g.add(m); g.rotation.set(0.1, 0.42, 0); s.add(g); g.updateMatrixWorld(true);
+  const z = new THREE.Box3().setFromObject(g).getSize(V()), w = 380, h = 440, H = Math.max(z.y, z.x * h / w) * 1.08, W = H * w / h, cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.01, 50); cam.position.set(0, 0, 10); return trim(still(w, h, s, cam));
 }
 
 // a piece of armour: the shells of a body that wears nothing else, in the pose of an empty suit
@@ -52,5 +58,5 @@ export function bottle(id) {
   for (const [px, k] of [[-0.2, 1], [0.24, 0.35]]) { const h = new THREE.Mesh(new THREE.CapsuleGeometry(0.018 * (1 + k), 0.3 * k + 0.05, 4, 8), new THREE.MeshBasicMaterial({ color: 0xffe2b8, transparent: true, opacity: 0.26 * k + 0.08 })); h.position.set(px * 0.95, 0.38, 0.37); h.rotation.z = px * 0.4; g.add(h); }
   g.position.y = -0.78; s.add(g); const cam = new THREE.PerspectiveCamera(20, 0.72, 0.1, 30); cam.position.set(0, 0.35, 5.2); cam.lookAt(0, -0.02, 0); return trim(still(302, 420, s, cam));
 }
-export const picture = (id) => GEAR[id].slot === 'weapon' ? weapon(id) : GEAR[id].slot === 'potion' ? bottle(id) : armour(id);
+export const picture = (id) => GEAR[id].slot === 'weapon' ? weapon(id) : GEAR[id].slot === 'shield' ? shield(id) : GEAR[id].slot === 'potion' ? bottle(id) : armour(id);
 export const IDS = Object.keys(GEAR);

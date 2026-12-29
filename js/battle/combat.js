@@ -17,6 +17,7 @@ import { BattleMoves, MOVE } from './moves.js';
 import { BattleGrab } from './grab.js';
 import { BattleSpells } from './spells.js';
 import { BattleBlink } from './blink.js';
+import { BattleShield } from './shield.js';
 import { BattleThralls } from './thralls.js';
 import { BattleBosses } from './bosses.js';
 import { BattleFoes, SHOTS } from './foes.js';
@@ -170,6 +171,7 @@ export class Battle {
   nextWave() {
     this.waveIdx++;
     this.shieldUsed = false; // the guard raises the shield again
+    this.blockAt = 0;
     const isBossWave = this.mission.boss && this.waveIdx === this.waves.length;
     { const n = this.waves.length + (this.mission.boss ? 1 : 0); if (!this.game.ui.app?.intro) this.game.ui.wavePips(Math.min(this.waveIdx, n), n, !!this.mission.boss); }
     if (this.waveIdx >= this.waves.length + (this.mission.boss ? 1 : 0)) { this.win(); return; }
@@ -398,7 +400,7 @@ export class Battle {
       const crit = Math.random() < eff.crit;
       if (crit) dmg *= 2;
       if (i === 0) this._lastCrit = crit;
-      dmg *= 1 - e.armor;
+      if (!eff.sunder) dmg *= 1 - e.armor;
       this.damage(e, dmg, { cause: 'melee', dir: V(h.hx, 0.3, h.hz), crit, source: 'host' });
       // how hard this body hits shows on every blow: upgrades and weapons make the flash bigger, hotter and sparkier
       const b = eff.dmgBoost || 1;
@@ -414,6 +416,7 @@ export class Battle {
       addKick(h.facing * (this._lastCrit ? 0.22 : 0.12), -0.04);
       if (this._lastCrit) { addShake(0.18); addImpact(0.35); }
     }
+    if (eff.drag && cleave.length && (this.drags = (this.drags || 0) + 1) % eff.drag === 0) this.hookFarthest();
     // widow: finish the weak; bell-ringer: every 6th blow tolls
     if (this.cls === 'widow') for (const e of cleave) if (!e.dead && !e.boss && e.hp < e.hpMax * 0.15) { floatText(e.center.add(V(0, 1, 0)), 'MERCY', 'crit'); this.damage(e, e.hp + 1, { cause: 'melee', dir: V(h.hx, 0.3, h.hz), source: 'host' }); }
     if (this.cls === 'ringer' && cleave.length && (this.tolls = (this.tolls || 0) + 1) % 6 === 0) {
@@ -450,6 +453,7 @@ export class Battle {
     if (e.down > 0) { e.down -= dt; e.mode = 'down'; e.fall = Math.min(1, e.fall + dt * 6); if (e.down <= 0) { e.getup = 0.45; } return; }
     if (e.getup > 0) { e.getup -= dt; e.fall = Math.max(0, e.fall - dt * 3); e.mode = 'stun'; return; }
     e.fall = Math.max(0, e.fall - dt * 4);
+    if (e.drag) return this.updateDrag(e, dt);
     if (e.stun > 0) { e.stun -= dt; e.mode = 'stun'; return; }
     if (e.dummy && !(e.ally > 0) && !this.fooled(e)) { // a practice target: it just stands there (or goes for Blink's shadow), and walks back to its place when thrown out of it
       e.attackT = -1;
@@ -555,12 +559,14 @@ export class Battle {
     }
   }
 
-  hurtHost(dmg, src) {
+  // slow: no blow, but what goes on hurting (teeth of bugs, a puddle, a grip): no shield is raised against it
+  hurtHost(dmg, src, slow = false) {
     const h = this.host;
     if (h.dead || this.result || this.harvest || this.asking || this.game.devGod) return;
     if (this.cocoon > 0) { floatText(h.center, 'WARDED', 'green'); return; }
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
-    if (this.cls === "guard" && !this.shieldUsed) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
+    if (this.cls === "guard" && !this.shieldUsed && !slow) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
+    if (this.eff.shield && !slow && !(dmg = this.shieldBlow(dmg, src))) return;
     dmg *= this.eff.dmgTaken * TUNE.blows * (LOOK25 && !src?.boss ? MOVE.crowdBlows : 1);
     h.hp -= dmg;
     if (this.eff.thorns && src && src.team === 'enemy' && !src.dead && src !== h) { this.damage(src, dmg * this.eff.thorns, { cause: 'melee', dir: V(Math.sign(src.pos.x - h.pos.x) || 1, 0.3, 0), source: 'host' }); }
@@ -621,7 +627,7 @@ export class Battle {
   }
 
   // ---------- damage and death ----------
-  spellMul() { return (this.mods.spellDmg || 1) * (this.cls === "witch" ? 1.25 : 1) * (hasRelic(this.run, "bellShard") ? 1.15 : 1); }
+  spellMul() { return (this.mods.spellDmg || 1) * (this.cls === "witch" ? 1.25 : 1) * (hasRelic(this.run, "bellShard") ? 1.15 : 1) * (1 + (this.eff.gift || 0)); }
 
   damage(e, dmg, o = {}) {
     if (e.prop) return;
@@ -1183,6 +1189,7 @@ export class Battle {
     for (const a of this.arrows) a.m.parent?.remove(a.m);
     for (const v of this.vortexes) v.g.parent?.remove(v.g);
     for (const c of this.chains) c.rb.dispose();
+    this.tidyDrags(true);
     for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }
     for (const r of this.rocks) r.m.parent?.remove(r.m);
     if (this.cocoonMesh) this.cocoonMesh.parent?.remove(this.cocoonMesh);
@@ -1190,4 +1197,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleInput);

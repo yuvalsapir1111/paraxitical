@@ -12,7 +12,7 @@ import { partMesh, sculptMat, loadSurfaces } from './look.js';
 import { FusedBody } from './fuse.js';
 import { unpack } from './pack.js';
 import { getBytes, gunzip } from '../engine/load.js';
-import { GEAR_IDS, WEAPON_OF, sculptPiece } from './gear25.js';
+import { GEAR_IDS, WEAPON_OF, SHIELD_OF, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
 import { addShape } from './crypt.js';
 import './cast2.js'; // the rest of the cast
@@ -32,7 +32,7 @@ for (const a of HOST_CLASSES) KIND['host_' + a] = 'host' + a[0].toUpperCase() + 
 const isFoe = (kind) => kind in ENEMIES;
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };
-export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook'];
+export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield'];
 // the game's bodies stand about 2.1 tall; the sculpts about 1.8
 const FIT = 1.15;
 const RES = 0.011; // mesh resolution (metres per cell); the head and weapons are finer
@@ -283,9 +283,12 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   for (const [x, y, z] of opts.flames || []) {
     for (const [c, s] of [[0xffc070, 0.09], [0xff7a30, 0.16]]) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); body.torso.add(g); }
   }
-  if (shield ?? opts.offhand === 'shield') {
+  const sk = SHIELD_OF[gear?.shield] || ((shield ?? opts.offhand === 'shield') && 'shield');
+  if (sk) {
     const s = new THREE.Group(); body.elL.add(s);
-    holder(s, weaponGeo('shield'), 'w:shield', 0.009, new THREE.Vector3(0.03, -sp.fa * 0.55, 0.085));
+    const on = new THREE.Vector3(0.03, -sp.fa * 0.55, 0.085), mine = !!gear?.shield;
+    if (mine) { s.position.copy(on); s.rotation.x = 1; } // the player's stands upright on the bent arm, not along it
+    holder(s, weaponGeo(sk), 'w:' + sk, 0.009, mine ? undefined : on);
     body.shield = s;
   }
   body.dims = { ...body.dims, legLen: sp.hipY * FIT, torsoH: 0.55 };
