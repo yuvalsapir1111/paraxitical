@@ -1167,6 +1167,21 @@ Asked for by Yuval after a run where killing the Mother of Hooks unlocked the ne
 or doubled contracts 3. When the favour is there but the jobs are not, the town, the goal and the results say how many jobs
 are left. Older saves count the jobs already won from the chronicle.
 
+**The limit on favour** (December 29). Each great one has a `cap` next to its `sat` in `DECREES`: the most favour that jobs can pay
+before it is dead. The Three Traitors 120 / 250 / 320, Three Crowned Skulls 130 / 260 / 330, Drown the Saints 140 / 270 / 340.
+Before it, a player could put the great one off and collect a gift for every 90 favour without end. Simulated runs, gifts taken
+before each of The Three Traitors (Medium jobs):
+
+| | First | Second | Third |
+|---|---|---|---|
+| Going as soon as it is found | 1 | 5 | 10 |
+| 10 jobs more before each, no limit | 4 | 12 | 23 |
+| 10 jobs more before each, with the limit | 1 | 5 | 11 |
+
+Jobs still pay essence and XP at the limit, and a great one's own death always pays its favour in full. Full favour does not fade with
+the years of the job, so the great one stays found. The results screen says "The Lord's favour is full. Kill ... to earn more", the
+town's favour sign says Full, and the posters on the map show the favour a job will really pay.
+
 **Strength.** Each step of a Decree has its own `hp` and `dmg` (`DECREES` in `js/game/data.js`), and from the second on the
 great one uses its ability more often, its ability hurts more and it calls three helpers instead of two. Health bars lost
 to each boss by a simulated player who cannot die and knows none of the boss tricks (two foes, then the boss):
