@@ -1485,6 +1485,19 @@ A new player should look at three bodies and say within seconds which one they w
   One tier 3 cast takes 6-24% of a Great One's health.
 - In the code and in saves its id is still `puppet`, so old runs keep it. Numbers: `THRALL` in `js/game/data.js`. Code: `js/battle/thralls.js`.
 
+## December 29: The guiding light (Omer)
+
+For players who forgot how a gift is cast. In any fight, resting the mouse on a gift in the row at the bottom plays a small gold
+light right above it, which draws the move over and over, with its words under it ("DRAW A CIRCLE").
+
+- The fight never stops or slows: foes can still strike while the player looks.
+- It works for all ten gifts, also while one recharges. Grasp and Rend show the button going down first; Boil shows fast clicks.
+- It goes when the mouse leaves the icon, and it is off while the button is down or a foe is held, so drawing or throwing
+  across the row lights nothing. It comes after a tenth of a second, so passing over the row doesn't flash.
+- Gold, because the player's own drawing is green. A lesson's dotted shape on a foe hides while the light is on.
+- The playtest log counts it (`move_light`, with the gift): the gifts looked up most are the ones players forget.
+- Code: `js/tutorial/movelight.js`; the moves are the same `GESTURE` list the lessons use (`js/tutorial/teach.js`).
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
