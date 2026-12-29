@@ -41,6 +41,7 @@ export class UIResults {
     if (first) { r.favTold = seen.favour = true; g.saveRun(); g.saveMeta(); }
     const early = !!r && !g.countsFavour(), pct = (v) => Math.min(100, v / goal * 100) + '%';
     const next = !st || r.decreeStep >= D.steps.length || !full ? '' : G.jobs ? `<b>${esc(st.name)}</b> still hides: win ${G.jobs} more ${G.jobs > 1 ? 'jobs' : 'job'}` : `<b>GREAT ONE UNLOCKED:</b> ${esc(st.name)}. Find it on the map.`;
+    const enough = rep.favFull && r.decreeStep < D.steps.length ? `The Lord's favour is full. Kill <b>${esc(st.name)}</b> to earn more.` : ''; // the cap (DECREES in js/game/data.js)
     const row = (c, icon, v, x = '') => `<div class="pr ${c}">${icon}<b>${v}</b>${x}</div>`, coin = Math.round(rep.coin ?? rep.leDelta ?? 0);
     const rows = [
       row(coin < 0 ? 'fire neg' : 'fire', '<span class="flame"></span>', sign(coin)),
@@ -57,7 +58,7 @@ export class UIResults {
         <div class="po-reel"><div class="po-win"><div class="po-strip">${strip.map(s => `<div>${s}</div>`).join('')}</div></div><div class="po-lbl">The Lord's ${won ? 'favour' : 'judgement'}</div></div>
         <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? (rep.wagerReturn ?? stake) : stake}</div></div>
       </div>` : ''}
-      <div class="prs">${rows.join('')}</div>${next && !early ? `<div class="pr-next">${next}</div>` : ''}
+      <div class="prs">${rows.join('')}</div>${(next || enough) && !early ? `<div class="pr-next">${[enough, enough && G.ready ? 'Find it on the map.' : next].filter(Boolean).join('<br>')}</div>` : ''}
       <div class="acts"><button class="btn big ${won ? 'green' : ''}" data-act="cont">${rep.runEnd ? 'The end' : rep.hostDied ? '✚ New body' : '⌂ Home'}</button></div></div></div>`;
     const wrap = this.root.firstElementChild, el = wrap.querySelector('.payout'), reel = el.querySelector('.po-strip'), R = [...el.querySelectorAll('.pr')], T = [];
     const at = (ms, f) => T.push(setTimeout(f, ms)), stop = () => T.forEach(clearTimeout), landed = `translateY(${-(strip.length - 1)}em)`;

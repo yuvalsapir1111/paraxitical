@@ -416,7 +416,8 @@ export class Game {
     const r = this.run, S = this.decree.steps, s = S[Math.min(r.decreeStep, S.length - 1)];
     const have = Math.max(0, r.sat - (r.favBase || 0)), need = s.sat;
     const jobs = r.decreeStep > 0 ? Math.max(0, Game.BOSS_JOBS - (r.jobsSinceBoss ?? Game.BOSS_JOBS)) : 0;
-    return { have, need, jobs, step: s, frac: Math.min(1, have / need), ready: have >= need && !jobs };
+    const cap = Math.max(need, s.cap || Infinity), room = Math.max(0, cap - have); // room: what jobs may still pay before this great one is dead
+    return { have, need, jobs, cap, room, full: !room, step: s, frac: Math.min(1, have / need), ready: have >= need && !jobs };
   }
 
   makeMission(o) {
@@ -614,6 +615,9 @@ export class Game {
       if (tier) sat = Math.round(sat * (1 + (tier.mult - 1) * TUNE.wagerMult));
       if (h.affinity.best === mission.type) sat = Math.round(sat * 1.1);
       if (r.relics?.includes('choirTongue')) sat = Math.round(sat * 1.2);
+      // jobs pay no more than the great one's cap; its own death always pays in full
+      const { room } = this.bossGoal();
+      if (!mission.decree && sat >= room) { sat = room; rep.favFull = true; }
       this.addSat(sat, rep);
       rep.satGain = sat;
       rep.lines.push(['The Lord\'s satisfaction', '+' + sat + (tier ? ` (${tier.name} x${tier.mult})` : '')]);
@@ -658,6 +662,7 @@ export class Game {
     // time passes
     const years = won ? this.yearsOf(mission) : 0;
     if (won) this.passYears(years, rep);
+    if (rep.favFull) r.sat = rep.satBefore + rep.satGain; // full favour does not fade with the job's years: it stays full, and the great one stays found
     else { rep.lines.push(['The worm crawls free', '']); }
     rep.years = years;
     // a body that has lived its whole life dies of old age, and of nothing else outside a fight

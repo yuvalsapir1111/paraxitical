@@ -419,6 +419,8 @@ export const PARASITES = {
 export const PARASITE_ORDER = ['vermis', 'heartwyrm', 'graftedHand', 'crown', 'spineLeech', 'gutMother', 'eyeSwarm'];
 
 // ---------- Decrees ----------
+// cap: the most favour jobs can pay before that great one is dead, so that waiting and farming buys no endless gifts (December 29).
+// A usual run comes to the great one just under it. Raise a cap to let players prepare longer; never put it below sat.
 // sat: the favour to earn for each great one, counted from the death of the one before (see Game.bossGoal). hp, dmg: how much
 // stronger it is than its own numbers below; set so that the second and third of a Decree are
 // each a clear step up from the last (the Abbot and the Colossus are harder by themselves than the Rival)
@@ -430,9 +432,9 @@ export const DECREES = [
     speech: 'MY CHILDREN BETRAYED ME. RIP MY SOUL OUT OF THEIR HEARTS.',
     won: 'The Lord has his whole soul back, and you are the herald of the new world that is to come.', lost: 'his traitor children still hold his soul',
     steps: [
-      { sat: 90,  boss: 'motherHooks',   name: 'The Mother of Hooks', kin: 'THE FIRST TRAITOR', text: 'The Lord\'s first daughter, drowned and changed. Rip his soul out of her heart.' },
-      { sat: 200, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Flesh Colossus', kin: 'THE SECOND TRAITOR', text: 'The Lord\'s frailest son. He swallowed a whole monastery. Cut the heart out of it.' },
-      { sat: 260, dmg: 1.1, boss: 'bellAbbot',     name: 'The Bell Abbot', kin: 'THE LAST TRAITOR', text: 'The Lord\'s favourite son, who calls himself a god. Tear out his heart.' },
+      { sat: 90, cap: 120,  boss: 'motherHooks',   name: 'The Mother of Hooks', kin: 'THE FIRST TRAITOR', text: 'The Lord\'s first daughter, drowned and changed. Rip his soul out of her heart.' },
+      { sat: 200, cap: 250, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Flesh Colossus', kin: 'THE SECOND TRAITOR', text: 'The Lord\'s frailest son. He swallowed a whole monastery. Cut the heart out of it.' },
+      { sat: 260, cap: 320, dmg: 1.1, boss: 'bellAbbot',     name: 'The Bell Abbot', kin: 'THE LAST TRAITOR', text: 'The Lord\'s favourite son, who calls himself a god. Tear out his heart.' },
     ],
   },
   {
@@ -441,9 +443,9 @@ export const DECREES = [
     won: 'The Lord has all three crowned skulls, and nobody else dares to wear a crown.', lost: 'they still wear their crowns',
     unlock: 'Win one run.', did: 'You won a run.',
     steps: [
-      { sat: 100, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Bell Abbot', text: 'Take the skull of the bell-crowned abbot.' },
-      { sat: 210, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Rival', text: 'Another master\'s worm wears a crown. Take its skull.' },
-      { sat: 270, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Flesh Colossus', text: 'Tear the crowns from the fused choir.' },
+      { sat: 100, cap: 130, hp: 0.7, dmg: 0.7, boss: 'bellAbbot',     name: 'The Bell Abbot', text: 'Take the skull of the bell-crowned abbot.' },
+      { sat: 210, cap: 260, hp: 2.2, dmg: 2, boss: 'rivalParasite', name: 'The Rival', text: 'Another master\'s worm wears a crown. Take its skull.' },
+      { sat: 270, cap: 330, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Flesh Colossus', text: 'Tear the crowns from the fused choir.' },
     ],
   },
   {
@@ -452,9 +454,9 @@ export const DECREES = [
     won: 'The three false saints are drowned. Nobody is left to pray against the Lord.', lost: 'the false saints still pray',
     unlock: 'Finish three runs.', did: 'You finished three runs.',
     steps: [
-      { sat: 110, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The Rival', text: 'A rival wears a saint. Peel it off.' },
-      { sat: 220, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'The Mother of Hooks', text: 'She drags the faithful under. Drag her up.' },
-      { sat: 280, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Flesh Colossus', text: 'End the choir that sings beneath the sea.' },
+      { sat: 110, cap: 140, hp: 1.3, dmg: 1.2, boss: 'rivalParasite', name: 'The Rival', text: 'A rival wears a saint. Peel it off.' },
+      { sat: 220, cap: 270, hp: 1.35, dmg: 1.4, boss: 'motherHooks',   name: 'The Mother of Hooks', text: 'She drags the faithful under. Drag her up.' },
+      { sat: 280, cap: 340, hp: 1.35, dmg: 1.5, boss: 'choirColossus', name: 'The Flesh Colossus', text: 'End the choir that sings beneath the sea.' },
     ],
   },
 ];

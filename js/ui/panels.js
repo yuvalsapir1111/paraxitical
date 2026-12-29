@@ -29,8 +29,9 @@ export class UIPanels {
     const RD = { safe: ['You\'ll manage', 'rd-safe'], fight: ['A real fight', 'rd-fight'], deadly: ['Likely death', 'rd-deadly'] };
     const rdHtml = (i) => { const c = i === sel ? offers[i][pick] : null, k = g.readiness(c?.elite ? { ...ms[i], elite: c.elite } : ms[i]); return `<div class="pready ${RD[k.level][1]}" title="How dangerous this is for you: the worm\'s gifts, then the body and its gear">${RD[k.level][0]}</div>`; };
     const paid = (cls, icon, v, tip) => v ? `<div title="${tip}"><span class="ic ${cls}">${icon}</span><b>${v}</b></div>` : '';
+    const { room, step: great } = g.bossGoal(), favOf = (m) => m.decree ? m.satBase : Math.min(m.satBase, Math.round(room)); // jobs pay favour only up to the great one's cap
     const pay = (m) => paid('age', GLYPH.hourglass, m.years, 'Years this job takes: the body ages') + paid('ess', GLYPH.essence, Math.round(m.reward ?? m.plunder * 1.5), 'Life essence')
-      + paid('fav', GLYPH.favour, m.satBase, 'The Lord\'s favour: enough of it calls out the next Great One') + paid('xp', GLYPH.xp, m.xpBonus, 'Worm XP, more for every kill');
+      + paid('fav', GLYPH.favour, String(favOf(m)), favOf(m) < m.satBase ? `The Lord's favour is ${room ? 'almost ' : ''}full. Kill ${esc(great.name)} to earn more` : 'The Lord\'s favour: enough of it calls out the next Great One') + paid('xp', GLYPH.xp, m.xpBonus, 'Worm XP, more for every kill');
     const poster = (m) => `<div class="poster parchment tier-${m.tier || 'medium'} picked" title="${esc(m.text)}">
         ${m.decree ? '<div class="seal gold top">✠</div>' : ''}
         <div class="ptier">${m.tierLabel || 'Medium'} ${fit(m)}</div>
