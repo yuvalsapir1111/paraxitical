@@ -2,7 +2,7 @@
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
 import { WORLDS } from '../game/data.js';
 import { lessonScene, spellScene } from './spellscenes.js';
-import { SPELL_ICON, eyeSVG, planetSVG, advisorFace } from './icons.js';
+import { SPELL_ICON, eyeSVG, planetSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP } from './common.js';
@@ -19,19 +19,17 @@ export class UILessons {
       goal: ['KILL 3 BOSSES', this.goalTrack()],
       wager: ['BETS', `<div class="tc-row"><div class="tc-i ess tc-bet">${GLYPH.stake}<span>bet</span></div>${arrowR}<div class="tc-i">${SPELL_ICON.throw}<b>3×</b><span>do it</span></div>${arrowR}<div class="tc-i fav">${GLYPH.favour}<b>×2</b><span>paid</span></div></div><div class="tc-note">✕ = ${GLYPH.essence}✕</div>`],
       aging: ['BODIES GET OLD', `<div class="tc-row tc-age">${face(0)}${arrowR}${face(0.5)}${arrowR}${face(1)}${arrowR}<div class="tc-i bad">${GLYPH.skull}<span>dies</span></div></div><div class="tc-note">${GLYPH.hourglass} ${GLYPH.up}</div>`],
-      advisors: ['THE DEAD KNOW', `<div class="tc-row"><div class="tc-adv">${advisorFace('mourner')}</div>${arrowR}<div class="tc-i">${GLYPH.life(1.6)}<b>†63</b><span>death</span></div><div class="tc-adv">${advisorFace('boneReader')}</div>${arrowR}<div class="tc-i">${GLYPH.vigor}<b>14</b><span>stats</span></div></div><div class="tc-note">${GLYPH.essence}</div>`],
       weaponsmith: ['WEAPONS', `<div class="tc-row"><div class="tc-i">${GLYPH.dmg}<b class="tc-up">${GLYPH.up}</b><span>hit</span></div><div class="tc-i">${GLYPH.vigor}<b class="tc-up">${GLYPH.up}</b><span>life</span></div></div><div class="tc-note">${GLYPH.skull} = ✕</div>`],
       ready: ['DANGER FOR YOU', `<div class="tc-row"><div class="tc-i"><span class="pready rd-safe">You'll manage</span><span>go</span></div><div class="tc-i"><span class="pready rd-fight">A real fight</span><span>careful</span></div><div class="tc-i bad"><span class="pready rd-deadly">Likely death</span><span>not yet</span></div></div><div class="tc-note">${GLYPH.vigor} + ⚔ + ${SPELL_ICON.grasp}</div>`],
       armourer: ['ARMOUR', `<div class="tc-row"><div class="tc-i">${GLYPH.shield}<b class="tc-up">${GLYPH.up}</b><span>guard</span></div><div class="tc-i">${GLYPH.vigor}<b class="tc-up">${GLYPH.up}</b><span>life</span></div></div><div class="tc-note">${GLYPH.skull} = ✕</div>`],
       apothecary: ['POTIONS', `<div class="tc-row"><div class="tc-i ess">${GLYPH.essence}<span>drink</span></div>${arrowR}<div class="tc-i">${GLYPH.might}<b class="tc-up">${GLYPH.up}</b><span>one fight</span></div></div>`],
       leave: ['LEAVE A BODY', `<div class="tc-row">${face(0.8)}${arrowR}<div class="tc-i ess">${GLYPH.essence}<b>+40%</b><span>back</span></div>${arrowR}<div class="tc-i">${GLYPH.vigor}<span>new</span></div></div>`],
-      lies: ['HINTS LIE', `<div class="tc-row"><div class="tc-i bad">${GLYPH.lie}<span>lies</span></div><div class="tc-i">${advisorFace('boneReader')}<span>truth</span></div></div>`],
       boss: ['BOSS', `<div class="tc-row"><div class="tc-i bad">${GLYPH.boss}<span>boss</span></div><div class="tc-i fav">${GLYPH.favour}<b>+favour</b><span>goal</span></div></div>`],
     };
     C.years = ['TIME IS THE PRICE', `<div class="tc-row"><div class="tc-i">${GLYPH.might}<span>a job</span></div>${arrowR}<div class="tc-i">${GLYPH.hourglass}<b>−3</b><span>years pass</span></div>${arrowR}<div class="tc-i">${GLYPH.vigor}<span>the body ages</span></div></div><div class="tc-row"><div class="tc-i">${GLYPH.hourglass}<b>0</b><span>years left</span></div>${arrowR}<div class="tc-i bad">${GLYPH.skull}<span>the Lord ends the run</span></div></div>`];
     // the abstract rules play as little scenes instead of icon rows
     C.tower = ['THE TOWER', ''];
-    const SC = { tower: 'climb → cash out', essence: 'kill → fire → body', goal: 'win → boss → kill', aging: 'old → dead', wager: 'bet more, win more', advisors: 'ghosts see death' };
+    const SC = { tower: 'climb → cash out', essence: 'kill → fire → body', goal: 'win → boss → kill', aging: 'old → dead', wager: 'bet more, win more' };
     for (const k in SC) if (C[k]) C[k][1] = `${lessonScene(k)}<div class="tc-cap">${SC[k]}</div>`;
     let i = 0;
     // a card is a name from C, or { t, body, stay } made by the caller (the town's station cards, js/ui/stations.js);

@@ -1,5 +1,6 @@
 // PARAXITICAL — UI, the town screen: places to click, labels over the 3D buildings, coaching nudges, opening a panel.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
+import { LOOK25 } from '../sculpt/flag.js';
 import { RULES } from '../game/data.js';
 import { portrait } from './portraits.js';
 import { SCENE, townRects, townHover, townFlash } from '../world/scenes.js';
@@ -26,12 +27,12 @@ export class UITown {
     const TXT = {
       leave: ['The Well', 'Leave this body'], missions: ['Fight', 'Pick a place'], worm: ['Learn', 'New powers for the worm'],
       weaponsmith: [SELLERS.weaponsmith.short, 'Hit harder'], armourer: [SELLERS.armourer.short, 'Live longer'], apothecary: [SELLERS.apothecary.short, 'For one fight'],
-      advisors: ['Ask', 'Pay the dead for truths'], ledger: ['Goal', 'What you are here for'],
+      ledger: ['Goal', 'What you are here for'],
     };
     // the 3D hamlet (scenes.js buildTown3D): the places are where its buildings fall on screen, back ones first
     const T3 = SCENE.kind === 'town3d' ? townRects() : null;
-    const SPOTS = T3 ? ['worm', 'apothecary', 'weaponsmith', 'armourer', 'missions', 'leave'].filter(id => T3[id] && !g.constructor.HIDDEN?.has(id)).map(id => ({ id, ...T3[id], name: TXT[id][0], verb: TXT[id][1] }))
-      : Object.entries(LAY.spots).filter(([id]) => TXT[id] && !g.constructor.HIDDEN?.has(id)).map(([id, p]) => ({ id, l: p.rect[0], t: p.rect[1], w: p.rect[2], h: p.rect[3], lx: p.label[0], ly: p.label[1], name: TXT[id][0], verb: TXT[id][1] }));
+    const SPOTS = T3 ? ['worm', 'apothecary', 'weaponsmith', 'armourer', 'missions', 'leave'].filter(id => T3[id]).map(id => ({ id, ...T3[id], name: TXT[id][0], verb: TXT[id][1] }))
+      : Object.entries(LAY.spots).filter(([id]) => TXT[id]).map(([id, p]) => ({ id, l: p.rect[0], t: p.rect[1], w: p.rect[2], h: p.rect[3], lx: p.label[0], ly: p.label[1], name: TXT[id][0], verb: TXT[id][1] }));
     const TW = T3?.tower ? { rect: [T3.tower.l, T3.tower.t, T3.tower.w, T3.tower.h], label: [T3.tower.lx, T3.tower.ly], drawn: false } : LAY.tower || DEFAULT_TOWN.tower;
     const crop = (s) => T3 ? '' : `background-image:url('${art}');background-size:${10000 / s.w}% ${10000 / s.h}%;background-position:${s.l / (100 - s.w || 1) * 100}% ${s.t / (100 - s.h || 1) * 100}%`;
     // on a first run the places the worm doesn't need yet stay shut in fog (Game.openNext); the newest one pulses until used
@@ -67,7 +68,6 @@ export class UITown {
         ${navBtn("host", "☩ Body")}
         ${navBtn("missions", "✠ Fight")}
         ${Object.keys(SELLERS).map(k => navBtn(k, `${SELLERS[k].icon} ${SELLERS[k].short}`)).join('')}
-        ${navBtn("advisors", "☉ Advisors")}
         ${navBtn("worm", "〰 Learn")}
         ${tOpen && open('tower') ? `<button data-act="towerSpot">▲ Tower</button>` : ""}
         ${navBtn("ledger", "✠ Goal")}
@@ -127,21 +127,11 @@ export class UITown {
       ${count && g.countsFavour() ? `<div class="sp plaque gp" title="${wait ? `The next great one hides. Win ${goal.jobs} more ${goal.jobs > 1 ? 'jobs' : 'job'} to find it` : 'Favour toward the next great one (your goal)'}" data-act="tab" data-arg="ledger">${GLYPH.favour}${wait ? `<b>${goal.jobs}</b><span style="color:var(--bone2)">more ${goal.jobs > 1 ? 'jobs' : 'job'}</span>` : `<b>${Math.round(goal.have)}</b><span style="color:var(--bone2)">/ ${goal.need}</span>`}${GLYPH.boss}</div>` : ''}`;
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
     this.flashCathedral();
-    this.plagueSign();
-  }
-  // while the body has the plague, the sign over the potions says the cure is there; once it is cured the usual words are back
-  plagueSign() {
-    const hv = document.querySelector('#hl-apothecary .hv'), sick = !!this.game.host?.traits.includes('plague');
-    if (!hv || hv.classList.contains('cure') === sick) return;
-    hv.classList.toggle('cure', sick);
-    if (sick) hv.dataset.usual = hv.innerHTML;
-    hv.innerHTML = sick ? 'Cure your plague' : hv.dataset.usual;
-    this.fitLabels();
   }
 
   // the 3D hamlet after a resize: its buildings moved on screen, so move the places and labels with them
   relayoutTown3D() {
-    if (!this.root.querySelector('.hamlet.h3d')) return;
+    if (SCENE.kind !== 'town3d' || !this.root.querySelector('.hamlet.h3d')) return; // (the body's own page is another place)
     const T = townRects(), pct = (v) => v.toFixed(2) + '%';
     const sig = Object.values(T).map(r => `${r.l.toFixed(1)},${r.t.toFixed(1)},${r.lx.toFixed(1)},${r.ly.toFixed(1)}`).join('|');
     if (sig === this._townSig && this.root.querySelector('.hamlet.h3d')?.dataset.laid) return; // nothing moved
@@ -187,8 +177,7 @@ export class UITown {
     if (SELLERS[t] && !g.meta.skipLessons && !g.meta.seenTips.gearTale) { g.meta.seenTips.gearTale = true; g.saveMeta(); return this.gearTale(() => this.openTab(t)); } // before the first shop of all: gear dies with its body
     if (t === 'missions') this.panelMissions();
     else if (SELLERS[t]) this.panelMarket(t);
-    else if (t === 'advisors') this.panelAdvisors();
-    else if (t === 'host') this.panelHost();
+    else if (t === 'host') { if (LOOK25) this.openBody(); else this.panelHost(); }
     else if (t === 'worm') this.panelWorm();
     else if (t === 'ledger') this.panelLedger();
     else if (t === 'achievements') this.panelAchievements();

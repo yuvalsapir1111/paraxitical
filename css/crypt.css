@@ -1,0 +1,24 @@
+/* PARAXITICAL — the crypt's pages: the choice of a world, the choice of a body, and the body's own page. Their stones, letters and candles are
+   part of the 3D place (js/ui/crypt.js, gates.js, tombs.js, bodyroom.js); only buttons are here. */
+.crypt { position: absolute; inset: 0; }
+.crypt button { pointer-events: auto; transition: opacity 0.25s, filter 0.2s; }
+/* under each tomb and each gate: what it costs. js/ui/crypt.js (choose) puts it below its stone, whatever the window */
+.cr-buy { position: absolute; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-width: 236px; font-size: 23px; padding: 13px 26px; white-space: nowrap; filter: brightness(0.78) saturate(0.85); }
+.cr-buy .flame { zoom: 1.4; margin-left: 6px; }
+.cr-buy b { font: 700 27px var(--f-head); letter-spacing: 0.02em; }
+.cr-buy.on { filter: none; }
+.cr-buy:active { transform: translate(-50%, 3px); }
+.cr-buy.poor { filter: brightness(0.7); } .cr-buy.poor.on { filter: brightness(0.95); }
+.cr-buy.poor b { color: #ff7a62; } .cr-buy.poor .flame { filter: grayscale(1) brightness(0.8); }
+.cr-back { position: absolute; left: 28px; bottom: 30px; font-size: 24px; padding: 8px 20px; }
+.cr-side { position: absolute; left: 28px; bottom: 24px; font-size: 18px; padding: 9px 22px; } .cr-side.r { left: auto; right: 28px; }
+.cr-x { position: absolute; right: 96px; top: 22px; font-size: 24px; padding: 8px 18px; }
+.cr-say { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-family: var(--f-head); font-size: 25px; line-height: 1.5; letter-spacing: 0.04em; color: #e4d9bd; text-shadow: 0 2px 4px #000, 0 0 16px #000; pointer-events: none; }
+/* a body is bought: the buttons go, and at the end of it the picture sinks into the dark */
+.crypt.gone button, .crypt.gone .cr-say { opacity: 0; pointer-events: none; }
+.crypt::after { content: ''; position: absolute; inset: 0; background: #050404; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+.crypt.dark::after { opacity: 1; }
+/* the body's own page is opened from the town: its signs and names wait */
+body.in-crypt #ui, body.in-crypt #labels { visibility: hidden; }
+/* a line that comes up here stands above the buttons */
+body:has(.crypt) #toast { bottom: 226px; }

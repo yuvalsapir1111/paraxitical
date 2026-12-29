@@ -14,6 +14,7 @@ import { unpack } from './pack.js';
 import { getBytes, gunzip } from '../engine/load.js';
 import { GEAR_IDS, WEAPON_OF, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
+import { addShape } from './crypt.js';
 import './cast2.js'; // the rest of the cast
 import './hosts.js'; // one host body per class (butcher, monk, witch...)
 
@@ -79,12 +80,13 @@ export function loadBaked(base = 'assets/models/') {
         if (weapons) for (const [k, g] of Object.entries(parts)) WCACHE.set(k, g);
         else if (kind === 'gear') for (const [k, g] of Object.entries(parts)) GCACHE.set(k, g);
         else if (kind === 'props') for (const [k, g] of Object.entries(parts)) k.startsWith('cap:') ? addCap(k.slice(4), g) : PCACHE.set(k, g);
+        else if (kind === 'crypt') for (const [k, g] of Object.entries(parts)) addShape(k, g);
         else CACHE.set(kind, { sp: meta.sp, opts: meta.opts, geo: parts });
       };
       await Promise.all([loadSurfaces(base + 'surfaces.webp?v=' + idx.v['surfaces.webp']), ...idx.models.filter(m => !m.lazy).map(one)]);
-      // the class bodies, then the bosses, three at a time in the background; a boss fight waits for them (App.embark)
+      // the crypt and the class bodies, then the bosses, three at a time in the background; a boss fight waits for them (App.embark)
       BAKED.lazy = (async () => {
-        const Q = idx.models.filter(m => m.lazy).sort((a, b) => b.kind.startsWith('host_') - a.kind.startsWith('host_'));
+        const rank = (m) => m.kind === 'crypt' ? 2 : +m.kind.startsWith('host_'), Q = idx.models.filter(m => m.lazy).sort((a, b) => rank(b) - rank(a));
         const worker = async () => { for (let m; (m = Q.splice(Math.max(0, Q.findIndex(q => q.kind === BAKED.first)), 1)[0]);) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } };
         await Promise.all([worker(), worker(), worker()]);
         BAKED.lazyReady = true;
@@ -203,6 +205,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   for (const o of body.parasiteKind === 'eyeSwarm' ? body.wormParts : []) o.removeFromParent();
   if (['vermis', 'eyeSwarm'].includes(body.parasiteKind)) { body.wormTail = null; body.wormParts = null; }
   if (body.wormTail && body.wormTail.parent === body.head) { body.wormTail.scale.setScalar(0.6); body.wormTail.position.y -= 0.065; }
+  if (body.parasiteKind === 'graftedHand' && body.wormTail) { body.handL.add(body.wormTail); body.wormTail.position.set(0, -0.05, 0); body.wormTail.scale.setScalar(0.5); } // (it hung where the old, longer arm ended: in the air beside the leg)
   // the joint each part hangs from, so armour pieces can follow the same parts
   const J = body.j25 = { pelvis: body.hips, torso: body.torso, head: body.head, uaN: body.armL, faN: body.elL, uaF: body.armR, faF: body.elR, thN: body.legL, shN: body.knL, thF: body.legR, shF: body.knR };
   // the host's bought armour: a shell per covered part, on the same joint (cut off with it)

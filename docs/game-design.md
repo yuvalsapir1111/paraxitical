@@ -242,7 +242,7 @@ an item, not stacking percentages.
 **Built** - The Smith is replaced by the Market (`panelMarket` in `js/ui/ui.js`, `GEAR` in `js/game/data.js`, rules in `js/game/game.js`
 `buyGear`/`gearStat`). 27 pieces and 4 potions across 7 stalls. Each shows a picture, its name
 and up/down marks, never numbers. Buying puts the piece on at once and throws away what it replaces. A potion lasts the next
-mission. The Tonic cures Plague-Touched for good, and is only for sale to a body that has it.
+mission. (The Tonic, which cured Plague-Touched, left with the traits on December 29.)
 
 **The shops are an armourer's wall (December 26)** - The goods hang on iron hooks or stand on a shelf, with a price tag; what the body has
 on carries a wax seal, and the body stands in a stone niche wearing what is picked. The pictures are photographs of the same 3D models
@@ -1225,16 +1225,9 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 
 - **No time limit on a body.** A body used to wither after 15 real minutes of play, in town too, whatever its age. That rule is gone: a
   body dies in battle or of old age, at the lifespan on its card. The clock on the wall no longer matters.
-- **Traits are always shown**, on the body's card before it is bought and on its own page, with what each does on hover. They were hidden for
-  the advisors to tell, and the advisors are gone. The body's past and its favoured kind of job (+10% favour, marked ▲ on the board) are known too.
+- **Traits, Luck and Will** were shown here too, until December 29: [three numbers](#a-body-is-three-numbers-and-the-crypt-december-29-ofek) took their place.
 - The "ill-suited" kind of job is no longer mentioned: nothing in the rules used it.
 - **No secret early deaths.** About one body in seven used to have a heart that burst before its time. That is gone.
-- **The plague never kills.** Plague-Touched used to give a body a secret early death. It is now a plain weakness, written on the body's card
-  before it is bought: -20% health, until the Leech-Doctor's Tonic (200 essence) takes it away.
-  The game says where the cure is: a line on arrival in town after taking a plagued body, a red "Cure your plague" on the Potions sign until it is
-  cured, and the trait's own description (on the card, and written out on the body's page).
-- **Every stat is shown**, on every body card and on the body's page: Power, Health, Luck, Speed, Will and the lifespan, each with its number,
-  average ones included (this replaces the cards that showed only what stood out, and the faded guesses).
 - With nothing left to reveal, the two things that revealed stats now find stronger bodies at no extra price: **Deep Scry** gives each new body
   +1 Power and +1 Health per rank, and the **Eye Swarm** gives +3 Power (its host still has 20% less health).
   (Since December 28 Deep Scry is Strong Arms, which works on the body the worm is in: [the powers that are always on](#the-powers-that-are-always-on-december-28-ofek).)
@@ -1300,8 +1293,8 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
 - **The opening taught drawing** for one day: after the keg the worm got Ground for free and drew it over two foes. Since December 28 (Ofek) it is not given but
   bought, as the last step: the opening pays the 90 XP that Ground costs (`Game.payForGift`) and the player spends them. What a run starts with is the same as with the free one.
   Whoever skips after the second fight gets the 90 XP and may spend them on anything. Smite costs 320 XP after Leech, as always.
-- **The first run's choice of a body is simple** (`Game.simplePick`, `vesselSimple` in `js/ui/chart.js`): no world to pick, three cards with Power, Health and Speed, the
-  years left, the price, and any bad trait. The bodies come from the cheapest world that can be paid for. One line says why the player is here. From the second run on: worlds and full cards, as before.
+- **The first run's choice of a body is simple** (`Game.simplePick`, `vesselSimple` in `js/ui/chart.js`): no world to pick, the same three tombs
+  as always, without the way back to the worlds. The bodies come from the cheapest world that can be paid for. One line says why the player is here. From the second run on: the worlds first.
 - **A movement key shows a mouse:** PLAY WITH THE MOUSE, "The body walks and fights by itself". Three times at most (`movesByKey` in `js/main.js`).
 
 ### How a body dies of old age (December 27)
@@ -1419,6 +1412,25 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
   and 7.1 with its three tiers. About five of the six stand near the shadow while it lasts.
 - Numbers: `BLINK` in `js/game/data.js`. Code: `js/battle/blink.js`; the V is read in `js/battle/strokes.js`.
 
+## A body is three numbers, and the crypt (December 29, Ofek)
+
+A new player should look at three bodies and say within seconds which one they want, and why.
+
+- **Three numbers:** Power, Health and Attack Speed (`might`, `vigor`, `grace`; `STAT_KEYS` in `js/game/data.js`), written from 1 to 10 (the game counts to 20).
+  Luck and Will are gone. So are the special traits, the plague and its Tonic, and what was left of the advisors.
+- **As hard as before, on average.** What Luck, Will and the traits did on average went into the other numbers: over thousands of rolled bodies damage, toughness,
+  price and the number of jobs in a body are the same within about 2%. Extreme bodies, very weak or very strong, are rarer. A year costs 10 essence, whatever the body.
+- What each class can do (`CLASSES`: the Hunter dodges, the Butcher rages) still works in fights. No page says so.
+- **The crypt** (`js/ui/crypt.js`): the two choices and the body's own page are one dark 3D room, seen from three sides. Its stones are sculpted once and baked
+  (`js/sculpt/crypt.js`, `assets/models/crypt.bin`, `node bake.mjs crypt`). The worm on its floor is the parasite that is played.
+  - **The world** (`js/ui/gates.js`): three gates, each with its place seen through it (`assets/ui/worlds`, photographs of the arenas), how old its bodies get, and an
+    arrow up or down for what they are better or worse at.
+  - **The body** (`js/ui/tombs.js`): three bodies on their tombs, the numbers cut into the stone, the best of each in gold, and a button with the price under each. BUY: the worm
+    leaps into the chest and the body sits up with green eyes. Not one of the three can be paid for, but one is worth no more than twice the purse: Give all.
+  - **The body's own page** (`js/ui/bodyroom.js`): damage a hit, health, hits a second and, with armour on, the damage it blocks. Its life is a candle as tall as the years left.
+    The kind of parasite is named only when it is not Vermis.
+- The classic look (`?look=classic`) keeps its cards and flasks, with the same three numbers.
+
 ## Implementation gaps
 
 ### Spell teaching ends after one success
@@ -1472,7 +1484,7 @@ year and the game's address) to send to a friend. It is made in the browser and 
   right after Ground is learned).
 - **Contract tuning** - how many cards to offer (proposal: 3), stake and payout per difficulty, and whether
   rewards are essence, favour or both.
-- **Market items** - how the Smith's special effects (anti-aging, plague
-  cure, thorns, lifesteal, cleave) map onto items or potions, and how many items are on sale at once.
+- **Market items** - how the Smith's special effects (anti-aging,
+  thorns, lifesteal, cleave) map onto items or potions, and how many items are on sale at once.
 - **Playtest: gear lost on host death** - watch whether players stop buying gear late in a host's life, or
   whether they use a well-equipped host to take Hard missions as intended.

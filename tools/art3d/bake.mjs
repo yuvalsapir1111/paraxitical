@@ -22,6 +22,7 @@ register('data:text/javascript,' + encodeURIComponent(`
   }`));
 
 const { KIND, WEAPON_KINDS, PROP_KINDS, sculptParts, sculptWeaponGeo, sculptGear, sculptProp, sculptCaps } = await import(pathToFileURL(path.join(root, 'js/sculpt/dress25.js')).href);
+const { CRYPT } = await import(pathToFileURL(path.join(root, 'js/sculpt/crypt.js')).href);
 const { pack: packWith, quantise } = await import(pathToFileURL(path.join(root, 'js/sculpt/pack.js')).href);
 
 const THREE = await import(threeURL);
@@ -101,6 +102,13 @@ if (!want.length || want.includes('props')) {
   Object.assign(geo, sculptCaps()); // and the stumps left by cut limbs
   slim(geo);
   save('props.bin', pack(geo, {}, false), { file: 'props.bin', kind: 'props' });
+}
+if (!want.length || want.includes('crypt')) { // where the worm chooses a body or a world, and the body's page
+  const geo = {};
+  for (const k of Object.keys(CRYPT)) geo[k] = CRYPT[k]();
+  const v0 = Object.values(geo).reduce((n, g) => n + g.attributes.position.count, 0); slim(geo);
+  save('crypt.bin', pack(geo, {}, false), { file: 'crypt.bin', kind: 'crypt', lazy: true });
+  console.log(`  crypt: ${v0} -> ${Object.values(geo).reduce((n, g) => n + g.attributes.position.count, 0)} vertices`);
 }
 idx.models.sort((a, b) => a.file.localeCompare(b.file));
 writeFileSync(idxPath, JSON.stringify(idx, null, 1));

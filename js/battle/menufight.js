@@ -54,7 +54,7 @@ export class MenuFight {
     g.ui = this.stubUI();
     g.newRun('vermis', 'bells', false);
     const world = WORLDS[this.worldI++ % WORLDS.length];
-    const cands = g.makeCandidates({ id: world.id, whispers: [], cost: 0 });
+    const cands = g.makeCandidates({ id: world.id, cost: 0 });
     const c = cands.sort((a, b) => (b.stats?.might || 0) - (a.stats?.might || 0))[0]; c.cost = 0;
     c.gear = { weapon: pick(['pike', 'rustSword']), head: 'thornCrown', chest: 'templarPlate', shoulders: 'spikedPauldrons', legs: 'chausses', feet: 'sabatons' };
     g.possess(c);

@@ -33,7 +33,7 @@ const LANTERN_LIGHTS = { n: 0 };
 R.beforeRender = () => SCENE.hidden?.();
 
 export function clearWorld() {
-  const W = R.world;
+  const W = R.world, leave = SCENE.leave; SCENE.leave = null; leave?.(); // (what the scene that ends has changed, it puts back itself)
   dropBatches(W); SCENE.hidden = null;
   while (W.children.length) W.remove(W.children[0]);
   for (const l of SCENE.lights) l.parent?.remove(l);
@@ -500,6 +500,9 @@ export function buildArena(world) {
     };
   }
 }
+
+// ---------- Public: the crypt, where the worm chooses (js/ui/crypt.js furnishes it) ----------
+export function buildCrypt() { stage('crypt', 'sepulch'); }
 
 // ---------- Public: a quiet void scene for menus ----------
 export function buildVoid(palette) {

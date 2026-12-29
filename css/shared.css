@@ -12,7 +12,7 @@
 .arw.good { color: #2f7a2f; } .arw.bad { color: #a01c1c; }
 .arw.guess { opacity: 0.5; }
 .arw.flat i { width: 12px; height: 3px; background: #7a6a56; border-radius: 2px; }
-.k-might .gi { color: #5a3a2a; } .k-vigor .gi { color: #8e1b1b; } .k-wits .gi { color: #2a4a5a; } .k-grace .gi { color: #3a5a2a; } .k-will .gi { color: #4a3a5a; } .k-life .gi { color: #5a4a3a; }
+.k-might .gi { color: #5a3a2a; } .k-vigor .gi { color: #8e1b1b; } .k-grace .gi { color: #3a5a2a; } .k-life .gi { color: #5a4a3a; }
 /* dark panels (world cards, world panel) */
 .gtiles.wt { gap: 10px; justify-content: center; }
 .wt .gtile { flex: 0 0 74px; background: rgba(0, 0, 0, 0.35); border-color: var(--line); color: var(--bone); }

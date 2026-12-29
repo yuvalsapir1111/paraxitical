@@ -132,7 +132,7 @@ export class Battle {
   // Fights as an ally of the worm.
   spawnChampion(x = -13) {
     const d = ENEMIES.knight;
-    const look = { stats: { might: 13, vigor: 12, wits: 12, grace: 12, will: 16 }, look: 2, weapon: 'staff', upgrades: {},
+    const look = { stats: { might: 13, vigor: 12, grace: 12 }, look: 2, weapon: 'staff', upgrades: {},
       gear: LOOK25 ? { head: 'thornCrown', chest: 'templarPlate', shoulders: 'spikedPauldrons', legs: 'chausses', feet: 'sabatons' } : {} }; // the sculpted saviour wears the finest the Lord can give
     const body = makeHostBody(look, this.world, this.run.parasite);
     body.inner.scale.multiplyScalar(1.3); body.scale = 1.3;
@@ -387,7 +387,6 @@ export class Battle {
     for (let i = 0; i < cleave.length; i++) {
       const e = cleave[i];
       let dmg = h.dmg * (i === 0 ? 1 : 0.5);
-      if (this.hostData.traits.includes('painDrunk')) dmg *= 1 + (1 - h.hp / h.hpMax) * 0.8;
       if (this.cls === "butcher" && h.hp < h.hpMax * 0.3) dmg *= 1.5;
       const crit = Math.random() < eff.crit;
       if (crit) dmg *= 2;
@@ -577,12 +576,6 @@ export class Battle {
     { const away = src ? Math.sign(h.pos.x - src.pos.x) || 1 : 1; h.body.recoil?.(away, clamp(0.35 + dmg / h.hpMax * 3, 0.35, 1));
       if (src && src.weight !== 'light') { h.pos.x += away * 0.5; h.shove(0, away * 0.5); } }
     if (h.hp <= 0) {
-      if (this.hostData.traits.includes('twinSoul') && !this.twinUsed) {
-        this.twinUsed = true; h.hp = h.hpMax * 0.3;
-        floatText(h.center, 'THE TWIN SOUL ANSWERS', 'green big');
-        ring(h.center, 0x9dffb0, 6, 0.6, false);
-        return;
-      }
       h.hp = 0;
       if (this.chanceLeft(src)) return;
       this.hostDies(src);
@@ -740,7 +733,6 @@ export class Battle {
       this.contractKill(e, cause);
       if (this.mission.attrition && !(e.ally > 0) && (creative || o.source === 'enemy')) this.mend(); // killed by a gift, or by a puppet
       if (this.mods.killHeal && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.mods.killHeal);
-      if (this.hostData.traits.includes('glutton') && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + 3);
       this.stats.combo++; this.comboT = 2.2;
       this.stats.maxCombo = Math.max(this.stats.maxCombo, this.stats.combo);
       if (this.stats.combo >= 3) this.game.ui.combo(this.stats.combo);

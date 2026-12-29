@@ -84,7 +84,7 @@ const flameMat = () => new THREE.ShaderMaterial({
       vec3 c = vec3(1.0, 0.42, 0.12) * halo * vF + mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.82, 0.5), smoothstep(0.75, 0.1, y)) * tongue * 2.4 * vF;
       gl_FragColor = vec4(c * uK, 1.0); }`,
 });
-function flames(list) {
+export function flames(list) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute('aAt', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(f => [f[0], f[1], f[2]])), 3));
   g.setAttribute('aS', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((f, i) => [f[3], (i * 0.618) % 1])), 2));
