@@ -43,16 +43,6 @@
 .pips i.on { background: #3a2a1a; }
 .pips i.guess { background: rgba(58, 42, 26, 0.55); }
 .pips i.maybe { background: repeating-linear-gradient(135deg, rgba(58, 42, 26, 0.45) 0 2px, transparent 2px 4px); border-style: dashed; }
-.vadv { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
-.vadv button { flex: 1; font-size: 10px; padding: 5px 4px; letter-spacing: 0.06em; min-width: 70px; }
-.advisors-strip { position: absolute; left: 350px; right: 30px; bottom: 60px; height: 96px; display: flex; align-items: center; gap: 18px; padding: 10px 18px; }
-.adv-label { font-family: var(--f-head); letter-spacing: 0.15em; }
-.adv { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
-.adv .face { width: 62px; height: 70px; flex: none; border: 1px solid var(--line); background: #111; overflow: hidden; }
-.adv .face svg { width: 100%; height: 100%; }
-.adv .an { font-family: var(--f-head); font-size: 12px; letter-spacing: 0.16em; color: var(--bone2); text-transform: uppercase; }
-.adv .aq { font-style: italic; font-size: 14px; color: var(--bone); line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.adv.locked { opacity: 0.35; }
 
 /* the host card */
 .vhead .vcost { display: flex; align-items: center; gap: 5px; padding: 6px 12px; font-family: var(--f-head); font-size: 20px; color: #fff; background: linear-gradient(180deg, #7a1c1c, #4a0c0c); }
@@ -66,19 +56,8 @@
 .lifeline .lb i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(20, 14, 10, 0.78); }
 .lifeline.est .lb { border-style: dashed; opacity: 0.75; }
 .lifeline .ld { color: #6a1a1a; }
-.vtraits { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
 .chip { font-family: var(--f-head); font-size: 11px; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 10px; color: #f4ecd8; }
-.chip.good { background: #3e6a3a; } .chip.bad { background: #7a1414; }
-.vadv .advb { display: flex; align-items: center; gap: 4px; justify-content: center; padding: 3px 6px; font-size: 13px; min-width: 0; }
-.vadv .advb .af { width: 26px; height: 30px; display: block; overflow: hidden; border: 1px solid var(--line); }
-.vadv .advb .af svg { width: 100%; height: 100%; }
-.vadv .advb svg.gl { width: 14px; height: 14px; color: var(--glow); display: inline-block; vertical-align: -2px; }
-.adv .arev { display: flex; align-items: center; gap: 4px; color: var(--bone); margin-top: 4px; }
-.adv .arev svg.gl { width: 24px; height: 24px; flex: none; }
-.adv .arev span { font-size: 14px; font-style: italic; margin-left: 4px; }
-.adv.mourner .face { box-shadow: 0 0 0 2px #8e1b1b, 0 0 16px rgba(200, 40, 40, 0.45); }
-.vcard.revealed .gtiles { animation: reveal 0.7s ease-out; }
-@keyframes reveal { 0% { filter: brightness(2.2) drop-shadow(0 0 10px #9dffb0); } 100% { filter: none; } }
+.chip.good { background: #3e6a3a; }
 .vclass { left: 50%; top: auto; bottom: 34px; transform: translateX(-50%); font-size: 15px; padding: 5px 14px 5px 8px; white-space: nowrap; }
 .vclass svg.gl { width: 26px; height: 26px; }
 .vinfo .gtile .gi { width: 42px; height: 42px; }
@@ -86,8 +65,7 @@
 .vinfo .arw svg { width: 16px; height: 11px; } .vinfo .arw { height: 12px; }
 /* portrait: narrower layout */
 body.portrait .world-panel { display: none; }
-body.portrait .cards, body.portrait .advisors-strip { left: 24px; right: 24px; }
-body.portrait .adv .arev span { display: none; }
+body.portrait .cards { left: 24px; right: 24px; }
 body.portrait .cards { top: 180px; }
 
 /* the choice of a first run: three cards and nothing else (vesselSimple in js/ui/chart.js) */

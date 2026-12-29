@@ -25,7 +25,7 @@ export const DEFAULT_TOWN = {
   spots: {
     leave: { rect: [0, 55, 14, 25], label: [7, 54] }, missions: { rect: [13.5, 41, 16.5, 34], label: [21.5, 40] },
     worm: { rect: [31, 12, 19, 50], label: [40, 24] }, weaponsmith: { rect: [49, 38, 13.5, 35], label: [55.5, 37] },
-    armourer: { rect: [62.5, 38, 10.5, 35], label: [67.5, 47] }, advisors: { rect: [73, 42, 11, 33], label: [78.5, 41] },
+    armourer: { rect: [62.5, 38, 10.5, 35], label: [67.5, 47] },
     ledger: { rect: [84.5, 2, 15.5, 46], label: [91.5, 22] }, apothecary: { rect: [84.5, 48, 15.5, 27], label: [92, 52] },
   },
   tower: { rect: [17.5, 7, 11, 30], label: [23, 2.5], drawn: true },

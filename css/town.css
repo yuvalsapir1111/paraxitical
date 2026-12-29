@@ -68,13 +68,6 @@
 .log { font-size: 15px; line-height: 1.5; max-height: 300px; overflow: auto; }
 .log div { border-bottom: 1px solid rgba(107, 101, 80, 0.2); padding: 3px 0; }
 .log .y { font-family: var(--f-head); color: var(--gold); margin-right: 8px; font-size: 13px; }
-.adv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.adv-card { padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; background: var(--panel2); border: 1px solid rgba(107, 101, 80, 0.5); }
-.adv-card .face { width: 96px; height: 110px; border: 1px solid var(--line); }
-.adv-card .face svg { width: 100%; height: 100%; }
-.adv-card .an { font-family: var(--f-head); letter-spacing: 0.12em; color: #fff; }
-.adv-card .ad { font-size: 14px; color: var(--bone2); font-style: italic; flex: 1; }
-.adv-card.locked { opacity: 0.4; }
 .speech { margin-top: 18px; padding: 16px 22px; font-size: 20px; font-style: italic; min-height: 64px; }
 
 /* ---------- the hamlet (one painted town, click a building) ---------- */
@@ -287,8 +280,7 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .fk span { position: absolute; left: 0; right: 0; top: 215px; font: 600 21px var(--f-head); color: #f0dcae; text-shadow: 0 2px 3px #000; } .fk-in { animation: fkFill 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both; } @keyframes fkFill { from { transform: translateY(130px); } }
 .bd-does { margin-top: 20px; padding: 10px 4px 9px; background: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.35)), var(--t-iron); background-size: auto, 420px; box-shadow: var(--rim), var(--drop); border-radius: 4px; color: #e9cf96; } .bd-does i { display: flex; justify-content: center; height: 26px; } .bd-does svg { width: 26px; height: 26px; } .bd-does .flame { width: 20px; height: 26px; }
 .bd-does b { display: block; font: 700 30px/1.15 var(--f-head); color: #fff1d2; text-shadow: 0 2px 2px #000; } .bd-does span:not(.flame) { font: 600 14px var(--f-head); color: #cdb98f; text-shadow: 0 1px 2px #000; white-space: nowrap; }
-.bd-traits { display: flex; flex-wrap: wrap; gap: 10px 14px; } .bd-trait { display: flex; align-items: center; gap: 10px; padding: 8px 20px 8px 14px; background: var(--t-hide); background-size: cover; box-shadow: var(--rim), var(--drop); font: 600 20px var(--f-head); color: #e9d6ac; text-shadow: 0 2px 2px #000; } .bd-trait i, .ar-up { border: 8px solid transparent; border-top: 0; border-bottom: 13px solid #8fd08a; } .bd-trait.bad { color: #f0b6a6; } .bd-trait.bad i { border-bottom: 0; border-top: 13px solid #cf4a38; }
-.bd-cure { margin-top: -6px; font: italic 21px var(--f-body); color: #ffb8a0; text-shadow: 0 2px 3px #000; }
+.ar-up { border: 8px solid transparent; border-top: 0; border-bottom: 13px solid #8fd08a; }
 .bd-page { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 20px 40px; background: var(--t-vellum); background-size: 100% 100%; color: #2a1a0c; font: 27px/1.25 var(--f-body); filter: drop-shadow(0 8px 9px rgba(0, 0, 0, 0.7)); clip-path: polygon(0 3%, 9% 0, 24% 2%, 47% 0, 70% 2%, 88% 0, 100% 3%, 99% 34%, 100% 66%, 98.6% 98%, 80% 100%, 58% 98%, 33% 100%, 12% 98%, 1% 100%, 0 70%, 1% 38%); } .bd-page p { margin: 0; }
 .bd-facts { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 12px; border-top: 2px solid rgba(70, 40, 16, 0.4); font: 600 20px var(--f-head); } .bd-facts span { display: flex; align-items: center; gap: 8px; white-space: nowrap; } .bd-facts svg { width: 26px; height: 26px; } .bd-facts .ar-up { border-bottom-color: #2f6b34; }
 .gfx-low .lc-glow::before, .gfx-low .lc-fire { animation: none; }
@@ -420,8 +412,6 @@ body.portrait .armoury .panel { zoom: 0.72; }
 /* the way to the next fight, always in the same corner (leaving a body is done at the Black Well) */
 .fight-btn { padding: 18px 56px; font-size: 30px; } .fight-btn::before, .fight-btn::after { content: '⚔'; font-size: 26px; }
 .fight-btn.lit { animation: nudgePulse 0.9s ease-in-out infinite alternate; }
-/* a plagued body: where its cure is (ui.plagueSign, the body's page) */
-.hamlet .hlabel .hv.cure { opacity: 1; font-style: normal; font-family: var(--f-head); font-size: 15px; letter-spacing: 0.04em; color: #ffc4ae; background: rgba(40, 8, 6, 0.92); border: 1px solid #b0402e; }
 
 /* only a passive can be paid for: the whole column burns, not just its row */
 .pas-col.only { border-color: #f0c465; animation: pasOnly 1.5s ease-in-out infinite alternate; }

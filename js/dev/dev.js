@@ -12,7 +12,9 @@ const OPENING_STEPS = [['crawl', 'Crawl', 0], ['hold', 'Hold + throw', 0], ['gia
 export function initDev(app) {
   const el = document.getElementById('dev');
   const saved = JSON.parse(localStorage.getItem(PRESET_KEY) || '{}');
-  if (saved.__live) Object.assign(TUNE, saved.__live);
+  // (sliders kept from before December 29: the whispers are gone, and a year costs what a strong Will used to add)
+  const old = saved.__live; if (old && 'whisperAccuracy' in old) { delete old.whisperAccuracy; if (old.upkeep) old.upkeep = Math.round(old.upkeep * 1.25); }
+  if (old) Object.assign(TUNE, old);
   const G = app.game, B = () => app.battle, toast = (t) => app.ui.toast(t, 2200);
   let speed = 1, tuningOpen = false, sureUntil = 0;
 
@@ -40,7 +42,8 @@ export function initDev(app) {
   // show a change on the screen that is up now
   const refresh = () => {
     G.saveRun(); app.ui.missions = null; // the board is made again for the new state
-    if (app.state === 'town') { if (app.ui.panelOpen) app.ui.refreshTown(); else app.ui.town(); }
+    if (app.state === 'town') { if (document.body.classList.contains('in-crypt')) app.ui.openBody(); else if (app.ui.panelOpen) app.ui.refreshTown(); else app.ui.town(); }
+    else if (app.state === 'vessel') app.ui.priceTombs?.();
     else if (app.state === 'chart') app.ui.chart(app.offers);
     values();
   };

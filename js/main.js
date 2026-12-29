@@ -6,6 +6,7 @@ import { R, initRenderer, updateCamera, setView, tick, render } from './engine/r
 import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
 import { loadSet, setNow, LORD_EYE } from './world/set25.js';
+import { cryptHere, cryptComes } from './ui/crypt.js';
 import { SCENE, buildArena, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
 import { FX, initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
 import { makeHostBody, makeEnemyBody } from './battle/actors.js';
@@ -16,7 +17,7 @@ import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, preloadMusic, SFX } from './engine/audio.js';
-import { RULES, WORLDS, LORD, DEV_BUILD, SPELLS, TOWER, GEAR } from './game/data.js';
+import { RULES, WORLDS, LORD, DEV_BUILD, SPELLS, TOWER } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
@@ -107,18 +108,25 @@ class App {
     const g = this.game;
     this.state = 'chart';
     this.teardownTown();
-    buildVoid(MENU_PALETTE);
-    setView('box', EYE_SHOT); R.camZoom = 1;
+    if (!LOOK25) buildVoid(MENU_PALETTE); // (the reliquary look has the crypt instead, js/ui/crypt.js)
+    R.camZoom = 1;
     this.setMusic('menu');
     if (this.audioOn) preloadMusic('town'); // the town comes next: its song is on its way before the door opens
     this.offers = g.offerWorlds();
     if (!g.canAffordAny(this.offers)) return this.endRun({ win: false, cause: 'host' }); // not even half a body's price anywhere
     const first = g.simplePick() && g.simpleOffer(this.offers);
     if (first) return this.chooseWorld(this.offers.indexOf(first.offer), first.cands);
-    this.ui.chart(this.offers);
+    this.showChart();
     // (the HINTS LIE card that popped up here was removed on December 18 at the player's request)
   }
-  backToChart() { this.state = 'chart'; this.ui.chart(this.offers); buildVoid(MENU_PALETTE); setView('box', EYE_SHOT); }
+  backToChart() { this.state = 'chart'; if (!LOOK25) buildVoid(MENU_PALETTE); this.showChart(); }
+  showChart() { this.crypt({ worlds: this.offers.map(o => o.id) }, () => this.ui.chart(this.offers)); }
+  // a page of the crypt opens when all that stands in it has come; a player who has gone elsewhere meanwhile is not called back
+  crypt(need, open) {
+    if (!LOOK25 || cryptHere(need)) return open();
+    const state = this.state, n = this.cryptN = (this.cryptN || 0) + 1; this.ui.loading(true, 'Lighting the candles');
+    cryptComes(need).then(() => { if (n !== this.cryptN) return; this.ui.loading(false); if (this.state === state) open(); });
+  }
 
   // simple: the three bodies of a first run, already chosen (Game.simpleOffer)
   chooseWorld(i, simple = null) {
@@ -126,9 +134,8 @@ class App {
     this.state = 'vessel';
     this.offer = offer;
     this.cands = simple || this.game.makeCandidates(offer);
-    const w = WORLDS.find(x => x.id === offer.id);
-    buildVoid(w.palette);
-    if (simple) this.ui.vesselSimple(this.cands); else this.ui.vessel(offer, this.cands);
+    if (!LOOK25) buildVoid(WORLDS.find(x => x.id === offer.id).palette);
+    this.crypt({ bodies: this.cands }, () => { if (simple) this.ui.vesselSimple(this.cands); else this.ui.vessel(offer, this.cands); });
     SFX.whisper();
   }
 
@@ -142,15 +149,15 @@ class App {
     if (last) setTimeout(() => this.ui.toast(`Last chance: the worm gave all ${le0} essence for ${cand.title}`, 4000), 400);
     this.state = 'possess';
     this.ui.missions = null;
-    // cutscene: the body stands in the void, the worm burrows in, its eyes turn green
+    if (LOOK25) return this.ui.leap(cand, () => { if (this.state === 'possess') this.town(true); }); // the worm leaps into its chest, and it sits up on its tomb (js/ui/tombs.js)
+    // the classic look's cutscene: the body stands in the void, the worm burrows in, its eyes turn green
     buildVoid(g.world.palette);
     const b = makeHostBody(g.host, g.world, null);
     b.root.position.set(0, 0, 0); b.shadow.position.set(0, 0.03, 0);
     R.actors.add(b.root); R.actors.add(b.shadow);
-    // a close-up: the lens comes down to the host's face (the classic look keeps its old framing)
-    if (LOOK25) setView('box', { pos: [0.75, 1.95, 4.1], look: [-0.12, 1.62, 0] }); else { R.camTargetX = R.camX = 0; R.camZoom = 2.4; R.camY = -4; R.camLook = 4; }
+    R.camTargetX = R.camX = 0; R.camZoom = 2.4; R.camY = -4; R.camLook = 4;
     // a close-up needs a solid painting: without frame art, show the host's portrait instead of the cut-out pieces
-    const painted = !!b.frames || !!b.sculpted; // the 3D host holds up in a close-up
+    const painted = !!b.frames;
     if (!painted) { b.root.visible = false; b.shadow.visible = false; }
     this.cut = { b, t: 0, done: false };
     SFX.possess();
@@ -162,15 +169,13 @@ class App {
     const b = c.b;
     const fl = c.t < 1.1 ? 'stun' : c.t < 1.6 ? 'flail' : 'idle';
     b.animate(dt, { mode: fl, facing: 1 }); b.yaw.rotation.y = -0.35;
-    if (c.t > 1.1 && !c.eyes) { c.eyes = true; b.setEyes('green'); possessFx(new THREE.Vector3(0, 1.8, 0.5), LOOK25 ? 0.14 : 1); if (LOOK25) R.shake = 0.15; else { ring(new THREE.Vector3(0, 1.8, 0.5), 0x9dffb0, 3, 0.6, false); blood(new THREE.Vector3(0, 1.8, 0.4), 20); R.shake = 0.5; } }
+    if (c.t > 1.1 && !c.eyes) { c.eyes = true; b.setEyes('green'); possessFx(new THREE.Vector3(0, 1.8, 0.5), 1); ring(new THREE.Vector3(0, 1.8, 0.5), 0x9dffb0, 3, 0.6, false); blood(new THREE.Vector3(0, 1.8, 0.4), 20); R.shake = 0.5; }
     b.setFlash(c.t > 1.1 && c.t < 1.5 ? 1 - (c.t - 1.1) / 0.4 : 0, 0x9dffb0);
     if (c.t > 3.0 && !c.done) {
       c.done = true;
       b.root.parent?.remove(b.root); b.shadow.parent?.remove(b.shadow);
       R.camZoom = 1; R.camY = 0; R.shot = null;
       this.cut = null;
-      // a plagued body: say at once that it can be cured, and where (its sign in town says so too, until it is: ui.plagueSign)
-      if (g.host?.traits.includes('plague')) (this.news = this.news || []).push({ toast: `This body has the plague: -20% health. Buy the cure in the Potions shop${g.isOpen('apothecary') ? ` for ${GEAR.leechTonic.cost} essence` : ' once it opens'}`, ms: 7000 });
       this.town(true);
     }
   }
@@ -182,13 +187,8 @@ class App {
     this.state = 'town';
     this.teardownTown();
     clearFX();
-    if (LOOK25) { // the hamlet as a 3D scene; the places to click follow its buildings (ui.town)
-      buildTown3D(g.world);
-      setView('stage'); R.camZoom = TOWN_ZOOM; R.camY = TOWN_CAMY; R.camLook = TOWN_LOOK; R.shake = 0; R.punch = R.punchTarget = 0;
-      updateCamera(1);
-      const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeEnemyBody('knight', g.world, { shield: true })); };
-      if (BAKED.ready) knight(); else BAKED.promise?.then(knight);
-    } else {
+    if (LOOK25) this.townView();
+    else {
       buildVoid(g.world.palette); // cheap scene behind the painting
       R.camX = R.camTargetX = 0; R.camZoom = 1; R.camY = 0;
     }
@@ -196,6 +196,15 @@ class App {
     this.ui.town();
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
+  }
+  // the hamlet as a 3D scene; the places to click follow its buildings (ui.town). Also when the body's own page closes (js/ui/bodyroom.js)
+  townView() {
+    const g = this.game;
+    buildTown3D(g.world);
+    setView('stage'); R.camZoom = TOWN_ZOOM; R.camY = TOWN_CAMY; R.camLook = TOWN_LOOK; R.shake = 0; R.punch = R.punchTarget = 0;
+    updateCamera(1);
+    const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeEnemyBody('knight', g.world, { shield: true })); };
+    if (BAKED.ready) knight(); else BAKED.promise?.then(knight);
   }
   // things that used to crowd the results screen are told in town instead; the tutorial shows its rules as pictures
   showNews() {
@@ -515,7 +524,7 @@ async function boot() {
   if (LOOK25) {
     await Promise.race([loadSet(SCENE.set || 'void').catch(() => {}), new Promise(r => setTimeout(r, 8000))]); // the first set stands before the curtain rises
     await readyScene().catch(console.warn);
-    BAKED.promise.then(() => ['void', 'town'].forEach(n => loadSet(n).catch(() => {})));
+    BAKED.promise.then(() => ['void', 'town', 'sepulch'].forEach(n => loadSet(n).catch(() => {}))); // (the last one is also the crypt)
   }
   const speed = app.speed = new Speed(app); // F2: the frame rate; ?bench: a test of every world
   if (wantsBench) setTimeout(() => speed.start(), 3000);

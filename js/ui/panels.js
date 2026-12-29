@@ -1,8 +1,8 @@
 // PARAXITICAL — UI, the town panels: the jobs and their contracts, the shops, the host and worm sheets, the goal track, leaving.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, STAT_KEYS, STAT_NAMES, STAT_DESC, TRAITS, SPELLS, THROW, PASSIVES, UPGRADES, ADVISORS, MISSION_TYPES, SKILL_TREE } from '../game/data.js';
+import { RULES, STAT_KEYS, SPELLS, THROW, PASSIVES, UPGRADES, MISSION_TYPES, SKILL_TREE } from '../game/data.js';
 import { spellClip, rollClip } from './spellscenes.js';
-import { SPELL_ICON, advisorFace } from './icons.js';
+import { SPELL_ICON } from './icons.js';
 import { portrait } from './portraits.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
@@ -126,7 +126,6 @@ export class UIPanels {
     let sel = null;
     const state = (id) => {
       const it = GEAR[id], worn = g.gearOf(h)[it.slot] === id;
-      if (it.stats.cure) return h.traits.includes('plague') ? null : h.cured ? 'cured' : 'not sick'; // nothing to cure: not for sale
       if (it.slot === 'potion') return h.potion === id ? 'drunk' : null;
       return worn ? 'worn' : null;
     };
@@ -138,7 +137,7 @@ export class UIPanels {
     let demo = !!rec && (tut || r.fresh === seller) && g.needsCoach(seller);
     if (!demo) g.touch(seller);
     if (demo) slot = GEAR[rec].slot;
-    const F = '<span class="flame"></span>', OWN = { worn: 'Worn', drunk: 'Drunk', cured: 'Cured', 'not sick': 'This body is not sick' };
+    const F = '<span class="flame"></span>', OWN = { worn: 'Worn', drunk: 'Drunk' };
     this.panel(`<div class="ar-sign"><b>${S.short}</b></div><div class="ar-purse">${F}<b>${Math.round(r.le)}</b></div>
       ${slots.length < 2 ? '' : `<div class="ar-tabs">${slots.map(([s, name]) => `<button data-act="mslot" data-arg="${s}">${name}</button>`).join('')}</div>`}
       <div class="ar-wall"></div><div class="ar-niche"><div class="ar-doll"></div></div><div class="ar-info"></div><i class="ar-candle"></i>`);
@@ -154,8 +153,8 @@ export class UIPanels {
     const show = () => {
       const it = GEAR[sel], st = it && state(sel), lost = demo && (!it || !can(sel)); // lost: nothing to buy is picked, so the hand is on the piece
       const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
-      const marks = !it ? '' : Object.entries(it.stats).map(([k, v]) => `<span class="ar-mark ${v > 0 ? 'up' : 'down'}"><i></i>${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' && !it.stats.cure ? '<span class="ar-mark">1 fight</span>' : '');
-      const other = it?.slot === 'potion' && !it.stats.cure && !st && GEAR[h.potion]; // the body holds one potion at a time
+      const marks = !it ? '' : Object.entries(it.stats).map(([k, v]) => `<span class="ar-mark ${v > 0 ? 'up' : 'down'}"><i></i>${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' ? '<span class="ar-mark">1 fight</span>' : '');
+      const other = it?.slot === 'potion' && !st && GEAR[h.potion]; // the body holds one potion at a time
       $m('.ar-info').innerHTML = !it ? '' : `<div class="ar-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="ar-marks">${marks}</div>${st ? `<div class="ar-own">${OWN[st]}</div>`
         : g.gearLocked(sel) ? `<div class="ar-own">For sale after ${g.gearLocked(sel) > 1 ? `${g.gearLocked(sel)} bosses` : 'your first boss'}</div>`
         : `<button class="ar-buy" data-act="mbuy" data-arg="${sel}" ${r.le < it.cost ? 'disabled' : ''}><b>${it.slot === 'potion' ? 'Drink' : 'Take it'}</b><span>${F}${it.cost}</span></button>${other ? `<div class="ar-swap">Replaces your ${esc(other.name)}. Only one potion at a time</div>` : ''}`}`;
@@ -173,7 +172,6 @@ export class UIPanels {
       const had = Math.round(r.le);
       if (!g.buyGear(id)) return SFX.deny();
       const lit = demo; demo = false; g.touch(seller);
-      if (GEAR[id].stats.cure) this.toast('Cured: the body has its full health back', 2600);
       SFX.coin(); SFX.thunk?.(); this.app.rebuildHost(); show(); this.refreshTown(); countTo($m('.ar-purse b'), had, r.le, 600);
       const n = $m('.ar-niche'); n.classList.remove('hit'); void n.offsetWidth; n.classList.add('hit'); $m('.ar-item.sel .ar-seal')?.classList.add('stamp');
       // the opening: a moment to see it on the body, then out, where the next place is lit
@@ -182,37 +180,20 @@ export class UIPanels {
     wall();
   }
 
-  panelAdvisors() {
-    const g = this.game, h = g.host;
-    let said = '';
-    const draw = () => {
-      const cards = Object.keys(ADVISORS).map(id => {
-        const a = ADVISORS[id], un = g.advisorUnlocked(id);
-        return `<div class="adv-card ${un ? '' : 'locked'}"><div class="face">${advisorFace(id)}</div><div class="an">${a.name}</div><div class="ad">${un ? a.desc : 'Arrives after ' + a.unlockAt + ' missions.'}</div>
-          ${un ? `<button class="btn" data-act="ask" data-arg="${id}"><span class="flame"></span> ${g.advisorCost(id)} LE</button>` : ''}</div>`;
-      }).join('');
-      this.panel(`<h2>The Advisor Shrine</h2><div class="sub">The dead see truly. They are not free. Ask about ${esc(h.name)}.</div><div class="adv-grid">${cards}</div><div class="speech frame">${said ? esc(said) : '<span style="color:var(--dim)">Candles gutter. The dead wait.</span>'}</div>`);
-    };
-    this.act('ask', (id) => { const t = g.consult(h, id); if (!t) { this.toast('Not enough life essence'); SFX.deny(); return; } SFX.whisper(); said = t; draw(); this.refreshTown(); });
-    draw();
-  }
-
   panelHost() {
-    const line = document.getElementById('toast'); if (line) line.style.opacity = 0; // a line still up would lie over the traits
+    const line = document.getElementById('toast'); if (line) line.style.opacity = 0; // a line still up would lie over the page
     const g = this.game, h = g.host, w = g.world;
     // the same wall as in the shops: the body in its niche with everything it wears hung around it, its life as a candle, and under
     // each stat what it does in battle, so that no line has to be read
     const eff = g.hostEffective(), worn = g.gearOf(h);
     const hang = (s) => { const id = worn[s], it = GEAR[id]; return `<div class="bd-hung ${it ? '' : 'bare'} s-${s}" ${it ? `data-tip="${esc(it.name)}"` : ''}><i class="ar-hook"></i>${it ? gearPic(id) : ''}</div>`; };
-    const does = { might: [GLYPH.might, Math.round(eff.dmg), 'damage'], vigor: [GLYPH.vigor, Math.round(eff.hpMax), 'health'], wits: [GLYPH.dmg, Math.round(eff.crit * 100) + '%', 'critical'], grace: [GLYPH.speed, eff.atkSpeed.toFixed(2), 'blows / sec'], will: ['<span class="flame"></span>', g.upkeepPerYear().toFixed(1), 'cost a year'] };
+    const does = { might: [GLYPH.might, Math.round(eff.dmg), 'damage'], vigor: [GLYPH.vigor, Math.round(eff.hpMax), 'health'], grace: [GLYPH.speed, eff.atkSpeed.toFixed(2), 'hits / sec'] };
     const stats = STAT_KEYS.map(k => `<div class="bd-stat">${statFlask(k, h.stats[k])}<div class="bd-does"><i>${does[k][0]}</i><b>${does[k][1]}</b><span>${does[k][2]}</span></div></div>`).join('');
-    const traits = h.traits.map(t => `<span class="bd-trait ${TRAITS[t].good ? 'good' : 'bad'}" data-tip="${esc(TRAITS[t].desc)}"><i></i>${TRAITS[t].chip || TRAITS[t].name}</span>`).join('');
     const ups = Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`).join(', ');
     this.panel(`<div class="ar-sign"><b>${esc(h.name)}</b><span>${h.title} of ${w.name}, yours since year ${Math.floor(h.possessedYear)}</span></div>
       <div class="bd-rack">${hang('weapon')}</div><div class="ar-niche"><div class="ar-doll" style="filter:${this.ageFilter(h)}"></div></div><div class="bd-rack r">${['head', 'shoulders', 'chest', 'legs', 'feet'].map(hang).join('')}</div>
       ${lifeCandle(h.age, h.lifespan, `${h.age} years old, ${g.agePhase().toLowerCase()}. Dies of old age at ${h.lifespan}`)}
       <div class="bd-side"><div class="bd-stats"><div class="bd-shelf"></div>${stats}</div>
-        ${traits ? `<div class="bd-traits">${traits}</div>` : ''}${h.traits.includes('plague') ? '<div class="bd-cure">The cure is in the Potions shop</div>' : ''}
         <div class="bd-page"><p>${esc(h.past)}</p><p><i>“${esc(h.omen)}”</i></p>${ups ? `<p>${ups}</p>` : ''}
           <div class="bd-facts"><span data-tip="Missions this body is good at give 10% more favour"><i class="ar-up"></i>${MISSION_TYPES[h.affinity.best].label} <b>+10%</b></span><span>${GLYPH.skull}<b>${h.kills}</b> slain</span><span>${GLYPH.glory}<b>${h.missions}</b> mission${h.missions === 1 ? '' : 's'}</span></div></div></div><i class="ar-candle"></i>`);
     this.over.firstChild.classList.add('armoury', 'bodyroom');

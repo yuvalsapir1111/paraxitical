@@ -1,6 +1,6 @@
-// PARAXITICAL — run logic: worlds and whispers, hosts, missions, wagers, aging, the Decree, unlocks, saves.
-import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, ATTRS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, TRAITS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
-  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, ADVISORS, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
+// PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
+import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
+  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
@@ -15,16 +15,16 @@ const META_KEY = 'hostbound_meta_v1', RUN_KEY = 'hostbound_run_v1';
 
 // what each kind of body tends toward, and the one thing anyone can see at a glance
 const ARCH_STATS = {
-  guard: { might: 3, vigor: 2, wits: -1, grace: -2 },
-  pilgrim: { vigor: 3, will: 2, might: -2 },
-  ringer: { vigor: 2, will: 3, grace: -2, wits: -1 },
-  butcher: { might: 4, vigor: 1, grace: -2, wits: -2 },
-  monk: { will: 3, wits: 3, might: -2, grace: -1 },
-  hunter: { grace: 4, wits: 1, vigor: 1, will: -2 },
-  widow: { will: 2, wits: 2, might: -3 },
-  squire: { grace: 2, might: 1, vigor: 1, will: -2 },
-  gravedigger: { vigor: 3, might: 1, wits: -2, grace: -1 },
-  witch: { wits: 4, will: 2, vigor: -2, might: -2 },
+  guard: { might: 3, vigor: 2, grace: -2 },
+  pilgrim: { vigor: 3, might: -2 },
+  ringer: { vigor: 2, grace: -2 },
+  butcher: { might: 4, vigor: 1, grace: -2 },
+  monk: { might: -2, grace: -1 },
+  hunter: { grace: 4, vigor: 1 },
+  widow: { might: -3 },
+  squire: { grace: 2, might: 1, vigor: 1 },
+  gravedigger: { vigor: 3, might: 1, grace: -1 },
+  witch: { vigor: -2, might: -2 },
 };
 export class Game {
   constructor() {
@@ -60,14 +60,8 @@ export class Game {
       if (!s || !s.run || !s.run.spells) return false; // missing or from a much older version
       if (!s.host && !(s.run.missionsDone > 0 || s.run.hostsUsed > 0)) return false; // between two bodies is fine: the run goes on at the choice of the next
       this.run = s.run; this.host = s.host; this.world = WORLDS.find(w => w.id === s.worldId) || WORLDS[0];
-      // traits that no longer exist (Coward was taken out on December 22: hosts never run from a fight)
-      for (const h of [this.host, ...(this.run.graveyard || [])]) if (h?.traits) { h.traits = h.traits.filter(t => TRAITS[t]); if (h.revealedTraits) h.revealedTraits = h.revealedTraits.filter(t => TRAITS[t]); }
-      // until December 25 the plague or a burst heart gave some bodies a secret early death (host.fate): only the lifespan counts now.
-      // The plague is a weakness, gone where it was already cured
-      if (this.host) delete this.host.fate;
-      if (this.host && (this.host.cured || this.host.upgrades?.leech)) this.curePlague(this.host);
-      // saved while the advisors' secrets were still kept: they are known now
-      if (this.host) Object.assign(this.host, { revealedTraits: [...(this.host.traits || [])], knowsFate: true, knowsPast: true, knowsAffinity: true });
+      // what bodies had until December 29 and have no more: Luck, Will, the special traits (the plague among them) and the advisors' secrets
+      for (const h of [this.host, ...(this.run.graveyard || [])]) if (h) for (const k of ['traits', 'revealedTraits', 'knowsFate', 'knowsPast', 'knowsAffinity', 'cured', 'fate']) delete h[k];
       if (this.run.tutorial && this.run.op !== 3) { this.run.tutorial = false; this.meta.tutorialDone = true; this.saveMeta(); } // saved in the middle of an older opening: everything is simply open
       // Hurl was a gift of its own until December 27: now it is Grasp's Throw path, with every level that was bought
       if ('hurl' in this.run.spells) { this.run.throwLv = Math.max(this.run.throwLv || 0, this.run.spells.hurl || 0); delete this.run.spells.hurl; }
@@ -112,7 +106,7 @@ export class Game {
     this.saveRun();
     return this.run;
   }
-  static freshStats() { return { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, advisorUses: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [] }; }
+  static freshStats() { return { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [] }; }
   get decree() { return DECREES.find(d => d.id === this.run.decreeId) || DECREES[0]; }
   parasiteMods() { return PARASITES[this.run?.parasite || 'vermis'].mods || {}; }
   log(text) { this.run.log.unshift({ year: Math.floor(this.run.year), text }); if (this.run.log.length > 60) this.run.log.pop(); }
@@ -120,33 +114,14 @@ export class Game {
   // Learning curve gates.
   gate(what) {
     const r = this.run;
-    if (what === 'lies') return false; // December 18: the advisors who told the truth are gone, so whispers never lie now
     if (r.tutorial) return false; // no bets and no great ones in the opening
     // contracts come after a few plain fights, one kind at a time: a Request, then the hard one, then the elite (December 24)
     const at = { wager: 0, sacrifice: 2, covenant: 4 }[what];
     return at == null || r.missionsDone >= TUNE.contractsAt + at;
   }
-  advisorUnlocked(id) {
-    if (!this.run.tutorial) return true;
-    return this.run.missionsDone >= ADVISORS[id].unlockAt;
-  }
 
-  // ---------- worlds and whispers ----------
-  offerWorlds() {
-    const worlds = shuffle(WORLDS).slice(0, 3);
-    const accBase = clamp(TUNE.whisperAccuracy, 0, 1);
-    const truthful = !this.gate('lies');
-    return worlds.map(w => {
-      const attrs = shuffle(w.attrs).slice(0, 2);
-      const whispers = attrs.map(a => {
-        const lie = !truthful && R() > accBase;
-        const shown = lie ? ATTRS[a].opp : a;
-        return { attr: shown, text: ATTRS[shown].text, truth: !lie };
-      });
-      const cost = [0, 100, 200, 300][w.tier] + randi(-20, 40);
-      return { id: w.id, whispers, cost };
-    });
-  }
+  // ---------- worlds ----------
+  offerWorlds() { return shuffle(WORLDS).slice(0, 3).map(w => ({ id: w.id, cost: [0, 100, 200, 300][w.tier] + randi(-20, 40) })); }
 
   // ---------- host candidates ----------
   makeCandidates(offer) {
@@ -156,19 +131,11 @@ export class Game {
     for (let i = 0; i < 3; i++) {
       const stats = {};
       const arche = archetypes[i], tend = ARCH_STATS[arche] || {};
-      for (const k of STAT_KEYS) stats[k] = randi(6, 13) + (tend[k] || 0);
-      for (const a of w.attrs) { const m = ATTRS[a].mod; if (m) for (const k in m) stats[k] += m[k] + randi(-1, 1); }
-      for (const k of STAT_KEYS) stats[k] = clamp(stats[k], 3, 20);
-      let lifespan = randi(w.life[0], w.life[1]);
-      for (const a of w.attrs) if (ATTRS[a].life) lifespan += Math.round(ATTRS[a].life * 0.3);
+      // (6 to 13 until December 29: the one more is what the special traits were worth to a body on average)
+      for (const k of STAT_KEYS) stats[k] = clamp(randi(7, 14) + (tend[k] || 0) + (w.like[k] ? w.like[k] + randi(-1, 1) : 0), 3, 20);
+      const lifespan = randi(w.life[0], w.life[1]);
       const age = randi(16, Math.min(40, Math.floor(lifespan * 0.55)));
-      // traits
-      const traits = [];
-      const pool = Object.keys(TRAITS);
-      const n = R() < 0.25 ? 1 : R() < 0.75 ? 2 : 3;
-      while (traits.length < n) { const t = pick(pool); if (!traits.includes(t)) traits.push(t); }
-      if (w.attrs.includes('devout') && R() < 0.5 && !traits.includes('devoutR')) traits.push('devoutR');
-      const cost = Math.max(60, offer.cost + randi(-40, 60) + (age < 24 ? 30 : 0) + Math.round((stats.might + stats.vigor - 20) * 4));
+      const cost = Math.max(60, offer.cost + randi(-40, 60) + (age < 24 ? 30 : 0) + Math.round((stats.might + stats.vigor - 22) * 4));
       const types = Object.keys(MISSION_TYPES);
       const best = pick(types); let worst = pick(types); while (worst === best) worst = pick(types);
 
@@ -176,9 +143,8 @@ export class Game {
         name: pick(NAMES_FIRST) + ' ' + pick(NAMES_LAST),
         title: { guard: 'The Guard', pilgrim: 'The Pilgrim', ringer: 'The Bell-Ringer', butcher: 'The Butcher', monk: 'The Monk', hunter: 'The Hunter', widow: 'The Widow', squire: 'The Squire', gravedigger: 'The Gravedigger', witch: 'The Hedge-Witch' }[arche],
         archetype: arche,
-        worldId: w.id, age, startAge: age, lifespan, stats, traits, cost,
+        worldId: w.id, age, startAge: age, lifespan, stats, cost,
         omen: pick(OMENS),
-        revealedTraits: traits.slice(), knowsFate: true, knowsPast: true, knowsAffinity: true, // what only the advisors could tell is known from the start: they are gone
         affinity: { best, worst },
         plunder: 0, upgrades: {}, look: randi(0, 63), weapon: pick(['sword', 'axe', 'sword', 'spear']),
         missions: 0, kills: 0, possessedYear: 0,
@@ -205,8 +171,8 @@ export class Game {
   scriptedBody(archetype, o) {
     const c = this.makeCandidates({ id: Game.OPENING.world, cost: 100 })[0], w = WORLDS.find(x => x.id === c.worldId);
     const title = { guard: 'The Guard', butcher: 'The Butcher', squire: 'The Squire', gravedigger: 'The Gravedigger' }[archetype];
-    Object.assign(c, { archetype, title, past: makePast(archetype, w), startAge: o.age, traits: [], revealedTraits: [], knowsFate: true }, o);
-    c.stats = { might: 10, vigor: 10, grace: 9, wits: 9, will: 9, ...o.stats };
+    Object.assign(c, { archetype, title, past: makePast(archetype, w), startAge: o.age, first: true }, o);
+    c.stats = { might: 10, vigor: 10, grace: 9, ...o.stats };
     return c;
   }
   // the opening's first body: the swarm breaks it for good. No foe of the opening wears anything like its wide hat
@@ -216,32 +182,6 @@ export class Game {
   newBodies() {
     return [['butcher', { might: 17, vigor: 14 }, 'axe'], ['guard', { might: 13, vigor: 18 }, 'sword'], ['squire', { might: 13, vigor: 15, grace: 13 }, 'spear']]
       .map(([kind, stats, weapon]) => { const c = this.scriptedBody(kind, { age: 20, lifespan: 64, cost: 0, stats, weapon }); this.gearOf(c); return c; });
-  }
-
-  advisorCost(id) { return Math.round(ADVISORS[id].cost * (this.parasiteMods().advisorCost || 1)); }
-  consult(host, id) {
-    const cost = this.advisorCost(id);
-    if (this.run.le < cost) return null;
-    this.run.le -= cost;
-    this.run.stats.advisorUses++;
-    let text = '';
-    if (id === 'boneReader') {
-      text = `"The bones say: ` + STAT_KEYS.map(k => `${k} ${host.stats[k]}`).join(', ') + `."`;
-    } else if (id === 'chronicler') {
-      host.knowsPast = true;
-      const hidden = host.traits.filter(t => !host.revealedTraits.includes(t));
-      if (hidden.length) host.revealedTraits.push(hidden[0]);
-      text = `"${host.past}${hidden.length ? ' They are ' + TRAITS[hidden[0]].name.toLowerCase() + '.' : ' There is nothing more hidden.'}"`;
-    } else if (id === 'mourner') {
-      host.knowsFate = true;
-      text = `"They grow old. Death comes gently, near ${host.lifespan}."`;
-      if (host.traits.includes('brittle')) text += ' "Their bones will betray them in battle."';
-    } else if (id === 'augur') {
-      host.knowsAffinity = true;
-      text = `"They were made for the ${MISSION_TYPES[host.affinity.best].label.toLowerCase()}. They will falter in the ${MISSION_TYPES[host.affinity.worst].label.toLowerCase()}."`;
-    }
-    this.saveRun();
-    return text;
   }
 
   // Last chance (December 18 playtest: a player was stuck with too little essence for any body): when no body on offer is
@@ -276,45 +216,33 @@ export class Game {
     return r < 0.22 ? 'Youth' : r < 0.62 ? 'Prime' : r < 0.85 ? 'Decline' : 'Dotage';
   }
   hostEffective() {
-    const h = this.host, s = h.stats, up = h.upgrades, mods = this.parasiteMods(), tr = h.traits;
+    const h = this.host, s = h.stats, up = h.upgrades, mods = this.parasiteMods();
     const am = this.ageMul();
     const hs = mods.hostStats || 1;
-    const might = s.might * am * hs, vigor = s.vigor * am * hs, grace = s.grace * (0.5 + am * 0.5) * hs, wits = s.wits * hs;
+    const might = s.might * am * hs, vigor = s.vigor * am * hs, grace = s.grace * (0.5 + am * 0.5) * hs;
     const gs = (k) => this.gearStat(k, h); // what the host is wearing (and drank), see GEAR in data.js
     let dmg = (7 + might * 1.25) * (1 + 0.15 * (up.blade || 0) + gs('dmg')) * (mods.melee || 1);
-    if (tr.includes('berserker')) dmg *= 1.25;
-    if (tr.includes('drunkard')) dmg *= 0.85;
     const arms = 1 + PASSIVES.strongArms.each * this.passive('strongArms'); dmg *= arms;
     let hpMax = (55 + vigor * 8.5) * (1 + 0.15 * (up.mail || 0) + gs('hp')) * (1 + PASSIVES.toughBody.each * this.passive('toughBody')) * (mods.hostHp || 1);
-    if (tr.includes('drunkard')) hpMax *= 1.1;
-    if (tr.includes('plague')) hpMax *= 0.8; // until the Leech-Doctor's Tonic draws it out (buyGear)
     if (this.run.relics?.includes("ashHeart")) hpMax *= 1.15;
     let atkSpeed = (0.75 + grace * 0.035) * Math.max(0.3, 1 + 0.15 * (up.draught || 0) + gs('atk')) * (mods.haste || 1);
-    if (tr.includes('quick')) atkSpeed *= 1.25;
     const move = (2.6 + grace * 0.12) * (mods.haste ? 1.3 : 1) * Math.max(0.5, 1 + gs('move'));
-    let dmgTaken = Math.max(0.4, 1 - 0.1 * (up.scar || 0) - gs('guard'));
-    if (tr.includes('ironHide')) dmgTaken *= 0.8;
-    if (tr.includes('brittle')) dmgTaken *= 1.25;
-    if (tr.includes('berserker')) dmgTaken *= 1.1;
+    const dmgTaken = Math.max(0.4, 1 - 0.1 * (up.scar || 0) - gs('guard'));
     return {
       thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'),
-      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * (tr.includes('berserker') ? 1.25 : 1) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: Math.min(0.5, wits * 0.012) + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave'),
-      dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')) * Math.min(1.2, Math.max(0.75, 1.15 - wits * 0.015)),
+      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave'),
+      dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')),
     };
   }
 
   upkeepPerYear() {
     const h = this.host;
-    const mods = this.parasiteMods();
-    const will = mods.noWill ? 0 : h.stats.will;
-    let u = TUNE.upkeep * (1 + Math.max(0, will - 10) * 0.05) * (mods.upkeep || 1);
-    if (h.traits.includes('devoutR')) u *= 1.4;
+    let u = TUNE.upkeep * (h.first ? 0.8 : 1) * (this.parasiteMods().upkeep || 1); // (the bodies of the opening cost less to keep, as they always did)
     if (h.age / h.lifespan > 0.62) u *= 1.4;
     return u;
   }
   agingMul() {
     let k = TUNE.aging * (this.parasiteMods().aging || 1);
-    if (this.host?.traits.includes('cursed')) k *= 1.3;
     if (this.run.relics?.includes('saintBone')) k *= 0.85;
     return k;
   }
@@ -792,11 +720,8 @@ export class Game {
     r.openedAt = r.missionsDone; r.open.push(next[0]); r.fresh = next[0]; this.saveRun();
     return next[0];
   }
-  // places taken out of the game for now (the advisors may return at the body choice)
-  static HIDDEN = new Set(['advisors']);
   isOpen(id) {
     if (id === 'achievements') return !this.run.tutorial && this.achOpen();
-    if (Game.HIDDEN.has(id)) return false;
     if (this.run.slow) return this.run.open.includes(id);
     const step = this.openStep(); if (!step) return true;
     return !!Game.OPEN_AT[step]?.includes(id);
@@ -898,7 +823,6 @@ export class Game {
   // equipped pieces plus the potion waiting for the next mission
   gearItems(h = this.host) { const g = this.gearOf(h); return [...Object.values(g), h?.potion].filter(id => id && GEAR[id]).map(id => GEAR[id]); }
   gearStat(k, h = this.host) { return this.gearItems(h).reduce((a, it) => a + (it.stats[k] || 0), 0); }
-  curePlague(h) { h.traits = h.traits.filter(t => t !== 'plague'); h.revealedTraits = h.traits.slice(); }
   // the strong weapons wait for the great ones, or the first purse buys the best of them at once and nothing is left to want
   // (December 27 playtest). How many great ones it takes, or 0 when it is for sale
   gearLocked(id) { const n = GEAR[id]?.after || 0; return n > this.run.decreeStep ? n : 0; }
@@ -911,8 +835,7 @@ export class Game {
     if (!it || !h || this.run.le < it.cost || this.gearLocked(id)) return false;
     const g = this.gearOf(h);
     if (it.slot === 'potion') {
-      if (it.stats.cure) { if (!h.traits.includes('plague')) return false; h.cured = true; this.curePlague(h); }
-      else { if (h.potion === id) return false; h.potion = id; }
+      if (h.potion === id) return false; h.potion = id;
     } else {
       if (g[it.slot] === id) return false;
       g[it.slot] = id;
@@ -933,7 +856,6 @@ export class Game {
     if (c == null || this.run.le < c) return false;
     this.run.le -= c; this.host.upgrades[id] = (this.host.upgrades[id] || 0) + 1;
     this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
-    if (id === 'leech') this.curePlague(this.host);
     this.saveRun(); return true;
   }
 

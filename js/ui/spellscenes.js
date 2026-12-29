@@ -123,14 +123,9 @@ const LESSONS = {
     ${[0, 1, 2].map(i => `<g opacity="0" transform="translate(${60 + i * 14} 88)">${flame()}${lfade([[0, 0], [0.1 + i * 0.12, 0], [0.14 + i * 0.12, 1], [1, 1]])}</g>`).join('')}
     ${[0, 1, 2, 3].map(i => `<g opacity="${i ? 0 : 1}" transform="translate(${150 + i * 20} 100)">${foeBody()}${i ? lfade([[0, 0], [0.18 + i * 0.12, 0], [0.22 + i * 0.12, 1], [1, 1]]) : ''}</g>`).join('')}
     <g transform="translate(200 30)"><ellipse rx="16" ry="9" fill="none" stroke="#a07ad0" stroke-width="3"/><circle r="4" fill="#a07ad0"/></g>${num(200, 58, [[0, '×1'], [0.3, '×1.5'], [0.55, '×2.5'], [0.8, '×5'], [1, '×5']], '#c9a3ff', 16)}`,
-  // a ghost points at a body and shows when it dies
-  advisors: () => `<g transform="translate(150 100)">${foeBody('#5a6a5a')}</g>
-    <g opacity=".85"><path d="M60 90 Q50 60 60 36 Q72 20 84 36 Q94 60 84 90 L78 82 L72 90 L66 82 Z" fill="#c8d8d0"/><circle cx="66" cy="44" r="3" fill="#111"/><circle cx="78" cy="44" r="3" fill="#111"/>${lmove([[0, 0, 0], [0.5, 0, -6], [1, 0, 0]])}</g>
-    <path d="M92 52 L128 64" stroke="#c8d8d0" stroke-width="3" stroke-dasharray="4 4" opacity="0">${lfade([[0, 0], [0.2, 0], [0.25, 1], [1, 1]])}</path>
-    <g opacity="0">${num(150, 46, [[0, '† 63']], '#e06a5a', 22)}${lfade([[0, 0], [0.35, 0], [0.42, 1], [1, 1]])}</g>`,
 };
 
 export function lessonScene(kind) {
   const s = LESSONS[kind];
-  return s ? `<svg class="lscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${kind === 'goal' || kind === 'wager' || kind === 'advisors' ? '' : ground}${s()}</svg>` : '';
+  return s ? `<svg class="lscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${kind === 'goal' || kind === 'wager' ? '' : ground}${s()}</svg>` : '';
 }

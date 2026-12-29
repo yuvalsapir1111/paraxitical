@@ -1,4 +1,4 @@
-// PARAXITICAL — inline SVG art: spell glyphs, the Lord's eye, planets, poster vignettes, advisor faces.
+// PARAXITICAL — inline SVG art: spell glyphs, the Lord's eye, planets, poster vignettes.
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 
 export const SPELL_ICON = {
@@ -73,16 +73,6 @@ export function posterPic(type, boss) {
     ritual: `<ellipse cx="100" cy="88" rx="60" ry="10" fill="none" stroke="#7a1a1a" stroke-width="3"/>${Array.from({ length: 7 }, (_, i) => `<path d="M${40 + i * 20} 92 L${44 + i * 20} 62 L${48 + i * 20} 92Z" fill="${ink}"/><circle cx="${44 + i * 20}" cy="58" r="4" fill="${ink}"/>`).join('')}<path d="M100 10 L106 40 L94 40Z" fill="${ink}"/>`,
   };
   return `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a927e"/><stop offset="1" stop-color="#5a5446"/></linearGradient></defs><rect width="200" height="100" fill="url(#ps)"/>${S[type] || S.purge}</svg>`;
-}
-
-export function advisorFace(id) {
-  const F = {
-    boneReader: `<rect width="96" height="110" fill="#1a1c1a"/><path d="M8 110 Q10 40 48 30 Q86 40 88 110Z" fill="#2c2a26"/><ellipse cx="48" cy="62" rx="20" ry="25" fill="#a8988a"/><path d="M28 50 Q48 20 68 50 L70 40 Q48 8 26 40Z" fill="#2c2a26"/><path d="M38 60 l6 2M52 62 l6 -2" stroke="#1a1010" stroke-width="2.5"/><path d="M42 76 Q48 79 54 76" stroke="#4a2a2a" stroke-width="2" fill="none"/><path d="M36 84 Q48 92 60 84" stroke="#6a5a4a" fill="none"/><circle cx="20" cy="96" r="5" fill="#d8ccb0"/><rect x="60" y="90" width="20" height="4" fill="#d8ccb0" transform="rotate(-20 70 92)"/>`,
-    chronicler: `<rect width="96" height="110" fill="#1a1c1a"/><path d="M8 110 Q12 54 48 46 Q84 54 88 110Z" fill="#3a3028"/><ellipse cx="48" cy="56" rx="18" ry="22" fill="#b8a48e"/><path d="M30 60 Q48 104 66 60 Q66 90 48 98 Q30 90 30 60Z" fill="#d8d4cc"/><path d="M36 50 l8 1M52 51 l8 -1" stroke="#2a1a10" stroke-width="2.5"/><path d="M30 40 Q48 24 66 40" stroke="#d8d4cc" stroke-width="6" fill="none"/>`,
-    mourner: `<rect width="96" height="110" fill="#1a1c1a"/><path d="M6 110 Q8 30 48 16 Q88 30 90 110Z" fill="#141414"/><ellipse cx="48" cy="60" rx="17" ry="22" fill="#9a9a94"/><path d="M30 56 Q48 30 66 56 L66 40 Q48 18 30 40Z" fill="#141414"/><path d="M38 60 Q42 58 46 61M50 61 Q54 58 58 60" stroke="#202020" stroke-width="2" fill="none"/><path d="M42 64 L41 74M54 64 L55 72" stroke="#5a8a6a" stroke-width="1.2"/><path d="M42 78 Q48 75 54 78" stroke="#3a2020" stroke-width="2" fill="none"/>`,
-    augur: `<rect width="96" height="110" fill="#1a1c1a"/><path d="M8 110 Q12 50 48 42 Q84 50 88 110Z" fill="#3a2028"/><ellipse cx="48" cy="58" rx="19" ry="23" fill="#a89080"/><circle cx="48" cy="36" r="20" fill="none" stroke="#b89a52" stroke-width="2"/><path d="M36 56 l8 0M52 56 l8 0" stroke="#e8e0cc" stroke-width="3"/><circle cx="40" cy="56" r="1.5" fill="#7fbf8a"/><circle cx="56" cy="56" r="1.5" fill="#7fbf8a"/><path d="M42 74 L54 74" stroke="#3a2020" stroke-width="2"/><path d="M30 44 L48 30 L66 44" fill="#3a2028"/>`,
-  };
-  return `<svg viewBox="0 0 96 110">${F[id] || F.mourner}</svg>`;
 }
 
 export function vinesSVG() {

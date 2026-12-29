@@ -31,10 +31,11 @@
 })();
 </script>
 <!-- stylesheets by feature (css/); the order matters: base first, shared last -->
-<link rel="stylesheet" href="css/base.css?v=fda9df35b3">
+<link rel="stylesheet" href="css/base.css?v=43bf3ca0b7">
 <link rel="stylesheet" href="css/title.css?v=aed142c0b1">
-<link rel="stylesheet" href="css/chart.css?v=4a30aed3e5">
-<link rel="stylesheet" href="css/town.css?v=8269355a24">
+<link rel="stylesheet" href="css/chart.css?v=8e1bc64b2c">
+<link rel="stylesheet" href="css/crypt.css?v=6d0c5c525a">
+<link rel="stylesheet" href="css/town.css?v=383a9596c8">
 <link rel="stylesheet" href="css/map.css?v=ecadabca42">
 <link rel="stylesheet" href="css/tower.css?v=768b3397b5">
 <link rel="stylesheet" href="css/battle.css?v=dda71a3a4b">
@@ -43,7 +44,7 @@
 <link rel="stylesheet" href="css/results.css?v=6d6554ad3f">
 <link rel="stylesheet" href="css/dev.css?v=c972be322d">
 <link rel="stylesheet" href="css/record.css?v=26e146ebfe">
-<link rel="stylesheet" href="css/shared.css?v=a76c1f4f05">
+<link rel="stylesheet" href="css/shared.css?v=515620fa1f">
 <!-- HB-VERSIONS -->
 <script type="importmap">
 {
@@ -63,23 +64,23 @@
   "./js/battle/blink.js": "./js/battle/blink.js?v=8b42846d95",
   "./js/battle/bosses.js": "./js/battle/bosses.js?v=9ab990eaf1",
   "./js/battle/bugs.js": "./js/battle/bugs.js?v=508bb7e331",
-  "./js/battle/combat.js": "./js/battle/combat.js?v=b5b82c3da7",
+  "./js/battle/combat.js": "./js/battle/combat.js?v=dbf18f856f",
   "./js/battle/entrance.js": "./js/battle/entrance.js?v=3b17c5a806",
   "./js/battle/gather.js": "./js/battle/gather.js?v=da734b1c8d",
   "./js/battle/grab.js": "./js/battle/grab.js?v=1603c4aaca",
   "./js/battle/harvest.js": "./js/battle/harvest.js?v=9385d923c0",
   "./js/battle/harvestparts.js": "./js/battle/harvestparts.js?v=a4fb8d2b84",
   "./js/battle/input.js": "./js/battle/input.js?v=f85dbe66e2",
-  "./js/battle/menufight.js": "./js/battle/menufight.js?v=63ff154860",
+  "./js/battle/menufight.js": "./js/battle/menufight.js?v=eb964ded68",
   "./js/battle/motion.js": "./js/battle/motion.js?v=26b0eeb45e",
-  "./js/battle/moves.js": "./js/battle/moves.js?v=c3434529fd",
+  "./js/battle/moves.js": "./js/battle/moves.js?v=a9f5f134dd",
   "./js/battle/parts.js": "./js/battle/parts.js?v=d22fee30ac",
   "./js/battle/ragdoll.js": "./js/battle/ragdoll.js?v=2dd28ee3c8",
   "./js/battle/soul.js": "./js/battle/soul.js?v=e25c642a45",
   "./js/battle/spells.js": "./js/battle/spells.js?v=700858bc51",
   "./js/battle/strokes.js": "./js/battle/strokes.js?v=bd05392139",
   "./js/battle/wither.js": "./js/battle/wither.js?v=b6583e9d5d",
-  "./js/dev/dev.js": "./js/dev/dev.js?v=a5075fd3d6",
+  "./js/dev/dev.js": "./js/dev/dev.js?v=6d0c2978bb",
   "./js/dev/speed.js": "./js/dev/speed.js?v=a201ec0f0c",
   "./js/engine/audio.js": "./js/engine/audio.js?v=0b2c4326a0",
   "./js/engine/flesh.js": "./js/engine/flesh.js?v=0b94a81825",
@@ -91,14 +92,15 @@
   "./js/engine/render.js": "./js/engine/render.js?v=b3c464829c",
   "./js/engine/swarm.js": "./js/engine/swarm.js?v=ae2b5cb742",
   "./js/engine/textures.js": "./js/engine/textures.js?v=dacb31a7c2",
-  "./js/engine/warm.js": "./js/engine/warm.js?v=d63424847b",
-  "./js/game/data.js": "./js/game/data.js?v=3aceacc14a",
-  "./js/game/game.js": "./js/game/game.js?v=619de6647d",
+  "./js/engine/warm.js": "./js/engine/warm.js?v=579eb7025f",
+  "./js/game/data.js": "./js/game/data.js?v=645d475dab",
+  "./js/game/game.js": "./js/game/game.js?v=a7a0a6a21b",
   "./js/lib/meshopt_decoder.js": "./js/lib/meshopt_decoder.js?v=179b3c9b39",
   "./js/lib/three.js": "./js/lib/three.js?v=7d5e4cfbdb",
-  "./js/main.js": "./js/main.js?v=129a7f2097",
+  "./js/main.js": "./js/main.js?v=ae257dc659",
   "./js/sculpt/cast2.js": "./js/sculpt/cast2.js?v=1f456bf624",
-  "./js/sculpt/dress25.js": "./js/sculpt/dress25.js?v=bf2d33b17f",
+  "./js/sculpt/crypt.js": "./js/sculpt/crypt.js?v=478751744c",
+  "./js/sculpt/dress25.js": "./js/sculpt/dress25.js?v=f78b0b9a33",
   "./js/sculpt/flag.js": "./js/sculpt/flag.js?v=3f7db6f74f",
   "./js/sculpt/fuse.js": "./js/sculpt/fuse.js?v=4b0de600bd",
   "./js/sculpt/gear25.js": "./js/sculpt/gear25.js?v=b5e20b40d1",
@@ -109,7 +111,7 @@
   "./js/sculpt/post.js": "./js/sculpt/post.js?v=6546a106d3",
   "./js/sculpt/sdf.js": "./js/sculpt/sdf.js?v=c9b5e4a534",
   "./js/tutorial/coach.js": "./js/tutorial/coach.js?v=4df96a5fe0",
-  "./js/tutorial/crawl.js": "./js/tutorial/crawl.js?v=71ada1a22c",
+  "./js/tutorial/crawl.js": "./js/tutorial/crawl.js?v=6bf85e7b63",
   "./js/tutorial/film.js": "./js/tutorial/film.js?v=5cb4e5ef49",
   "./js/tutorial/giant.js": "./js/tutorial/giant.js?v=1ffe2b0fc9",
   "./js/tutorial/opening.js": "./js/tutorial/opening.js?v=d86b6aae6c",
@@ -120,34 +122,38 @@
   "./js/tutorial/wormbody.js": "./js/tutorial/wormbody.js?v=ce66e0f5d5",
   "./js/tutorial/wormskins.js": "./js/tutorial/wormskins.js?v=aea24d8965",
   "./js/ui/achievements.js": "./js/ui/achievements.js?v=c7f1d4249d",
-  "./js/ui/bodypage.js": "./js/ui/bodypage.js?v=c049ac6b1f",
-  "./js/ui/chart.js": "./js/ui/chart.js?v=48f672e7c0",
-  "./js/ui/common.js": "./js/ui/common.js?v=51856204af",
+  "./js/ui/bodypage.js": "./js/ui/bodypage.js?v=0ba1361081",
+  "./js/ui/bodyroom.js": "./js/ui/bodyroom.js?v=f92886d879",
+  "./js/ui/chart.js": "./js/ui/chart.js?v=0c65b6f46a",
+  "./js/ui/common.js": "./js/ui/common.js?v=3200e2f0a1",
+  "./js/ui/crypt.js": "./js/ui/crypt.js?v=5e5d2b1ab3",
   "./js/ui/gallery.js": "./js/ui/gallery.js?v=ad02284d9e",
+  "./js/ui/gates.js": "./js/ui/gates.js?v=860cd2ae25",
   "./js/ui/giftscenes.js": "./js/ui/giftscenes.js?v=844f4b058b",
-  "./js/ui/glyphs.js": "./js/ui/glyphs.js?v=62191e4b4b",
+  "./js/ui/glyphs.js": "./js/ui/glyphs.js?v=92d1a892fe",
   "./js/ui/hud.js": "./js/ui/hud.js?v=eb24f1f214",
-  "./js/ui/icons.js": "./js/ui/icons.js?v=9695c8bd28",
-  "./js/ui/lessons.js": "./js/ui/lessons.js?v=0510338a58",
-  "./js/ui/panels.js": "./js/ui/panels.js?v=91226d7e89",
+  "./js/ui/icons.js": "./js/ui/icons.js?v=19ea2bc2ce",
+  "./js/ui/lessons.js": "./js/ui/lessons.js?v=38056b6f41",
+  "./js/ui/panels.js": "./js/ui/panels.js?v=d3d4deb4d8",
   "./js/ui/passives.js": "./js/ui/passives.js?v=ed308de913",
   "./js/ui/portraits.js": "./js/ui/portraits.js?v=bd7b48a90c",
   "./js/ui/record.js": "./js/ui/record.js?v=d838694361",
   "./js/ui/results.js": "./js/ui/results.js?v=0a9025cab7",
   "./js/ui/setup.js": "./js/ui/setup.js?v=eb0ae57703",
   "./js/ui/shopview.js": "./js/ui/shopview.js?v=4e9e6444de",
-  "./js/ui/spellscenes.js": "./js/ui/spellscenes.js?v=71457d4896",
+  "./js/ui/spellscenes.js": "./js/ui/spellscenes.js?v=987e1ad7bd",
   "./js/ui/stations.js": "./js/ui/stations.js?v=2cfe1c5d7a",
   "./js/ui/story.js": "./js/ui/story.js?v=97da092689",
+  "./js/ui/tombs.js": "./js/ui/tombs.js?v=c38df9d5eb",
   "./js/ui/tower.js": "./js/ui/tower.js?v=b88186236d",
-  "./js/ui/town.js": "./js/ui/town.js?v=730843de5f",
+  "./js/ui/town.js": "./js/ui/town.js?v=d2b4a6e703",
   "./js/ui/trail.js": "./js/ui/trail.js?v=b7a860a542",
-  "./js/ui/ui.js": "./js/ui/ui.js?v=72f08cea27",
+  "./js/ui/ui.js": "./js/ui/ui.js?v=d491e36fd2",
   "./js/ui/worldmap.js": "./js/ui/worldmap.js?v=53df6ecee9",
   "./js/world/batch.js": "./js/world/batch.js?v=b6ca7efbcb",
   "./js/world/hamlet25.js": "./js/world/hamlet25.js?v=cdff2b9216",
-  "./js/world/scenes.js": "./js/world/scenes.js?v=a5632ed95c",
-  "./js/world/set25.js": "./js/world/set25.js?v=8ae2d56bff"
+  "./js/world/scenes.js": "./js/world/scenes.js?v=a59ea2afb2",
+  "./js/world/set25.js": "./js/world/set25.js?v=728d7f6e4c"
  }
 }
 </script>
@@ -161,23 +167,23 @@
 <link rel="modulepreload" href="./js/battle/blink.js?v=8b42846d95">
 <link rel="modulepreload" href="./js/battle/bosses.js?v=9ab990eaf1">
 <link rel="modulepreload" href="./js/battle/bugs.js?v=508bb7e331">
-<link rel="modulepreload" href="./js/battle/combat.js?v=b5b82c3da7">
+<link rel="modulepreload" href="./js/battle/combat.js?v=dbf18f856f">
 <link rel="modulepreload" href="./js/battle/entrance.js?v=3b17c5a806">
 <link rel="modulepreload" href="./js/battle/gather.js?v=da734b1c8d">
 <link rel="modulepreload" href="./js/battle/grab.js?v=1603c4aaca">
 <link rel="modulepreload" href="./js/battle/harvest.js?v=9385d923c0">
 <link rel="modulepreload" href="./js/battle/harvestparts.js?v=a4fb8d2b84">
 <link rel="modulepreload" href="./js/battle/input.js?v=f85dbe66e2">
-<link rel="modulepreload" href="./js/battle/menufight.js?v=63ff154860">
+<link rel="modulepreload" href="./js/battle/menufight.js?v=eb964ded68">
 <link rel="modulepreload" href="./js/battle/motion.js?v=26b0eeb45e">
-<link rel="modulepreload" href="./js/battle/moves.js?v=c3434529fd">
+<link rel="modulepreload" href="./js/battle/moves.js?v=a9f5f134dd">
 <link rel="modulepreload" href="./js/battle/parts.js?v=d22fee30ac">
 <link rel="modulepreload" href="./js/battle/ragdoll.js?v=2dd28ee3c8">
 <link rel="modulepreload" href="./js/battle/soul.js?v=e25c642a45">
 <link rel="modulepreload" href="./js/battle/spells.js?v=700858bc51">
 <link rel="modulepreload" href="./js/battle/strokes.js?v=bd05392139">
 <link rel="modulepreload" href="./js/battle/wither.js?v=b6583e9d5d">
-<link rel="modulepreload" href="./js/dev/dev.js?v=a5075fd3d6">
+<link rel="modulepreload" href="./js/dev/dev.js?v=6d0c2978bb">
 <link rel="modulepreload" href="./js/dev/speed.js?v=a201ec0f0c">
 <link rel="modulepreload" href="./js/engine/audio.js?v=0b2c4326a0">
 <link rel="modulepreload" href="./js/engine/flesh.js?v=0b94a81825">
@@ -189,13 +195,14 @@
 <link rel="modulepreload" href="./js/engine/render.js?v=b3c464829c">
 <link rel="modulepreload" href="./js/engine/swarm.js?v=ae2b5cb742">
 <link rel="modulepreload" href="./js/engine/textures.js?v=dacb31a7c2">
-<link rel="modulepreload" href="./js/engine/warm.js?v=d63424847b">
-<link rel="modulepreload" href="./js/game/data.js?v=3aceacc14a">
-<link rel="modulepreload" href="./js/game/game.js?v=619de6647d">
+<link rel="modulepreload" href="./js/engine/warm.js?v=579eb7025f">
+<link rel="modulepreload" href="./js/game/data.js?v=645d475dab">
+<link rel="modulepreload" href="./js/game/game.js?v=a7a0a6a21b">
 <link rel="modulepreload" href="./js/lib/meshopt_decoder.js?v=179b3c9b39">
-<link rel="modulepreload" href="./js/main.js?v=129a7f2097">
+<link rel="modulepreload" href="./js/main.js?v=ae257dc659">
 <link rel="modulepreload" href="./js/sculpt/cast2.js?v=1f456bf624">
-<link rel="modulepreload" href="./js/sculpt/dress25.js?v=bf2d33b17f">
+<link rel="modulepreload" href="./js/sculpt/crypt.js?v=478751744c">
+<link rel="modulepreload" href="./js/sculpt/dress25.js?v=f78b0b9a33">
 <link rel="modulepreload" href="./js/sculpt/flag.js?v=3f7db6f74f">
 <link rel="modulepreload" href="./js/sculpt/fuse.js?v=4b0de600bd">
 <link rel="modulepreload" href="./js/sculpt/gear25.js?v=b5e20b40d1">
@@ -206,7 +213,7 @@
 <link rel="modulepreload" href="./js/sculpt/post.js?v=6546a106d3">
 <link rel="modulepreload" href="./js/sculpt/sdf.js?v=c9b5e4a534">
 <link rel="modulepreload" href="./js/tutorial/coach.js?v=4df96a5fe0">
-<link rel="modulepreload" href="./js/tutorial/crawl.js?v=71ada1a22c">
+<link rel="modulepreload" href="./js/tutorial/crawl.js?v=6bf85e7b63">
 <link rel="modulepreload" href="./js/tutorial/film.js?v=5cb4e5ef49">
 <link rel="modulepreload" href="./js/tutorial/giant.js?v=1ffe2b0fc9">
 <link rel="modulepreload" href="./js/tutorial/opening.js?v=d86b6aae6c">
@@ -217,34 +224,38 @@
 <link rel="modulepreload" href="./js/tutorial/wormbody.js?v=ce66e0f5d5">
 <link rel="modulepreload" href="./js/tutorial/wormskins.js?v=aea24d8965">
 <link rel="modulepreload" href="./js/ui/achievements.js?v=c7f1d4249d">
-<link rel="modulepreload" href="./js/ui/bodypage.js?v=c049ac6b1f">
-<link rel="modulepreload" href="./js/ui/chart.js?v=48f672e7c0">
-<link rel="modulepreload" href="./js/ui/common.js?v=51856204af">
+<link rel="modulepreload" href="./js/ui/bodypage.js?v=0ba1361081">
+<link rel="modulepreload" href="./js/ui/bodyroom.js?v=f92886d879">
+<link rel="modulepreload" href="./js/ui/chart.js?v=0c65b6f46a">
+<link rel="modulepreload" href="./js/ui/common.js?v=3200e2f0a1">
+<link rel="modulepreload" href="./js/ui/crypt.js?v=5e5d2b1ab3">
 <link rel="modulepreload" href="./js/ui/gallery.js?v=ad02284d9e">
+<link rel="modulepreload" href="./js/ui/gates.js?v=860cd2ae25">
 <link rel="modulepreload" href="./js/ui/giftscenes.js?v=844f4b058b">
-<link rel="modulepreload" href="./js/ui/glyphs.js?v=62191e4b4b">
+<link rel="modulepreload" href="./js/ui/glyphs.js?v=92d1a892fe">
 <link rel="modulepreload" href="./js/ui/hud.js?v=eb24f1f214">
-<link rel="modulepreload" href="./js/ui/icons.js?v=9695c8bd28">
-<link rel="modulepreload" href="./js/ui/lessons.js?v=0510338a58">
-<link rel="modulepreload" href="./js/ui/panels.js?v=91226d7e89">
+<link rel="modulepreload" href="./js/ui/icons.js?v=19ea2bc2ce">
+<link rel="modulepreload" href="./js/ui/lessons.js?v=38056b6f41">
+<link rel="modulepreload" href="./js/ui/panels.js?v=d3d4deb4d8">
 <link rel="modulepreload" href="./js/ui/passives.js?v=ed308de913">
 <link rel="modulepreload" href="./js/ui/portraits.js?v=bd7b48a90c">
 <link rel="modulepreload" href="./js/ui/record.js?v=d838694361">
 <link rel="modulepreload" href="./js/ui/results.js?v=0a9025cab7">
 <link rel="modulepreload" href="./js/ui/setup.js?v=eb0ae57703">
 <link rel="modulepreload" href="./js/ui/shopview.js?v=4e9e6444de">
-<link rel="modulepreload" href="./js/ui/spellscenes.js?v=71457d4896">
+<link rel="modulepreload" href="./js/ui/spellscenes.js?v=987e1ad7bd">
 <link rel="modulepreload" href="./js/ui/stations.js?v=2cfe1c5d7a">
 <link rel="modulepreload" href="./js/ui/story.js?v=97da092689">
+<link rel="modulepreload" href="./js/ui/tombs.js?v=c38df9d5eb">
 <link rel="modulepreload" href="./js/ui/tower.js?v=b88186236d">
-<link rel="modulepreload" href="./js/ui/town.js?v=730843de5f">
+<link rel="modulepreload" href="./js/ui/town.js?v=d2b4a6e703">
 <link rel="modulepreload" href="./js/ui/trail.js?v=b7a860a542">
-<link rel="modulepreload" href="./js/ui/ui.js?v=72f08cea27">
+<link rel="modulepreload" href="./js/ui/ui.js?v=d491e36fd2">
 <link rel="modulepreload" href="./js/ui/worldmap.js?v=53df6ecee9">
 <link rel="modulepreload" href="./js/world/batch.js?v=b6ca7efbcb">
 <link rel="modulepreload" href="./js/world/hamlet25.js?v=cdff2b9216">
-<link rel="modulepreload" href="./js/world/scenes.js?v=a5632ed95c">
-<link rel="modulepreload" href="./js/world/set25.js?v=8ae2d56bff">
+<link rel="modulepreload" href="./js/world/scenes.js?v=a59ea2afb2">
+<link rel="modulepreload" href="./js/world/set25.js?v=728d7f6e4c">
 <!-- /HB-VERSIONS -->
 </head>
 <body>
@@ -314,6 +325,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw\b
     }).catch(function () {});
   });
 </script>
-<script type="module" src="js/main.js?v=129a7f2097"></script>
+<script type="module" src="js/main.js?v=ae257dc659"></script>
 </body>
 </html>

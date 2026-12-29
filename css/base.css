@@ -70,7 +70,7 @@ button { font-family: var(--f-head); }
 .btn.red { --tint: linear-gradient(rgba(140, 28, 20, 0.66), rgba(52, 7, 6, 0.82)); color: #f6cfc0; }
 .btn.green { --tint: linear-gradient(rgba(44, 110, 58, 0.72), rgba(8, 30, 14, 0.86)); color: #e0ffe0; }
 .btn.big { font-size: 20px; padding: 14px 34px; }
-.btn.close, .btn.small, .btn.back-btn, .btn.advb, .btn.tb-later { --rivet: transparent, transparent; }
+.btn.close, .btn.small, .btn.back-btn, .btn.tb-later { --rivet: transparent, transparent; }
 .keycap { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid var(--bone2); border-radius: 3px; font-family: var(--f-head); font-size: 12px; color: var(--bone); background: rgba(0, 0, 0, 0.5); margin-right: 6px; }
 .keyhints { position: absolute; bottom: 14px; left: 24px; right: 24px; display: flex; justify-content: space-between; font-family: var(--f-head); font-size: 13px; letter-spacing: 0.12em; color: var(--bone2); pointer-events: none; }
 .keyhints span { display: inline-flex; align-items: center; margin-right: 22px; }

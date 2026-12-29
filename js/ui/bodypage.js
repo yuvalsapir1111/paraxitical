@@ -26,13 +26,13 @@ export function lifeCandle(age, span, tip) {
     </svg><b class="lc-age" style="top:${top - 10 - 70 * f - 46}px">${age}</b><b class="lc-end">†${span}</b></div>`;
 }
 
-// One stat: a flask as full as the stat is high, the number on the glass. Blood, but for the will: that is the body's own
+// One stat: a flask as full as the stat is high, the number on the glass
 export function statFlask(k, v) {
-  const [word, what] = STAT_WORD[k], y = 192 - Math.min(1, v / 20) * 122, own = k === 'will';
+  const [word, what] = STAT_WORD[k], y = 192 - Math.min(1, v / 20) * 122;
   const glass = 'M37 28 V60 C14 72 8 96 8 128 V166 C8 186 20 196 36 196 H64 C80 196 92 186 92 166 V128 C92 96 86 72 63 60 V28 Z';
   return `<div class="fk" data-tip="${what}"><svg viewBox="0 0 100 204" aria-hidden="true"><defs><clipPath id="fk-${k}"><path d="${glass}"/></clipPath>
-      <linearGradient id="fkb-${k}" x1="0" x2="1" y1="0" y2="0">${(own ? ['#1d1430', '#5b4590', '#2a1d46'] : ['#2c0405', '#a3161a', '#470709']).map((c, i) => `<stop offset="${[0, 0.4, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient></defs>
-    <path d="${glass}" fill="rgba(190,205,190,0.10)"/><g clip-path="url(#fk-${k})"><rect class="fk-in" x="0" y="${y}" width="100" height="200" fill="url(#fkb-${k})"/><ellipse class="fk-in" cx="50" cy="${y}" rx="46" ry="6" fill="${own ? '#8d74c9' : '#d8393a'}"/></g>
+      <linearGradient id="fkb-${k}" x1="0" x2="1" y1="0" y2="0">${['#2c0405', '#a3161a', '#470709'].map((c, i) => `<stop offset="${[0, 0.4, 1][i]}" stop-color="${c}"/>`).join('')}</linearGradient></defs>
+    <path d="${glass}" fill="rgba(190,205,190,0.10)"/><g clip-path="url(#fk-${k})"><rect class="fk-in" x="0" y="${y}" width="100" height="200" fill="url(#fkb-${k})"/><ellipse class="fk-in" cx="50" cy="${y}" rx="46" ry="6" fill="#d8393a"/></g>
     <path d="${glass}" fill="none" stroke="#c9d2c0" stroke-opacity="0.6" stroke-width="3"/><path d="M19 108 C18 132 18 150 21 170" stroke="#fff" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M45 34 V56" stroke="#fff" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round"/>
     <path d="M35 6 H65 L62 32 H38 Z" fill="#7a5532"/><path d="M35 6 H65 L64 14 H36 Z" fill="#a67c4c"/><rect x="33" y="26" width="34" height="7" rx="3" fill="#cfd6c4" fill-opacity="0.55"/></svg><b>${v}</b><span>${word}</span></div>`;
 }
