@@ -426,6 +426,8 @@ const NEW = {
   victory() { C.victory(); duck(0.6, 1.5, 2); },
   // the Bell Abbot speaks into the silence of his song: 'silence', 'god', then 'laugh' (assets/sfx/abbot_*.ogg)
   abbot(line) { play('abbot_' + line, { vol: ABBOT[line], vary: 0, pan: 0 }); if (line === 'silence') duck(0.7, 4, 0.35); },
+  // the mage of the opening says his own words, low and cold (assets/sfx/mage_*.ogg, words and times in js/tutorial/giant.js)
+  mage(line) { if (play('mage_' + line, { vol: 1.4, vary: 0, pan: 0 })) duck(0.6, line === 'strong' || line === 'go' ? 3.6 : 1.8, 0.8); },
   soulsCall(dur) { duck(0.45, dur || 4, 1.2); C.soulsCall(dur); },
   soulsShut() { play('softHeavy', { vol: 0.7, rate: 0.8 }); C.soulsShut(); },
   // that was right: the same little sound every time

@@ -38,3 +38,4 @@ Sound effects in this folder: all CC0 (public domain) except abbot_*.ogg (see th
   gooey_1.ogg: "Gooey Squish" by editor_adp - https://freesound.org/people/editor_adp/sounds/269482/
 
 - abbot_*.ogg (the Bell Abbot's voice): NOT CC0. Provided by Yuval for PARAXITICAL.
+- mage_*.ogg (the mage of the opening): NOT CC0. Made for PARAXITICAL with ElevenLabs (eleven_v4, library voice "Declan"), then deepened and given a cold room with ffmpeg.

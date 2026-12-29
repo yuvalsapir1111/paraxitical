@@ -1024,7 +1024,7 @@ it ends when the player has bought the first one, Ground, with XP that is just e
   was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each
   other, however narrow the window (`placeTags`). The mouse stays visible; one click on a body or its tag, and the worm
   crawls into it by itself. Nobody clicks for two seconds: a ghost of a pointer shows it. (6) The Lord's big Eye opens behind
-  him, before the trees, so that nothing cuts it, and he answers in four short lines, one at a time, with time to read each (about 13 seconds): the Eye sent
+  him, before the trees, so that nothing cuts it, and he answers in four short lines, one at a time, with time to hear and read each (about 14 seconds): the Eye sent
   him, one day you will be as strong as he is, but now... go and kill the worms of the three traitor brothers. Then he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
@@ -1035,7 +1035,8 @@ it ends when the player has bought the first one, Ground, with XP that is just e
 - **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
   can't fall below half (the swarm above is the one exception, and it can't be lost for good). The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
-- **The only voice is the Lord's, in the film** (December 27). After it the words are only written (Ofek). The Bell Abbot still speaks in his own fight.
+- **Two voices, and no narrator:** the Lord's in the film, and the mage's (December 29): old, low and cold, he says his own seven lines while they stand on the screen (`SFX.mage`, `assets/sfx/mage_*.ogg`).
+  Every other word, the instructions too, is only written (December 27, Ofek). The Bell Abbot still speaks in his own fight.
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
   Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the three worms and the years after 3 (the favour one win later),
   Potions after 4, Body after 5, the Tower after 6. Learn is open from the start, since the opening ends in it (December 28), The Well when the body gets old. Then "THE TOWN IS YOURS".
