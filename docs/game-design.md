@@ -1275,6 +1275,14 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   what was written. They are counted once now, and the text says the real number: 50 rends (was "100") and 20 puppets (was "40").
 - **New Game offers the tutorial** again to whoever has played it.
 
+### The Tower explains itself (December 29)
+
+- **The first visit is a tour of the Tower's own door** (`doorTour` in `js/ui/tower.js`): the page goes dark but for one thing at a time, with one line each: the floors, the prize
+  that grows up to the next relic, the year a floor costs, what is kept by leaving alive, what is lost when the body dies, the Climb button. A click goes on, Skip ends it, and
+  the **?** beside the name plays it again. It replaces the small card "climb, cash out". Players who saw that card see the tour once too.
+- **After the first floor won** a second, shorter one (`breakTour`): the prize so far is not yours yet, wounds stay, and what Cash out and the next floor each mean.
+- Each once per profile (`meta.seenTips.towerDoor`, `towerBreak`). No rule or number of the Tower changed.
+
 ### Seven small fixes from the Backlog (December 27)
 
 - **The Tower goes on from where you left.** Leaving alive keeps the floor for the rest of the run (`run.towerAt`); the next climb begins one floor above it and pays

@@ -92,16 +92,6 @@ const num = (x, y, vals, fill = G, size = 18) => vals.length === 1 ? `<text x="$
     return `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-family="serif" text-anchor="middle" opacity="${a === 0 ? 1 : 0}">${v[1]}<animate attributeName="opacity" values="${(a === 0 ? [1, 1, on[2], on[3]] : on).join(';')}" keyTimes="${ks.join(';')}" calcMode="discrete" ${lr}/></text>`; }).join('');
 
 const LESSONS = {
-  // floors light up one by one, the pot of fire grows, each floor costs a year; then: cash out (✓) or die (fire gone)
-  tower: () => `<g transform="translate(20 6)"><path d="M10 108 V16 L22 2 L34 16 V108 Z" fill="#3a3438" stroke="#0c0a0c" stroke-width="2"/>
-      ${[0, 1, 2, 3, 4].map(i => `<rect x="19" y="${92 - i * 18}" width="6" height="10" rx="3" fill="#1a1414"><animate attributeName="fill" values="#1a1414;#1a1414;#ff5a2a;#ff5a2a" keyTimes="0;${0.05 + i * 0.1};${0.08 + i * 0.1};1" calcMode="discrete" ${lr}/></rect>`).join('')}
-      <g>${'<path d="M22 -2 l-4 6 h8 z" fill="#9dffb0"/>'}${lmove([[0, 0, 96], [0.5, 0, 6], [1, 0, 6]])}</g></g>
-    <g transform="translate(84 70)">${flame()}</g>${num(104, 66, [[0, '0'], [0.1, '30'], [0.2, '70'], [0.3, '120'], [0.4, '180'], [0.5, '250'], [1, '250']], G, 16)}
-    <g transform="translate(70 100)">${GL_HOUR}</g>${num(96, 112, [[0, '+0'], [0.1, '+1'], [0.2, '+2'], [0.3, '+3'], [0.4, '+4'], [0.5, '+5'], [1, '+5']], '#d9bd72', 14)}
-    <g opacity="0">${lfade([[0, 0], [0.55, 0], [0.6, 1], [1, 1]])}
-      <rect x="138" y="14" width="94" height="44" rx="4" fill="#16301e" stroke="${G}"/><g transform="translate(160 48)">${flame()}</g><path d="M176 36 H196 M190 30 L196 36 L190 42" stroke="${G}" stroke-width="3" fill="none"/><text x="214" y="44" fill="${G}" font-size="22" text-anchor="middle">✓</text>
-      <rect x="138" y="64" width="94" height="44" rx="4" fill="#301616" stroke="#e06a5a"/><text x="160" y="94" fill="#e06a5a" font-size="22" text-anchor="middle">☠</text><path d="M176 86 H196 M190 80 L196 86 L190 92" stroke="#e06a5a" stroke-width="3" fill="none"/><g transform="translate(214 98)" opacity=".35">${flame('#e06a5a')}</g><path d="M204 76 L224 98 M224 76 L204 98" stroke="#e06a5a" stroke-width="3"/>
-    </g>`,
   // kill a foe, its green fire flies to your pile; the pile buys a new body
   essence: () => `${host}
     <g>${foeBody()}${lmove([[0, 120, 100], [1, 120, 100]])}<animateTransform attributeName="transform" type="rotate" additive="sum" values="0 0 -20;0 0 -20;85 0 -20;85 0 -20" keyTimes="0;0.15;0.25;1" ${lr}/></g>
@@ -142,5 +132,5 @@ const LESSONS = {
 
 export function lessonScene(kind) {
   const s = LESSONS[kind];
-  return s ? `<svg class="lscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${kind === 'goal' || kind === 'wager' || kind === 'advisors' || kind === 'tower' ? '' : ground}${s()}</svg>` : '';
+  return s ? `<svg class="lscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${kind === 'goal' || kind === 'wager' || kind === 'advisors' ? '' : ground}${s()}</svg>` : '';
 }

@@ -48,7 +48,6 @@ export class UITown {
       <div class="hlabel tower-label" data-act="towerSpot" style="left:${TW.label[0]}%;top:${TW.label[1]}%"><div class="hn plaque">Tower</div></div>`;
     requestAnimationFrame(() => this.fitLabels()); document.fonts?.ready.then(() => this.fitLabels()); setTimeout(() => this.fitLabels(), 1300); // again once the title font has loaded and the painting has settled
     this.act('towerSpot', () => { if (!open('tower')) return; g.touch('tower'); this.placeNudge?.(); if (g.towerWait() > 0) { SFX.fizzle?.(); const el = this.root.querySelector('.tower-spot'); el?.classList.remove('shake'); void el?.offsetWidth; el?.classList.add('shake'); return; }
-      const seen = g.meta.seenTips; if (!seen.town_tower) { seen.town_tower = true; g.saveMeta(); return this.teachCards(['tower'], () => this.panelTower()); } // how it works, the first time it is opened
       this.panelTower(); });
     const navBtn = (id, label) => open(id) ? `<button class="${coach(id) ? 'coach' : ''}" data-act="tab" data-arg="${id}">${label}</button>` : '';
     const img = portrait(h, w, g.run.parasite);
