@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
+**Last meaningful update:** 2026-12-29 (shields, a new slot, and three new weapons; the cheapest pieces cost at least 100) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -228,7 +228,7 @@ The bet changes how the player plays that fight.
 items, and the numbers stay **hidden**: a heavier maul or a better mail coat simply is stronger. Buying means choosing
 an item, not stacking percentages.
 
-- **Slots:** weapon, helmet, pauldrons, chestplate, leggings, footwear, plus potions. Each piece is unique, carries
+- **Slots:** weapon, helmet, pauldrons, chestplate, leggings, footwear, shield (December 29), plus potions. Each piece is unique, carries
   the stats the Smith used to sell (damage, health, armour, swing speed, speed, thorns, lifesteal, cleave, crit, reach,
   slower aging, plague cure) and **appears on the host**.
 - **At the counter**, the host stands beside the stall **wearing the selected item** over what it already wears.
@@ -243,7 +243,7 @@ an item, not stacking percentages.
   playtesting.)*
 
 **Built** - The Smith is replaced by the Market (`panelMarket` in `js/ui/ui.js`, `GEAR` in `js/game/data.js`, rules in `js/game/game.js`
-`buyGear`/`gearStat`). 27 pieces and 4 potions across 7 stalls. Each shows a picture, its name
+`buyGear`/`gearStat`). 27 pieces and 4 potions across 7 stalls (30 pieces to buy and 3 potions since December 29). Each shows a picture, its name
 and up/down marks, never numbers. Buying puts the piece on at once and throws away what it replaces. A potion lasts the next
 mission. (The Tonic, which cured Plague-Touched, left with the traits on December 29.)
 
@@ -255,10 +255,30 @@ the `--t-…` names in `css/base.css`).
 
 **Three sellers, not seven stalls (creator's call)** - The town has three shops (`SELLERS` in `js/game/data.js`):
 - **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens in the opening, after the second fight.
-- **The Armourer** (the right half of the smithy) sells all armour, with tabs: Helmets, Pauldrons, Chestplates, Leggings, Footwear.
+- **The Armourer** (the right half of the smithy) sells all armour, with tabs: Helmets, Pauldrons, Chestplates, Leggings, Footwear, Shields.
   It opens as soon as the first weapon is bought.
 - **The Apothecary** (the stall left of the Cathedral) sells potions. It opens with the rest of the town, when the opening is over.
 No shop explains itself with a card (December 24): the opening shows the first two with a hand, and the rest work the same way.
+
+**Shields and three weapons (December 29, Yuval's wish, picked by Omer)** - Armour is close to its limit (the heaviest set takes 43% off a
+blow, the game stops at 60%), so a shield does not add armour: it **stops a whole blow**, with a clang, sparks and the word BLOCKED.
+It is worn on the left arm beside any weapon, the big ones too, and dies with the body like the rest.
+
+| Piece | Price | What it does | Sold |
+|---|---|---|---|
+| Barrel Lid | 120 | Stops the first blow of every wave | from the start |
+| Templar Shield | 400 | Stops a blow, ready again after 8 s | from the start |
+| Bell Shield | 1200 | Stops a blow, ready again after 6 s, and the clang stuns foes nearby | after the first great one |
+| Flagellant's Flail | 600 | Ignores armour and the Carapace Brother's shell; +25% damage, swings 10% slower | after the first great one |
+| Hollow Staff | 700 | Gifts hurt 20% more; the body's own blows 15% less | after the first great one |
+| Drowned Hook | 950 | +35% damage; every 3rd blow drags in the light foe that stands farthest and hurts it; one foe a swing | after the first great one |
+
+- **A Great One's blow is halved, not stopped.** The Guard's own block (the first blow of a wave) comes before the shield's, so a Guard has both.
+- **Prices (Omer):** weak pieces 100 to 350, medium 350 to 750, high up to 1500 for the really good ones. The six pieces under 100 were raised:
+  Wool Breeches, Gladiator Sandals and Leather Cap 100, Padded Pauldrons 110, Gambeson 120, Hobnail Boots 130. Potions stay at 35 to 40: one lasts one mission.
+- **The danger shown on a mission knows them** (`readiness` in `js/game/game.js`): blocked blows, stronger gifts and the flail count.
+- **Checked by the computer:** fights the body plays out alone. Against a bare body, early on the lid saves about a tenth of the health lost, the Templar
+  Shield a fifth and the Bell Shield a third. The code is `js/battle/shield.js`, the numbers `GEAR`, `BLOCK` and `DRAG` in `js/game/data.js`.
 
 **The town in 3D (December 16)** - The hamlet is now a 3D scene built from the town painting (`buildTown3D` in
 `js/world/scenes.js`), with the same places in the same order: the Black Well, the Mission Board, the Apothecary, the

@@ -187,7 +187,8 @@ export const GEAR_PIECES = {
 };
 export const GEAR_IDS = Object.keys(GEAR_PIECES);
 // game weapon id (GEAR) -> sculpted weapon
-export const WEAPON_OF = { rustSword: 'rustSword', woodAxe: 'axe', oldSpear: 'spear', cleaver: 'cleaver', pike: 'pike', longsword: 'longsword', bloodDrinker: 'bloodDrinker', maul: 'maul' };
+export const WEAPON_OF = { rustSword: 'rustSword', woodAxe: 'axe', oldSpear: 'spear', cleaver: 'cleaver', pike: 'pike', longsword: 'longsword', bloodDrinker: 'bloodDrinker', maul: 'maul', flail: 'flail', hollowStaff: 'staff', drownedHook: 'hook' };
+export const SHIELD_OF = { barrelLid: 'lid', templarShield: 'shield', bellShield: 'bellShield' };
 
 // sculpt one piece against the base host's dressed part sculpts (S, sp from models.js anatomy + CAST.hostBase)
 export function sculptPiece(id, S, sp) { return GEAR_PIECES[id].call(GEAR_PIECES, S, sp); }
