@@ -528,9 +528,9 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
   small camera shake on boss steps, and a flattened shock ring with dust where their blows land.
 - **Bosses:** dark smoke spirals into them while they wind up a special (red for the Rival Parasite), and their death
   is a flash, three shock rings, a burst, dust and a cloud of blood.
-- **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music stops. Black bars close in,
-  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and the boss music starts (it no longer plays
-  from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
+- **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music drops low. Black bars close in,
+  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and its song comes back at full strength (the song
+  plays from the first wave of its fight on: December 29, Yuval). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
   Space, Enter or Esc skips it. Nothing can be hurt meanwhile, and a held body is let go. The tutorial's great ones don't do this.
 - **A great one's death (December 27, `js/battle/harvest.js`):** the last blow ends the fight. The boss reels, sinks to its knees
   (every foe still standing drops dead with it), and falls on its back. The player's body leaps onto it, drives its weapon in, cuts
@@ -1294,7 +1294,7 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 | Title, choice of world and body | Main menu theme; goes on from where it was left |
 | Town | City theme; goes on from where it was left |
 | Every fight, the practice yard, the Tower | "Flesh Is a Leash"; each fight starts from another of four places in it |
-| Mother of Hooks, Flesh Colossus, Bell Abbot | A song each, starting with the roar |
+| Mother of Hooks, Flesh Colossus, Bell Abbot | A song each, from the first wave of their fight on; low while they walk in, and back with the roar (December 29, Yuval; before, it started with the roar) |
 | The Rival | No song yet: the fight's, from its loudest part |
 | The run is lost | The menu theme, slowly rising and muffled, as if from under the ground |
 

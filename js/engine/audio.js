@@ -450,12 +450,12 @@ const MUSIC = {
 };
 const music = { mode: null, song: null, left: {}, fights: 0 };
 export function playMusic(mode) {
-  if (!ctx || music.mode === mode) return;
+  if (!ctx) return; if (music.mode === mode) return void music.gain.gain.setTargetAtTime(music.vol, ctx.currentTime, 0.02); // (it plays already: back to its full strength, if it was held low)
   stopMusic();
   music.from = music.last; music.last = mode;
   const M = MUSIC[mode] || MUSIC.battle;
   music.mode = mode;
-  const g = ctx.createGain(); g.gain.value = M.vol; g.connect(musicBus);
+  const g = ctx.createGain(); g.gain.value = M.vol; g.connect(musicBus); music.gain = g; music.vol = M.vol;
   let to = g;
   if (M.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = M.lp; f.connect(g); to = f; }
   // menu and town go on from where they were left, but a new life in town starts its song from the top; each fight starts
@@ -471,5 +471,7 @@ export function stopMusic() {
 }
 // a great one is half dead: its song breaks off and comes back heavier. False when what plays has no such place.
 export function turnMusic(boss) { return !!music.song && music.mode === boss && music.song.turn(); }
-// have a great one's song on its way before it walks in
+// its great one walks in: the song that has played since the first wave is held low, until playMusic lets it go. False when another song plays
+export function lowMusic(boss) { if (!music.song || music.mode !== boss) return false; music.gain.gain.setTargetAtTime(music.vol * 0.22, ctx.currentTime, 0.35); return true; }
+// have a great one's song on its way before its fight
 export function preloadMusic(mode) { if (MUSIC[mode]) preloadSong(MUSIC[mode].song); }

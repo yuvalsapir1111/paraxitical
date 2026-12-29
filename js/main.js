@@ -299,8 +299,7 @@ class App {
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
     this.mission = mission; this.stake = stake; this.contract = contract;
     this.ui.battleHUD(this.battle);
-    this.setMusic('battle'); // a great one's song waits for it to roar (js/battle/entrance.js)
-    if (mission.boss && this.audioOn) preloadMusic(mission.boss);
+    this.setMusic(mission.boss || 'battle'); // a great one's own song, from the first wave on (December 29, Yuval; before, it waited for the roar)
     startBossFilm(this, mission, { once: true }); // who the great one was, before the first fight with it
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));

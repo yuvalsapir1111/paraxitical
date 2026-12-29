@@ -4,7 +4,7 @@ import { RULES, STAT_KEYS, SPELLS, THROW, PASSIVES, UPGRADES, MISSION_TYPES, SKI
 import { spellClip, rollClip } from './spellscenes.js';
 import { SPELL_ICON } from './icons.js';
 import { portrait } from './portraits.js';
-import { SFX } from '../engine/audio.js';
+import { SFX, preloadMusic } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { TRAINING, GEAR, GEAR_SLOTS, GEAR_WORDS, SELLERS } from '../game/data.js';
 import { showHost } from './shopview.js';
@@ -63,7 +63,7 @@ export class UIPanels {
       return `<div class="last-job"><i>${GLYPH.skull}</i><div><b>This may be the body's last job</b><span>It is ${h.age}. The job takes ${y} ${y > 1 ? 'years' : 'year'}, and it dies of old age at ${h.lifespan}</span></div><button class="btn" data-act="leave">Change body</button></div>`; };
     const stage = () => this.panel(`<h2><button class="btn back-btn" data-act="mback">◂</button>${offers[sel].length ? `Bet on it?<button class="cc-help" data-act="contractHelp" data-tip="What is this?">?</button>` : 'Set out?'}</h2>
       <div class="stage">${poster(ms[sel])}<div class="st-side">${lastJob(ms[sel])}<div class="contracts">${offers[sel].length ? cards() : ''}</div>${seenFilm(this.app, ms[sel]) ? `<button class="btn fall-btn" data-act="fall">▸ ${filmName(ms[sel])}</button>` : ''}<button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
-    this.act('msel', (i) => { sel = +i; pick = -1; SFX.thunk(); stage(); if (LOOK25 && ms[sel].place) loadSet(ms[sel].place).catch(() => {}); /* its arena, on the way already */ preloadBossFilm(this.app, ms[sel]); if (offers[sel].length && once('contracts')) help(); });
+    this.act('msel', (i) => { sel = +i; pick = -1; SFX.thunk(); stage(); if (LOOK25 && ms[sel].place) loadSet(ms[sel].place).catch(() => {}); /* its arena, on the way already */ preloadBossFilm(this.app, ms[sel]); if (ms[sel].boss && this.app.audioOn) preloadMusic(ms[sel].boss); if (offers[sel].length && once('contracts')) help(); });
     this.act('mback', board);
     this.act('fall', () => startBossFilm(this.app, ms[sel]));
     this.act('cpick', (i) => { i = +i; const c = offers[sel][i]; if (c && g.run.le < c.stake) return SFX.deny(); if (i !== pick) (c ? SFX.coin : SFX.tick)(); pick = i;
