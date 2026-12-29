@@ -48,9 +48,9 @@ const SCENES = {
     <rect x="148" y="0" width="20" height="100" fill="${G}" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0.4;0" keyTimes="0;0.35;0.4;0.5;0.7" dur="${D}s" ${R}/></rect>
     <rect x="155" y="0" width="6" height="100" fill="#e8ffe8" opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.35;0.4;0.55" dur="${D}s" ${R}/></rect>
     <ellipse cx="158" cy="100" rx="10" ry="4" fill="none" stroke="${G}" stroke-width="3" opacity="0"><animate attributeName="rx" values="10;10;50" keyTimes="0;0.4;0.7" dur="${D}s" ${R}/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.4;0.42;0.75" dur="${D}s" ${R}/></ellipse>`,
-  puppet: () => `<g>${foeBody()}<g opacity="0">${foeBody('#2f6a3a')}${fade([[0, 0], [0.25, 0], [0.32, 1], [1, 1]])}</g>${move([[0, 130, 100], [0.35, 130, 100], [0.6, 180, 100], [0.7, 184, 100], [1, 184, 100]])}</g>
-    ${[-6, 0, 6].map(dx => `<path stroke="${G}" stroke-width="1.2" opacity="0"><animate attributeName="d" values="M${130 + dx} 0 V60;M${130 + dx} 0 V60;M${180 + dx} 0 V60;M${184 + dx} 0 V60" keyTimes="0;0.35;0.6;1" dur="${D}s" ${R}/>${fade([[0, 0], [0.15, 0], [0.25, 1], [1, 1]])}</path>`).join('')}
-    ${foe([[0, 205, 100], [0.62, 205, 100], [0.75, 225, 100], [1, 225, 100]], spin([[0, 0], [0.62, 0], [0.75, 90], [1, 90]]))}${splat(200, 78, 0.65)}`,
+  // three green bodies climb out of the ground and go for the foe
+  puppet: () => `${[[64, 162], [88, 176], [112, 188]].map(([x, to], i) => foe([[0, x, 145], [0.12, x, 145], [0.32, x, 100], [0.4, x, 100], [0.62, to, 100], [1, to, 100]], '', i === 1 ? '#4adf7a' : '#2f9a50')).join('')}
+    ${ground}${foe([[0, 208, 100], [0.66, 208, 100], [0.78, 226, 100], [1, 226, 100]], spin([[0, 0], [0.66, 0], [0.78, 90], [1, 90]]))}${splat(204, 78, 0.68)}`,
   // the body goes to the tip of the V; the two foes beside it go on striking its shadow
   blink: () => `<path d="M186 34 L206 92 L226 34" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="130" stroke-dashoffset="130"><animate attributeName="stroke-dashoffset" values="130;130;0;0" keyTimes="0;0.08;0.32;1" dur="${D}s" ${R}/>${fade([[0, 1], [0.36, 1], [0.44, 0], [1, 0]])}</path>
     <g transform="translate(92 100)">${foeBody('#5a6a5a')}${fade([[0, 1], [0.35, 1], [0.36, 0], [1, 0]])}</g>
@@ -92,16 +92,6 @@ const num = (x, y, vals, fill = G, size = 18) => vals.length === 1 ? `<text x="$
     return `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-family="serif" text-anchor="middle" opacity="${a === 0 ? 1 : 0}">${v[1]}<animate attributeName="opacity" values="${(a === 0 ? [1, 1, on[2], on[3]] : on).join(';')}" keyTimes="${ks.join(';')}" calcMode="discrete" ${lr}/></text>`; }).join('');
 
 const LESSONS = {
-  // floors light up one by one, the pot of fire grows, each floor costs a year; then: cash out (✓) or die (fire gone)
-  tower: () => `<g transform="translate(20 6)"><path d="M10 108 V16 L22 2 L34 16 V108 Z" fill="#3a3438" stroke="#0c0a0c" stroke-width="2"/>
-      ${[0, 1, 2, 3, 4].map(i => `<rect x="19" y="${92 - i * 18}" width="6" height="10" rx="3" fill="#1a1414"><animate attributeName="fill" values="#1a1414;#1a1414;#ff5a2a;#ff5a2a" keyTimes="0;${0.05 + i * 0.1};${0.08 + i * 0.1};1" calcMode="discrete" ${lr}/></rect>`).join('')}
-      <g>${'<path d="M22 -2 l-4 6 h8 z" fill="#9dffb0"/>'}${lmove([[0, 0, 96], [0.5, 0, 6], [1, 0, 6]])}</g></g>
-    <g transform="translate(84 70)">${flame()}</g>${num(104, 66, [[0, '0'], [0.1, '30'], [0.2, '70'], [0.3, '120'], [0.4, '180'], [0.5, '250'], [1, '250']], G, 16)}
-    <g transform="translate(70 100)">${GL_HOUR}</g>${num(96, 112, [[0, '+0'], [0.1, '+1'], [0.2, '+2'], [0.3, '+3'], [0.4, '+4'], [0.5, '+5'], [1, '+5']], '#d9bd72', 14)}
-    <g opacity="0">${lfade([[0, 0], [0.55, 0], [0.6, 1], [1, 1]])}
-      <rect x="138" y="14" width="94" height="44" rx="4" fill="#16301e" stroke="${G}"/><g transform="translate(160 48)">${flame()}</g><path d="M176 36 H196 M190 30 L196 36 L190 42" stroke="${G}" stroke-width="3" fill="none"/><text x="214" y="44" fill="${G}" font-size="22" text-anchor="middle">✓</text>
-      <rect x="138" y="64" width="94" height="44" rx="4" fill="#301616" stroke="#e06a5a"/><text x="160" y="94" fill="#e06a5a" font-size="22" text-anchor="middle">☠</text><path d="M176 86 H196 M190 80 L196 86 L190 92" stroke="#e06a5a" stroke-width="3" fill="none"/><g transform="translate(214 98)" opacity=".35">${flame('#e06a5a')}</g><path d="M204 76 L224 98 M224 76 L204 98" stroke="#e06a5a" stroke-width="3"/>
-    </g>`,
   // kill a foe, its green fire flies to your pile; the pile buys a new body
   essence: () => `${host}
     <g>${foeBody()}${lmove([[0, 120, 100], [1, 120, 100]])}<animateTransform attributeName="transform" type="rotate" additive="sum" values="0 0 -20;0 0 -20;85 0 -20;85 0 -20" keyTimes="0;0.15;0.25;1" ${lr}/></g>
@@ -137,5 +127,5 @@ const LESSONS = {
 
 export function lessonScene(kind) {
   const s = LESSONS[kind];
-  return s ? `<svg class="lscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${kind === 'goal' || kind === 'wager' || kind === 'tower' ? '' : ground}${s()}</svg>` : '';
+  return s ? `<svg class="lscene" viewBox="0 0 240 120" aria-hidden="true"><rect width="240" height="120" fill="#1c221e"/>${kind === 'goal' || kind === 'wager' ? '' : ground}${s()}</svg>` : '';
 }

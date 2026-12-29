@@ -49,7 +49,6 @@ export class UITown {
       <div class="hlabel tower-label" data-act="towerSpot" style="left:${TW.label[0]}%;top:${TW.label[1]}%"><div class="hn plaque">Tower</div></div>`;
     requestAnimationFrame(() => this.fitLabels()); document.fonts?.ready.then(() => this.fitLabels()); setTimeout(() => this.fitLabels(), 1300); // again once the title font has loaded and the painting has settled
     this.act('towerSpot', () => { if (!open('tower')) return; g.touch('tower'); this.placeNudge?.(); if (g.towerWait() > 0) { SFX.fizzle?.(); const el = this.root.querySelector('.tower-spot'); el?.classList.remove('shake'); void el?.offsetWidth; el?.classList.add('shake'); return; }
-      const seen = g.meta.seenTips; if (!seen.town_tower) { seen.town_tower = true; g.saveMeta(); return this.teachCards(['tower'], () => this.panelTower()); } // how it works, the first time it is opened
       this.panelTower(); });
     const navBtn = (id, label) => open(id) ? `<button class="${coach(id) ? 'coach' : ''}" data-act="tab" data-arg="${id}">${label}</button>` : '';
     const img = portrait(h, w, g.run.parasite);
@@ -124,7 +123,7 @@ export class UITown {
     const g = this.game, h = g.host, r = g.run, count = g.isOpen('ledger') /* the years wait until the Lord has told of them, the favour until the first win after that */, goal = g.bossGoal(), wait = goal.jobs > 0 && goal.frac >= 1; // enough favour, but the next great one still hides
     el.innerHTML = `<div class="sp plaque ${r.le < g.constructor.THIN_PURSE ? 'low' : ''}" title="Life essence is your money and your life. At 0 you die."><span class="flame"></span><b>${Math.round(r.le)}</b><span style="color:var(--bone2)">your life</span></div>
       ${!count ? '' : `<div class="sp plaque" title="Years left in the run. Every job spends years (easy few, hard many) and your body ages with them. At 0 the Lord fades to nothing, and the run is over: kill the 3 great ones first.">${GLYPH.hourglass}<b>${Math.max(0, RULES.runYears - Math.floor(r.year))}</b><span style="color:var(--bone2)">years left</span>${this.goalPips()}</div>`}
-      ${count && g.countsFavour() ? `<div class="sp plaque gp" title="${wait ? `The next great one hides. Win ${goal.jobs} more ${goal.jobs > 1 ? 'jobs' : 'job'} to find it` : 'Favour toward the next great one (your goal)'}" data-act="tab" data-arg="ledger">${GLYPH.favour}${wait ? `<b>${goal.jobs}</b><span style="color:var(--bone2)">more ${goal.jobs > 1 ? 'jobs' : 'job'}</span>` : `<b>${Math.round(goal.have)}</b><span style="color:var(--bone2)">/ ${goal.need}</span>`}${GLYPH.boss}</div>` : ''}`;
+      ${count && g.countsFavour() ? `<div class="sp plaque gp" title="${wait ? `The next great one hides. Win ${goal.jobs} more ${goal.jobs > 1 ? 'jobs' : 'job'} to find it` : goal.full ? `The Lord's favour is full: jobs pay no more of it. Kill ${goal.step.name} to earn more` : 'Favour toward the next great one (your goal)'}" data-act="tab" data-arg="ledger">${GLYPH.favour}${wait ? `<b>${goal.jobs}</b><span style="color:var(--bone2)">more ${goal.jobs > 1 ? 'jobs' : 'job'}</span>` : goal.full ? '<b>Full</b>' : `<b>${Math.round(goal.have)}</b><span style="color:var(--bone2)">/ ${goal.need}</span>`}${GLYPH.boss}</div>` : ''}`;
     const a = $('#hc-age'); if (a) a.innerHTML = this.ageBar(h);
     this.flashCathedral();
   }

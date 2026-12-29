@@ -192,7 +192,8 @@ The bet changes how the player plays that fight.
   - Ground: "Kill 2 foes on bone spikes" (spikes)
   - Rend: "Tear 2 foes apart" (rend)
   - Sever: "Cut 3 foes with one slash"
-  - Vortex / Boil / Smite / Puppet: "Kill N foes with ..." in the same pattern
+  - Vortex / Boil / Smite: "Kill N foes with ..." in the same pattern
+  - Summon Thrall (id `puppet`): "Let your thralls kill N foes". Every foe a thrall fells counts, with its blade or its burst
   - Ground + Grasp (after the advanced tutorial): "Knock a heavy down with a thrown heavy"
 - **Contract cards.** Before a mission, the Lord offers a few contracts of varying difficulty. A harder
   contract costs a bigger stake and pays more. The player picks one (or none). There's no separate amount to choose.
@@ -575,7 +576,7 @@ tutorial played only until the first run was won or reached 6 missions, and coul
 - **The title screen is alive** (`js/battle/menufight.js`): behind the menu a silent fight never stops. A worm-ridden body in
   fine armour holds the middle of an arena, foes walk in from both sides a few at a time (sometimes a heavy one), and
   the worm draws its own gifts as real strokes through the real gesture reader: Hurl, Slam, Rend, Ground, Vortex,
-  Leech, Sever, Smite, Boil and Puppet, one every 1.6-3.2 s. It uses its own game object that never saves, a stub
+  Leech, Sever, Smite, Boil and Summon Thrall, one every 1.6-3.2 s. It uses its own game object that never saves, a stub
   interface (no HUD, no words in the world), no sound at all (`AUDIO.hush`), a barely shaking camera, and a fresh
   arena in the next land every 150 s. The menu sits on the left over a dark fade; the fight plays on the right. It
   stops the moment the game leaves the title.
@@ -589,7 +590,7 @@ tutorial played only until the first run was won or reached 6 missions, and coul
   burns a five-point circle and a scorch into the floor; Vortex turns a dark aura with a spinning sigil and arcs at
   its rim; Leech marks each drained body with a red sigil and the host glows as it drinks; Smite marks its spot with a
   circle, then strikes with textured bolts, side arcs and a scorched ring; Sever flares along its seam; Boil glows like
-  a coal before it bursts in a red flare and a ring of steam; a puppet carries a small green sigil over its head.
+  a coal before it bursts in a red flare and a ring of steam; thralls glow green (December 29; a puppet used to carry a green sigil).
   Floor marks are textured planes lying on the ground (`floorFx`), the rest pooled sprites.
 
 ### Playtest fixes (December 16)
@@ -848,7 +849,7 @@ missions of a step-by-step town with yards and picture cards). It sits next to Y
 From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait (see the sheet).
 - **Forgiving gestures, quietly.** A drawn shape is read strictly first (`js/battle/strokes.js`). If that fails, or names a gift the
   player doesn't own, a looser read picks the closest shape the player *can* cast: a two-thirds circle is a Vortex, a slow or
-  slanted swipe is still Ground, a loose spiral is a Puppet. Nothing on screen says it was corrected. A scribble still casts nothing.
+  slanted swipe is still Ground, a loose spiral is Summon Thrall. Nothing on screen says it was corrected. A scribble still casts nothing.
   The strict circle also eased a little (250°, ends within 55% of its size).
 - **Thrown stones.** Tested: a stone hurts on every throw, however often it is reused. What failed was a slow throw: with Hurl
   learned, a stone moving under 7 units/s landed on a foe for 0. Now any stone that lands on a foe hurts it, as it already did
@@ -976,8 +977,8 @@ one the player can cast wins. There are no exact limits on time, length or angle
 drawings work. On about 36,000 made-up sloppy strokes the meant spell came out 97% of the time (78% before); clicks and twitches
 still cast nothing. Between two close readings the gift that is off its cooldown wins.
 **Aim help** (`js/battle/input.js`): a swipe that touches nobody takes the nearest foe within 200 px; Vortex and Smite drawn over
-empty ground slide to the nearest foe; a Sever that would pass over everybody is moved onto the nearest one. Puppet no longer
-picks a stone (it crashed) or a foe that is already a puppet.
+empty ground slide to the nearest foe; a Sever that would pass over everybody is moved onto the nearest one. Summon Thrall
+needs no target at all (December 29).
 
 **Danger rating** (`Game.readiness`, replaces the formulas above): the body's blows and the worm's gifts are now added up. The gifts
 used to multiply the body's damage, so the body decided nearly everything. The formula was fitted to about 660 fights the game
@@ -1026,7 +1027,7 @@ it ends when the player has bought the first one, Ground, with XP that is just e
   was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each
   other, however narrow the window (`placeTags`). The mouse stays visible; one click on a body or its tag, and the worm
   crawls into it by itself. Nobody clicks for two seconds: a ghost of a pointer shows it. (6) The Lord's big Eye opens behind
-  him, before the trees, so that nothing cuts it, and he answers in four short lines, one at a time, with time to read each (about 13 seconds): the Eye sent
+  him, before the trees, so that nothing cuts it, and he answers in four short lines, one at a time, with time to hear and read each (about 14 seconds): the Eye sent
   him, one day you will be as strong as he is, but now... go and kill the worms of the three traitor brothers. Then he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
   **Nothing in it may jump:** whoever comes walks, rises, falls or crawls into the picture. The crowd can't push the lying body or the mage, and his
@@ -1037,7 +1038,8 @@ it ends when the player has bought the first one, Ground, with XP that is just e
 - **Nobody passes by watching, and nobody loses by it.** In these two fights the body only pushes; every kill is the player's. The body
   can't fall below half (the swarm above is the one exception, and it can't be lost for good). The first throw has to be a real one: a click alone only shakes the picture. After 4 seconds of nothing the picture comes back.
 - **A small flick is enough** in these fights, and it finds a foe (`easyThrow`). Hardly any wait between two throws.
-- **The only voice is the Lord's, in the film** (December 27). After it the words are only written (Ofek). The Bell Abbot still speaks in his own fight.
+- **Two voices, and no narrator:** the Lord's in the film, and the mage's (December 29): old, low and cold, he says his own seven lines while they stand on the screen (`SFX.mage`, `assets/sfx/mage_*.ogg`).
+  Every other word, the instructions too, is only written (December 27, Ofek). The Bell Abbot still speaks in his own fight.
 - **The first run's town opens slowly:** at most one new place each time the player comes home, and only when there is a reason:
   Armour after 1 fight, the map with its choice of jobs after 2 (before that FIGHT starts the easiest job), the three worms and the years after 3 (the favour one win later),
   Potions after 4, Body after 5, the Tower after 6. Learn is open from the start, since the opening ends in it (December 28), The Well when the body gets old. Then "THE TOWN IS YOURS".
@@ -1138,7 +1140,7 @@ Before this a Hard job cost about six full health bars in simulated fights, what
 - **Many small waves.** 5 or 6 instead of 3 or 4 (2 or 3 when a Great One ends the job). Foes have 30% less health and hit
   20% harder (`MISSION_TIERS.hard` in `js/game/data.js`). A job takes about two minutes, a Medium one about one.
 - **Wounds stay open.** The 10% heal between waves is gone on Hard jobs.
-- **Only the worm mends the body.** Each foe killed by a gift or a puppet gives back 3% of full health (`ATTRITION.mend`); the
+- **Only the worm mends the body.** Each foe killed by a gift or a thrall gives back 3% of full health (`ATTRITION.mend`); the
   body's own blade gives nothing. A Great One has no crowd to feed on: every tenth of its health torn off by gifts gives 6%.
 - **The Great One of a Hard job is weaker** (55% health, about three quarters of the damage; 40% and 63% since December 26, see below). Those of the Decree are unchanged.
 - **A young worm is kept out.** A Hard job is never below difficulty 6. Pay is about the same as before.
@@ -1166,6 +1168,21 @@ Asked for by Yuval after a run where killing the Mother of Hooks unlocked the ne
 (`Game.BOSS_JOBS`). From the death of the Mother, Medium jobs alone take 4-5, a mix of Easy and Medium about 7, and Hard jobs
 or doubled contracts 3. When the favour is there but the jobs are not, the town, the goal and the results say how many jobs
 are left. Older saves count the jobs already won from the chronicle.
+
+**The limit on favour** (December 29). Each great one has a `cap` next to its `sat` in `DECREES`: the most favour that jobs can pay
+before it is dead. The Three Traitors 120 / 250 / 320, Three Crowned Skulls 130 / 260 / 330, Drown the Saints 140 / 270 / 340.
+Before it, a player could put the great one off and collect a gift for every 90 favour without end. Simulated runs, gifts taken
+before each of The Three Traitors (Medium jobs):
+
+| | First | Second | Third |
+|---|---|---|---|
+| Going as soon as it is found | 1 | 5 | 10 |
+| 10 jobs more before each, no limit | 4 | 12 | 23 |
+| 10 jobs more before each, with the limit | 1 | 5 | 11 |
+
+Jobs still pay essence and XP at the limit, and a great one's own death always pays its favour in full. Full favour does not fade with
+the years of the job, so the great one stays found. The results screen says "The Lord's favour is full. Kill ... to earn more", the
+town's favour sign says Full, and the posters on the map show the favour a job will really pay.
 
 **Strength.** Each step of a Decree has its own `hp` and `dmg` (`DECREES` in `js/game/data.js`), and from the second on the
 great one uses its ability more often, its ability hurts more and it calls three helpers instead of two. Health bars lost
@@ -1267,8 +1284,16 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **Unlocks say what the player did**, in a small note at the bottom right (`unlockNote` in `js/ui/results.js`, December 27; it was a full-screen
   card). It comes at the moment that earned it, in the middle of a fight too, never stops the game, and leaves by itself after six seconds. Several come one
   after the other. The end of the run lists all of them with the reason. Rends and puppets used to be counted twice after a job, so the real price was half of
-  what was written. They are counted once now, and the text says the real number: 50 rends (was "100") and 20 puppets (was "40").
+  what was written. They are counted once now, and the text says the real number: 50 rends (was "100") and 20 puppets (was "40"; since December 29 it is 30 thralls, ten casts).
 - **New Game offers the tutorial** again to whoever has played it.
+
+### The Tower explains itself (December 29)
+
+- **The first visit is a tour of the Tower's own door** (`doorTour` in `js/ui/tower.js`): the page goes dark but for one thing at a time, with one line each: the floors, the prize
+  that grows up to the next relic, the year a floor costs, what is kept by leaving alive, what is lost when the body dies, the Climb button. A click goes on, Skip ends it, and
+  the **?** beside the name plays it again. It replaces the small card "climb, cash out". Players who saw that card see the tour once too.
+- **After the first floor won** a second, shorter one (`breakTour`): the prize so far is not yours yet, wounds stay, and what Cash out and the next floor each mean.
+- Each once per profile (`meta.seenTips.towerDoor`, `towerBreak`). No rule or number of the Tower changed.
 
 ### Seven small fixes from the Backlog (December 27)
 
@@ -1340,7 +1365,7 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
 ### The gifts, filmed (December 27)
 
 **Built** - the small window on a gift's page in the Cathedral shows the gift in the real game: a silent film of 3 to 5 seconds,
-round and round, of the worm casting it on foes (Leech drinks three and their blood flies home, a puppet kills its friend, a Templar
+round and round, of the worm casting it on foes (Leech drinks three and their blood flies home, three thralls climb out and fight, a Templar
 is smashed down and then thrown). One film per gift, in `assets/clips/` (webm, and mp4 for browsers without it), fetched only when
 its page opens. If a film cannot be shown, the old drawing takes its place.
 
@@ -1432,6 +1457,33 @@ A new player should look at three bodies and say within seconds which one they w
   - **The body's own page** (`js/ui/bodyroom.js`): damage a hit, health, hits a second and, with armour on, the damage it blocks. Its life is a candle as tall as the years left.
     The kind of parasite is named only when it is not Vermis.
 - The classic look (`?look=classic`) keeps its cards and flasks, with the same three numbers.
+
+## December 29: Summon Thrall (it was Puppet)
+- **Draw a spiral anywhere: three thralls climb out of the ground and fight beside the body.** It needs no foe under it, and no foe alive.
+  Puppet turned one foe, so it was worth nothing against a lone Great One.
+- **Who they are:** the last three bodies the worm wore in this run, long dead, green-eyed and glowing. A young worm that has worn fewer
+  gets nameless dead. They are not the foes just killed.
+- **How long:** 10 s, 12 s, 14 s by tier, with 20 s to recharge, so there is always a gap without them. Tier 2 makes them hit 25% harder. At tier 3
+  they burst when their time ends: 25 damage within 2.6 m, on foes only. Drawing it again sends the old three back under, so there are never more than three.
+- **The player can't hurt them.** They live in a list of their own (`battle.thralls`), never among the foes: no gift, throw, click, keg, spike or
+  meteor of the player's touches them. Foes and enemy arrows can kill them. They stop with everything else while a Great One walks in, and leave when it dies.
+- **Pointing:** hold the mouse button still on a foe and the thralls go for it. Otherwise each picks its own foe, and they spread out.
+- **The Crown** keeps its price on the body (20% weaker) and now gives "Thralls stay 50% longer". It gave twice the time and 40% less recharge, which
+  would have made three helpers permanent. Its task is 30 thralls (ten casts).
+- **The contract** counts every foe a thrall fells. The old one missed the puppet's own blows, and only its death blast counted.
+- **Weak on purpose.** A thrall is a militia man of that fight with 30% more health. Checked in the real fight code (three waves, 16 foes, a weak body with no other
+  gift, 5-6 fights each):
+
+  | Year 0 | Fight lasts | Health lost | Kills by thralls |
+  |---|---|---|---|
+  | No gift | 117 s | 681 | - |
+  | Tier 1, 10 s | 77 s | 219 | 6 of 16 |
+  | Tier 2, 12 s | 68 s | 167 | 9 |
+  | Tier 3, 14 s | 56 s | 107 | 12 |
+  | Sever tier 1, to compare | 42 s | 172 | - |
+
+  One tier 3 cast takes 6-24% of a Great One's health.
+- In the code and in saves its id is still `puppet`, so old runs keep it. Numbers: `THRALL` in `js/game/data.js`. Code: `js/battle/thralls.js`.
 
 ## Implementation gaps
 

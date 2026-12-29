@@ -16,7 +16,7 @@ export class UITower {
   panelTower() {
     const g = this.game, h = g.host, N = TOWER.floors, E = TOWER.relicEvery, span = h.lifespan, SHUT = g.constructor.TOWER_SHUT, base = g.towerFrom(); // base: the floors already climbed, which pay nothing now
     const pot = [{ le: 0, xp: 0, rel: 0 }]; for (let n = 1; n <= N; n++) { const p = n > base ? g.towerPrize(n) : { le: 0, xp: 0 }, q = pot[n - 1]; pot.push({ le: q.le + p.le, xp: q.xp + p.xp, rel: q.rel + (p.relic ? 1 : 0) }); }
-    this.panel(`<h2 class="tr-h">The Tower</h2>
+    this.panel(`<h2 class="tr-h">The Tower<button class="cc-help" data-act="towerHelp" data-tip="How does it work?">?</button></h2>
       <div class="tr-tower"><i class="tr-roof"></i>${Array.from({ length: N }, (_, i) => N - i).map(n => `<div class="tr-f ${n % E ? '' : 'rel'}" data-n="${n}"><i></i>${n % E ? '' : `<b>${GLYPH.relic}</b>`}</div>`).join('')}<i class="tr-door"></i><div class="tr-me">${GLYPH.up}<b></b></div></div>
       <div class="tr-side">
         <div class="tr-pot"><span class="tr-l">Your prize</span><div><i class="e">${GLYPH.essence}</i><b class="p-le">0</b></div><div><i class="x">${GLYPH.xp}</i><b class="p-xp">0</b></div><div class="p-rel"></div></div>
@@ -41,6 +41,61 @@ export class UITower {
     const no = $t('.tr-out .no'); no.addEventListener('pointerenter', () => { mine = true; el.classList.add('die'); }); no.addEventListener('pointerleave', () => el.classList.remove('die'));
     this.act('tower', () => { this.over.innerHTML = ''; this.app.startTower(); });
     this.act('towerFresh', () => { this.over.innerHTML = ''; this.app.startTower(true); });
+    const help = () => { mine = true; clearInterval(iv); this.doorTour(el, show, base); };
+    this.act('towerHelp', help);
+    if (this.firstTime('towerDoor')) help();
+  }
+
+  // ---------- the Tower's lesson ----------
+  // Told on the real pages, one thing lit at a time: the bet at the door, the first time it is opened (and for whoever presses the ?), then the
+  // choice itself after the first floor won. Each once per profile (December 29; before it one small card said "climb, cash out")
+  firstTime(k) { const g = this.game, seen = g.meta.seenTips = g.meta.seenTips || {}; if (seen[k]) return false; seen[k] = true; g.saveMeta(); return true; }
+  doorTour(el, show, base) {
+    const N = TOWER.floors, top = Math.min(N, (Math.floor(base / TOWER.relicEvery) + 1) * TOWER.relicEvery), SHUT = this.game.constructor.TOWER_SHUT; // top: the next relic
+    let t = 0; const rise = () => { clearInterval(t); let n = base; const up = () => { show(++n); if (n >= top) clearInterval(t); }; up(); if (n < top) t = setInterval(() => el.isConnected ? up() : clearInterval(t), 300); };
+    this.tour(el.querySelector('.panel'), [
+      { at: '.tr-tower', t: `The Tower has ${N} floors. Each floor is a fight.`, on: () => show(base + 1) },
+      { at: '.tr-pot', t: 'Every floor you win makes your prize bigger.', s: `Floor ${top} also gives a relic: a power for the rest of this run.`, on: rise },
+      { at: '.tr-age', t: 'Every floor makes your body one year older.', on: rise },
+      { at: '.tr-out .ok', t: 'Leave alive, and you keep the whole prize.' },
+      { at: '.tr-out .no', t: 'If the body dies inside, the prize is gone.', s: `And the Tower stays closed for ${SHUT} years.`, on: () => el.classList.add('die'), off: () => el.classList.remove('die') },
+      { at: '[data-act="tower"]', t: 'After every floor you choose: leave, or climb higher.', hand: true },
+    ], () => { clearInterval(t); show(base + 1); });
+  }
+  breakTour(panel) {
+    this.tour(panel, [
+      { at: '.t-pot', t: 'This is your prize so far. It is not yours yet.' },
+      { at: '.t-hp', t: 'Wounds stay. Only a little heals between floors.' },
+      { at: '.t-btns', t: 'Cash out: leave now and keep the prize.', s: 'Or climb one more floor for a bigger one. If the body dies, all of it is gone.' },
+    ]);
+  }
+  // box: the page. steps: { at: what is lit, t: the line, s: a smaller one under it, on/off: when it comes and goes, hand: the hand points at it }.
+  // A click anywhere goes on; at the last step a click on a lit button also presses it
+  tour(box, steps, done) {
+    box.querySelector('.tt')?.remove();
+    const el = document.createElement('div'); el.className = 'tt'; el.innerHTML = `<div class="tt-hole"></div><div class="tt-say"><p></p><small></small><div class="tt-foot"><button class="tt-skip">Skip</button><span>${steps.map(() => '<i></i>').join('')}</span>${TAP}</div></div>`;
+    box.scrollTop = 0; box.classList.add('touring'); box.append(el);
+    const $e = (s) => el.querySelector(s), hole = $e('.tt-hole'), say = $e('.tt-say'); let i = -1, born = 0;
+    const place = (o) => { let x = 0, y = 0; for (let n = o; n && n !== box; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return { x, y, w: o.offsetWidth, h: o.offsetHeight }; };
+    const end = () => { steps[i]?.off?.(); el.remove(); box.classList.remove('touring'); done?.(); };
+    const go = () => {
+      steps[i]?.off?.(); const S = steps[++i]; if (!S) return end();
+      const o = box.querySelector(S.at), R = place(o), P = 12, W = box.clientWidth, H = box.clientHeight; born = performance.now();
+      Object.assign(hole.style, { left: R.x - P + 'px', top: R.y - P + 'px', width: R.w + P * 2 + 'px', height: R.h + P * 2 + 'px' }); hole.innerHTML = S.hand ? `<div class="hand">${TAP}</div>` : '';
+      $e('p').textContent = S.t; $e('small').textContent = S.s || ''; el.querySelectorAll('.tt-foot i').forEach((d, k) => d.classList.toggle('on', k <= i));
+      const w = say.offsetWidth, h = say.offsetHeight, G = 34, side = R.h > H * 0.6; // beside a tall thing, under a high one, over a low one
+      say.style.left = (side ? R.x + R.w + G * 3 : Math.max(20, Math.min(W - w - 20, R.x + R.w / 2 - w / 2))) + 'px';
+      say.style.top = (side ? H / 2 - h / 2 : R.y + R.h / 2 < H / 2 ? R.y + R.h + G : R.y - h - G) + 'px';
+      say.classList.remove('in'); void say.offsetWidth; say.classList.add('in'); S.on?.(); SFX.tick?.();
+    };
+    el.addEventListener('click', (e) => {
+      e.stopPropagation(); if (e.target.closest('.tt-skip')) return end();
+      if (performance.now() - born < 350) return; // (meant for what came before)
+      if (i < steps.length - 1) return go();
+      const b = [...box.querySelectorAll(`${steps[i].at}, ${steps[i].at} button`)].find(o => { const r = o.getBoundingClientRect(); return o.tagName === 'BUTTON' && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+      end(); b?.click();
+    });
+    SFX.lord(); go();
   }
 
   relicChip(k) { const d = RELICS[k]; return `<span class="relic-chip" title="${esc(d.name)}: ${esc(d.desc)}">${GLYPH[d.icon] || GLYPH.relic}<b>${esc(d.name)}</b></span>`; }
@@ -70,6 +125,7 @@ export class UITower {
     </div></div>`;
     this.act('tClimb', () => { this.over.innerHTML = ''; onClimb(); });
     this.act('tCash', () => { this.over.innerHTML = ''; onCash(); });
+    if (this.firstTime('towerBreak')) this.breakTour(this.over.querySelector('.tower-panel'));
   }
   towerEnd(won, t, done) {
     this.over.innerHTML = `<div class="lord tcard-wrap" data-act="tEnd"><div class="tcard">

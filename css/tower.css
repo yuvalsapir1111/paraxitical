@@ -71,3 +71,13 @@
 .t-boss { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding: 2px 10px; font-size: 20px; letter-spacing: 0.1em; color: #ffe2b0; background: rgba(0, 0, 0, 0.5); border: 1px solid #ff8a6a; }
 /* the floors of an earlier climb: behind you, paid already */
 .tr-f.past { opacity: 0.35; filter: grayscale(1); } .tr-fresh { margin-top: 8px; font-size: 14px; }
+
+/* its lesson (tour in js/ui/tower.js): the page goes dark but for one thing, and a line says what it is */
+.panel.touring { overflow: visible; } .tower-panel { position: relative; } .panel .tr-h .cc-help { width: 38px; height: 38px; font-size: 22px; margin-left: 18px; }
+.tt { position: absolute; inset: -1500px; z-index: 20; cursor: pointer; } .tt > div { position: absolute; margin: 1500px 0 0 1500px; }
+.tt-hole { border-radius: 8px; box-shadow: 0 0 0 3px #ffcf78, 0 0 34px 6px rgba(255, 190, 90, 0.55), 0 0 0 3000px rgba(4, 3, 2, 0.8); transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s; }
+.tt-say { width: 640px; box-sizing: border-box; padding: 24px 32px 18px; text-align: center; background: linear-gradient(rgba(10, 7, 5, 0.4), rgba(10, 7, 5, 0.4)), var(--t-iron); background-size: auto, 460px; box-shadow: var(--rim), 0 0 0 2px #776a58, 0 20px 50px #000; border-radius: 6px; }
+.tt-say.in { animation: ttIn 0.3s; } @keyframes ttIn { from { opacity: 0; transform: translateY(12px); } }
+.tt-say p { margin: 0; font: 600 34px/1.25 var(--f-head); color: #fff0cc; } .tt-say small { display: block; margin-top: 10px; font: 24px/1.3 var(--f-body); color: #d8c9a6; } .tt-say small:empty { display: none; }
+.tt-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; } .tt-foot span { display: flex; gap: 9px; } .tt-foot i { width: 11px; height: 11px; border-radius: 50%; background: #51473b; } .tt-foot i.on { background: #ffcf78; } .tt-foot svg.tap { width: 46px; height: 46px; margin: 0; }
+.tt-skip { border: 0; background: none; padding: 8px 4px; font: 20px var(--f-body); color: #a4957a; cursor: pointer; text-decoration: underline; } .tt-skip:hover { color: #fff0cc; }

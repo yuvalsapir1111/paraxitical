@@ -810,12 +810,11 @@ export function boilBurstFx(c) {
   for (let j = 0; j < 6; j++) { const a = j / 6 * 6.28; sprite('puff', c, { size: 1.5, color: 0x9a8f88, add: false, opacity: 0.3, life: 1.1, grow: 1.7, vel: vv(Math.cos(a) * 4, Math.sin(a) * 3 + 1, 0), drag: 3, rot: Math.random() * 6, fadeIn: 0.02 }); }
   for (let j = 0; j < 12; j++) { const a = Math.random() * 6.28, k = 3 + Math.random() * 5; sprite('halo', c, { size: 0.25 + Math.random() * 0.35, color: 0xffb090, life: 0.4 + Math.random() * 0.3, grow: 0.8, vel: vv(Math.cos(a) * k, Math.sin(a) * k + 1.5, 0), drag: 2, fadeIn: 0.02 }); }
 }
-// Puppet: a small green sigil turns over the puppet's head
+// Summon Thrall: a green sigil turns where one climbs out
 export function puppetFx(c) {
   sprite('sigil7', c, { size: 2.6, color: G, life: 0.6, grow: -0.4, spin: 6, opacity: 0.9, fadeIn: 0.02 });
   sprite('cross', c, { size: 2.4, color: G2, life: 0.3, grow: 0.3, fadeIn: 0.01 });
 }
-export function puppetMarkFx(head) { if (Math.random() < 0.1) sprite('sigil5', head, { size: 0.9, color: G, life: 0.35, grow: 0, spin: 4, opacity: 0.6, rot: Math.random() * 6, fadeIn: 0.1 }); }
 
 // Blink: the body goes out where it stood, and a soft beam and a ring on the floor show where it stands now
 export function blinkFx(from, to) {

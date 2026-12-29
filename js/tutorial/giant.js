@@ -30,9 +30,9 @@ import { drill, show } from './show.js';
 import { GLYPH } from '../ui/glyphs.js';
 
 const DEAD = ['THAT BODY IS DEAD.', 'TAKE A NEW ONE.'], NEAR = 2.4, APART = 3.4; // the first of the three lies this far from the worm, and they lie this far from each other
-// who says it ('me': the player's body), what, and from when to when
-const TALK = [['me', 'WHO ARE YOU?', 0.5, 2.4], ['mage', 'THE EYE SENT ME.', 2.7, 5], ['mage', 'ONE DAY, YOU WILL BE<br>AS STRONG AS ME.', 5.3, 8.5], ['mage', 'BUT NOW...', 8.8, 10.5],
-  ['mage', 'GO. KILL THE WORMS<br>OF YOUR THREE TRAITOR BROTHERS.', 10.8, 15.3]];
+// who says it ('me': the player's body), what, from when to when (as long as his voice needs), and the mage's recorded line
+const TALK = [['me', 'WHO ARE YOU?', 0.5, 2.4], ['mage', 'THE EYE SENT ME.', 2.7, 5, 'eye'], ['mage', 'ONE DAY, YOU WILL BE<br>AS STRONG AS ME.', 5.3, 9.3, 'strong'], ['mage', 'BUT NOW...', 9.6, 11.3, 'now'],
+  ['mage', 'GO. KILL THE WORMS<br>OF YOUR THREE TRAITOR BROTHERS.', 11.6, 16.1, 'go']];
 const PACE = 3;            // the giant's walk
 const AWAY = 7.5;          // how far from the body it stops
 const RISERS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
@@ -178,14 +178,14 @@ function tell(S, app, b, h, go, dt) {
       go('purge');
     }
   } else if (S.phase === 'purge') { // his power, in the player's hand
-    if (!S.ask) { S.ask = add(S, 'mage-say', '<b>USE MY POWER.</b>'); SFX.lord?.(); }
+    if (!S.ask) { S.ask = add(S, 'mage-say', '<b>USE MY POWER.</b>'); SFX.lord?.(); SFX.mage('power'); }
     overHead(S.ask, m); if (show(S, app, b, dt)) go('dead');
   }
   else if (S.phase === 'dead') newBodies(S, app, b, h, dt, go, out);
   else if (S.phase === 'word') {
     m.look(b.host.pos.x - m.pos.x, 0); m.mode = 'idle';
     const n = S.said || 0, L = TALK[n]; if (!S.eye && n > 0) { S.eye = skyEye(m.pos.x + (R.camTargetX - m.pos.x) * 0.5, true); if (!LOOK25) S.eye.position.y -= 1.3; S.dom.push({ remove: S.eye.leave }); SFX.lord(); }
-    if (L && !S.say && S.t > L[2]) { S.say = add(S, 'mage-say ' + (L[0] === 'me' ? 'me' : 'under'), `<b>${L[1]}</b>${n === TALK.length - 1 ? `<i>${GLYPH.soul.repeat(3)}</i>` : ''}`); if (L[0] === 'me') SFX.whisper?.(); }
+    if (L && !S.say && S.t > L[2]) { S.say = add(S, 'mage-say ' + (L[0] === 'me' ? 'me' : 'under'), `<b>${L[1]}</b>${n === TALK.length - 1 ? `<i>${GLYPH.soul.repeat(3)}</i>` : ''}`); if (L[0] === 'me') SFX.whisper?.(); else SFX.mage(L[4]); }
     if (S.say) { if (L[0] === 'me') overHead(S.say, b.host, 3); else atFeet(S.say, m); }
     if (S.say && S.t > L[3]) { const old = S.say; old.classList.add('out'); setTimeout(() => old.remove(), 350); S.say = null; S.said = n + 1; if (S.said === TALK.length) go('gone'); }
   } else if (S.phase === 'gone') { // a flash of light, and nobody stands there any more
@@ -205,7 +205,7 @@ function newBodies(S, app, b, h, dt, go, out) {
   const m = S.mage, w = S.worm, g = app.game, N = S.fresh ??= [];
   if (!S.room) { // where they will lie: on the side the giant came from. If the field ends too soon there, the worm and the mage make room
     S.room = true; const far = S.out - out * (NEAR + 2 * APART + 2.4); S.out += out * Math.max(0, 1 - ARENA - far * out); S.at = S.out + out * 1.9;
-    S.tell = add(S, 'mage-say', `<b>${DEAD[0]}</b>`); SFX.lord?.();
+    S.tell = add(S, 'mage-say', `<b>${DEAD[0]}</b>`); SFX.lord?.(); SFX.mage('dead');
   }
   overHead(S.tell, m); w.crawl(V(S.out, 0, LANE), dt, 3.4);
   const dx = S.at - m.pos.x; if (Math.abs(dx) > 0.12) { m.look(dx, 0); m.pos.x += Math.sign(dx) * Math.min(Math.abs(dx), 3.2 * dt); m.mode = 'walk'; m.speed = 3; } else { m.look(-out, 0); m.mode = S.t > 1.5 && S.t < 3.6 ? 'cast' : 'idle'; }
@@ -226,7 +226,7 @@ function newBodies(S, app, b, h, dt, go, out) {
     const a = new Actor(body, { x: S.out - out * (NEAR + (2 - i) * APART), z: 0, facing: out, team: 'host', kind: 'host', hp: h.hpMax, dmg: h.dmg, speed: h.speed, range: h.range, cd: h.cd, weight: 'heavy' });
     a.data = data; a.pos.y = 40; a.fall = 1; a.mode = 'down'; body.setEyes(null); wormShown(body, false); N.push(a); (b.fallen ??= []).push(a);
   }
-  if (S.t > 2.1 && !S.asked) { S.asked = true; S.tell.innerHTML = `<b>${DEAD[1]}</b>`; S.tell.forW = 0; }
+  if (S.t > 2.1 && !S.asked) { S.asked = true; SFX.mage('new'); S.tell.innerHTML = `<b>${DEAD[1]}</b>`; S.tell.forW = 0; }
   N.forEach((a, i) => {
     const t = S.t - 2.2 - i * 0.3; if (t > 0 && a.pos.y > 0) {
       if (!a.falls) { a.falls = true; a.pos.y = 11; skyBeam(a.pos.x - out * 1.1, LANE, 1.3); }
