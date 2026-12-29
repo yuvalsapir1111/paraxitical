@@ -21,6 +21,7 @@ import { skinSample } from '../tutorial/wormskins.js';
 import { tearSample } from '../tutorial/tear.js';
 import { beamSample } from '../battle/harvestparts.js';
 import { soulSample } from '../battle/gather.js';
+import { verminSample } from '../battle/vermin.js';
 import { setSamples, eyeSample } from '../world/set25.js';
 import { spriteSample } from './fx.js';
 import { swarmSamples } from './swarm.js';
@@ -56,7 +57,7 @@ const shadow = () => mesh(depthMat({ value: [] }), painted);
 const herdShadow = () => new THREE.InstancedMesh(plane, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }), 1); // the bones Ground raises
 const picture = () => R.composer?.readBuffer ?? null; // (the one of the two that is drawn into: the other never takes up any memory)
 
-const fight = () => [...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(toon(0xffffff)), mesh(new THREE.MeshStandardMaterial()), ...swarmSamples(), spriteSample(), ...(LOOK25 ? [meat(), streakSample(), shadowSample(painted), soulSample(), mesh(litMat(), painted)] : []), ...R.fx.children.slice(),
+const fight = () => [...setSamples(painted, grunge()), ...body(), mesh(sculptMat(), painted), mesh(toon(0xffffff)), mesh(new THREE.MeshStandardMaterial()), ...swarmSamples(), spriteSample(), ...(LOOK25 ? [meat(), streakSample(), shadowSample(painted), soulSample(), verminSample(), mesh(litMat(), painted)] : []), ...R.fx.children.slice(),
   mesh(casterMat()), basic({}), basic({ ...T }), basic({ map: grunge(), ...T }), basic({ map: grunge(), ...T, fog: false }), basic(FLAT)];
 let fights = null;
 export function warmFights() {

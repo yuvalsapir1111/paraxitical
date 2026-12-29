@@ -5,13 +5,14 @@
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import { R, addShake, worldToScreen, pxPerUnit } from '../engine/render.js';
 import { blood, bloodMist, decal, dustFx, floatText, ring, puppetFx } from '../engine/fx.js';
-import { CLASSES, ENEMIES, THRALL } from '../game/data.js';
+import { CLASSES, THRALL } from '../game/data.js';
 import { SFX, sfxAt } from '../engine/audio.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { V, clamp, ARENA, LANE, flat, Actor } from './parts.js';
 import { makeHostBody } from './actors.js';
 
 const DEEP = 2.1; // m under the ground
+const DEAD = { name: 'Thrall', hp: 40, dmg: 6, speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', scale: 1, voice: 'ogre' }; // about as strong as a common foe of the fight, so they keep up with the years
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const glow = (a, k) => { for (const m of a.body.mats || []) { const u = m.userData.u; if (u?.uGlow) u.uGlow.value = k; } };
 
@@ -33,9 +34,9 @@ export class BattleThralls {
   }
 
   raiseThrall(was, x, zOff, way, secs, tier) {
-    const st = this.enemyStats('grunt'), def = ENEMIES.grunt; // (as strong as the militia of this fight, so they keep up with the years)
+    const st = this.enemyStats(DEAD), def = DEAD;
     const body = makeHostBody({ stats: { might: 10, vigor: 10 }, look: Math.floor(Math.random() * 64), weapon: pick(['sword', 'axe', 'spear']), archetype: was?.archetype || pick(Object.keys(CLASSES)) }, this.world, null);
-    const t = new Actor(body, { x: clamp(x, -ARENA + 1, ARENA - 1), z: LANE, facing: way, team: 'host', kind: 'grunt', def, ...st, hp: st.hp * THRALL.hp, dmg: st.dmg * THRALL.dmg[tier - 1], speed: THRALL.speed, weight: 'light' });
+    const t = new Actor(body, { x: clamp(x, -ARENA + 1, ARENA - 1), z: LANE, facing: way, team: 'host', kind: 'thrall', def, ...st, hp: st.hp * THRALL.hp, dmg: st.dmg * THRALL.dmg[tier - 1], speed: THRALL.speed, weight: 'light' });
     t.thrall = true; t.tier = tier; t.ally = secs;
     if (body.u25) body.u25.uAge.value = 1; // long dead
     body.setEyes('green'); body.zOff = zOff; glow(t, THRALL.glow);

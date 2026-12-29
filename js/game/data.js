@@ -356,7 +356,7 @@ export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
 // least: the shortest jump (m)
 export const BLINK = { secs: [2, 2.5, 2.5], burst: 20, reach: 2.6, least: 1.5 };
 // Summon Thrall (js/battle/thralls.js; its id is still `puppet`, so that saved runs keep it). n: how many rise. By tier: how long they stay (s)
-// and how hard they hit. hp and dmg are shares of what a Militia of the same fight has. burst, reach: the third tier's burst, each (m)
+// and how hard they hit. hp and dmg are shares of what a common foe of the same fight has. burst, reach: the third tier's burst, each (m)
 export const THRALL = { n: 3, secs: [10, 12, 14], dmg: [1, 1.25, 1.25], hp: 1.3, speed: 3.6, burst: 25, reach: 2.6, glow: 0.28 };
 export const SPELL_ORDER = ['grasp', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet', 'blink'];
 export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech', 'smite']; // (Blink is only bought: a tome gives what it always gave)

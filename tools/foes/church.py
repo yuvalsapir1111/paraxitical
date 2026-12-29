@@ -21,13 +21,6 @@ def thorns(H, y=.2, r=.112, seed=0, c=0x3a281a, n=22):
 
 
 # ---------------------------------------------------------------- roster A: today's men, sworn to the new god
-def church_soldier():
-    """the bell militia: the same poor men, a turned cross painted over the old one"""
-    B = Body(hand=1.35, skin=0xb48e74); nude(B, jaw=1.05, nose=1.2, brow=1.1, age=.55, gaunt=.6, red=1.2); q = 0x4f463a; coat(B, q, 'quilt', .024, quilted(), sleeves=.92); skirt(B, .05, -.27, .165, .225, q, 'quilt', n=8, amp=.012, rag=.02); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head')
-    tabard(B, WHITE, 0x74201a, -.5, (.135, .175), .01, 3, .115, .034); flatcross(P, (.232, -.2, 0), (1, .13, 0), .16, 0x74201a, 'cloth', w=.16, th=.05); belt(B); trousers(B, 0x4a3c2e); boots(B); beard(H, 0x3a2b20, .02); hair(H, 0x3a2b20, 'crop'); kettle(H, rust=.5); collar(B, q, 'quilt', .5, .085, .03)
-    flatcross(H, (.112, .262, 0), (.9, .45, 0), .062, GOLD); scripture(T, [((.12, .41, .13), (.7, .3, .6)), ((.125, .39, -.135), (.7, .3, -.6))], 3, .15); scripture(P, [((.17, .03, .13), (.8, 0, .6))], 7, .2); bells(P, [(.19, .05, -.11), (.15, .05, -.16), (.12, .05, .185)], .062, .032)
-    nk = spline([(-.05, .5, .11), (.09, .46, .1), (.185, .38, .04), (.2, .345, 0), (.185, .38, -.04), (.09, .46, -.1), (-.05, .5, -.11)], 25); [T.ell(p, .0095, c=0x2f1c12, pat='wood', k=.001) for p in nk]; pauldrons(B, 0x77736c, 1, .1, .6); B.weapon = 'sword'; return B
-
 
 def church_bowman():
     """a psalm on every arrow"""
@@ -38,22 +31,6 @@ def church_bowman():
     a, b = V3(-.27, .02, .1), V3(-.32, .46, -.1); wd = blotch(0x4a3020, 0x20140c, 14); T.cap(a, b, .06, .066, c=wd, pat='wood', k=.004, soft=False).sub('ell', at=b + (0, .05, -.025), r=(.054, .05, .054), k=.004, c=C['black']); [T.cap(a + (b - a) * t + (0, 0, 0), a + (b - a) * t + (0, .012, -.004), .069, c=blotch(GOLD, 0x4a3414, 16), pat='gold', k=.002, soft=False) for t in (.06, .5, .95)]; flatcross(T, a + (b - a) * .62 + V3(-.02, 0, .068), (-.3, .1, 1), .085, GOLD, up=unit(b - a))
     for i in range(8): q = b + V3(.028 * np.cos(i * 2.1), 0, .028 * np.sin(i * 2.1)); e = q + V3(-.03 + .025 * np.sin(i), .18 + .02 * (i % 3), -.075); T.cap(q, e, .0048, c=C['wood'], pat='wood', k=.002).cap(q + (e - q) * .72, e, .012, .015, c=0x8f887c, pat='cloth', k=.002, flat=(0, .4)); (parchment(T, q + (e - q) * .55, (-.5, 0, 1 if i % 2 else -1), .13, .022, i, wax=False) if i % 2 == 0 else None)
     T.line([(-.2, .4, -.12), (.0, .5, -.12), (.17, .33, 0), (.16, .12, .12), (0, .06, .17)], .015, c=C['leatherD'], pat='leather', k=.004); scripture(T, [((.165, .3, .03), (1, .1, .1)), ((.13, .39, -.1), (.8, .3, -.5))], 11, .13); bells(P, [(.16, .05, -.12)], .06, .03); B.opts['face'] = .75; B.weapon = 'bow'; return B
-
-
-def church_bearer():
-    """a flagellant who will not put it down: the whole cross is chained to his back, head to the ground"""
-    B = Body(skin=0xbb9680, scale=.98, chest=[.14, .16, .19], belly=[.11, .14, .13], arm=[.062, .048, .05, .04], eyes=0xffc070, eyeGlow=True, hand=1.35, head=1.12); nude(B, jaw=.95, nose=1.15, brow=1.3, age=.7, gaunt=1.7, mouth=.9); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); rs = rnd(4)
-    for i in range(14): y = .08 + .34 * rs.rand(); z = .16 * rs.randn(); T.line([(.13, y, -.12), (.145, y + .03, -.02), (.135, y + .07, .1)] if i % 2 else [(.02, y, .175), (.1, y + .04, .13), (.14, y + .05, .04)], .006, c=mix(0x6a1a14, 0x8a3a2c, rs.rand()), pat='wet', k=.008)
-    T.line([(.142, .38, -.0), (.147, .2, .0)], .0075, c=0x5a100c, pat='wet', k=.006).line([(.14, .23, -.055), (.143, .23, .055)], .0075, c=0x5a100c, pat='wet', k=.006)
-    wd = lambda X, Y, Z: np.clip(rgb(0x55402c) * (1 + .22 * np.sin(Y * 8 + Z * 60 + 6 * noise(X * 14, Y * 3, Z * 14)) - .4 * smooth(.1, .5, noise(X * 20, Y * 4, Z * 20)))[..., None], 0, 1); g = lambda a: V3(-.245 + .0 * a, .28 + a, 0)
-    for a0, a1, ax in ((-.62, .92, 1), (-.45, .45, 2)):
-        if ax == 1: T.box((-.25, .28 + (a0 + a1) / 2, 0), (.045, (a1 - a0) / 2, .075), e=.012, c=wd, pat='wood', k=.004, rough=(.006, 18), rot=(0, 0, -.1))
-        else: T.box((-.235, .04, 0), (.043, .07, .45), e=.012, c=lambda X, Y, Z: wd(X, Z, Y), pat='wood', k=.004, rough=(.006, 18), rot=(0, 0, -.1))
-    m = metalc(0x57534e, .5); [T.cap((-.19, .04, z), (-.165, .04, z), .017, .021, c=m, pat='metal', k=.002).cap((-.3, .04, z), (-.275, .04, z), .021, .017, c=m, pat='metal', k=.002) for z in (-.38, .38, -.05, .05)]; [T.line([(-.2 + .02 * np.cos(a), .04 + .095 * np.cos(a), .02 + .0 * a + .09 * np.sin(a)) for a in np.linspace(0, 6.283, 20)], .013, c=0x7a6a4a, pat='leather', k=.003, disp=lambda X, Y, Z: .003 * np.sin((Y + Z) * 260)) for _ in (0,)]
-    chain(T, [(-.18, .46, .13), (.0, .51, .13), (.13, .42, .1), (.165, .28, .0), (.13, .13, -.11), (-.03, .06, -.16), (-.18, .05, -.12)], .024); chain(T, [(-.18, .46, -.13), (.0, .51, -.13), (.13, .42, -.1), (.17, .27, .02), (.13, .12, .11), (-.03, .06, .16), (-.18, .05, .12)], .024)
-    thorns(H, .205, .115, 3); hair(H, 0x3d2c20, 'tonsure'); beard(H, 0x3d2c20, .09); skirt(B, .06, -.62, .16, .3, C['sack'], n=8, amp=.032, rag=.13, seed=8); underrobe(B, clothc(C['sack'], 8)); flatcross(P, (.285, -.3, 0), (1, .2, 0), .19, 0x74201a, 'cloth', th=.05); rope(B, r=.18); wraps(B, 0x75674f, .1); scripture(P, [((.15, .04, .1), (.8, 0, .6)), ((.16, .04, -.08), (.9, 0, -.4))], 5, .2)
-    parchment(T, V3(-.2, 1.02, .02), (1, .1, 0), .2, .06, 9); B.weapon = 'flail'; return B
-
 
 def church_templar():
     """what a Templar kneels to now. Black plate, and the turned cross cut through the visor"""
@@ -257,4 +234,4 @@ def church_stone():
 def mix_i(a, b, t): return crowd.mix_int(a, b, t)
 
 
-FOES = {f.__name__: f for f in (church_soldier, church_bowman, church_bearer, church_templar, church_saint, church_censer, church_bellhead, church_seraph, church_gate, church_stone)}
+FOES = {f.__name__: f for f in (church_bowman, church_templar, church_saint, church_censer, church_bellhead, church_seraph, church_gate, church_stone)}

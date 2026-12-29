@@ -101,7 +101,7 @@ export class UIHud {
   }
   soulCountHit(big) { this._souls?.in.animate?.([{ transform: `scale(${big ? 1.32 : 1.17})`, filter: 'brightness(1.7)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: big ? 300 : 190, easing: 'cubic-bezier(.2, .8, .3, 1)' }); }
   soulCountEnd() { this._souls?.el.classList.add('full'); }
-  waveText(t) { const el = $('#wave'); if (!el) return; el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+  waveText(t) { const el = $('#wave'); if (!el) return; el.textContent = t; el.classList.toggle('long', t.length > 26); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   wavePips(i, n, boss) { const el = $('#wpips'); if (!el) return; el.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''} ${boss && k === n - 1 ? 'boss' : ''}">${boss && k === n - 1 ? GLYPH.skull : ''}</i>`).join(''); }
   bossBar(name, title, frac, card = true) { // card: the painted card slides in too (not for a great one met before that made a staged entrance)
     const el = $('#bossbar'); if (!el) return;

@@ -6,10 +6,8 @@ import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render
 import { LOOK25 } from '../sculpt/flag.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
-import { TUNE, RULES, ENEMIES, BOSSES, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
+import { TUNE, RULES, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
-// which cry a kind of foe gives (recorded CC0 voices, see assets/sfx)
-const VOICE = { grunt: 'ogre', knight: 'ogre', brute: 'giant', zealot: 'shade', ghoul: 'beast', locust: 'bite', mantis: 'beast', wasp: 'bite', beetle: 'beast' };
 const at = (x) => sfxAt(x, R.camX || 0);
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
@@ -21,6 +19,8 @@ import { BattleSpells } from './spells.js';
 import { BattleBlink } from './blink.js';
 import { BattleThralls } from './thralls.js';
 import { BattleBosses } from './bosses.js';
+import { BattleFoes, SHOTS } from './foes.js';
+import { BattleVermin } from './vermin.js';
 import { BattleEntrance } from './entrance.js';
 import { BattleHarvest } from './harvest.js';
 import { BattleGather } from './gather.js';
@@ -38,6 +38,7 @@ export class Battle {
     this.cls = game.host.archetype; // the body's own gift (see CLASSES)
     this.world = game.world;
     this.mission = mission;
+    this.land = mission?.land || landAt(mission?.place); // whose people come (PEOPLE in data.js)
     // the air of the place: embers and ash where something burns, low mist everywhere else
     this.ambient = /Burning|Siege|Fall of|Storming/.test(mission?.title || '') || mission?.type === 'siege' ? 'fire' : 'mist';
     this.t = 0;
@@ -92,8 +93,9 @@ export class Battle {
     this.host = a;
   }
 
+  // type: a kind of foe, or figures of the same shape (a thrall's, js/battle/thralls.js)
   enemyStats(type, mulHp = 1) {
-    const d = ENEMIES[type];
+    const d = ENEMIES[type] || type;
     const m = this.mission;
     const yearF = 1 + (this.run.year / RULES.runYears) * 1.3;
     const diffF = 0.9 + m.difficulty * 0.15;
@@ -122,10 +124,7 @@ export class Battle {
       halo.scale.set(3.2, 3.6, 1); halo.position.set(0, 1.2, -0.2); body.root.add(halo); a.eliteHalo = halo;
       this.game.ui.waveText('ELITE ' + (d.name || type).toUpperCase());
     }
-    if (d.bug && !this.noFoeIntro && this.game.ui.app?.battle === this && !this.game.run?.metBugs?.[type]) { // first meeting in a real fight: name it
-      const r = this.game.run; r.metBugs = { ...(r.metBugs || {}), [type]: true };
-      setTimeout(() => this.game.ui.waveText('NEW FOE: ' + d.name.toUpperCase()), 900);
-    }
+    else this.nameFoe(type);
     this.enemies.push(a);
     return a;
   }
@@ -133,12 +132,12 @@ export class Battle {
   // the opening's rescuer: a robed human caster (not an enemy model). The Lord's Eye that sent him opens in the sky (js/tutorial/giant.js).
   // Fights as an ally of the worm.
   spawnChampion(x = -13) {
-    const d = ENEMIES.knight;
+    const d = { name: 'The Mage', dmg: 12, speed: 1.6, range: 1.7, cd: 1.5, weight: 'heavy', voice: 'ogre' };
     const look = { stats: { might: 13, vigor: 12, grace: 12 }, look: 2, weapon: 'staff', upgrades: {},
       gear: LOOK25 ? { head: 'thornCrown', chest: 'templarPlate', shoulders: 'spikedPauldrons', legs: 'chausses', feet: 'sabatons' } : {} }; // the sculpted saviour wears the finest the Lord can give
     const body = makeHostBody(look, this.world, this.run.parasite);
     body.inner.scale.multiplyScalar(1.3); body.scale = 1.3;
-    const a = new Actor(body, { x, z: 0, facing: 1, team: 'enemy', kind: 'knight', def: d, hp: 5000, dmg: d.dmg * 3, speed: d.speed * 1.8, range: d.range, cd: d.cd, weight: 'heavy', armor: 0.4 });
+    const a = new Actor(body, { x, z: 0, facing: 1, team: 'enemy', kind: 'champion', def: d, hp: 5000, dmg: d.dmg * 3, speed: d.speed * 1.8, range: d.range, cd: d.cd, weight: 'heavy', armor: 0.4 });
     a.ally = 999; a.champion = true;
     body.setEyes?.('green');
     this.enemies.push(a);
@@ -267,6 +266,8 @@ export class Battle {
     this.updatePress();
     this.updateGrab(dt);
     this.updateArrows(dt);
+    this.updateFoes(dt);
+    this.updateVermin(dt);
     this.updateVortexes(dt);
     this.updateDecoy(dt);
     this.updateBurnLines(dt);
@@ -327,9 +328,10 @@ export class Battle {
       if (d < best) { best = d; target = e; }
     }
     h.target = target;
+    const lag = h.slowT > 0 ? 0.6 : 1; // tangled, stung or covered in dust (js/battle/foes.js)
     if (h.attackT >= 0) {
       const glory = this.cls === "squire" ? 1 + Math.min(0.4, this.stats.combo * 0.04) : 1;
-      h.attackT += dt * glory / Math.max(0.25, h.cd * 0.8);
+      h.attackT += dt * lag * glory / Math.max(0.25, h.cd * 0.8);
       h.mode = 'attack';
       const aim = this.backingOff() || target;
       if (aim && flat(aim.pos, h.pos) < 4) h.look(aim.pos.x - h.pos.x, aim.pos.z - h.pos.z);
@@ -356,7 +358,7 @@ export class Battle {
     if (to.d > reach) {
       const C = h.chase && h.chase.e === target ? h.chase : (h.chase = { e: target, best: to.d, t: 0 });
       if (to.d < C.best - 0.3) { C.best = to.d; C.t = 0; } else if ((C.t += dt) > 2.5) { target.skipUntil = now + 4; h.chase = null; this.unstick(target); }
-      h.go(to.x, to.z, h.speed * dt);
+      h.go(to.x, to.z, h.speed * lag * dt);
       h.mode = 'walk';
     } else if (h.attackCd <= 0) {
       h.attackT = 0; h.hitDone = false; h.aim = target;
@@ -387,6 +389,7 @@ export class Battle {
       const to = toward(h.pos, e.pos); return to.d < this.hostReach(e) + 0.6 && (to.d < 0.9 || to.x * h.hx + to.z * h.hz > 0.3);
     });
     targets.sort((a, b) => (b === aim) - (a === aim) || flat(a.pos, h.pos) - flat(b.pos, h.pos));
+    this.squash(h.pos.x + h.hx * 0.7, 1.5); // the vermin round its feet
     const cleave = targets.slice(0, eff.cleave);
     for (let i = 0; i < cleave.length; i++) {
       const e = cleave[i];
@@ -422,6 +425,7 @@ export class Battle {
 
   // ---------- enemies ----------
   updateEnemy(e, dt) {
+    if (e.act && (e.dead || e.grabbed || e.airborne || e.stun > 0 || e.down > 0 || e.pinT > 0 || e.boil > 0 || this.staged)) this.endAct(e); // torn out of its trick
     if (e.entering > 0) e.entering -= dt;
     if (e.cook > 0 || e.boil > 0 || e.heat > 0) this.simmer(e, dt);
     if (e.rise > 0) { this.updateRise(e, dt); return; }
@@ -488,16 +492,19 @@ export class Battle {
     if (e.attackT >= 0) {
       e.attackT += dt / Math.max(0.3, e.cd * 0.7);
       const shoots = def.ranged && !e.swoop;
-      e.mode = shoots ? 'shoot' : 'attack';
+      const aim = shoots && SHOTS[def.shot]; // the poses it shoots with (a bow has its own)
+      e.mode = aim ? 'act' : shoots ? 'shoot' : 'attack';
+      if (aim) { e.pose = aim[e.attackT < 0.75 ? 0 : 1]; e.rate = e.attackT < 0.75 ? 8 : e.attackT < 0.85 ? 30 : 5; }
       if (!e.hitDone && e.attackT > (shoots ? 0.75 : 0.55)) {
         e.hitDone = true;
-        if (shoots) { this.fireArrow(e, target); if (target === this.decoy) this.arrows[this.arrows.length - 1].decoy = target; }
+        if (shoots) this.shoot(e, target);
         else if (ad < reach + 0.7) this.enemyHit(e, target);
       }
       if (e.attackT >= 1) { e.attackT = -1; e.attackCd = e.cd * (0.6 + Math.random() * 0.6); }
       return;
     }
     e.attackCd -= dt;
+    if (def.skill && this.trick(e, target, to, dt)) return;
     // flyers hover out of reach and spit; now and then they swoop low to sting, and can be hit
     if (def.flying) {
       e.mode = 'idle';
@@ -507,7 +514,7 @@ export class Battle {
       } else {
         if (ad < 5) e.go(-to.x, -to.z, e.speed * dt);
         else if (ad > 9) e.go(to.x, to.z, e.speed * dt);
-        if (ad >= 2 && ad <= 12 && e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; } // spits even while backing off
+        if (ad >= 2 && ad <= 12 && e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; this.takeAim(e, target); } // shoots even while backing off
       }
       return;
     }
@@ -516,7 +523,7 @@ export class Battle {
       const cornered = Math.abs(e.pos.x - to.x * 0.3) > ARENA - 0.7 || !LOOK25 && (e.pos.z - to.z * 0.3 < BACK + 0.05 || e.pos.z - to.z * 0.3 > FRONT - 0.05);
       if (ad < 6 && !cornered) { e.go(-to.x, -to.z, e.speed * 0.8 * dt); e.mode = 'walk'; }
       else if (ad > 10 || e.entering > 0) { e.go(to.x, to.z, e.speed * dt); e.mode = 'walk'; }
-      else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; }
+      else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; this.takeAim(e, target); }
       else e.mode = 'idle';
       return;
     }
@@ -531,7 +538,7 @@ export class Battle {
       const sp = e.speed * (e.ally > 0 ? 1.2 : 1) * (e.lungeT > 0 ? 4 : 1);
       e.go(to.x, to.z, sp * dt);
       e.mode = 'walk';
-    } else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; if (target === this.host) this.warnBlow(e); if (Math.random() < 0.18) { at(e.pos.x); SFX.voice?.(VOICE[e.kind], 0.6); } }
+    } else if (e.attackCd <= 0) { e.attackT = 0; e.hitDone = false; if (target === this.host) this.warnBlow(e); if (Math.random() < 0.18) { at(e.pos.x); SFX.voice?.(def.voice, 0.6); } }
     else e.mode = 'idle';
   }
 
@@ -541,7 +548,7 @@ export class Battle {
     if (e.boss || (e.scale || 1) >= 1.3) { groundShockFx(V(e.pos.x + e.hx * (e.range || 1.6) * 0.8, 0, e.pos.z + e.hz * (e.range || 1.6) * 0.8), e.scale || 1); addShake(0.18); } // the maul meets the earth
     at(target.pos.x);
     if (target === this.host) {
-      this.hurtHost(dmg, e);
+      this.hurtHost(dmg, e); this.foeBlow(e);
     } else {
       this.damage(target, dmg * 1.4, { cause: e.thrall ? 'puppet' : 'melee', dir: V(e.hx, 0.3, e.hz), source: e.thrall ? 'thrall' : 'enemy' });
       SFX.hit(target.armor > 0.2);
@@ -632,16 +639,12 @@ export class Battle {
     }
     if (e.boss && e.boss.id === 'bellAbbot' && o.cause !== 'impact') dmg *= 0.3;
     if (e.boss && e.boss.vulnerable > 0) dmg *= 1.5;
-    if (e.def?.shell && (o.cause === 'melee' || o.source === 'thrall') && !(e.down > 0) && !e.airborne && Math.sign(o.dir?.x || 0) === -e.facing) {
-      dmg *= 0.3; // the carapace turns blows from the front
-      metalSparkFx(e.center.clone().add(V(-(o.dir?.x || 1) * 0.4, 0.2, 0.7)), o.dir, 0.7); // the blow glances off the carapace
-      if (this.t - (e.shellMsg || 0) > 1.2) { floatText(e.center.add(V(0, e.scale * 0.8, 0)), 'SHELL', 'grey'); e.shellMsg = this.t; SFX.clink(); }
-    }
+    dmg = this.turnBlow(e, dmg, o); // its shield, its shell, its stone (js/battle/foes.js)
     at(e.pos.x);
     e.hp -= dmg;
     e.body.setFlash(o.crit ? 1 : 0.7, o.source === 'spell' || o.cause === 'impact' ? 0xc8ffd0 : 0xffffff);
     const dir = o.dir || V(0, 1, 0);
-    blood(e.center, Math.min(40, 4 + dmg * 0.25), dir, 4 + Math.min(8, dmg * 0.05), 0.8);
+    if (!e.def?.bloodless) blood(e.center, Math.min(40, 4 + dmg * 0.25), dir, 4 + Math.min(8, dmg * 0.05), 0.8);
     if (!e.def?.bloodless) bloodSpray(e.center, dir, Math.min(1, dmg / 45));
     if (dmg >= 6) floatText(e.center.add(V(0, 0.7 * e.scale, 0)), Math.round(dmg).toString(), o.crit ? 'crit' : (o.source === 'spell' || o.cause === 'impact' ? 'green' : ''));
     if (o.cause === 'melee' && e.light && !e.airborne && dmg > e.hpMax * 0.25) { e.pos.x += dir.x * 0.4; e.shove(0, dir.x * 0.4); }
@@ -658,15 +661,16 @@ export class Battle {
       const limb = Math.random() < 0.6 ? 'armR' : 'armL';
       e.body.sever(limb, V(dir.x * 4, 5, 1));
     }
+    if (!e.dead) this.foeHurt(e);
   }
 
   kill(e, cause, dir = V(0, 1, 0), dmg = 0, o = {}) {
     if (e.dead) return;
     if (e.thrall) return this.thrallEnds(e, dir);
     at(e.pos.x);
-    if (!e.boss && Math.random() < 0.45) SFX.voice?.(VOICE[e.kind], 0.8);
+    if (!e.boss && Math.random() < 0.45) SFX.voice?.(e.def?.voice, 0.8);
     e.dead = true; e.hp = 0;
-    e.attackT = -1;
+    e.attackT = -1; this.foeDies(e, cause);
     if (e.ally > 0) e.body.setEyes(null);
     if (this.grab && this.grab.actors.includes(e) && cause !== 'rend') { /* keep holding the corpse */ }
     const b = e.body;
@@ -848,7 +852,7 @@ export class Battle {
     if (this.grab && this.grab.actors.includes(p)) this.dropFromGrip(p);
     const c = p.center;
     ring(V(c.x, 0.1, c.z), 0xff7a2a, 6, 0.5); ring(c, 0xffb050, 5, 0.4, false);
-    kegFx(c);
+    kegFx(c); this.squash(c.x, 4.2);
     decal(c.x, c.z, 2.2);
     addShake(0.9); this.hitstop = 0.08;
     at(c.x); SFX.keg ? SFX.keg() : (SFX.thud(1), SFX.crunch(1));
@@ -983,6 +987,7 @@ export class Battle {
     if (dmg > 3) this.damage(e, dmg, { cause: 'impact', dir, source: 'spell' });
     if (!e.dead && speed > 18 && Math.random() < 0.6 * TUNE.gore) { const l = e.body.nextLimb(); if (l && l !== 'head') e.body.sever(l, dir.clone().multiplyScalar(5).add(V(0, 4, 0))); }
     if (dmg > 25) this.hitstop = 0.07;
+    this.squash(e.pos.x, 1.1);
     if (dmg > 12) hurlImpactFx(V(e.pos.x, 0.4, e.pos.z), Math.min(1.6, 0.7 + dmg / 60));
     if (this.throwTier() >= 3 && speed > 16) this.meteor(e.center);
   }
@@ -1000,22 +1005,8 @@ export class Battle {
     if (e.pos.y < 0.05) e.pos.y = 0.05;
   }
 
-  // a Wasp-Cantor's acid: a glowing glob that arcs down at the target and splashes
-  spitAcid(e, target) {
-    const from = e.center.add(V(e.hx * 0.5, -0.2, e.hz * 0.5)), to = target.center;
-    const t = clamp(flat(to, from) / 11, 0.45, 1.1);
-    const vx = (to.x - from.x) / t, vy = (to.y - from.y + 0.5 * 12 * t * t) / t;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: 0xc8f04a }));
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0xb8ff40, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
-    halo.scale.setScalar(0.9); m.add(halo);
-    m.position.copy(from); R.fx.add(m);
-    this.arrows.push({ m, vel: V(vx, vy, (to.z - from.z) / t), life: 4, stuck: false, team: e.ally > 0 ? 'host' : 'enemy', dmg: e.dmg, glob: true });
-    SFX.squelch?.(0.6);
-  }
-
-  // ---------- arrows ----------
-  fireArrow(e, target) {
-    if (e.def?.flying) return this.spitAcid(e, target);
+  // ---------- arrows, and whatever else is shot or thrown (lob, js/battle/foes.js) ----------
+  fireArrow(e, target, mul = 1) {
     const from = e.center.add(V(e.hx * 0.4, 0.3, e.hz * 0.4));
     const to = target.center;
     const dx = to.x - from.x;
@@ -1025,7 +1016,7 @@ export class Battle {
     const tip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.08), toon(0xaaaaaa)); tip.position.x = 0.38; m.add(tip);
     m.position.copy(from);
     R.fx.add(m);
-    this.arrows.push({ m, vel: V(vx, vy, (to.z - from.z) / t), life: 4, stuck: false, team: e.ally > 0 ? 'host' : 'enemy', dmg: e.dmg });
+    this.arrows.push({ m, vel: V(vx, vy, (to.z - from.z) / t), life: 4, stuck: false, team: e.ally > 0 ? 'host' : 'enemy', dmg: e.dmg * mul, decoy: target === this.decoy ? target : null });
     at(from.x); SFX.bow();
   }
   updateArrows(dt) {
@@ -1033,23 +1024,23 @@ export class Battle {
       const a = this.arrows[i];
       a.life -= dt;
       if (!a.stuck) {
-        a.vel.y -= 12 * dt;
+        a.vel.y -= (a.g ?? 12) * dt;
         a.m.position.addScaledVector(a.vel, dt);
-        a.m.quaternion.setFromUnitVectors(_X, _d.copy(a.vel).normalize());
+        if (!a.glob) a.m.quaternion.setFromUnitVectors(_X, _d.copy(a.vel).normalize()); else if (a.turn) a.m.rotation.z += a.turn * dt;
+        a.trail?.(a.m.position, dt); let hit = false;
         if (a.decoy && a.decoy === this.decoy && flat(a.m.position, a.decoy.pos) < 0.4) { this.hitDecoy({ pos: V(a.m.position.x - a.vel.x, 0, 0) }); a.life = 0; } // (shot at Blink's shadow)
         else if (a.team === 'enemy' && !this.host.dead) {
           const c = this.host.center;
           if (flat(a.m.position, c) < 0.6 && Math.abs(a.m.position.y - c.y) < 1.0) {
-            this.shotFrom = Math.sign(a.vel.x); this.hurtHost(a.dmg, null); this.shotFrom = 0; a.life = 0;
+            this.shotFrom = Math.sign(a.vel.x); if (a.dmg) this.hurtHost(a.dmg, null); this.shotFrom = 0; a.life = 0; hit = true;
           }
           const t = a.life > 0 && this.friends().find(o => o.thrall && flat(a.m.position, o.pos) < 0.6 && Math.abs(a.m.position.y - o.center.y) < 1); // a thrall in the way takes it
-          if (t) { this.damage(t, a.dmg * 1.4, { cause: 'melee', dir: V(Math.sign(a.vel.x), 0, 0), source: 'enemy' }); a.life = 0; }
+          if (t && a.dmg) { this.damage(t, a.dmg * 1.4, { cause: 'melee', dir: V(Math.sign(a.vel.x), 0, 0), source: 'enemy' }); a.life = 0; }
         } else if (a.team === 'host') {
           for (const o of this.enemies) if (!o.dead && !(o.ally > 0) && flat(a.m.position, o.pos) < 0.6 && Math.abs(a.m.position.y - o.center.y) < 1) { this.damage(o, a.dmg * 1.4, { cause: 'melee', dir: V(Math.sign(a.vel.x), 0, 0) }); a.life = 0; break; }
         }
-        if (a.glob && a.life > 0) a.m.rotation.set(0, 0, 0);
         if (a.m.position.y <= 0.05) { a.stuck = true; a.m.position.y = 0.1; if (a.glob) a.life = 0; else { at(a.m.position.x); SFX.arrowHit?.(false); } }
-        if (a.glob && a.life <= 0) { ring(V(a.m.position.x, 0.1, a.m.position.z), 0xb8ff40, 1.2, 0.3); decal(a.m.position.x, a.m.position.z, 0.5); }
+        if (a.glob && a.life <= 0) a.land?.(a.m.position.x, a.m.position.y, hit);
       }
       if (a.life <= 0) { a.m.parent?.remove(a.m); this.arrows.splice(i, 1); }
     }
@@ -1095,7 +1086,7 @@ export class Battle {
 
   // ---------- animation ----------
   animateActor(a, dt) {
-    const st = { mode: a.mode, t: Math.max(0, a.attackT), speed: a.mode === 'walk' ? a.speed / 2.2 : 1, facing: a.facing, hx: a.hx, hz: a.hz };
+    const st = { mode: a.mode, pose: a.pose, rate: a.rate, t: Math.max(0, a.attackT), speed: a.mode === 'walk' ? a.speed / 2.2 : 1, facing: a.facing, hx: a.hx, hz: a.hz };
     // one-handed casting: the off hand reaches for the spell while the sword hand keeps fighting
     if (a === this.host && (a.mode === 'grip' || this.grab || this.hostCast > 0) && !a.dead && a.stun <= 0 && !a.pull) {
       const tgt = this.grab ? this.grab.actors[0].center : this.castAt || a.center;
@@ -1186,7 +1177,7 @@ export class Battle {
     R.punchTarget = 0; R.punch = 0; R.hurtTarget = 0; R.impact = 0; setMuffle(0); document.body.classList.remove('dying', 'victory');
     this.releaseGrab(true); this.endHarvest(); this.endGather();
     for (const e of this.enemies) e.remove();
-    this.clearThralls();
+    this.clearThralls(); this.clearVermin();
     for (const p of this.props || []) p.remove();
     this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
     for (const a of this.arrows) a.m.parent?.remove(a.m);
@@ -1199,4 +1190,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleBosses, BattleEntrance, BattleHarvest, BattleGather, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleInput);

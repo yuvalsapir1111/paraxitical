@@ -37,26 +37,6 @@ def veil(P, lines, c, r=.006, r1=.0015, pat='wet', n=14, bead=0., k=.002):
 
 
 # ---------------------------------------------------------------- the sea
-def sea_ray():
-    """he went down in his cowl and the cowl went on living: a ray grown to his back, that swims through the air with him"""
-    c = BLUE; B = Body(skin=c, scale=1.02, eyes=EYE, eyeGlow=True, chest=[.135, .16, .18], belly=[.105, .13, .12], pelvis=[.1, .1, .125], arm=[.054, .042, .042, .032], ua=.31, fa=.3, hand=1.5, neck=.06, head=1.12); sk = marbled(c, 21); nude2(B, sk, near='open', far='open', gaunt=True, nail=0x1e1b18, curl=.55, spread=1.2, long=1.3, nl=1.8); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); face(B, sk, 1.15, None, jaw=1., nose=.7, brow=1.2, age=.8, gaunt=1.6, lips=.4, red=.3); nolegs(B); B.sp['air'][4] = .3
-    top, bel = rgb(0x1f4a6b), rgb(0x7fa6bd)
-    def skin(t, u, front, X, Y, Z):
-        n = fbm(X * 9, Y * 9, Z * 9)[:, None]; a = top * (1 + .35 * n); r = np.hypot((X * 7.3 + .3 * noise(X * 5, Z * 5, 1)) % 1 - .5, (np.abs(Z) * 6.1 + .5 * np.floor(X * 7.3)) % 1 - .5); a = a + (rgb(0x86b4c8) - a) * (np.abs(r - .26) < .055)[:, None] * .8 + (rgb(0x86b4c8) - a) * (r < .07)[:, None] * .6
-        b = bel * (1 + .22 * n); g = (np.abs((X * 17) % 1 - .5) < .13) & (t < .24) & (t > .07) & (u > .12) & (u < .5); b = np.where(g[:, None], rgb(0x4a2028), b); v = 1 - smooth(.01, .05, np.abs(noise(X * 11, Y * 6, Z * 11))); b = b + (rgb(0x3d6076) - b) * (v * .6)[:, None]; e = np.maximum(smooth(.5, 1, t), np.maximum(smooth(.8, 1, u), smooth(.12, 0, u)))[:, None] * .85
-        return np.where(front[:, None], b * (1 - e) + top * e, a)
-    lead = lambda t: .2 + .06 * np.sin(np.pi * np.clip(t * 1.6, 0, 1)) - .36 * t ** 2.2; trail = lambda t: -.62 + .16 * np.sin(np.pi * np.clip(t * 1.1, 0, 1)) + .455 * t ** 2.6 + .012 * np.sin(t * 46) * (t > .1)
-    for s, a, b in ((1, 'wingN', 'tipN'), (-1, 'wingF', 'tipF')):
-        on, nn, o = sail(B, a, 'torso', (-.07, .44, .02 * s), s, 1.12, lead, trail, skin, 'wet', 1.02, lambda t: .05 * np.sin(np.pi * t), lambda t: .12 * t ** 1.5, lambda t, u: .1 * (1 - t) ** 1.5 + .012, .5, tip=b)
-        for i in range(5): t = .16 + .07 * i; ghook(B.p(a), on(t, .97), (-.6, -.75, .0), (.5, 0, s), .02, .005, metalc(IRON, .5, i), shank=1.6, turn=3.3)
-    # the ray itself: a flat back, a hood, two curled fins either side of his face
-    d = lambda X, Y, Z: np.clip(top * (1 + .4 * fbm(X * 9, Y * 9, Z * 9)[..., None]), 0, 1); T.ell((-.13, .36, 0), (.12, .25, .2), c=d, pat='wet', k=.05); H.fn((-.24, -.12, -.2), (.16, .34, .2), lambda X, Y, Z: np.maximum(np.sqrt(((X + .03) / 1.3) ** 2 + ((Y - .1) / 1.35) ** 2 + (Z / 1.1) ** 2) - .135, -(np.sqrt(((X - .03) / 1.1) ** 2 + ((Y - .08) / 1.15) ** 2 + (Z * 1.06) ** 2) - .125) - 2.5 * (X < .0)), c=d, pat='skin', k=.008, soft=False)
-    for s in (1, -1): H.line(spline([(-.02, .2, .1 * s), (.1, .235, .125 * s), (.21, .215, .135 * s), (.27, .14, .12 * s)], 16), [.04 - .0018 * i for i in range(16)], c=d, pat='skin', k=.015, flat=(1, .6)); H.ell((-.01, .235, .13 * s), (.03, .022, .02), c=0xc9b26a, pat='wet', k=.004).ell((.012, .238, .142 * s), (.012, .012, .008), c=0x0a0a0c, pat='wet', k=.001)
-    # the tail, and what stuck in it
-    q = spline([(-.02, .0, 0), (-.1, -.2, 0), (-.3, -.42, .02), (-.62, -.52, .0), (-.95, -.44, -.05), (-1.25, -.28, -.02)], 44); P.line(q, [.105 * (1 - i / 43) ** 1.5 + .007 for i in range(44)], c=d, pat='wet', k=.03); [P.cap(q[i], q[i] + V3(-.02, .032, 0), .009, .001, c=0xa9a38c, pat='bone', k=.003) for i in range(8, 34, 2)]; b = q[34]; t = unit(q[36] - q[33]); [P.cap(b, b + t * .24 + V3(-.02, .09, .012 * s), .0135, .001, c=0xb3a98a, pat='bone', k=.003) for s in (1, -1)]; [P.cap(b + (t * .24 + V3(-.02, .09, 0)) * j, b + (t * .24 + V3(-.02, .09, 0)) * (j - .1) + V3(.0, .03, 0), .006, .0008, c=0xb3a98a, pat='bone', k=.002) for j in (.45, .65, .85)]
-    for s in (1, -1): P.ell((-.09, -.16, .1 * s), (.09, .1, .03), c=d, pat='wet', k=.03, rot=(.5 * s, 0, .3))
-    sea.rags(B, 0x2c353a, -.34, 6, rag=.2); rope(B, 0x6c5e45, r=.15); hooksign(T, (.155, .24, 0), (1, .06, 0), .12, 0xa8b7bd, 'bone', r=.0105); fishy(B, c, .034, 21, .85); chain(B.p('faF'), [(np.cos(a) * .046, -.2 - .009 * a, np.sin(a) * .046) for a in np.arange(0, 9, .6)], .017); barnacles(T, spots(T, 12, 4, lambda p, n: p[0] < -.1, gap=.035), 5, 1.4); B.opts['wings'] = 'soar'; B.opts['beat'] = [3.6, .42, .06, .42, -.05]; B.weapon = 'none'; return B
-
 
 def sea_jelly():
     """a nun of hers. What drifted over her head as she sank stayed there, for a veil"""
@@ -122,29 +102,6 @@ def flesh_moth():
     monstrance(T, (.215, .22, 0), (1, .05, 0), .115, 0xa08040, .0075); rosary(T, [(-.03, .5, .13), (.12, .44, .14), (.215, .32, .05), (.225, .29, 0), (.215, .32, -.05), (.12, .44, -.14), (-.03, .5, -.13)], 0x3a1a14, .012); F = B.p('faF'); h = B.sp['hand']; o = V3(.012, -B.sp['fa'] - .055 * h, 0)
     F.cap(o - V3(.1, .01, 0), o + V3(.08, .008, 0), .015, .017, c=blotch(GOLD, 0x4a3414, 16), pat='gold', k=.003).cap(o + V3(.08, .008, 0), o + V3(.095, .01, 0), .05, .055, c=blotch(GOLD, 0x4a3414, 16), pat='gold', k=.004).cap(o + V3(.1, .01, 0), o + V3(.3, .03, 0), .026, .023, c=0xb9a47c, pat='none', k=.004); [F.line([o + V3(.29, .03 + .024 * np.cos(a), .024 * np.sin(a)), o + V3(.29 - .06 - .05 * r.rand(), .025 + .029 * np.cos(a), .029 * np.sin(a))], [.006, .009], c=0xb9a47c, pat='none', k=.005) for a in np.arange(6) * 1.05]
     f = light(B, 'flames', 'faF', 1.2); e = o + V3(.315, .032, 0); f.cap(e, e + V3(.03, .003, 0), .012, .015, c=0xffd070, k=.004).cap(e + V3(.03, .003, 0), e + V3(.1, .012, 0), .0145, .001, c=0xffa040, k=.004); glow(B, 'faF', e + V3(.04, 0, 0), 0xff8a30, .26); B.opts['wings'] = 'soar'; B.opts['beat'] = [8.5, .5, .12]; B.weapon = 'none'; return B
-
-
-def flesh_cherub():
-    """the painters drew them as a face with wings. This is one that he made: every face he had left over, and arms for feathers"""
-    c = 0xb08874; B = Body(skin=c, scale=1.05, eyes=0, chest=[.2, .24, .24], belly=[.18, .19, .21], pelvis=[.11, .1, .14], sw=.27, arm=[.054, .042, .042, .031], leg=[.062, .046, .046, .032], th=.26, sh=.26, ua=.26, fa=.25, hand=1.35, neck=.06, head=1.2, hipY=.98); sk = marbled(c, 61, 0x7a2f2a, .5); nude2(B, sk, near='open', far='open', gaunt=True, nail=0x3a2018, curl=.4); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); K = dict(c=sk, pat='skin'); r = rnd(17); face(B, sk, 1.3, None, jaw=1.05, nose=1., brow=1.1, age=.8, gaunt=1.1, red=.5); tn = lambda q: np.clip(q * [1., .85, .78], 0, 1)
-    T.ell((-.02, .27, 0), (.25, .29, .28), k=.06, **K).ell((-.05, .42, 0), (.18, .17, .2), k=.06, **K); H.ell((-.03, .03, 0), (.13, .14, .14), k=.05, **K)
-    F_ = [((.215, .3, .1), (1, .1, .4), 1.25, 1), ((.215, .29, -.12), (1, .05, -.5), 1.3, 3), ((.2, .11, .0), (1, -.35, .02), 1.25, 6), ((.05, .3, .265), (.15, .1, 1), 1.3, 8), ((.05, .28, -.265), (.15, .05, -1), 1.3, 0), ((.1, .1, .2), (.5, -.4, .8), 1.05, 2), ((.1, .09, -.21), (.5, -.4, -.8), 1.05, 5), ((-.24, .3, .06), (-1, .1, .2), 1.4, 7), ((-.2, .1, -.1), (-1, -.4, -.4), 1.1, 4)]
-    for at, n, s, i in F_: bodyface(T, i, at, n, s, .025, tone=tn, roll=.3 * r.randn())
-    for i, (at, n, s, _) in enumerate(F_[:6]): grubs(T, V3(*at) + unit(n) * .06 * s + V3(0, -.04 * s, 0), n, 2 + i % 2, .02, 20 + i, .06, .0115)
-    for i in range(9): a = r.uniform(-1.5, 1.5); y = r.uniform(.05, .45); p = V3(np.cos(a) * .24, y, np.sin(a) * .27); d = V3(-np.sin(a), 0, np.cos(a)); e = p + d * .035; T.ell(p, (.018, .012, .014), c=0x160c0a, pat='chitin', k=.002); [T.cap(p, p + d * .024 * g + V3(0, .02 * (j - 1), 0) + V3(np.cos(a), 0, np.sin(a)) * .01, .0025, .0008, c=0x160c0a, pat='chitin', k=.001) for g in (1, -1) for j in range(3)]
-    # wings: skin between, and arms for feathers
-    mb = lambda t, u, front, X, Y, Z: marbled(0xa98672, 7, 0x6a1a1c, .8, 0x7f5546)(X, Y, Z) * (1 - .45 * smooth(.1, .9, t))[:, None]
-    for s, a in ((1, 'wingN'), (-1, 'wingF')):
-        W = B.p(a); n = 8; on, nn, _ = sail(B, a, 'torso', (-.13, .38, .16 * s), s, .56, lambda t: .1 + .4 * np.sin(t * 1.7), lambda t: -.05 - .22 * np.sin(np.pi * np.clip(t * .75, 0, 1)) + .3 * t ** 3 + .02 * np.sin(t * 40), mb, 'wet', 1.4, back=lambda t: .07 + .16 * t, th=lambda t, u: .02 + .02 * (1 - t), rows=26, cols=20)
-        for i in range(n):
-            t = i / (n - 1); an = 1.28 - 1.85 * t; d = unit(V3(-.16 - .08 * t, np.sin(an), s * np.cos(an))); o = V3(-.02 - .008 * i, .06 - .02 * i, .04 * s); L = (.5 - .16 * t) * (.94 + .1 * r.rand()); m = o + d * L; d2 = unit(d + V3(.0, -.18 - .1 * t, .12 * s)); e = m + d2 * L * .72; sc = marbled(mix_hex(c, 0x8f7a68, r.rand()), 70 + i, 0x7a2f2a, .4); bony_arm(W, o, m, .044, .033, sc, i); bony_arm(W, m, e, .034, .022, sc, i + 9); hand_open(W, e, d2, unit(V3(1, 0, .1)), 1.15, sc, .25 + .3 * r.rand(), .9, 0x3a2018, s, long=1.2, nl=1.3, seed=i)
-        W.ell((.0, .02, .03 * s), (.07, .13, .08), c=meat(0x8a3a30, 3), pat='wet', k=.03)
-    # rays of bone behind his head, a cross for a tongue
-    c0 = V3(-.1, .13, 0); H.line([c0 + V3(0, np.cos(a), np.sin(a)) * .215 for a in np.linspace(0, 6.283, 33)], .0125, c=blotch(0xa08040, 0x4a3414, 16), pat='gold', k=.003); [H.cap(c0 + V3(0, np.cos(a), np.sin(a)) * .2, c0 + V3(-.01, np.cos(a), np.sin(a)) * (.33 if i % 2 else .28), .0135, .002, c=blotch(0xb3a27c, 0x7a5a3c, 14), pat='bone', k=.003) for i, a in enumerate(np.arange(16) / 16 * 6.283)]; H.cap(c0, (-.06, .13, 0), .03, .05, k=.02, **K)
-    for s in (1, -1): H.sub('ell', at=(.112, .137, .042 * s), r=(.03, .016, .021), c=0x120604, k=.004); ember(B, 'eye', 'head', (.103, .137, .042 * s), .008, 0xffb45a, .065)
-    for i in range(7): a = i * .95; o = V3(.03 * np.cos(a), -.02, .06 * np.sin(a)); l = .32 + .3 * r.rand(); P.line(spline([o, o + V3(.02, -l * .4, .03 * np.sin(a * 3)), o + V3(-.04, -l * .75, .05 * np.cos(a)), o + V3(-.07, -l, 0)], 16), [.028 - .0011 * j + .004 * np.sin(j * 2 + i) for j in range(16)], c=blotch([0x7a342c, 0x9a6a5a, 0x5a1a18][i % 3], 0x3a100e, 16), pat='wet', k=.006)
-    rosary(T, [(.0, .5, .24), (.2, .42, .2), (.3, .22, .12), (.31, .02, .0), (.3, .22, -.14), (.2, .42, -.2), (.0, .5, -.24)], 0x3a1a14, .0155, tail=((.31, .02, .0), (.27, -.24, .0)), s=.085); [wraps(B, 0x6d5c46, .1) for _ in (0,)]; B.sp['air'] = [-.25, .55, -.05, .75, .05]; B.opts['wings'] = 'soar'; B.opts['beat'] = [6.5, .42, .08]; B.weapon = 'none'; return B
-
 
 def mix_hex(a, b, t): return crowd.mix_int(a, b, t)
 
@@ -224,4 +181,4 @@ def church_angel():
     loose(loft(Rg, lambda X, Y, Z: rgb(0x9d917a) * (1 - mk) + rgb(0x74201a) * mk, 'cloth', closed=False, thick=.006), B, 'faF'); B.opts['wings'] = 'soar'; B.opts['beat'] = [6.2, .4, .16, .3, .1]; B.weapon = 'none'; return B
 
 
-FOES = {f.__name__: f for f in (sea_ray, sea_jelly, flesh_moth, flesh_cherub, church_gargoyle, church_angel)}
+FOES = {f.__name__: f for f in (sea_jelly, flesh_moth, church_gargoyle, church_angel)}

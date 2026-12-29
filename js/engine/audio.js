@@ -384,7 +384,7 @@ const NEW = {
   bell(k = 1) { if (play('bell', { vol: 0.7 * k, rate: 0.5, vary: 0.03, verb: 0.6 })) tone(48, 1.2, 'sine', 0.25 * k); else C.bell(k); },
   bow() { if (!gate('bow', 60, 2)) return; if (play('swing', { vol: 0.25, rate: 1.7 })) tone(180, 0.1, 'triangle', 0.06); else C.bow(); },
   arrowHit(flesh = true) { if (!gate('arrowHit', 50, 2)) return; play(flesh ? 'squish' : 'wood', { vol: 0.5, rate: 1.3 }) && play('wood', { vol: 0.25, rate: 1.6 }); },
-  // a foe's cry. kind: ogre (brutes), giant (great ones), beast (ghouls, bug-men), shade (zealots, spirits), bite (beetles, wasps)
+  // a foe's cry. kind: ogre (men), giant (the biggest), beast, shade (thin and hollow), bite
   voice(kind, k = 1) {
     if (!kind || !gate('voice', 260) || !has(kind)) return;
     play(kind, { vol: 0.42 * k, vary: 0.12, rate: kind === 'giant' ? 0.85 : 1, verb: 0.25 });

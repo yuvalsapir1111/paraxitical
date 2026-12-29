@@ -35,7 +35,7 @@ const TALK = [['me', 'WHO ARE YOU?', 0.5, 2.4], ['mage', 'THE EYE SENT ME.', 2.7
   ['mage', 'GO. KILL THE WORMS<br>OF YOUR THREE TRAITOR BROTHERS.', 11.6, 16.1, 'go']];
 const PACE = 3;            // the giant's walk
 const AWAY = 7.5;          // how far from the body it stops
-const RISERS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
+const RISERS = ['soldier', 'soldier', 'fast', 'soldier', 'soldier', 'fast']; // its own people
 const MOST = 13;           // of the swarm on their feet at once
 const HOLD_OUT = 6;        // seconds of swarm before the body can fall
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -102,7 +102,7 @@ function call(S, b, n) {
   const e = S.boss, h = b.host, dir = Math.sign(h.pos.x - e.pos.x) || 1;
   S.calls++; S.cast = 0.9; SFX.wave?.(); addShake(0.3); ring(V(e.pos.x, 0.1, 0), 0xb03018, 5, 0.6);
   for (let i = 0; i < n && S.n < 60; i++) {
-    const f = b.spawnEnemy(RISERS[S.n++ % RISERS.length], -dir); b.riseFrom(f); f.hp = f.hpMax = 16;
+    const f = b.spawnEnemy(b.foesFor(RISERS)[S.n++ % RISERS.length], -dir); b.riseFrom(f); f.hp = f.hpMax = 16;
     const behind = S.calls > 1 && i % 2, x = behind ? h.pos.x + dir * (3.4 + Math.random() * 3.6) : h.pos.x - dir * (3 + Math.random() * 4);
     f.pos.x = clamp(x, -ARENA + 1, ARENA - 1); f.look(h.pos.x - f.pos.x, 0); f.rise = 1 + i * 0.12;
   }

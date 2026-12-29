@@ -1,5 +1,5 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
-import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, MISSION_TYPES, ZONES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
@@ -261,7 +261,7 @@ export class Game {
     const r = this.run;
     return [...Object.values(r.spells || {}), r.throwLv || 0].reduce((a, t) => a + Math.max(0, t || 0), 0) + Object.values(r.passives || {}).reduce((a, n) => a + (n || 0), 0);
   }
-  // heavy foes (Templars, Brutes, Carapace Brothers) grow with the worm: a young worm meets them softer, with thinner
+  // heavy foes grow with the worm: a young worm meets them softer, with thinner
   // armour, and never more than one a wave. 0 = a new worm, 1 = level 5 and up (December 22 playtest: armoured foes
   // were nearly unkillable before level 3 to 5, and two in a wave meant death)
   heavyK() { return clamp((this.wormLevel() - 1) / 4, 0, 1); }
@@ -318,6 +318,7 @@ export class Game {
   zone() { const S = this.decree.steps; return ZONES[S[Math.min(this.run.decreeStep, S.length - 1)].boss]; }
   // where a job is fought. The three of a map go round the places of their land, so no two beside each other look the same
   placeFor(o) {
+    if (o.place) return o.place;
     if (this.run.tutorial) return this.world.id; // (the opening's own scenes are set there)
     if (o.boss) return ZONES[o.boss].lair;
     const P = this.zone().places, i = this._place = (this._place ?? Math.floor(R() * P.length)) + 1; return P[i % P.length];
@@ -363,18 +364,12 @@ export class Game {
     const d = o.difficulty;
     const TT = MISSION_TIERS[o.tier || (o.decree ? "decree" : "medium")];
     const span = (o.boss && TT.bossWaves) || TT.waves, waveCount = o.small ? 1 : randi(span[0], span[1]);
-    // late game: the bug-humans join every roster from their year (earlier on harder jobs), slowly growing in number
-    const mix = { ...(T.mix || w.roster) };
-    // December 18: they trickle in by missions done too (BUG_AT), so a first run meets them before its first Great One;
-    // each kind's first mission brings exactly one of it (see the waves below), then they slowly grow in number
-    const newBug = [];
-    for (const [k, E] of Object.entries(ENEMIES)) {
-      if (!E.from) continue;
-      const bySteps = (r.missionsDone - Game.BUG_AT[k]) * 3, byYear = r.year + d * 4 - E.from, since = Math.max(bySteps, byYear);
-      if (since < 0) continue;
-      if (!r.metBugs?.[k]) { newBug.push(k); continue; } // not met yet: it comes alone, once
-      mix[k] = (mix[k] || 0) + { locust: 2, mantis: 1.2, wasp: 0.8, beetle: 0.7 }[k] * Math.min(1.2, 0.4 + since / 50);
-    }
+    // only the people of the land the job is in (PEOPLE, ENEMIES in data.js). The first great one's own, in the opening
+    const place = this.placeFor(o), land = r.tutorial ? this.decree.steps[0].boss : o.boss || landAt(place), mix = {};
+    for (const [role, w] of Object.entries(T.mix)) for (const k of foesOf(land, role)) mix[k] = w / foesOf(land, role).length;
+    // what flies joins last: after some jobs, or years. The first time exactly one comes (see below); then they slowly grow in number
+    const newFlyers = [], since = Math.max((r.missionsDone - Game.FLY_AT) * 3, r.year + d * 4 - 40);
+    if (since >= 0) for (const k of foesOf(land, 'flyer')) { if (r.metFoes?.[k]) mix[k] = 0.9 * Math.min(1.2, 0.4 + since / 50) / foesOf(land, 'flyer').length; else newFlyers.push(k); }
     const waves = [];
     const lvl = this.wormLevel(), heavyCap = lvl < 5 ? 1 : 99;
     for (let i = 0; i < waveCount; i++) {
@@ -389,18 +384,14 @@ export class Game {
         // a young worm: one heavy foe a wave at most, and none in the first wave below level 3
         const heavyOk = (k) => ENEMIES[k].weight !== 'heavy' || (list.filter(t => ENEMIES[t].weight === 'heavy').length < heavyCap && !(lvl < 3 && i === 0 && waveCount > 1));
         const tpe = weighted(mix, (k) => ENEMIES[k] && heavyOk(k) && !(ENEMIES[k].flying && list.filter(t => ENEMIES[t].flying).length >= flyCap) && (!r.tutorial || ENEMIES[k].weight === 'light'));
+        if (!tpe) break;
         const cost = ENEMIES[tpe].cost ?? (ENEMIES[tpe].weight === 'heavy' ? 3 : 1);
         list.push(tpe); budget -= cost;
       }
       waves.push(list);
     }
-    // a bug-man kind never met before: one of it joins the last wave (one new kind per mission)
-    if (newBug.length && !o.small && waves.length) {
-      const k = newBug[0], last = waves[waves.length - 1];
-      const hi = ENEMIES[k].weight === 'heavy' && lvl < 5 ? last.findIndex(t => ENEMIES[t].weight === 'heavy') : -1; // still one heavy at most
-      if (hi >= 0) last.splice(hi, 1); else if (last.length > 1) last.pop();
-      last.push(k);
-    }
+    // one that flies and was never met before: it joins the last wave, alone of its kind
+    if (newFlyers.length && !o.small && !r.tutorial) { const last = waves[waves.length - 1]; if (last.length > 1) last.pop(); last.push(newFlyers[0]); }
     // the longer and deadlier the job, the more it pays: reward, favour and XP all follow tier, danger and years
     const shade = o.tier === 'hard' && !!o.boss && !o.decree;
     const years = o.small ? 1 : randi(TT.years[0], TT.years[1]) + (o.boss && !shade ? 1 : 0);
@@ -417,7 +408,7 @@ export class Game {
     const Z = r.tutorial ? null : this.zone(), text = o.text || pick(Z?.texts[type] || MISSION_TEXTS[type]);
     const title = o.name || titleFor(type, Z);
     return {
-      id: Math.random().toString(36).slice(2), place: this.placeFor(o), type, typeLabel: T.label, title, text, difficulty: d,
+      id: Math.random().toString(36).slice(2), place, land, type, typeLabel: T.label, title, text, difficulty: d,
       dangerLo: Math.max(1, Math.round(d) - 1), dangerHi: Math.round(d) + 1,
       tier: o.decree ? "decree" : (o.tier || "medium"), tierLabel: TT.label, reward, xpBonus,
       waves, boss: o.boss || null, shade, decree: !!o.decree, years, satBase,
@@ -441,9 +432,10 @@ export class Game {
     const t = this.run.tower, n = t.floor + 1;
     const relicFloor = n % TOWER.relicEvery === 0;
     const bosses = this.towerBosses();
-    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss: relicFloor && bosses.length ? pick(bosses) : null, name: `The Tower — floor ${n}` });
+    const boss = relicFloor && bosses.length ? pick(bosses) : null;
+    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss, place: boss ? null : this.world.id, name: `The Tower — floor ${n}` });
     m.waves = m.waves.slice(0, relicFloor || n < 8 ? 1 : 2);
-    m.tower = n; m.years = 1; if (!m.boss) m.place = this.world.id;
+    m.tower = n; m.years = 1;
     if (relicFloor && !m.boss) m.elite = strongest(m.waves.flat());
     return m;
   }
@@ -742,8 +734,7 @@ export class Game {
   // favour is counted aloud only once the victory board has said what it is: at the first win after the Lord told of the years
   // (js/ui/results.js), so that the two never come up together. Later runs show it from the start
   countsFavour() { return !this.run?.slow || !!this.run.favTold; }
-  // missions done before each bug-man kind starts to trickle in (it also comes once its year, ENEMIES[k].from, is reached)
-  static BUG_AT = { locust: 5, wasp: 7, mantis: 9, beetle: 12 };
+  static FLY_AT = 5; // jobs done before anything flies (or year 40, sooner on harder jobs)
   endTutorial(skipped = false) {
     const r = this.run; if (!r) return;
     this.beginRun();
@@ -932,10 +923,10 @@ export class Game {
   }
 }
 
-const strongest = (types) => types.filter(t => ENEMIES[t]).sort((a, b) => ENEMIES[b].hp - ENEMIES[a].hp)[0] || 'grunt';
+const strongest = (types) => types.filter(t => ENEMIES[t]).sort((a, b) => ENEMIES[b].hp - ENEMIES[a].hp)[0] || PEOPLE.bellAbbot[0];
 function weighted(obj, filter) {
   const keys = Object.keys(obj).filter(k => !filter || filter(k));
-  if (!keys.length) return 'grunt';
+  if (!keys.length) return null;
   let tot = 0; for (const k of keys) tot += obj[k];
   let x = Math.random() * tot;
   for (const k of keys) { x -= obj[k]; if (x <= 0) return k; }

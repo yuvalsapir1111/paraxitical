@@ -11,7 +11,7 @@ module.exports = function makeBot(renderPath, opts = {}) {
         .map(e => { const c = sc(e.center || e.pos); return { x: c.x, y: c.y, heavy: e.weight === 'heavy', grab: e.grabbable ? e.grabbable() : true, d: Math.abs(e.pos.x - b.host.pos.x) }; })
         .sort((a, c) => a.d - c.d);
       const h = sc(b.host.pos);
-      if (foes.length < 2 && b.spawnQueue && !b.spawnQueue.length && keep) { for (let k = 0; k < 3; k++) b.spawnQueue.push({ t: 0.3 + k * 0.6, type: ['grunt', 'ghoul', 'zealot'][k % 3], side: k % 2 ? 1 : -1 }); }
+      if (foes.length < 2 && b.spawnQueue && !b.spawnQueue.length && keep) { for (let k = 0; k < 3; k++) b.spawnQueue.push({ t: 0.3 + k * 0.6, type: b.foesFor(['soldier', 'fast', 'soldier'])[k % 3], side: k % 2 ? 1 : -1 }); }
       return { foes, hx: h.x, grab: !!b.grab };
     }, [renderPath, opts.keepAlive !== false]);
     if (!info) return;

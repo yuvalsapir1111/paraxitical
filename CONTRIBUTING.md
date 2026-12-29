@@ -113,8 +113,8 @@ js/
   battle/             a fight. combat.js is its core (setup, update loop, host, enemies, damage, thrown bodies);
                       grab.js, spells.js, thralls.js (Summon Thrall: the three helpers), bosses.js, entrance.js (a boss walks in), harvest.js and harvestparts.js (a boss dies and its worm is cut out), gather.js (the souls of the dead come to the hand after a won fight), soul.js (the Lord's worm tears itself out of a dead traitor, where harvest.js cannot play), input.js and moves.js (who strikes,
                       who circles) add to the same Battle class; parts.js has
-                      Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; bugs.js the
-                      bug-men; menufight.js the silent fight behind the title
+                      Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; foes.js what
+                      each enemy does besides its plain blow (shots, tricks, traits); vermin.js the bugs of the Flesh Colossus; menufight.js the silent fight behind the title
   world/              scenes.js: the arenas and the 3D town; set25.js: the film sets made in Blender, their flames, mist
                       and sky, and the Lord's Eye; hamlet25.js: the clickable places of the hamlet
   ui/                 every screen. ui.js is the core (title, Settings, How to Play); setup.js (run start, the

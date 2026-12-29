@@ -17,7 +17,7 @@ const { lowIndex } = await import(url(path.join(root, 'tools/art3d/low.mjs')));
 await MS.ready; await ME.ready;
 const [raw = '/tmp/w/art/raw', ...want] = process.argv.slice(2);
 const BUDGET = { body: +(process.env.BODY || 15000), boss: +(process.env.BOSS || 30000), gear: 1500, weapons: 1300, props: 1500, set: 60000 }; // vertices: a whole body, a whole set, or one piece
-const out = path.join(root, 'assets/models'), idxPath = path.join(out, 'index.json'), idx = JSON.parse(readFileSync(idxPath, 'utf8'));
+const out = process.env.OUT || path.join(root, 'assets/models'), idxPath = path.join(out, 'index.json'), idx = JSON.parse(readFileSync(idxPath, 'utf8'));
 const BOSS = ['bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite'];
 for (const f of readdirSync(raw).filter(f => f.endsWith('.json'))) {
   const name = f.slice(0, -5); if (want.length && !want.includes(name)) continue;
@@ -38,7 +38,7 @@ for (const f of readdirSync(raw).filter(f => f.endsWith('.json'))) {
   const z = gzipSync(Buffer.from(pack(parts, head.meta, ME)), { level: 9 }), file = name + '.bin'; writeFileSync(path.join(out, file), z);
   idx.v[file] = createHash('sha1').update(z).digest('hex').slice(0, 10);
   if (name.startsWith('set_') || isLand) { console.log(`${file}: ${total} -> ${kept} vertices, ${(z.length / 1024).toFixed(0)} KB`); continue; } // fetched when its place is built (js/world/set25.js)
-  const lazy = /^(host|sea|flesh|church)_/.test(name) || BOSS.includes(name);
+  const lazy = /^(host|sea|flesh|church|film)_/.test(name) || BOSS.includes(name);
   idx.models = idx.models.filter(m => m.file !== file).concat([name === 'weapons' ? { file, weapons: true } : { file, kind: name, ...(lazy ? { lazy } : {}) }]);
   console.log(`${file}: ${total} -> ${kept} vertices, ${(z.length / 1024).toFixed(0)} KB`);
 }

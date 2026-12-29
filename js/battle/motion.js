@@ -61,10 +61,14 @@ const POSE = {
   // flat, from the side
   cutUp: { hy: -0.12, hf: -0.09, hw: 0.6, tx: 0.02, ty: 0.95, tz: -0.08, ny: -0.95, lx: -1.0, el: -1.1, lz: 0.2, rx: -1.25, er: -1.5, rz: 1.25, wx: -0.2, fL: 0.22, fR: -0.24 },
   cutHit: { hy: -0.17, hf: 0.12, hw: -0.25, hx: 0.06, tx: 0.2, ty: -0.3, tz: 0.05, nx: -0.1, ny: 0.2, lx: 0.4, el: -1.0, lz: -0.4, rx: -1.5, er: -0.1, rz: 0.12, wx: 0.45, fL: 0.4, fR: -0.26 },
+  // both hands, from over the head (blow: 'rake' in js/game/data.js: claws, chains and stone fists)
+  rakeUp: { hy: -0.09, hf: -0.1, hw: 0.1, hx: -0.05, tx: -0.24, nx: 0.1, ny: -0.1, lx: -2.35, el: -1.0, lz: -0.4, rx: -2.5, er: -1.05, rz: 0.4, wx: -0.3, fL: 0.24, fR: -0.24 },
+  rakeHit: { hy: -0.17, hf: 0.14, hx: 0.12, tx: 0.38, nx: -0.32, lx: -1.25, el: -0.25, lz: 0.05, rx: -1.35, er: -0.15, rz: 0.02, wx: 0.45, fL: 0.4, fR: -0.26 },
+  rakeEnd: { hy: -0.22, hf: 0.17, hx: 0.17, tx: 0.62, nx: -0.45, lx: -0.25, el: -0.45, lz: 0.22, rx: -0.3, er: -0.3, rz: -0.2, wx: 0.6, fL: 0.4, fR: -0.26 },
   cutEnd: { hy: -0.17, hf: 0.13, hw: -0.4, hx: 0.08, tx: 0.24, ty: -1.0, tz: 0.08, nx: -0.12, ny: 0.75, lx: 0.65, el: -0.9, lz: -0.45, rx: -1.35, er: -0.35, rz: -0.75, wx: 0.6, fL: 0.4, fR: -0.26 },
 };
 function attack(b, t, S) {
-  const cut = S.swing % 2 === 1, up = cut ? POSE.cutUp : POSE.chopUp, hit = cut ? POSE.cutHit : POSE.chopHit, end = cut ? POSE.cutEnd : POSE.chopEnd;
+  const cut = S.swing % 2 === 1, how = !cut && b.blow === 'rake' ? 'rake' : cut ? 'cut' : 'chop', up = POSE[how + 'Up'], hit = POSE[how + 'Hit'], end = POSE[how + 'End'];
   let p, q, k, hang = 0;
   if (t < 0.36) { p = POSE.ready; q = up; k = smooth(t / 0.36); }                              // the weight goes back
   else if (t < 0.46) { p = q = up; k = 0; hang = (t - 0.36) * 1.2; }                           // it hangs there a moment

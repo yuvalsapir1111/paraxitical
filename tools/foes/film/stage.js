@@ -42,7 +42,7 @@ const W = +(F.w || 640), H = +(F.h || 720), FPS = +(F.fps || 24), still = 'still
   for (const kind of list.split(',')) {
     const info = await p.evaluate(async (kind) => {
       const B = HB.battle; for (const x of B.enemies) x.remove(); B.enemies.length = 0; const e = window.E = B.spawnEnemy(kind, 1); e.entering = e.rise = 0; e.pos.set(0, 0, 0); e.speed = 0; const b = e.body, FLY = e.def.flying, k = b.fit.scale.y * b.inner.scale.y * 1; window.K = k;
-      const h = window.TALL = Math.max(1, k / 1.15); CAM.y = (FLY ? 1.45 : 1.16) * h; CAM.d = (/ray|jelly|moth|cherub|gargoyle|angel/.test(kind) ? 8.4 : 6.5) * h; CAM.tall = h;
+      const h = window.TALL = Math.max(1, k / 1.15); CAM.y = (FLY ? 1.45 : 1.16) * h; CAM.d = (/jelly|moth|gargoyle|angel/.test(kind) ? 8.4 : 6.5) * h; CAM.tall = h;
       window.pose = (dt, st, x, yaw) => { e.pos.x = x; e.hx = Math.cos(yaw); e.hz = Math.sin(yaw); b.animate(dt, { speed: 1, facing: Math.sign(e.hx) || -1, hx: e.hx, hz: e.hz, ...st }); e.sync(); }; return { k, sculpted: !!b.sculpted, flying: !!e.def.flying };
     }, kind);
     if (!info.sculpted) { console.log(kind, 'NOT SCULPTED'); continue; }

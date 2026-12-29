@@ -176,7 +176,7 @@ export class BattleHarvest {
     const e = S.e, h = this.host, z = S.z, way = S.way, B = S.belly;
     if (n === 'knees') { SFX.slam?.(); SFX.thud?.(); addShake(0.55); ring(V(e.pos.x, 0.06, 0.2), 0x4a3f30, 2.2 * z, 0.45); dustFx(V(e.pos.x, 0, 0.5), 4, 1.3); for (let i = 0; i < 3; i++) stepDustFx(V(e.pos.x + r1() * z * 0.5, 0, 0.3), z); }
     else if (n === 'creep') { SFX.squelch?.(1); SFX.whisper?.(); }
-    else if (n === 'topple') { SFX.voice?.('brute', 1.1); }
+    else if (n === 'topple') { SFX.voice?.('giant', 1.1); }
     else if (n === 'slam') {
       const x = e.pos.x + way * S.tall * 0.5; SFX.slam?.(); SFX.thud?.(); SFX.crunch?.(1); addShake(1.3); addKick(0, -0.45); addImpact(0.6); S.stop = 0.07; e.body.setEyes?.(null);
       for (let i = 0; i < 4; i++) { const p = V(e.pos.x + way * S.tall * (0.1 + i * 0.28), 0, 0.5); dustFx(p, 3, 1.5); } ring(V(x, 0.06, 0.2), 0x5a4c38, 6, 0.5); blood(V(x, 0.9, 0.5), 30, V(0, 1, 0.3), 7, 1.6); setTimeout(() => { if (this.harvest === S) bloodPool(x, 0.5, 1.4 + z * 0.9); }, 250);

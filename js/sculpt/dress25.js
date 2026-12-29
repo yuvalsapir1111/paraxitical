@@ -18,22 +18,18 @@ import { addShape } from './crypt.js';
 import './cast2.js'; // the rest of the cast
 import './hosts.js'; // one host body per class (butcher, monk, witch...)
 
+import { ENEMIES } from '../game/data.js';
 import { LOOK25 } from './flag.js';
 export { LOOK25, weaponGeo };
 
 // game body kind -> sculpted cast member
-export const KIND = { host: 'hostBase', grunt: 'grunt', knight: 'knight', ghoul: 'ghoul', brute: 'brute', archer: 'archer', zealot: 'zealot',
-  locust: 'locust', mantis: 'mantis', wasp: 'wasp', beetle: 'beetle', bellAbbot: 'bellAbbot', motherHooks: 'motherHooks', choirColossus: 'choirColossus', rivalParasite: 'rivalParasite' };
+export const KIND = { host: 'hostBase', bellAbbot: 'bellAbbot', motherHooks: 'motherHooks', choirColossus: 'choirColossus', rivalParasite: 'rivalParasite' };
 // the host classes (js/sculpt/hosts.js): host_<archetype>. Their baked files are marked lazy in index.json and load
 // after everything else, so the first screen is not slower; until one is in, the host wears the base body.
 export const HOST_CLASSES = ['butcher', 'gravedigger', 'guard', 'hunter', 'monk', 'pilgrim', 'ringer', 'squire', 'widow', 'witch'];
-// the three zones' foes (tools/foes): only as baked files, there is nothing to sculpt them from in the browser
-export const ZONE_KINDS = ['sea_shackled', 'sea_cannon', 'sea_anchor', 'sea_octopus', 'sea_helmsman', 'sea_netted', 'sea_harpooner', 'sea_crab', 'sea_lamprey', 'sea_figurehead',
-  'flesh_maggot', 'flesh_fly', 'flesh_mantis', 'flesh_beetle', 'flesh_mass', 'flesh_half', 'flesh_throats', 'flesh_hands', 'flesh_twins', 'flesh_tick',
-  'church_soldier', 'church_bowman', 'church_bearer', 'church_templar', 'church_saint', 'church_censer', 'church_bellhead', 'church_seraph', 'church_gate', 'church_stone',
-  'sea_ray', 'sea_jelly', 'flesh_moth', 'flesh_cherub', 'church_gargoyle', 'church_angel'];
-for (const k of ZONE_KINDS) KIND[k] = k;
 for (const a of HOST_CLASSES) KIND['host_' + a] = 'host' + a[0].toUpperCase() + a.slice(1);
+// the foes (tools/foes) come only as baked files: there is nothing to sculpt them from in the browser
+const isFoe = (kind) => kind in ENEMIES;
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };
 export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook'];
@@ -41,7 +37,7 @@ export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spea
 const FIT = 1.15;
 const RES = 0.011; // mesh resolution (metres per cell); the head and weapons are finer
 
-export const has25 = (kind) => LOOK25 && !!KIND[kind];
+export const has25 = (kind) => LOOK25 && (!!KIND[kind] || CACHE.has(kind));
 
 // ---- sculpting (slow: seconds per body). tools/art3d/bake.mjs runs these and writes assets/models/*.bin ----
 export function sculptParts(kind) {
@@ -87,14 +83,19 @@ export const sculptWeaponGeo = (kind) => sculptWeapon(kind).mesh(kind === 'spear
 
 // ---- baked models: loaded once in the background when the 2.5D look is on; sculpting live is the fallback ----
 const CACHE = new Map(), WCACHE = new Map(), GCACHE = new Map(), PCACHE = new Map();
-export const BAKED = { ready: !LOOK25, promise: null, first: null, has: (kind) => CACHE.has(kind) }; // first: a late model that is wanted before the others
+const FILES = new Map(), JOBS = new Map(); // kind -> its entry in index.json, and its download once somebody has asked for it
+// first: a late model that is wanted before the others. want(kinds): resolves when all of these are in (or could not be had)
+export const BAKED = { ready: !LOOK25, promise: null, first: null, has: (kind) => CACHE.has(kind),
+  hasAll: (kinds) => !LOOK25 || kinds.every(k => CACHE.has(k) || JOBS.get(k)?.failed),
+  want: (kinds) => LOOK25 ? BAKED.promise.then(() => Promise.all(kinds.map(k => FILES.has(k) && BAKED.load(k)))) : Promise.resolve(),
+  load: (kind) => { if (!JOBS.has(kind)) { const j = BAKED.one(FILES.get(kind)).catch((e) => { j.failed = true; console.warn('2.5D: could not load', kind, e); }); JOBS.set(kind, j); } return JOBS.get(kind); } };
 export function loadBaked(base = 'assets/models/') {
   if (BAKED.promise) return BAKED.promise;
   BAKED.promise = (async () => {
     try {
       const idx = JSON.parse(new TextDecoder().decode(await getBytes(base + 'index.json', { cache: 'no-cache' })));
       BAKED.v = idx.v;
-      const one = async ({ file, kind, weapons }) => {
+      const one = BAKED.one = async ({ file, kind, weapons }) => {
         const { meta, parts } = await unpack(await gunzip(await getBytes(base + file + '?v=' + idx.v[file])));
         if (weapons) for (const [k, g] of Object.entries(parts)) WCACHE.set(k, g);
         else if (kind === 'gear') for (const [k, g] of Object.entries(parts)) GCACHE.set(k, g);
@@ -103,13 +104,13 @@ export function loadBaked(base = 'assets/models/') {
         else CACHE.set(kind, { sp: meta.sp, opts: meta.opts, geo: parts });
       };
       await Promise.all([loadSurfaces(base + 'surfaces.webp?v=' + idx.v['surfaces.webp']), ...idx.models.filter(m => !m.lazy).map(one)]);
-      // the crypt and the class bodies, then the bosses, three at a time in the background; a boss fight waits for them (App.embark)
-      BAKED.lazy = (async () => {
-        const rank = (m) => m.kind === 'crypt' ? 2 : +m.kind.startsWith('host_'), Q = idx.models.filter(m => m.lazy).sort((a, b) => rank(b) - rank(a));
-        const worker = async () => { for (let m; (m = Q.splice(Math.max(0, Q.findIndex(q => q.kind === BAKED.first)), 1)[0]);) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } };
-        await Promise.all([worker(), worker(), worker()]);
-        BAKED.lazyReady = true;
-      })();
+      // the crypt and the class bodies, then the bosses, three at a time in the background, and behind them every land's foes.
+      // Whoever needs some of them now asks for them (BAKED.want: App.embark, the title's fight)
+      for (const m of idx.models) if (m.lazy) FILES.set(m.kind, m);
+      const rank = (k) => k === 'crypt' ? 3 : k.startsWith('host_') ? 2 : isFoe(k) ? 0 : 1, all = [...FILES.keys()].sort((a, b) => rank(b) - rank(a));
+      const fetchAll = async (Q) => { const worker = async () => { for (let k; (k = Q.splice(Math.max(0, Q.indexOf(BAKED.first)), 1)[0]);) await BAKED.load(k); }; await Promise.all([worker(), worker(), worker()]); };
+      BAKED.lazy = fetchAll(all.filter(k => !isFoe(k))).then(() => { BAKED.lazyReady = true; });
+      BAKED.lazy.then(() => fetchAll(all.filter(isFoe)));
     } catch (e) { console.warn('2.5D: no baked models, sculpting live', e); }
     BAKED.ready = true;
   })();
@@ -356,7 +357,7 @@ const capRadius = (sp, name) => 1.1 * (name.startsWith('arm') ? sp.arm[0] : name
 // every cap any body can need: { 'cap:0.055': geometry }
 export function sculptCaps() {
   const out = {};
-  for (const id of Object.values(KIND)) { const sp = defOf(id).spec; for (const n of ['arm', 'leg', 'head', 'torso']) { const r = capRadius(sp, n); out['cap:' + r.toFixed(3)] = capGeo(r); } }
+  for (const id of Object.values(KIND)) { const sp = defOf(id).spec; for (const n of ['arm', 'leg', 'head', 'torso']) { const r = capRadius(sp, n); out['cap:' + r.toFixed(3)] = capGeo(r, true); } }
   return out;
 }
 // A meat-and-bone cap for a cut: on the body (facing the lost part) or on the part (facing the body).

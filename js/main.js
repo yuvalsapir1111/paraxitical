@@ -9,7 +9,7 @@ import { loadSet, setNow, LORD_EYE } from './world/set25.js';
 import { cryptHere, cryptComes } from './ui/crypt.js';
 import { SCENE, buildArena, placeOf, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
 import { FX, initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
-import { makeHostBody, makeEnemyBody } from './battle/actors.js';
+import { makeHostBody } from './battle/actors.js';
 import { Battle } from './battle/combat.js';
 import { Game } from './game/game.js';
 import { UI } from './ui/ui.js';
@@ -17,7 +17,7 @@ import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, preloadMusic, SFX } from './engine/audio.js';
-import { RULES, WORLDS, LORD, DEV_BUILD, SPELLS, TOWER } from './game/data.js';
+import { RULES, WORLDS, LORD, DEV_BUILD, SPELLS, TOWER, PEOPLE, foesOf, landAt } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
@@ -205,7 +205,7 @@ class App {
     buildTown3D(g.world);
     setView('stage'); R.camZoom = TOWN_ZOOM; R.camY = TOWN_CAMY; R.camLook = TOWN_LOOK; R.shake = 0; R.punch = R.punchTarget = 0;
     updateCamera(1);
-    const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeEnemyBody('knight', g.world, { shield: true })); };
+    const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeHostBody({ stats: { might: 13, vigor: 13, grace: 10 }, look: 1, weapon: 'sword', gear: { chest: 'templarPlate', shoulders: 'spikedPauldrons', legs: 'chausses', feet: 'sabatons' } }, g.world, null)); }; // the armourer's goods, on a dummy
     if (BAKED.ready) knight(); else BAKED.promise?.then(knight);
   }
   // things that used to crowd the results screen are told in town instead; the tutorial shows its rules as pictures
@@ -262,13 +262,18 @@ class App {
     PUPPET.load().then(go, go);
     setTimeout(() => { if (!done) { this._artGaveUp = true; go(); } }, 15000); // a slow line never blocks the game
   }
+  // Are the models of these still on their way? Asked once for each fight (what: anything that names it): a model that cannot be had never blocks the game
+  foesLate(kinds, what) { if (BAKED.hasAll(kinds) || this._foesFor === what) return false; this._foesFor = what; return true; }
+  whenFoes(kinds, fn) {
+    let done = false; const go = () => { if (done) return; done = true; this.ui.loading(false); fn(); };
+    this.ui.loading(true, 'Shaping the flesh'); BAKED.want(kinds).then(go, go); setTimeout(go, 25000);
+  }
   embark(mission, contract = null) {
     if (!LOOK25 && !PUPPET.ready) return this.whenArt(() => this.embark(mission, contract));
     if (!BAKED.ready) { this.ui.loading(true, 'Shaping the flesh'); BAKED.promise.then(() => { this.ui.loading(false); this.embark(mission, contract); }); return; } // the baked 3D models
-    if (LOOK25 && mission.boss && !BAKED.lazyReady && BAKED.lazy && !this._bossWait) { // the great ones load last: a boss fight waits for them
-      this._bossWait = true; this.ui.loading(true, 'Shaping the flesh');
-      BAKED.lazy.then(() => { this.ui.loading(false); this.embark(mission, contract); this._bossWait = false; }); return;
-    }
+    // a fight waits for the models of everybody in it: the people of its land, and the great one himself
+    const land = mission.land || landAt(placeOf(mission, this.game.world)), cast = mission.lesson ? [...foesOf(land, 'soldier'), ...foesOf(land, 'fast')] : mission.boss ? [...PEOPLE[land], mission.boss] : PEOPLE[land];
+    if (this.foesLate(cast, mission)) return this.whenFoes(cast, () => this.embark(mission, contract));
     if (mission.boss) preloadTraitors(); // (the scene after the fight)
     const place = placeOf(mission, this.game.world); // the film set it is fought in
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }

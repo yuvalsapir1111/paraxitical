@@ -92,7 +92,7 @@ top-right parts sit 60px in from the edge to leave the button room; a click on i
 **Design (agreed)** - When the player unlocks a spell, a short training scene follows right
 away. The scene is built for that spell and shows what it can do. It makes sure the player
 can cast it **several times** (not just once) and shows how it **affects different enemy types**
-(for example light foes that can be lifted vs. heavy Templars and Brutes that can't).
+(for example light foes that can be lifted vs. heavy ones that can't).
 
 - The player **can leave at any time**, but the scene should pull them toward finishing the
   practice (for example, by showing progress toward the goal and by not leading with an exit).
@@ -112,7 +112,7 @@ pulsing and the world slowed to 40% (`js/ui/ui.js` `tutorialHint`, `js/battle/co
 - It opens straight after a yard is passed once Grasp and Ground are both owned. On the usual path that is right after
   the Ground yard. The Lord says "NOW, A HARDER LESSON." and then "ONLY A HEAVY CAN DROP A HEAVY. SMASH ONE DOWN, LIFT IT,
   THROW IT AT THE OTHERS."
-- The yard holds two Templars and a Brute. The hint follows the step the player is on: "SWIPE DOWN" (no heavy grounded),
+- The yard holds three heavies. The hint follows the step the player is on: "SWIPE DOWN" (no heavy grounded),
   "HOLD the fallen big one", then "THROW it at another big one".
 - A heavy knocked down by a thrown heavy shows "HEAVY DOWN". Each throw counts once, and 2 complete the yard.
 - It can be replayed from the Cathedral: the Grasp and Ground pages show "Practice: Heavy into heavy".
@@ -166,7 +166,7 @@ stronger along two paths. They are bought apart, in any order, and both can be m
 - Grasp's lesson ends when the foe is thrown or slammed, not when it is lifted. Its practice yard asks for that too, and there is
   no Hurl yard any more.
 - The contract "flinging other foes into them" is offered from the first Throw level, as it was with Hurl.
-- **Only a heavy can knock down a heavy.** A thrown light foe hits a Templar or Brute, deals damage and stops there. A heavy that was
+- **Only a heavy can knock down a heavy.** A thrown light foe hits a heavy one, deals damage and stops there. A heavy that was
   grounded first can be lifted, and thrown it knocks heavies down too. This is taught in the advanced yard, right after Ground.
 
 ### The wager: contracts
@@ -516,7 +516,7 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
 - **Leech:** red drops run along the sagging blood line into the host and flash red when they arrive.
 - **Boil:** steam puffs and bubble rings rise from the victim, faster as it nears bursting.
 - **Possession:** a green worm-light burst (flash, ring, 18 rays) when the eyes turn green in a new body.
-- **Very heavy foes only** (bosses and anything at scale 1.3 or more, such as the Brute): dust at each footstep, a
+- **Very heavy foes only** (bosses and anything at scale 1.3 or more, such as the Unholy Templar): dust at each footstep, a
   small camera shake on boss steps, and a flattened shock ring with dust where their blows land.
 - **Bosses:** dark smoke spirals into them while they wind up a special (red for the Rival Parasite), and their death
   is a flash, three shock rings, a burst, dust and a cloud of blood.
@@ -690,26 +690,62 @@ waiting to be taken. The leftover favour carries over to the next win.
 The skill tree, the selected gift and the passives fit on one screen with no scrolling. The passives are a
 column on the right (since December 28 each has a drawn sign and one short line: [the powers that are always on](#the-powers-that-are-always-on-december-28-ofek)).
 
-### Late-game enemies: the bug-humans (December 15)
+### Enemies: three peoples (December 29, voted by the team)
 
-Four bug-human hybrids join every world's roster as the years pass, earlier on harder jobs. They come in slowly and
-make up about a third of a late wave at most (`from`, `cost` in `ENEMIES`, the mix in `Game.makeMission`).
+Every great one has a people of its own, and a foe is only ever met in its land. The foes from before (militia, bowman, flagellant, ghoul,
+Templar, brute and the four bug-humans) are gone from the game: from the jobs, the tower, the practice yards, the opening, the menu and
+what a great one calls. The Rival has no people: his jobs mix ten of the three.
 
-**Trickling in (December 18 playtest: none were seen before the first Great One).** Before, they were shut out of the
-whole 8-mission first run and came only by year, and rarely. Now each kind also arrives after a number of missions
-(`Game.BUG_AT`), whichever comes first, in the first run too. Its first mission brings exactly one of it, in the last
-wave, and the fight names it ("NEW FOE: LOCUST-CHILD" and its lore line; `run.metBugs`). After that they slowly grow
-in number. In a test run: missions 5–8 had 0–3 bugs per job, missions 12–14 about a quarter of the foes.
+Built in `ENEMIES`, `PEOPLE`, `foeOf` (`js/game/data.js`), `js/battle/foes.js` (what each does) and `js/battle/vermin.js` (the bugs of the Colossus).
+The sculpts are in `tools/foes`.
 
-| Enemy | From year / mission | Role |
+- **Roles, not names.** Every wave, yard and scene asks for a role: `soldier` (the crowd), `shooter`, `fast`, `big` (a heavy that strikes hard),
+  `tough` (a heavy that stands), `flyer`. Whoever has that role in this land comes, and two of the same role take turns.
+- **Their numbers are close to those of the foes they replace,** so the balance of the jobs is the old one. What is new is what they do.
+- **A trick is shown first and strikes later** (about half a second to a second). Whoever is grabbed, thrown, stunned or grounded in between never
+  gets to it. Only one foe at a time does one. There are none in the opening, nor in the first three jobs of a first run.
+- **Flyers** join after 5 jobs, or with the years; the first time exactly one comes. At most 1 in a wave (2 from year 80). They hover out of the sword's
+  reach and swoop low now and then: that is when the body can hit them. The gifts reach them at any height.
+- The first of each kind in a run is named ("NEW FOE: ...", `nameFoe`).
+
+| The Drowned Shore | Role | What it does |
 |---|---|---|
-| **Locust-Child** | 25 / 5 | A swarm: fast, fragile, cheap (0.6 of a wave slot). |
-| **Mantis-Penitent** | 45 / 9 | Waits, then lunges about 4 m in one leap with its scythes, every 3–4.5 s. |
-| **Wasp-Cantor** | 35 / 7 | Flies at about 3.6 m, out of sword reach, and spits arcing acid globs. Every 5–8 s it swoops to 1.1 m for about 2 s to sting: that is when the host can hit it. Grasp, Hurl, Smite and the Vortex reach it at any height, and when stunned it drops to the ground. The host doesn't chase it while it is high. At most 1 per wave (2 from year 80). |
-| **Carapace Brother** | 70 / 12 | Heavy. Its shell cuts melee blows from the front to 30%: hit its back, knock it down (Ground), or use spells. |
+| Shackled | soldier | Its chain can catch the legs: the body is slower for a moment. |
+| Netted | soldier | Throws its net: whoever is caught can't move for a second. |
+| Cannoneer | shooter | A cannonball that bursts, and hurts other foes too. |
+| Drowned Preacher | fast | Whips a tentacle from 3 m and pulls the body in. |
+| Anchor-Hand | big | Brings the anchor down; its chain drags the body to him. |
+| Boatswain | big | His claw holds the body until a gift strikes him. |
+| Helmsman | tough | Blocks blades with the ship's wheel, and knocks the body back with it. |
+| Sister Medusa | flyer | Marks a place on the ground and strikes it with a cold spark, which slows. |
 
-The art is borrowed for now: human enemy sheets tinted like chitin, plus insect parts drawn in code (`js/battle/bugs.js`).
-The painted sheets are requested in `docs/enemy-art-ask.md`.
+| The Swallowed Abbey | Role | What it does |
+|---|---|---|
+| Maggot Novice | soldier | Bursts when it dies: three grubs bite until they are stepped on, or die by themselves. |
+| Half-Eaten Monk | soldier | Heals by what it bites off. |
+| Three Throats | shooter | Three globs of bile, which leave puddles that hurt and slow. |
+| Praying Mantis | fast | Waits, then leaps about 4 m. |
+| Reliquary Beetle | big | Its shell turns blades from the front; charges through its own people, and is dazed if it misses. |
+| Two Deacons | tough | Strikes twice. Below half its health it goes into a frenzy. |
+| Moth Abbess | flyer | A cloud of dust that hurts and slows. It never covers the player's view. |
+
+| The See of the False God | Role | What it does |
+|---|---|---|
+| Gilded Saint | soldier | The first blow with a blade only cracks its gilding. |
+| Coal Deacon | shooter | Swings burning coals out of his censer; they keep burning on the ground. |
+| Psalm Bowman | shooter | Every third shot is three arrows. |
+| Bell-Head | fast | A cross on its back. About half of them open the fight by running in with it and smashing it down, more than twice as hard. |
+| Unholy Templar | big | Splits the ground in front of him. |
+| Fallen Seraph | big | Five burning feathers fall round the body, each place shown before. Its wing knocks back. |
+| Stone Saint | tough | Blades only chip it; a crash cracks it. It stomps, and the ground shakes. |
+| Gatekeeper | tough | A gate for a shield; slams it into the body. |
+| Gargoyle | flyer | Spits molten lead. When it swoops it crashes, and lies on the ground for a moment. |
+| Bone Angel | flyer | The last trumpet: a ring of sound that throws the body back. |
+
+**The vermin of the Flesh Colossus.** Bugs live in all his mouths and crawl over him all the time. Two times out of three, instead of his hymn, he
+bends down and spits out eight of them (twelve in his second half). They run at the body and bite. Any strike near them kills them, and so
+does a click on one. After about six seconds those that live run back, climb into a mouth and are eaten: each gives him 1.7% of his health
+(`VERMIN`). He still eats the dead, as before.
 
 ### Battle props
 
@@ -911,7 +947,7 @@ EZduzziteh, Independent.nu, rubberduck) and Freesound; credits are in `assets/sf
 
 ### Playtest fixes with the polish pass (Dec 22)
 - **Heavy foes grow with the worm.** The worm's level is every gift learned, plus every spell tier and passive rank
-  bought; a new run is level 1. Templars, Brutes and Carapace Brothers scale with it:
+  bought; a new run is level 1. Every heavy foe scales with it:
   - At level 1 they have 60% health, 35% of their armour and 80% of their damage.
   - They reach full strength at level 5.
   - Below level 5, a wave holds at most one heavy foe.
@@ -1239,12 +1275,7 @@ more than the hardest job.
   saint, a corner of the altar, a gilded cask with the inverted cross and candles on its lid. Everywhere else: plain boulders and
   the skull keg. Each place also tints them to its own light (`LAND_AIR` in `js/sculpt/dress25.js`).
 - The Mother of Hooks throws and holds with a real chain now: iron links and a great hook at its end (`Chain` in `js/battle/parts.js`).
-- The enemies are still the world's own. What the team voted for (December 29) comes next, each land with its own:
-  - *The Drowned Shore:* Shackled, Netted, Cannoneer, Drowned Preacher, Anchor-Hand, Boatswain, Helmsman, Sister Medusa (flies).
-  - *The Swallowed Abbey:* Maggot Novice (half eaten, a skeleton in places), Half-Eaten Monk, Three Throats, Praying Mantis, Reliquary
-    Beetle, Two Deacons, Moth Abbess (flies; her dust hurts and slows, it does not blind). Bugs live in the mouths of the Colossus.
-  - *The See of the False God:* Gilded Saint, Psalm Bowman, Coal Deacon, Bell-Head (a cross on its back; sometimes it opens the fight by
-    running in and smashing it down), Unholy Templar, Fallen Seraph, Stone Saint, Gatekeeper, Gargoyle and Bone Angel (fly).
+- **Each land has its own people:** see [three peoples](#enemies-three-peoples-december-29-voted-by-the-team).
 
 ### Music: six songs in place of the generated track (December 25)
 
@@ -1502,7 +1533,7 @@ A new player should look at three bodies and say within seconds which one they w
 - **The Crown** keeps its price on the body (20% weaker) and now gives "Thralls stay 50% longer". It gave twice the time and 40% less recharge, which
   would have made three helpers permanent. Its task is 30 thralls (ten casts).
 - **The contract** counts every foe a thrall fells. The old one missed the puppet's own blows, and only its death blast counted.
-- **Weak on purpose.** A thrall is a militia man of that fight with 30% more health. Checked in the real fight code (three waves, 16 foes, a weak body with no other
+- **Weak on purpose.** A thrall is about as strong as a common foe of that fight, with 30% more health. Checked in the real fight code (three waves, 16 foes, a weak body with no other
   gift, 5-6 fights each):
 
   | Year 0 | Fight lasts | Health lost | Kills by thralls |

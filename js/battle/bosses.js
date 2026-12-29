@@ -2,9 +2,11 @@
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import { R, addShake } from '../engine/render.js';
 import { blood, ring, timed, floatText, bossAuraFx } from '../engine/fx.js';
-import { TUNE } from '../game/data.js';
+import { TUNE, foeOf } from '../game/data.js';
 import { SFX, turnMusic } from '../engine/audio.js';
 import { V, flat, toward, Ribbon, Chain } from './parts.js';
+import { SPEW, FEED } from './foes.js';
+import { VERMIN } from './vermin.js';
 
 export class BattleBosses {
   // ---------- Bosses ----------
@@ -22,6 +24,12 @@ export class BattleBosses {
       if (B.castT <= 0) { e.bossBusy = false; R.spellLight.color.setHex(0x7fbf8a); this.bossAbility(e); }
       return;
     }
+    if (B.spew > 0) { // vermin pour out of every mouth
+      e.mode = 'act'; e.pose = SPEW; e.rate = 12; e.skipAI = true;
+      if ((B.spewT -= dt) <= 0) { B.spewT = 0.09; B.spew--; this.spewBug(e); addShake(0.08); }
+      return;
+    }
+    if (B.eatT > 0) { B.eatT -= dt; e.mode = 'act'; e.pose = FEED; e.rate = 10; e.skipAI = true; return; }
     B.abilityT -= dt;
     B.summonT -= dt;
     if (B.abilityT <= 0) {
@@ -34,8 +42,7 @@ export class BattleBosses {
     }
     if (B.summonT <= 0) {
       B.summonT = 12;
-      const t = { bellAbbot: 'grunt', motherHooks: 'ghoul', choirColossus: 'zealot', rivalParasite: 'grunt' }[B.id];
-      for (let i = 0; i < (this.mission.escort || 2); i++) this.spawnEnemy(t, Math.random() < 0.5 ? 1 : -1);
+      for (let i = 0; i < (this.mission.escort || 2); i++) this.spawnEnemy(foeOf(B.id, ['soldier', 'soldier', 'fast', 'shooter'][(B.called = (B.called || 0) + 1) % 4]), Math.random() < 0.5 ? 1 : -1); // its own people
     }
     if (e.eating) { e.mode = 'cast'; return; } // one meal at a time: it used to start again every frame, sound and all
     // Colossus seeks corpses when hurt
@@ -96,6 +103,9 @@ export class BattleBosses {
         blood(h.center, 20, V(Math.sign(e.pos.x - h.pos.x), 0.5, 0), 6, 1);
         SFX.clink();
       }, 330);
+    } else if (B.id === 'choirColossus' && !B.quiet && (B.sung = (B.sung || 0) + 1) % 3 !== 0) { // two times of three he spits out his vermin (js/battle/vermin.js), the third he sings
+      B.spew = VERMIN.spew + (B.phase2 ? VERMIN.more : 0); B.spewT = 0; SFX.boil(); SFX.squelch(1.2);
+      floatText(e.center.add(V(0, 3, 0)), B.sung > 2 ? 'VERMIN' : 'KILL THE VERMIN BEFORE IT EATS THEM', 'red big');
     } else if (B.id === 'choirColossus') {
       SFX.hymn();
       ring(e.center, 0xd89a9a, 18, 1.2, false);
@@ -106,7 +116,7 @@ export class BattleBosses {
       let victim = null, bd = 1e9;
       for (const o of this.enemies) { if (o === e || o.boss || o.grabbed || (o.dead && !o.corpse) || o.ally > 0) continue; const d = flat(o.pos, e.pos); if (d < bd) { bd = d; victim = o; } }
       if (victim) this.rivalHurl(e, victim);
-      else this.spawnEnemy('grunt', 1);
+      else this.spawnEnemy(foeOf(B.id, 'soldier'), 1);
     }
   }
 
@@ -143,8 +153,8 @@ export class BattleBosses {
     else { this.game.ui.lordSay('displeased'); floatText(e.center.add(V(0, 3, 0)), 'ENRAGED', 'red big'); }
     e.speed *= 1.25;
     if (id === 'motherHooks') this.motherBrood(e);
-    if (id === 'bellAbbot') for (let i = 0; i < 4; i++) this.spawnEnemy('grunt', i % 2 ? 1 : -1);
-    if (id === 'choirColossus') for (let i = 0; i < 3; i++) this.spawnEnemy('zealot', 1);
+    if (id === 'bellAbbot') for (let i = 0; i < 4; i++) this.spawnEnemy(foeOf(id, i < 2 ? 'soldier' : 'fast'), i % 2 ? 1 : -1);
+    if (id === 'choirColossus') for (let i = 0; i < 3; i++) this.spawnEnemy(foeOf(id, i ? 'soldier' : 'fast', i), 1);
   }
 
   // his song falls silent for four and a half seconds: he speaks into it, and laughs over the slam that ends it.
@@ -160,7 +170,7 @@ export class BattleBosses {
 
   motherBrood(boss) {
     for (let i = 0; i < 3; i++) {
-      const m = this.spawnEnemy('ghoul', i === 1 ? -1 : 1);
+      const m = this.spawnEnemy(foeOf('motherHooks', 'soldier', i), i === 1 ? -1 : 1);
       m.pos.x = boss.pos.x + (i - 1) * 3; m.entering = 0;
       const rb = new Chain();
       this.chains.push({ from: boss, to: m, rb, alive: true });

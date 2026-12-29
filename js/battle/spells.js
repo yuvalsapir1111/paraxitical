@@ -43,7 +43,7 @@ export class BattleSpells {
         if (!e.dead) { e.pinT = 2.6; e.stomps = 0; e.stun = e.weight === 'heavy' ? 2.6 : 1.8; e.down = e.light ? 2.6 : 0; if (e.down) e.fall = 1; e.attackT = -1; if (!this.noTips) floatText(e.center.add(V(0, 1.2, 0)), 'PINNED: STOMP AGAIN', 'green'); }
       }
       ring(V(e.pos.x, 0.1, e.pos.z), 0x9dffb0, 3.5, 0.45);
-      dustFx(e.pos, 7, 2); groundFx(e.pos);
+      dustFx(e.pos, 7, 2); groundFx(e.pos); this.squash(e.pos.x, 2.4);
       decal(e.pos.x, e.pos.z, 1.2);
       blood(V(e.pos.x, 0.2, e.pos.z), 14, V(0, 1, 0), 5, 1.4);
       if (tier >= 2) {
@@ -165,7 +165,7 @@ export class BattleSpells {
           if (Math.random() < 0.4) guts(c, tang, 10);
         }
       }
-      if (v.shredT <= 0) v.shredT = 0.28 / fury;
+      if (v.shredT <= 0) { v.shredT = 0.28 / fury; if (grow > 0.5) this.squash(v.pos.x, v.radius); }
       // blood spirals out of the vortex
       if (Math.random() < 0.5) blood(v.pos.clone().add(V((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0)), 3, V((Math.random() - 0.5) * 2, 1, 0), 9, 1.5);
       if (v.t >= v.dur) {
@@ -345,7 +345,7 @@ export class BattleSpells {
         // 2. the strike
         const top = V(x, 18, z), foot = V(x, 0.1, z);
         line(top, foot, 0xffffff, 0.5, 0.25); line(top, foot, 0x9dffb0, 1.5, 0.45); line(top, foot, 0x2f8a46, 3, 0.3);
-        boltFx(x, z); smiteStrikeFx(x, R, z);
+        boltFx(x, z); smiteStrikeFx(x, R, z); this.squash(x, R);
         for (let f = 0; f < 4; f++) setTimeout(() => { bolt(x, 0.16, f % 2 ? 0xe8ffe8 : 0x9dffb0, 0.12); R_.spellLight.intensity = 90 - f * 15; }, f * 70);
         ring(foot, 0xe8ffe8, R * 2.2, 0.55); ring(foot, 0x9dffb0, R * 1.4, 0.4); ring(V(x, 1.4, z), 0x9dffb0, R * 1.2, 0.35, false);
         decal(x, z, 2.2); decal(x - 1, z + 0.4, 1.2); decal(x + 1, z - 0.3, 1.2);
@@ -399,7 +399,7 @@ export class BattleSpells {
     const A = a.clone().addScaledVector(dir, -30), B = a.clone().addScaledVector(dir, 30);
     line(A, B, 0xe8ffe8, 0.22, 0.4);
     line(A, B, 0x8e1b1b, 0.5, 0.6);
-    severFx(a.clone().addScaledVector(dir, -8), a.clone().addScaledVector(dir, 8));
+    severFx(a.clone().addScaledVector(dir, -8), a.clone().addScaledVector(dir, 8)); this.squash((a.x + b.x) / 2, Math.abs(a.x - b.x) / 2 + 0.6);
     SFX.sever();
     addShake(0.35);
     this.castFlourish(a.clone().lerp(b, 0.5));

@@ -41,6 +41,8 @@
 .hud-wager { position: absolute; right: 22px; bottom: 26px; font-family: var(--f-head); letter-spacing: 0.12em; font-size: 14px; color: var(--bone2); text-align: right; pointer-events: none; text-shadow: 0 2px 4px #000; }
 .hud-wager b { color: #f0c0b0; }
 .wave-text { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font-family: var(--f-head); font-size: 46px; letter-spacing: 0.3em; color: var(--bone); text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 6px #000; pointer-events: none; opacity: 0; white-space: nowrap; }
+/* (two new foes named at once) */
+.wave-text.long { font-size: 28px; letter-spacing: 0.2em; }
 .wave-text.show { animation: waveIn 2.2s forwards; }
 @keyframes waveIn { 0% { opacity: 0; letter-spacing: 0.6em; } 15% { opacity: 1; letter-spacing: 0.3em; } 75% { opacity: 1; } 100% { opacity: 0; } }
 /* the boss's name sits under the years and the essence, and the lines below it make room while a boss is up */

@@ -94,7 +94,7 @@ export function initDev(app) {
   // ---------- the arena: every gift, nothing recharges, and foes that only stand there (like the practice yard, js/tutorial/practice.js) ----------
   // Whatever happens in it is forgotten: the run, the body and the profile are put back as they were on the way out, and nothing is saved meanwhile
   let arena = null;
-  const FOES = ['ghoul', 'grunt', 'knight', 'grunt', 'brute', 'zealot'], SPOTS = [-2.4, -0.2, 2, 4.2, 6.4, 8.6];
+  const FOES = ['fast', 'soldier', 'tough', 'soldier', 'big', 'shooter'], SPOTS = [-2.4, -0.2, 2, 4.2, 6.4, 8.6];
   const level = (lv) => { for (const s of SPELL_ORDER) G.run.spells[s] = lv; G.run.throwLv = lv; hudAgain(); arenaBar(lv); };
   const arenaBar = (lv) => {
     const bar = document.getElementById('train-bar') || document.getElementById('ui').appendChild(Object.assign(document.createElement('div'), { id: 'train-bar' }));
@@ -115,7 +115,7 @@ export function initDev(app) {
     app.training = { spell: 'arena', ended: true }; app.embark(m, null); // (a yard that has ended: no lesson runs in it)
     const ready = () => {
       if (arena !== mine) return; const b = app.battle; if (!b) return void setTimeout(ready, 60); // (its place may still be loading)
-      arena.b = b; b.nextWave = () => {}; b.hurtHost = () => {}; b.hostDies = () => {}; b.win = b.lose = () => arenaLeave(); b.cdMul = () => 0; b.earned = () => {}; b.hostPassive = true; b.host.pos.x = -6;
+      arena.b = b; arena.foes = b.foesFor(FOES); b.nextWave = () => {}; b.hurtHost = () => {}; b.hostDies = () => {}; b.win = b.lose = () => arenaLeave(); b.cdMul = () => 0; b.earned = () => {}; b.hostPassive = true; b.host.pos.x = -6;
       const spawn = b.spawnEnemy.bind(b);
       b.spawnEnemy = (...a) => { const e = spawn(...a), taken = b.enemies.filter(o => o !== e && !o.dead).map(o => o.slot); e.slot = SPOTS.find(x => !taken.includes(x)) ?? 9.5; e.pos.x = e.slot; e.pos.z = 0; e.entering = 0; e.dummy = true; e.dmg = 0; e.hpMax *= 20; e.hp = e.hpMax; return e; };
       document.getElementById('wpips')?.replaceChildren(); level(3);
@@ -126,7 +126,7 @@ export function initDev(app) {
   const stock = (dt) => {
     const b = arena.b, alive = b.enemies.filter(e => !e.dead && !(e.ally > 0)); for (const e of alive) if (e.dummy) e.hp = e.hpMax;
     if ((arena.wait -= dt) > 0 || alive.length + b.spawnQueue.length >= FOES.length) return;
-    const need = FOES.slice(); for (const k of [...alive.map(e => e.kind), ...b.spawnQueue.map(q => q.type)]) { const i = need.indexOf(k); if (i >= 0) need.splice(i, 1); }
+    const need = arena.foes.slice(); for (const k of [...alive.map(e => e.kind), ...b.spawnQueue.map(q => q.type)]) { const i = need.indexOf(k); if (i >= 0) need.splice(i, 1); }
     arena.wait = 0.35; b.spawnQueue.push({ t: 0.1, type: need[0], side: 1 });
   };
   const hudAgain = () => { const b = B(); if (b && app.state === 'battle' && !app.intro) app.ui.battleHUD(b); }; // the row of gifts is made when a fight starts

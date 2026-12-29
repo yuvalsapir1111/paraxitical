@@ -64,7 +64,7 @@ export class BattleBlink {
     if (!done) return;
     if (D.tier < 3) return blinkFadeFx(D.pos);
     // the third level: the shadow bursts
-    blinkBurstFx(D.pos, BLINK.reach); sfxAt(D.pos.x, R.camX || 0); SFX.blinkBurst(); addShake(0.3);
+    this.squash(D.pos.x, BLINK.reach); blinkBurstFx(D.pos, BLINK.reach); sfxAt(D.pos.x, R.camX || 0); SFX.blinkBurst(); addShake(0.3);
     for (const e of [...this.enemies]) {
       if (e.dead || e.grabbed || e.ally > 0 || e.pos.y > 3 || flat(e.pos, D.pos) > BLINK.reach * (e.boss ? 1.4 : 1)) continue;
       this.damage(e, BLINK.burst * this.spellMul(), { cause: 'blink', dir: V((Math.sign(e.pos.x - D.pos.x) || 1) * 0.6, 0.6, 0), source: 'spell' });

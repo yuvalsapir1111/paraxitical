@@ -7,7 +7,7 @@ import { Sculpt, vnoise } from './sdf.js';
 import { partMesh } from './look.js';
 
 const C = {
-  skin: 0xb08a6c, skinPale: 0xa89a86, ghoul: 0x6b7a63, brute: 0x76806c,
+  skin: 0xb08a6c, skinPale: 0xa89a86,
   gamb: 0x4d4741, gamb2: 0x3b3632, red: 0x7c1d19, redDeep: 0x5a1412, gold: 0xb08a3a,
   mail: 0x5f6561, steel: 0x7a807c, steelDark: 0x454b48, leather: 0x4a3426, leatherDark: 0x2e211a,
   wood: 0x6b4a2e, bone: 0xd7ccb4, cloth: 0x3a3c3a, black: 0x1a1a1c, bronze: 0x7d5a2a, wax: 0xd9cfaa,
@@ -297,8 +297,10 @@ export class Rig {
 
 const CAPS = new Map();
 export const addCap = (key, geo) => CAPS.set(key, geo); // baked ones (props.bin)
-export function capGeo(r) {
-  const key = r.toFixed(3);
+// the baked cap nearest in size: the foes' own sizes are not among them (they are not sculpted in the browser)
+function nearCap(r) { let k = null, d = 0.02; for (const c of CAPS.keys()) if (Math.abs(+c - r) < d) { d = Math.abs(+c - r); k = c; } return k; }
+export function capGeo(r, exact = false) {
+  const key = r.toFixed(3), near = !exact && !CAPS.has(key) && nearCap(r); if (near) return CAPS.get(near);
   if (!CAPS.has(key)) { // sculpting one takes 15 to 40 ms, which froze the fight at the first cut limb: bake.mjs makes them all
     const S = new Sculpt()
       .add({ t: 'ell', at: [0, -0.01, 0], r: [r * 1.05, r * 0.45, r * 1.05], c: C.meat, pat: 'skin', k: 0.01, rough: [r * 0.12, 1 / r * 1.5] })
@@ -376,78 +378,6 @@ export const CAST = {
       D.scar(S.head, 0.09, 0.19, 0.08);
       // stubble
     }, { weapon: 'longsword' });
-  },
-  // Militia: kettle hat, quilted gambeson, red ragged tabard, short sword
-  grunt() {
-    return MAKE({ skin: C.skin, face: { nose: 1.1 } }, (S, sp) => {
-      D.torsoCoat(S, sp, C.gamb, 'quilt', 0.028);
-      for (const [U, F] of [[S.uaN, S.faN], [S.uaF, S.faF]]) { D.sleeve(U, sp, sp.ua, sp.arm[0] + 0.024, C.gamb, 'quilt'); D.sleeve(F, sp, sp.fa - 0.02, sp.arm[2] + 0.02, C.gamb, 'quilt'); }
-      S.torso.paint({ t: 'box', at: [0.13, 0.22, 0], h: [0.12, 0.32, 0.12], c: C.red, pat: 'cloth' })
-        .paint({ t: 'box', at: [-0.15, 0.22, 0], h: [0.1, 0.32, 0.12], c: C.red, pat: 'cloth' });
-      D.skirt(S, sp, 0.02, -0.26, 0.17, 0.215, C.gamb2, 'quilt', 0.02);
-      S.pelvis.add({ t: 'box', at: [0.17, -0.2, 0], h: [0.018, 0.26, 0.11], r: 0.012, c: C.red, pat: 'cloth', k: 0.03, ragged: [-0.45, 0.06, 14], rot: [0, 0, 0.18] })
-        .add({ t: 'box', at: [-0.17, -0.2, 0], h: [0.018, 0.26, 0.11], r: 0.012, c: C.red, pat: 'cloth', k: 0.03, ragged: [-0.45, 0.06, 14], rot: [0, 0, -0.18] });
-      D.belt(S, sp); D.trousers(S, sp, 0x4a3a2c); D.boots(S, sp);
-      D.hair(S.head, C.hair, true); D.kettleHelm(S.head);
-    }, { weapon: 'sword' });
-  },
-  // Templar: great helm, mail, red surcoat with a gold cross, steel shield
-  knight() {
-    return MAKE({ skin: C.skin, scale: 1.12, chest: [0.16, 0.18, 0.21], gloves: C.steelDark, eyes: 0x000000 }, (S, sp) => {
-      D.torsoCoat(S, sp, C.mail, 'mail', 0.02);
-      for (const [U, F] of [[S.uaN, S.faN], [S.uaF, S.faF]]) { D.sleeve(U, sp, sp.ua, sp.arm[0] + 0.018, C.mail, 'mail'); D.sleeve(F, sp, sp.fa - 0.02, sp.arm[2] + 0.016, C.mail, 'mail'); U.add({ t: 'ell', at: [0, -0.02, 0], r: [0.1, 0.07, 0.1], c: C.steel, pat: 'metal', k: 0.01, above: -0.04 }); }
-      const cross = (x, y, z) => (Math.abs(z) < 0.028 && y > 0.06 && y < 0.42) || (Math.abs(y - 0.3) < 0.028 && Math.abs(z) < 0.1) ? C.gold : C.red;
-      S.torso.cover({ c: (x, y, z) => x > 0.08 ? cross(x, y, z) : C.red, pat: 'cloth', puff: 0.032, below: 0.47, ragged: [0.0, 0, 1] });
-      S.pelvis.add({ t: 'box', at: [0.14, -0.27, 0], h: [0.018, 0.34, 0.13], r: 0.012, c: C.red, pat: 'cloth', k: 0.03, ragged: [-0.58, 0.05, 12], rot: [0, 0, 0.14] })
-        .add({ t: 'box', at: [-0.14, -0.27, 0], h: [0.018, 0.34, 0.13], r: 0.012, c: C.red, pat: 'cloth', k: 0.03, ragged: [-0.58, 0.05, 12], rot: [0, 0, -0.14] });
-      D.skirt(S, sp, 0.0, -0.3, 0.16, 0.185, C.mail, 'mail', 0.0, 0.03);
-      D.skirt(S, sp, 0.06, -0.5, 0.2, 0.25, C.red, 'cloth', 0.07, 0.03);
-      S.pelvis.sub({ t: 'box', at: [0.25, -0.45, 0], h: [0.12, 0.2, 0.03], r: 0.01, k: 0.01 });
-      D.belt(S, sp, C.leatherDark);
-      for (const P of [S.thN, S.thF]) P.cover({ c: C.mail, pat: 'mail', puff: 0.014 });
-      for (const P of [S.shN, S.shF]) P.cover({ c: C.mail, pat: 'mail', puff: 0.01 }).add({ t: 'cap', a: [0.02, 0.0, 0], b: [0.02, -sp.sh + 0.06, 0], r1: sp.leg[2] + 0.018, r2: sp.leg[3] + 0.016, c: C.steel, pat: 'metal', k: 0.02, ahead: -0.02 })
-        .add({ t: 'sph', at: [0.04, 0.0, 0], r: 0.06, c: C.steel, pat: 'metal', k: 0.01 });
-      D.boots(S, sp, C.steelDark);
-      D.greatHelm(S.head);
-    }, { weapon: 'sword', offhand: 'shield' });
-  },
-  // Ghoul: starved grey-green body, ribs, a skull face with too many teeth, long claws, a rag
-  ghoul() {
-    return MAKE({ skin: C.ghoul, scale: 0.92, eyes: 0xe8f0c8, eyeGlow: true, chest: [0.12, 0.15, 0.16], belly: [0.09, 0.12, 0.11], pelvis: [0.1, 0.09, 0.13],
-      arm: [0.045, 0.034, 0.036, 0.027], leg: [0.06, 0.042, 0.042, 0.03], ua: 0.34, fa: 0.33, th: 0.46, sh: 0.45, neck: 0.04, face: { jaw: 1.25, nose: 0.6, brow: 1.5 } }, (S, sp) => {
-      for (let i = 0; i < 4; i++) for (const zs of [1, -1]) S.torso.add({ t: 'cap', a: [0.06, 0.38 - i * 0.055, 0.02 * zs], b: [-0.03, 0.36 - i * 0.06, 0.15 * zs], r1: 0.017, c: C.ghoul, pat: 'skin', k: 0.02 });
-      S.torso.sub({ t: 'ell', at: [0.12, 0.1, 0], r: [0.04, 0.08, 0.07], c: lerpC(C.ghoul, 0x000000, 0.3), k: 0.04 });
-      for (let i = 0; i < 6; i++) S.torso.add({ t: 'sph', at: [-0.12, 0.08 + i * 0.065, 0], r: 0.022, c: C.ghoul, pat: 'skin', k: 0.02 });
-      // skull face: sunken cheeks, open jaw with teeth
-      S.head.sub({ t: 'sph', at: [0.08, 0.075, 0.075], r: 0.03, c: lerpC(C.ghoul, 0x000000, 0.35), k: 0.03 }).sub({ t: 'sph', at: [0.08, 0.075, -0.075], r: 0.03, c: lerpC(C.ghoul, 0x000000, 0.35), k: 0.03 })
-        .sub({ t: 'ell', at: [0.13, 0.04, 0], r: [0.05, 0.022, 0.05], c: 0x1a0606, k: 0.01 });
-      for (let i = 0; i < 7; i++) { const z = -0.042 + i * 0.014; S.head.add({ t: 'cap', a: [0.13 - Math.abs(z) * 0.5, 0.062, z], b: [0.135 - Math.abs(z) * 0.5, 0.038, z], r1: 0.005, r2: 0.002, c: C.bone, pat: 'none', k: 0.002 }).add({ t: 'cap', a: [0.13 - Math.abs(z) * 0.5, 0.018, z], b: [0.135 - Math.abs(z) * 0.5, 0.04, z], r1: 0.005, r2: 0.002, c: C.bone, pat: 'none', k: 0.002 }); }
-      for (const zs of [1, -1]) S.head.add({ t: 'cap', a: [-0.01, 0.13, 0.095 * zs], b: [-0.07, 0.2, 0.13 * zs], r1: 0.02, r2: 0.004, c: C.ghoul, pat: 'skin', k: 0.02 });
-      // claws instead of fists
-      for (const [F, side] of [[S.faN, 1], [S.faF, -1]]) for (let i = 0; i < 4; i++) { const z = (-0.024 + i * 0.016) * side; F.add({ t: 'cap', a: [0.01, -sp.fa - 0.06, z], b: [0.07, -sp.fa - 0.15, z * 1.4], r1: 0.009, r2: 0.003, c: lerpC(C.ghoul, C.bone, 0.3), pat: 'none', k: 0.01 }); }
-      D.skirt(S, sp, 0.03, -0.2, 0.12, 0.15, C.redDeep, 'cloth', 0.08);
-      S.torso.add({ t: 'cap', a: [-0.1, 0.42, 0.12], b: [0.08, 0.05, -0.1], r1: 0.03, c: C.redDeep, pat: 'cloth', k: 0.02, rough: [0.01, 20] });
-    });
-  },
-  // Brute: a giant in a black hood, stitched pale skin, chains across the chest, a maul
-  brute() {
-    return MAKE({ skin: C.brute, scale: 1.3, eyes: 0xff4a3a, eyeGlow: true, chest: [0.2, 0.22, 0.27], belly: [0.19, 0.19, 0.22], pelvis: [0.15, 0.12, 0.2], sw: 0.29, hw: 0.12,
-      arm: [0.105, 0.085, 0.085, 0.065], leg: [0.11, 0.085, 0.085, 0.06], ua: 0.32, fa: 0.3, neck: 0.08, hand: 1.4, foot: 1.2, hipY: 0.92 }, (S, sp) => {
-      // stitches
-      const stitch = (P, a, b) => P.paint({ t: 'cap', a, b, r1: 0.008, c: 0x2a1810, pat: 'none' });
-      stitch(S.torso, [0.2, 0.18, 0.05], [0.14, 0.38, 0.18]); stitch(S.uaN, [0.08, -0.05, 0.05], [0.07, -0.22, 0.09]); stitch(S.torso, [0.16, 0.1, -0.1], [0.19, 0.25, -0.04]);
-      // chains across the chest
-      for (let i = 0; i < 11; i++) { const t = i / 10; S.torso.add({ t: 'tor', at: [0.2 - Math.abs(t - 0.5) * 0.12, 0.48 - t * 0.42, -0.24 + t * 0.48], R: 0.028, r: 0.009, c: C.steelDark, pat: 'metal', k: 0.004, rot: [i % 2 ? Math.PI / 2 : 0, 0.6, 0.9] }); }
-      // leather apron and belt
-      S.pelvis.add({ t: 'box', at: [0.17, -0.22, 0], h: [0.02, 0.3, 0.17], r: 0.015, c: C.leather, pat: 'rope', k: 0.03, ragged: [-0.5, 0.05, 10], rot: [0, 0, 0.15] });
-      D.skirt(S, sp, 0.03, -0.18, 0.2, 0.24, C.leatherDark, 'cloth', 0.05);
-      D.belt(S, sp, C.leatherDark);
-      D.trousers(S, sp, 0x2a2622); D.boots(S, sp);
-      D.hood(S.head, C.black, 0.45);
-      S.torso.add({ t: 'ell', at: [-0.02, 0.52, 0], r: [0.17, 0.08, 0.24], c: C.black, pat: 'cloth', k: 0.05, rough: [0.01, 14] });
-      // bracers
-      for (const F of [S.faN, S.faF]) F.add({ t: 'cyl', at: [0, -sp.fa * 0.62, 0], r: sp.arm[2] + 0.02, h: 0.07, e: 0.015, c: C.leatherDark, pat: 'rope', k: 0.01 });
-    }, { weapon: 'maul' });
   },
   // The Bell Abbot: a towering hooded abbot in a mitre, a huge bronze bell on its back, candles, a censer-mace
   bellAbbot() {

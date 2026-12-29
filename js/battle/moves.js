@@ -29,6 +29,7 @@ export class BattleMoves {
     for (const e of this.enemies) {
       const ok = !e.dead && !(e.ally > 0) && !e.boss && !e.def?.ranged && !e.def?.flying && !e.grabbed && !e.airborne && !(e.stun > 0) && !(e.down > 0) && !(e.rise > 0) && !e.dummy && !this.fooled(e); // (whoever goes for Blink's shadow takes nobody's turn)
       if (!ok) { e.turn = false; e.round = 0; continue; }
+      if (e.act) { e.round = 0; continue; } // (busy with a trick: it keeps the turn it had)
       if (e.round && ((e.pos.x - h.x) * e.round > 1.5 || this.t > e.roundEnd)) { e.round = 0; e.lane = null; } // it is round (or could not get there)
       if (e.round) { e.turn = false; continue; }
       const d = flat(e.pos, h); if (d > 6) e.turn = false;
@@ -100,7 +101,7 @@ export class BattleMoves {
         const b = L[j], bigB = b.weight === 'colossal'; if (!up(b) || flyA !== b.pos.y > 1.6) continue;
         if (bigA !== bigB && past(bigA ? b : a, bigA ? a : b)) continue;
         if (a.ally > 0 !== b.ally > 0 && !bigA && !bigB) { part(a, b, 0.42 * (a.scale + b.scale), 0.2, 0.2); continue; } // a thrall and its prey stand toe to toe
-        if (a.round || b.round) continue; // whoever goes round passes them all
+        if (a.round || b.round || a.act?.K.pass || b.act?.K.pass) continue; // whoever goes round, or charges, passes them all
         part(a, b, (a.lane && b.lane && a.lane !== b.lane ? 0.25 : 0.6) * (a.scale + b.scale), bigA ? 0 : 0.25, bigB ? 0 : 0.25);
       }
       if (!flyA && !(a.ally > 0) && !a.round && !h.dead) part(h, a, 0.42 * (1 + a.scale), bigA ? 0.6 : 0.2, bigA ? 0 : 0.3);

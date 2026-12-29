@@ -24,6 +24,7 @@ export class BattleInput {
     screenToWorld(sx, sy, P.world);
     P.hist = [{ t: performance.now(), w: P.world.clone(), sx, sy }];
     P.stroke = [{ x: sx, y: sy, t: performance.now() }];
+    if (this.bugs && P.world.y < 1) this.squash(P.world.x, 0.5); // the Colossus's vermin can be crushed by hand
     P.downT = performance.now();
     P.rev = []; P.lastDirX = 0; P.extremeX = sx; P.graspDenied = false; P.sawE = null; P.sawed = false;
     // grab hold of your own vortex and stir it

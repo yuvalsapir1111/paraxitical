@@ -76,32 +76,6 @@ def flesh_maggot():
     for i, q in enumerate(t[13:]): n = unit(t[min(23, 14 + i)] - t[12 + i]); up = unit(np.cross(n, (0, 0, 1))); r = .036 - .002 * i; P.ell(q, (r * .8, r, r), k=.005, **BN).cap(q, q + up * r * 2., .011, .004, k=.004, **BN); [P.cap(q, q + V3(0, 0, s) * r * 1.9 + up * r * .3, .009, .003, k=.004, **BN) for s in (1, -1)]
     rope(B, 0x8f7f5c, r=.215); B.weapon = 'none'; return B
 
-
-def flesh_fly():
-    """the cantor: a fly with the lower half of a man's face, wings of tanned skin, still holding the hymnal"""
-    B = Body(skin=0xa9806e, scale=.98, eyes=0, chest=[.13, .15, .165], belly=[.075, .1, .09], pelvis=[.09, .09, .115], arm=[.048, .037, .038, .028], leg=[.058, .042, .04, .028], hand=1.3, neck=.055, head=1.15); wings(B, .82, .17, 0x9a7360, 0x9a7360, .43); B.opts['wings'] = 'fly'
-    for n in ('wingN', 'wingF'):  # skin stretched over finger bones
-        W_ = B.S[n]; zf = lambda x: .02 * np.sin(-x * 5)
-        for o in W_.ops: o['c'] = marbled(0x9a7360, 7, 0x6a1a1c, .85, 0x7a4238); o['pat'] = 'skin'
-        for i in range(5):
-            q = [V3(-.02 - .8 * (1 - .07 * abs(i - 2)) * t, (.13 - .075 * i) * np.sin(np.pi * min(1, t * .8)) * 1.1 - .017, zf(-.8 * t)) for t in np.linspace(0, 1, 9)]; W_.line(q, [.0125 - .001 * j for j in range(9)], c=blotch(0xb3a27c, 0x7a3a2c, 14), pat='bone', k=.005); [W_.ell(q[j], .0135, c=0xb3a27c, pat='bone', k=.004) for j in (3, 6)]
-            for j in range(2, 8): W_.line([q[j], q[j] + V3(-.05, -.02 * (1 if j % 2 else -1), 0), q[j] + V3(-.09, -.045 * (1 if j % 2 else -1), 0)], [.005, .004, .002], c=0x6a1a1c, pat='wet', k=.004)
-    sk = skinc(0xa9806e, 2); nude2(B, sk, near='open', far='open', gaunt=True, nail=0x1a0d08, curl=.7, long=1.2); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); face(B, sk, 1.25, None, jaw=1.1, nose=.6, brow=.4, cheek=1.2, age=.8, gaunt=1.4, lips=0, red=.4); fleshy(B, 0x7a342c, 6, ['torso', 'pelvis', 'uaN', 'uaF', 'thN', 'thF', 'shN', 'shF', 'faN', 'faF'])
-    for s in (1, -1):  # eyes like two halves of a pomegranate
-        e = V3(.035, .172, .074 * s); H.ell(e, (.082, .078, .056), c=lambda X, Y, Z: mix(0x6a1210, 0x200404, .35) * (.55 + .75 * (np.sin(X * 300) * np.sin(Y * 300 + 1.5 * np.sin(X * 150)) > -.1)[..., None]), pat='wet', k=.004, soft=False, disp=lambda X, Y, Z: .0022 * np.sin(X * 300) * np.sin(Y * 300)); H.line([(.03, .25, .05 * s), (.09, .235, .045 * s), (.125, .17, .022 * s)], [.016, .014, .006], k=.012, c=sk, pat='skin'); H.line([(.12, .19, .012 * s), (.17, .215, .02 * s), (.2, .19, .03 * s)], [.007, .009, .002], c=0x1a0d08, pat='chitin', k=.003)
-    fur(B, (.0, .43, 0), (.14, .08, .19), 0x1d130e, n=170, ln=.045); g = chit(0x2f1d15, 3)
-    for s in (1, -1): T.ell((-.02, .4, .125 * s), (.1, .085, .07), c=g, pat='chitin', k=.004, soft=False)
-    for i in range(6): [T.line([(.128 - .006 * i, .39 - i * .042, .02 * s), (.115 - .008 * i, .4 - i * .042, .085 * s), (.02, .42 - i * .042, (.17 - .01 * i) * s)], .0105, c=0xb3a27c, pat='bone', k=.006) for s in (1, -1)]
-    # the belly it hangs from: rings of gut, and the last man it was laid in
-    for i in range(7): t = i / 6; q = V3(-.08 - .32 * t, -.03 - .24 * t - .12 * t * t, 0); r = .15 * np.sin(np.pi * (.24 + .62 * t)); P.ell(q, (r * .75, r, r), c=meat(0x7a3028 if i % 2 else 0x4a1c18, i), pat='wet', k=.006, rot=(0, 0, .75), soft=False)
-    bodyface(P, 3, (-.4, -.42, 0), (-.7, -.7, 0), .85, .03); [grub(P, V3(-.2, -.2, .13) + .03 * rnd(i).randn(3), (0, -.4, 1), .07, .013, i) for i in range(4)]
-    for i in range(2):  # the other legs, folded
-        for s in (1, -1): T.line([(.06, .16 - .09 * i, .12 * s), (.2, .2 - .1 * i, .24 * s), (.27, .02 - .1 * i, .2 * s), (.31, -.03 - .1 * i, .14 * s)], [.02, .015, .011, .002], c=g, pat='chitin', k=.005)
-    stole(B, 0x5a1716, 0xa08040, -.3, 'cross', .06, .13, .06, .03); F = B.p('faN'); l = B.sp['fa']; o = V3(.05, -l - .09, .0); pg = lambda X, Y, Z: rgb(0xb7a67f) * (1 - .55 * ((np.abs((Z * 95) % 1 - .5) < .2) & (np.abs(Y - o[1]) < .09) & (noise(Y * 160, np.floor(Z * 95) * 3, 1) > -.3)))[..., None]
-    for s in (1, -1): F.box(o + (.0, 0, .062 * s), (.013, .085, .06), e=.004, c=pg, pat='cloth', k=.001, rot=(0, .3 * s, 0)).box(o + (-.018, 0, .064 * s), (.006, .094, .068), e=.003, c=0x3a1a12, pat='leather', k=.001, rot=(0, .3 * s, 0))
-    B.weapon = 'none'; return B
-
-
 def flesh_mantis():
     """it prays all day. Flayed, taller than a man, a rosary wound round scythes of bone"""
     B = Body(skin=0x9a5a48, scale=1.14, eyes=0, chest=[.12, .18, .15], belly=[.075, .15, .085], pelvis=[.1, .09, .12], arm=[.052, .038, .04, .03], leg=[.062, .044, .045, .03], neck=.05, th=.47, sh=.46, ua=.34, fa=.3); sk = skinc(0x9a5a48, 4); nude2(B, sk, near='none', far='none', gaunt=True); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); g = meat(0x84352b, 7); ch = chit(0x3a241a, 2); K = dict(c=g, pat=damp(7), disp=strings(.004, 7)); l = B.sp['fa']
@@ -143,23 +117,6 @@ def flesh_beetle():
     for i in range(5): y = .05 + .078 * i; T.ell((.155 + .03 * np.sin(i), y, 0), (.075, .04, .17 - .01 * i), c=ch, pat='chitin', k=.004, soft=False)
     coat_rag(B, HABIT, -.36); rosary(T, [(-.02, .5, .2), (.17, .45, .18), (.26, .28, .06), (.27, .2, 0), (.26, .28, -.06), (.17, .45, -.18), (-.02, .5, -.2)], 0x3a1a14, .018, tail=((.27, .2, 0), (.29, -.04, 0)), s=.08); B.weapon = 'none'; return B
 
-
-def flesh_mass():
-    """the congregation: he did not chew. Seven men in one skin, all still praying"""
-    B = Body(skin=PALE, scale=1.32, eyes=0, chest=[.24, .23, .3], belly=[.27, .21, .31], pelvis=[.2, .14, .25], sw=.32, hw=.14, arm=[.11, .09, .092, .07], leg=[.135, .11, .11, .085], ua=.31, fa=.3, th=.4, sh=.38, neck=.13, hand=1.7, foot=1.4, hipY=.88); c = 0xa8796a; sk = marbled(c, 8, 0x7a2a26, .5, 0x8a4a40); nude2(B, sk, near='open', far='open', nail=0x4a2a1c, curl=.7); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); K = dict(c=sk, pat='skin'); lump = lambda X, Y, Z: .014 * fbm(X * 7, Y * 7, Z * 7) + .004 * fbm(X * 26, Y * 26, Z * 26)
-    T.ell((.03, .1, 0), (.31, .24, .36), k=.08, disp=lump, **K).ell((-.1, .36, .1), (.22, .22, .22), k=.08, disp=lump, **K).ell((-.02, .42, -.14), (.2, .18, .19), k=.08, disp=lump, **K).ell((.12, .3, .1), (.16, .16, .16), k=.06, disp=lump, **K)
-    F_ = [((.31, .14, .05), (1, .05, .15), 1.25, 0), ((.25, .33, .13), (.9, .3, .4), 1.05, .4), ((.24, .29, -.13), (.85, .2, -.5), 1.1, -.5), ((.2, .02, .27), (.55, -.1, .85), 1., .3), ((.02, .22, .37), (.1, .15, 1), 1.1, -.2), ((-.05, .47, .26), (.1, .6, .8), .95, .3), ((.16, -.0, -.3), (.5, -.2, -.85), 1., 0), ((-.33, .3, .08), (-1, .2, .3), 1.1, 0), ((-.28, .08, -.14), (-.9, 0, -.4), 1.05, .5)]
-    for i, (p, n, s, r) in enumerate(F_): bodyface(T, i, p, n, s, .045, roll=r)
-    for i, (p, n, s) in enumerate((((.1, .1, .0), (1, .12, .1), 1.05), ((-.0, .14, .1), (.15, .25, 1), 1.0), ((-.02, .13, -.1), (.1, .1, -1), 1.), ((-.02, .22, .0), (.3, .95, -.1), .9))): bodyface(H, i + 4, p, n, s, .05)
-    H.ell((-.03, .08, 0), (.12, .14, .12), k=.05, **K).cap((-.03, .0, 0), (-.06, -.1, 0), .14, .19, k=.06, **K)
-    for i, (p, n, h, s) in enumerate((((.18, .4, .02), (.75, .65, .1), 1.1, 1), ((.0, .33, .3), (.35, .2, .9), 1.05, -1), ((.24, -.03, -.12), (.95, -.25, -.2), 1.05, 1), ((-.2, .5, -.1), (-.5, .8, -.2), 1.1, -1), ((.05, .1, -.36), (.4, .1, -.9), 1., 1))): crowd.reach([0xa37868, 0x96705f, 0xa87f6c, 0x8d6656, 0x9f7462][i], i + 20, (.17, .16), 1.1, .7, (.7 - .4 * (i % 2), 0), side=s, sleeve=[None, HABIT, None, HABIT, 0x4a1f1a][i]).put(T, p, frame(n), h, k=.03)
-    for s in (1, -1): x = spline([(-.12, .04, .16 * s), (-.24, -.25, .19 * s), (-.2, -.52, .21 * s), (-.25, -.8, .2 * s)], 12); P.line(x, [.1 - .0045 * i for i in range(12)], k=.05, **K); P.ell(x[-1] + V3(.05, -.03, 0), (.1, .035, .05), k=.02, **K)
-    for i in range(4): a = V3(.27 - .02 * i, .3 - .11 * i, -.03 + .05 * (i % 2)); b = a + V3(-.0, -.07, .13); T.sub('cap', a=a, b=b, r1=.007, r2=.007, k=.014, c=0x5a1a14)
-    wound(T, (.2, .2, .23), (.7, .1, .7), (.05, .06), .03, 0, seed=8); grubs(T, (.2, .19, .24), (.7, 0, .7), 6, .035, 3); wound(P, (.18, -.02, .1), (.9, -.2, .3), (.05, .05), .03, 0, seed=4)
-    loose(drape(.05, -.56, .3, .37, HABIT, n=10, amp=.05, seed=14, rag=.2, rows=36, seg=170, arc=(.45, 5.6), th=.01), B, 'pelvis'); rosary(T, [(-.18, .56, .2), (.1, .52, .2), (.33, .33, .07), (.38, .2, -.02), (.33, .3, -.12), (.12, .5, -.24), (-.18, .56, -.2)], 0x3a1a14, .0215, tail=((.385, .2, -.02), (.36, -.1, -.02)), s=.1)
-    halo(H, (-.12, .2, 0), .19, 0x94713a, 14, .05, .0085); B.weapon = 'none'; return B
-
-
 # ---------------------------------------------------------------- roster B: what he has not finished eating
 def bite(P, at, r, n, teeth=7, c=0x6a1a16, seed=0):
     """a mouthful gone: the rim keeps the marks of teeth"""
@@ -196,22 +153,6 @@ def flesh_throats():
     for s in (1, -1): F.box(o + (.0, .115 * s, 0), (.022, .11, .13), e=.006, c=pg, pat='cloth', k=.001, rot=(0, 0, .22 * s)).box(o + (-.026, .118 * s, 0), (.008, .122, .142), e=.004, c=0x3a1a12, pat='leather', k=.001, rot=(0, 0, .22 * s))
     B.weapon = 'none'; return B
 
-
-def flesh_hands():
-    """there was nothing left of him but the prayer"""
-    c = 0xa77f6b; B = Body(skin=c, scale=.95, eyes=0, chest=[.12, .165, .16], belly=[.08, .13, .1], pelvis=[.1, .09, .125], arm=[.046, .035, .038, .028], leg=[.06, .043, .044, .031], ua=.34, fa=.33, th=.46, sh=.45, hand=1.55, foot=1.3, neck=.06); sk = marbled(c, 33, 0x7a2f2a, .6); nude2(B, sk, near='open', far='open', gaunt=True, nail=0x3a2018, curl=.6, spread=1.2, long=1.3, nl=1.6); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); K = dict(c=sk, pat='skin')
-    for i in range(6): [T.line([(.112 - .006 * i, .38 - i * .042, .022 * s), (.1 - .008 * i, .388 - i * .042, .08 * s), (.02, .41 - i * .042, (.158 - .008 * i) * s), (-.07, .435 - i * .042, .1 * s)], .0112, k=.012, **K) for s in (1, -1)]; T.ell((-.112 + .02 * abs(i - 3) / 4, .06 + i * .07, 0), (.02, .018, .014), k=.012, **K)
-    # two forearms for a neck, two palms for a face
-    for s in (1, -1):
-        w = V3(.0, .075, .034 * s); H.cap((-.03, -.12, .05 * s), w, .062, .043, k=.02, **K); hand_open(H, w - (0, .01, 0), (.1, 1, -.045 * s), (0, 0, -s), 2.75, sk, .05, .16, 0x4a2a1c, s, seed=6 + s, long=.98, bony=1.12); [H.line([w + V3(-.03 + .022 * i, .03, .046 * s), w + V3(-.045 + .035 * i, .24, .05 * s)], .0075, k=.012, **K) for i in range(4)]
-        q = w + V3(.03, .17, .052 * s); H.ell(q, (.04, .03, .02), k=.014, c=mix(c, 0x7a2f2a, .5), pat='skin'); H.sub('ell', at=q + V3(0, 0, .014 * s), r=(.034, .017, .016), c=0x5a1512, pat='wet', k=.005); H.ell(q + V3(0, 0, .004 * s), (.021, .02, .016), c=0xc9b99a, pat='wet', k=.001).ell(q + V3(.002, 0, .0175 * s), (.009, .009, .005), c=0x2a0a06, pat='wet', k=.001); light(B, 'eye').ell(q + V3(.003, .001, .0215 * s), (.007, .0075, .004), c=0xffb45a, k=.001); glow(B, 'head', q + V3(0, 0, .035 * s), EMB, .09)
-        H.line([q + V3(.0, -.02, .012 * s), q + V3(.005, -.09, .004 * s), q + V3(-.0, -.17, .0)], [.007, .006, .003], c=0x5a1210, pat='wet', k=.004)
-    H.tor((-.01, .0, 0), .078, .014, w=.0, c=0x5a1a14, pat='wet', k=.012); rosary(H, [(.07, .1, .05), (.02, .085, .095), (-.06, .095, .06), (-.075, .12, 0), (-.06, .15, -.06), (.02, .165, -.098), (.085, .14, -.05), (.1, .1, .0), (.075, .06, .055), (.0, .05, .095)], 0x3a1a14, .0125, tail=((.11, .09, .02), (.15, -.12, .03)), s=.055)
-    T.line([(-.07, .5, .1), (.02, .515, .1), (.1, .48, .06), (.12, .46, 0), (.1, .48, -.06), (.02, .515, -.1), (-.07, .5, -.1)], .034, c=clothc(HABIT, 2), pat='cloth', k=.02, rough=(.012, 16)); coat_rag(B, HABIT, -.34); panel(B, 'pelvis', .13, .07, -.5, .075, .09, HABIT, rag=.12, amp=.012, seed=3)
-    for s, n in ((1, 'faN'), (-1, 'faF')): F = B.p(n); l = B.sp['fa']; F.sub('ell', at=(.03, -l - .06, -.03 * s), r=(.012, .012, .03), c=0x4a0f0c, k=.006)
-    wound(T, (.09, .16, .1), (.6, 0, .8), (.03, .045), .02, 2, seed=2); grubs(T, (.09, .16, .11), (.6, 0, .8), 3, .02, 2); B.weapon = 'none'; return B
-
-
 def flesh_twins():
     """two deacons, swallowed holding hands"""
     c = 0xa8826e; B = Body(skin=c, scale=1.2, eyes=0, chest=[.18, .2, .3], belly=[.18, .18, .27], pelvis=[.16, .12, .24], sw=.34, hw=.14, arm=[.084, .067, .068, .052], leg=[.108, .084, .082, .06], ua=.32, fa=.3, neck=.04, hand=1.5, foot=1.25, hipY=.94); sk = marbled(c, 43, 0x7a2f2a, .5); nude2(B, sk, near='open', far='grip', nail=0x3a2018); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); K = dict(c=sk, pat='skin'); hb = lambda X, Y, Z: np.where((Z > .01 * np.sin(Y * 30))[..., None], clothc(0x3a241a, 4)(X, Y, Z), clothc(0x4a3a2c, 7)(X, Y, Z)) * (.74 + .34 * smooth(-.35, .4, noise(X * 10, Y * 5, Z * 10)))[..., None]
@@ -229,24 +170,4 @@ def flesh_twins():
     T.cap((0, .5, .14), (0, .5, -.14), .07, c=hb, pat='cloth', k=.05); [crowd.reach(0xa07a66, 30 + i, (.18, .17), 1.15, .9, (.5, 0), side=s, sleeve=[0x3a241a, 0x4a3a2c][i]).put(T, (.1, .37, .17 * s), frame((.75, -.35, -.75 * s)), 1.05, k=.02) for i, s in enumerate((1, -1))]
     rosary(T, [(-.02, .56, .23), (.15, .48, .22), (.27, .27, .12), (.285, .08, .02), (.27, .24, -.13), (.15, .48, -.22), (-.02, .56, -.23)], 0x3a1a14, .0185, tail=((.285, .08, .02), (.3, -.16, .02)), s=.09); monstrance(P, (.392, -.34, 0), (1, .1, 0), .2, 0xa08040, .009, k=.002); rope(B, 0x8f7f5c, r=.265, tail=False); B.weapon = 'maul'; return B
 
-
-def flesh_tick():
-    """he drinks from it when he is thirsty. The blood is everyone's"""
-    B = Body(skin=0x8a4a3c, scale=1.2, eyes=0, chest=[.15, .17, .2], belly=[.16, .15, .19], pelvis=[.15, .11, .19], hw=.13, arm=[.066, .05, .052, .038], leg=[.09, .066, .066, .046], ua=.3, fa=.3, th=.4, sh=.4, neck=.07, hand=1.45, hipY=.9); sk = skinc(0x8a4a3c, 3); nude2(B, sk, near='open', far='open', gaunt=True, nail=0x1a0d08, curl=.9, long=1.2, nl=1.8); fleshy(B, 0x74302a, 11); T, P, H = B.p('torso'), B.p('pelvis'), B.p('head'); ch = chit(0x2f1c16, 6)
-    sac = lambda X, Y, Z: (lambda v, t: np.clip((rgb(0x3a0d0e) * (1 - t) + rgb(0x6e2c26) * t) * (1 - .15 * v), 0, 1))((1 - smooth(.015, .075, np.abs(noise(X * 7, Y * 7, Z * 7) + .5 * noise(X * 17, Y * 17, Z * 17))))[..., None], smooth(-.2, .5, fbm(X * 5, Y * 5, Z * 5) + .5 * Y)[..., None]); O = V3(-.2, .36, 0); RR = V3(.38, .46, .43)
-    T.ell(O, RR, c=sac, pat='wet', k=.05, disp=lambda X, Y, Z: .01 * fbm(X * 6, Y * 6, Z * 6)); tone = lambda q: np.clip(q * [.56, .23, .21], 0, 1); on = lambda la, lo, k=1.: O + RR * V3(-np.cos(la) * np.cos(lo), np.sin(la), np.cos(la) * np.sin(lo)) * k
-    for i, (la, lo, s) in enumerate(((.1, 1.15, 1.35), (.65, .9, 1.15), (-.4, .75, 1.2), (.15, -1.1, 1.35), (.7, -.8, 1.15), (.2, .15, 1.3), (-.35, -.5, 1.2))): q = on(la, lo, .965); n = unit((q - O) / RR ** 2); bodyface(T, i, q, n, s, .075, tone=tone, roll=.3 * np.sin(i * 2)); hand_open(T, on(la - .32, lo - .3, .955), unit(np.cross(n, (0, 0, 1)) + .4 * np.cross(n, (0, 1, 0))), -n, 1.2, sac, .1, 1.2, 0xa0463c, 1, pat='wet', seed=i) if i in (0, 2, 3) else None
-    [veins(T, lambda la, lo: on(la, (.5 + abs(lo)) * s, 1.004), 11, 4 + s, .0125, 0x1c060c) for s in (1, -1)]
-    T.ell((.0, .43, 0), (.17, .14, .2), c=ch, pat='chitin', k=.005, soft=False, disp=lambda X, Y, Z: .005 * fbm(X * 14, Y * 14, Z * 14)); T.line([on(1.0 + .1 * i, 0, 1.01) for i in range(5)], .02, c=ch, pat='chitin', k=.01)
-    # the other six legs
-    for i in range(3):
-        for s in (1, -1): a = .35 - .75 * i; o = V3(.03 - .05 * i, .25 - .06 * i, .16 * s); d = V3(np.cos(a) * .55, 0, s); T.line(spline([o, o + d * .2 + (0, .17, 0), o + d * .4 + (0, .05, 0), o + d * .47 + (0, -.24 - .05 * i, 0), o + d * .52 + (.02, -.5 - .06 * i, 0)], 18), [.034 - .0017 * j for j in range(18)], c=ch, pat='chitin', k=.008, disp=lambda X, Y, Z: .003 * np.sin(Y * 90))
-    # a little head, all beak, under a crown of thorns
-    H.ell((.0, .08, 0), (.1, .075, .085), c=ch, pat='chitin', k=.01).cap((.03, .06, 0), (.13, .02, 0), .06, .04, c=meat(0x74302a, 1), pat='wet', k=.02); [H.line([(.12, .035, .035 * s), (.2, .03, .038 * s), (.245, -.0, .02 * s)], [.022, .018, .004], c=ch, pat='chitin', k=.004) for s in (1, -1)]; H.cap((.13, .02, 0), (.25, -.03, 0), .017, .006, c=0xb0a07a, pat='bone', k=.004)
-    for i in range(7): H.cap((.15 + .013 * i, .025 - .006 * i, 0), (.145 + .013 * i, .045 - .006 * i, .012 * (-1) ** i), .005, .0008, c=0xb0a07a, pat='bone', k=.001)
-    for s in (1, -1): ember(B, 'eye', 'head', (.075, .105, .05 * s), .0085, 0xffb45a, .07)
-    H.line([V3(np.cos(a) * .088 - .005, .125 + .012 * np.sin(a * 4), np.sin(a) * .08) for a in np.linspace(0, 12.56, 60)], .008, c=0x3a261a, pat='wood', k=.002); [H.cap(V3(np.cos(a) * .09, .128, np.sin(a) * .08), V3(np.cos(a) * .125, .15 + .02 * (i % 2), np.sin(a) * .115), .006, .0008, c=0x3a261a, pat='wood', k=.002) for i, a in enumerate(np.arange(16) / 16 * 6.283)]
-    stole(B, 0x33201a, 0xa08040, -.34, 'cross', .07, .17, .09, .036); coat_rag(B, HABIT, -.3); monstrance(T, (.185, .27, 0), (1, .1, 0), .125, 0xa08040, .0072); B.weapon = 'none'; return B
-
-
-FOES = {f.__name__: f for f in (flesh_maggot, flesh_fly, flesh_mantis, flesh_beetle, flesh_mass, flesh_half, flesh_throats, flesh_hands, flesh_twins, flesh_tick)}
+FOES = {f.__name__: f for f in (flesh_maggot, flesh_mantis, flesh_beetle, flesh_half, flesh_throats, flesh_twins)}
