@@ -94,6 +94,15 @@
 /* the shape to trace: gold, on the foe (js/tutorial/teach.js) */
 .trace-ghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.25s; filter: drop-shadow(0 0 6px rgba(240, 200, 96, 0.9)); }
 .trace-ghost svg { display: block; overflow: visible; }
+/* the guiding light: the mouse rests on a gift in the row, and its move is drawn above it (js/tutorial/movelight.js) */
+.move-light { position: fixed; z-index: 6; pointer-events: none; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+.move-light svg { display: block; width: 100%; overflow: visible; }
+.move-light path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.move-light .ml-way { stroke-dasharray: 2.2 4.4; }
+.move-light :is(.ml-hold, .ml-tap) { fill: none; stroke: #f0c860; stroke-width: 1.8; }
+.move-light b { font: 600 1em var(--f-head); letter-spacing: 0.14em; color: #f0d27a; white-space: nowrap; text-shadow: 0 0 8px #000, 0 0 3px #000, 0 1px 2px #000; }
+.spell.lit .dia { border-color: var(--gold2); box-shadow: 0 0 0 2px var(--gold2), 0 0 20px rgba(217, 189, 114, 0.8); } .spell.lit .sl { color: var(--gold2); }
+.lighting .trace-ghost { opacity: 0 !important; } /* one shape at a time */
 .hint .trace-words { text-align: center; }
 .hint .trace-words b { display: block; font-size: 28px; letter-spacing: 0.18em; color: #f0d27a; }
 .hint .trace-words b.good { color: var(--glow); }

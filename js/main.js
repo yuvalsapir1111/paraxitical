@@ -23,6 +23,7 @@ import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
 import { updateGiant } from './tutorial/giant.js';
 import { Coach, youMark } from './tutorial/coach.js';
+import { MoveLight } from './tutorial/movelight.js';
 import { MenuFight } from './battle/menufight.js';
 import { GFX } from './engine/gfx.js';
 import { warmFights, warmRest, warmLow, readyScene } from './engine/warm.js';
@@ -48,6 +49,7 @@ class App {
     this.battle = null;
     this.teach = new Teacher(this); // gesture lessons, struggle hints, the playtest log (js/tutorial/teach.js)
     this.coach = new Coach(); // the opening's pictures (js/tutorial/coach.js)
+    this.moveLight = new MoveLight(this); // the mouse rests on a gift in a fight: a light draws its move (js/tutorial/movelight.js)
 
     this.t = 0;
     this.keys = {};
@@ -431,7 +433,7 @@ class App {
     updateCamera(dt);
     render();
     this.ui.drawTrails(dt);
-    this.coach.update(dt); youMark(this);
+    this.coach.update(dt); this.moveLight.update(dt); youMark(this);
     FX.noBolts = this.state !== 'title' && !!this.game.run?.tutorial;
     this.ui.tutBadge(this.state !== 'title' && !this.film && this.crawl?.phase !== 'born'); // (not in the film's Eye and tear: its Skip stood in the same place as the film's, and a second click there threw the whole tutorial away)
   }
