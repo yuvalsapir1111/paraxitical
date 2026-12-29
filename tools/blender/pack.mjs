@@ -16,7 +16,7 @@ const { MeshoptSimplifier: MS, MeshoptEncoder: ME } = await import(url(path.join
 const { lowIndex } = await import(url(path.join(root, 'tools/art3d/low.mjs')));
 await MS.ready; await ME.ready;
 const [raw = '/tmp/w/art/raw', ...want] = process.argv.slice(2);
-const BUDGET = { body: 15000, boss: +(process.env.BOSS || 30000), gear: 1500, weapons: 1300, props: 1500, set: 60000 }; // vertices: a whole body, a whole set, or one piece
+const BUDGET = { body: +(process.env.BODY || 15000), boss: +(process.env.BOSS || 30000), gear: 1500, weapons: 1300, props: 1500, set: 60000 }; // vertices: a whole body, a whole set, or one piece
 const out = path.join(root, 'assets/models'), idxPath = path.join(out, 'index.json'), idx = JSON.parse(readFileSync(idxPath, 'utf8'));
 const BOSS = ['bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite'];
 for (const f of readdirSync(raw).filter(f => f.endsWith('.json'))) {

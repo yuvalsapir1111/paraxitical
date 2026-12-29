@@ -19,6 +19,7 @@ function reach(th, sh, f, h) {
 }
 // both feet: f forward of the body's middle, y off the ground (T.hy and T.hf already say where the hips are)
 function feet(sp, fL, yL, fR, yR) {
+  const q = sp.stride || 1; fL *= q; fR *= q; yL *= q; yR *= q; if (q < 1) T.hy *= 0.3 + 0.7 * q; // a long robe lets it take short steps only, and hides the knees
   const h = (sp.th + sp.sh) * 0.996 + T.hy;
   reach(sp.th, sp.sh, fL - T.hf, h - yL); T.Lx = leg[0] - T.hx; T.kl = leg[1];
   reach(sp.th, sp.sh, fR - T.hf, h - yR); T.Rx = leg[0] - T.hx; T.kr = leg[1];
@@ -28,7 +29,7 @@ function feet(sp, fL, yL, fR, yR) {
 function walk(b, dt, S) {
   const sp = b.sp25, k = b.fitK ||= b.fit.scale.y * b.inner.scale.y, v = S.v / k; // the body's own pace, in its own size
   const A = clamp(0.22 + v * 0.1, 0.24, 0.46), D = clamp(0.66 - v * 0.03, 0.54, 0.66), L = sp.th + sp.sh, heavy = clamp((b.o.bulk || 1) - 0.8, 0, 0.8);
-  S.u = (S.u + v * dt * D / (2 * A)) % 1;
+  S.u = (S.u + v * dt * D / (2 * A * (sp.stride || 1))) % 1;
   const a = S.u * Math.PI * 2, s = Math.cos(a - 0.35), c2 = Math.cos(a * 2 - 0.5);
   T.hy = -0.012 - (L - Math.sqrt(L * L - A * A)) * (0.62 + 0.38 * Math.cos(a * 2)) * (1 + heavy * 0.35); T.hf = 0.03; // highest over the standing leg, lowest between two steps
   T.hx = 0.05; T.hw = s * 0.13; T.hz = Math.sin(a) * (0.05 + heavy * 0.05);

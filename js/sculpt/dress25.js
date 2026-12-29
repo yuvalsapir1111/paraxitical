@@ -27,6 +27,11 @@ export const KIND = { host: 'hostBase', grunt: 'grunt', knight: 'knight', ghoul:
 // the host classes (js/sculpt/hosts.js): host_<archetype>. Their baked files are marked lazy in index.json and load
 // after everything else, so the first screen is not slower; until one is in, the host wears the base body.
 export const HOST_CLASSES = ['butcher', 'gravedigger', 'guard', 'hunter', 'monk', 'pilgrim', 'ringer', 'squire', 'widow', 'witch'];
+// the three zones' foes (tools/foes): only as baked files, there is nothing to sculpt them from in the browser
+export const ZONE_KINDS = ['sea_shackled', 'sea_cannon', 'sea_anchor', 'sea_octopus', 'sea_helmsman', 'sea_netted', 'sea_harpooner', 'sea_crab', 'sea_lamprey', 'sea_figurehead',
+  'flesh_maggot', 'flesh_fly', 'flesh_mantis', 'flesh_beetle', 'flesh_mass', 'flesh_half', 'flesh_throats', 'flesh_hands', 'flesh_twins', 'flesh_tick',
+  'church_soldier', 'church_bowman', 'church_bearer', 'church_templar', 'church_saint', 'church_censer', 'church_bellhead', 'church_seraph'];
+for (const k of ZONE_KINDS) KIND[k] = k;
 for (const a of HOST_CLASSES) KIND['host_' + a] = 'host' + a[0].toUpperCase() + a.slice(1);
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };

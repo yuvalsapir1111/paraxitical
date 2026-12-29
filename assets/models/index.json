@@ -23,9 +23,81 @@
    "lazy": true
   },
   {
+   "file": "church_bearer.bin",
+   "kind": "church_bearer"
+  },
+  {
+   "file": "church_bellhead.bin",
+   "kind": "church_bellhead"
+  },
+  {
+   "file": "church_bowman.bin",
+   "kind": "church_bowman"
+  },
+  {
+   "file": "church_censer.bin",
+   "kind": "church_censer"
+  },
+  {
+   "file": "church_saint.bin",
+   "kind": "church_saint"
+  },
+  {
+   "file": "church_seraph.bin",
+   "kind": "church_seraph"
+  },
+  {
+   "file": "church_soldier.bin",
+   "kind": "church_soldier"
+  },
+  {
+   "file": "church_templar.bin",
+   "kind": "church_templar"
+  },
+  {
    "file": "crypt.bin",
    "kind": "crypt",
    "lazy": true
+  },
+  {
+   "file": "flesh_beetle.bin",
+   "kind": "flesh_beetle"
+  },
+  {
+   "file": "flesh_fly.bin",
+   "kind": "flesh_fly"
+  },
+  {
+   "file": "flesh_half.bin",
+   "kind": "flesh_half"
+  },
+  {
+   "file": "flesh_hands.bin",
+   "kind": "flesh_hands"
+  },
+  {
+   "file": "flesh_maggot.bin",
+   "kind": "flesh_maggot"
+  },
+  {
+   "file": "flesh_mantis.bin",
+   "kind": "flesh_mantis"
+  },
+  {
+   "file": "flesh_mass.bin",
+   "kind": "flesh_mass"
+  },
+  {
+   "file": "flesh_throats.bin",
+   "kind": "flesh_throats"
+  },
+  {
+   "file": "flesh_tick.bin",
+   "kind": "flesh_tick"
+  },
+  {
+   "file": "flesh_twins.bin",
+   "kind": "flesh_twins"
   },
   {
    "file": "gear.bin",
@@ -120,6 +192,46 @@
    "lazy": true
   },
   {
+   "file": "sea_anchor.bin",
+   "kind": "sea_anchor"
+  },
+  {
+   "file": "sea_cannon.bin",
+   "kind": "sea_cannon"
+  },
+  {
+   "file": "sea_crab.bin",
+   "kind": "sea_crab"
+  },
+  {
+   "file": "sea_figurehead.bin",
+   "kind": "sea_figurehead"
+  },
+  {
+   "file": "sea_harpooner.bin",
+   "kind": "sea_harpooner"
+  },
+  {
+   "file": "sea_helmsman.bin",
+   "kind": "sea_helmsman"
+  },
+  {
+   "file": "sea_lamprey.bin",
+   "kind": "sea_lamprey"
+  },
+  {
+   "file": "sea_netted.bin",
+   "kind": "sea_netted"
+  },
+  {
+   "file": "sea_octopus.bin",
+   "kind": "sea_octopus"
+  },
+  {
+   "file": "sea_shackled.bin",
+   "kind": "sea_shackled"
+  },
+  {
    "file": "wasp.bin",
    "kind": "wasp"
   },
@@ -180,6 +292,34 @@
   "set_void.bin": "a980de47a5",
   "set_town.bin": "4c231eff86",
   "set_sepulch.bin": "5b24df03ea",
-  "crypt.bin": "40483b3922"
+  "crypt.bin": "40483b3922",
+  "sea_anchor.bin": "92aaa6d8cc",
+  "sea_cannon.bin": "cae07b0f3b",
+  "sea_crab.bin": "3d31121e46",
+  "sea_figurehead.bin": "9c18e1886f",
+  "sea_harpooner.bin": "6ad8d4db25",
+  "sea_helmsman.bin": "685c26090e",
+  "sea_lamprey.bin": "9aa9245a85",
+  "sea_netted.bin": "b6ff3a1ab5",
+  "sea_octopus.bin": "21e0d4108f",
+  "sea_shackled.bin": "590048ffa7",
+  "church_bearer.bin": "4700f3c3aa",
+  "church_bellhead.bin": "ac553834f5",
+  "church_bowman.bin": "0d9e31d121",
+  "church_censer.bin": "8e83e98247",
+  "church_saint.bin": "98c52e599f",
+  "church_seraph.bin": "8f494660ea",
+  "church_soldier.bin": "d76140f617",
+  "church_templar.bin": "23ab1d68c2",
+  "flesh_beetle.bin": "6aab2f76f1",
+  "flesh_fly.bin": "543ff0631e",
+  "flesh_half.bin": "0b8ca44129",
+  "flesh_hands.bin": "6e9c3db295",
+  "flesh_maggot.bin": "fb4dcec4ec",
+  "flesh_mantis.bin": "30269e2e27",
+  "flesh_mass.bin": "6a26033930",
+  "flesh_throats.bin": "f8c99e39c0",
+  "flesh_tick.bin": "38f122c1a1",
+  "flesh_twins.bin": "2d86c2dcb9"
  }
 }
