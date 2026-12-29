@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-29 (three lands with 25 foes of their own, voted by the team; a film before each great one; shields, a new slot, and three new weapons) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
+**Last meaningful update:** 2026-12-29 (three lands with 25 foes of their own, voted by the team; a film for each great one; shields, a new slot, and three new weapons) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -57,8 +57,8 @@ all of it is told at the start.)
 words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
 **The worm is inside them, always** (December 27, Yuval): only the film shows it in their chests. Everywhere else (a boss's entrance, the fight, the giant of the
 opening, KILL THE 3 TRAITORS) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
-**A film before each of the three fights** (December 29, Yuval's words and voice; `js/ui/bossfilm.js`, made in `tools/film/falls`): some 22 seconds in which the Lord tells who that
-child of his was. Each shows the child in its first shape, then how it became what it is, and ends with it sending every kind of foe of its land at the player; the fight begins there.
+**A film for each of the three** (December 29, Yuval's words and voice; `js/ui/bossfilm.js`, made in `tools/film/falls`): some 22 seconds in which the Lord tells who that
+child of his was. Each shows the child in its first shape, then how it became what it is, and ends with it sending every kind of foe of its land at the player.
 - **The Mother of Hooks:** a young woman the worm lived in; a mob with torches strings her up on the quay and throws her into the sea. In the deep the worm's power changes her:
   arms that end in hooks tear out of her back, and she rises with the drowned behind her.
 - **The Flesh Colossus:** the frailest worm, on the floor of an abbey, takes the body of a thin, kind monk. He preaches, and his shadow grows; the brothers come to him one by one, and he
@@ -66,8 +66,9 @@ child of his was. Each shows the child in its first shape, then how it became wh
 - **The Bell Abbot:** the child the Eye held in its own light, who turned from it. He takes the body of the Pope at his altar, and the prayers that rose to the Lord he draws to himself: the
   tiara falls, a bell comes down over his head, and the crosses turn upside down. His knights march.
 
-It plays by itself the first time its great one is fought in a Decree, over a fight that is already loaded behind it; Skip, Esc, Enter or Space ends it. Whoever has seen it finds "Watch her story"
-beside the Fight button of that job. The shades of the great ones (hard jobs, the tower) and the Rival have none. No film (an old browser, no network): the fight just begins.
+It plays when its great one's land opens (December 29, Yuval; for a few hours it played before the fight): the next time the player opens the map of jobs. The Mother's film comes with the
+first map, the Colossus' after she has fallen, the Abbot's after him. Then the map opens, the fallen one is struck out and the body walks into the new land. Once in a profile; Skip, Esc, Enter
+or Space ends it. The great one's own job on the map has "Watch her story" beside its Fight button, for whoever wants it again. The Rival has no film. No film (an old browser, no network): the map just opens.
 
 Rules that keep it straight:
 - **What the great ones look like** (sculpted anew on December 27, Ofek; `tools/bosses`): The Mother of Hooks, hair over a gaunt face, a halo of

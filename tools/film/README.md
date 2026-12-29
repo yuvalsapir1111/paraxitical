@@ -1,7 +1,7 @@
 # The game's films
 
 The film before the opening is **`sons/`**: `assets/film/opening.mp4`, 67 s, 1280x720, 24 fps, played by `js/tutorial/film.js`. How to make it: `sons/README.md`.
-The film before each great one's fight is **`falls/`**: `assets/film/mother.mp4`, `colossus.mp4` and `abbot.mp4`, 22 s each, played by `js/ui/bossfilm.js`. How to make them: `falls/README.md`.
+The film of each great one, played when its land opens on the map, is **`falls/`**: `assets/film/mother.mp4`, `colossus.mp4` and `abbot.mp4`, 22 s each, played by `js/ui/bossfilm.js`. How to make them: `falls/README.md`.
 
 The films are all shot with the game's own engine, sets and great ones, by the pictures' code in `js/film`:
 

@@ -1,4 +1,4 @@
-// PARAXITICAL, how three children fell: a film of twenty seconds before the fight with each great one (tools/film/falls/README.md). The Lord tells it in
+// PARAXITICAL, how three children fell: the film of each great one, some twenty seconds (tools/film/falls/README.md). The Lord tells it in
 // Yuval's words and voice; the picture shows what he says: who they were, what was done to them or by them, and everybody they now send after you.
 // Here is what the three films share: bodies that walk and act as a plain function of time, water, fire, bugs, light and the lens. Each film is a file of
 // its own (fall_mother.js, fall_colossus.js, fall_abbot.js): its stages, and a list of shots. Filmed with the game's own engine, sets and people.

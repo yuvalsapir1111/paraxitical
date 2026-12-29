@@ -34,7 +34,7 @@ import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
 import { preloadFilm } from './tutorial/film.js';
 import { preloadTraitors } from './ui/story.js';
-import { startBossFilm, preloadBossFilm } from './ui/bossfilm.js';
+import { preloadBossFilm, landFilm } from './ui/bossfilm.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -197,6 +197,7 @@ class App {
     }
     this.setMusic('town');
     this.ui.town();
+    if (g.host && !g.run.tutorial) preloadBossFilm(this, landFilm(g)); // a land has opened: its great one's film plays when the map is opened next
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
   }
@@ -275,7 +276,7 @@ class App {
     // a fight waits for the models of everybody in it: the people of its land, and the great one himself
     const land = mission.land || landAt(placeOf(mission, this.game.world)), cast = mission.lesson ? [...foesOf(land, 'soldier'), ...foesOf(land, 'fast')] : mission.boss ? [...PEOPLE[land], mission.boss] : PEOPLE[land];
     if (this.foesLate(cast, mission)) return this.whenFoes(cast, () => this.embark(mission, contract));
-    if (mission.boss) { preloadTraitors(); preloadBossFilm(this, mission); } // (the scene after the fight, and the film before it)
+    if (mission.boss) preloadTraitors(); // (the scene after the fight)
     const place = placeOf(mission, this.game.world); // the film set it is fought in
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
@@ -300,7 +301,6 @@ class App {
     this.mission = mission; this.stake = stake; this.contract = contract;
     this.ui.battleHUD(this.battle);
     this.setMusic(mission.boss || 'battle'); // a great one's own song, from the first wave on (December 29, Yuval; before, it waited for the roar)
-    startBossFilm(this, mission, { once: true }); // who the great one was, before the first fight with it
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });

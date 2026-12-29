@@ -1,8 +1,9 @@
-// PARAXITICAL — the film before the fight with each great one, some twenty seconds: the Lord tells, in Yuval's words and voice (December 29), who this child of his
-// was, how it became what it is, and that it now sends its people after you. The picture shows just that, and everybody of its land is in it; then the
-// fight begins, and they come. Filmed with the game's own models and sets (tools/film/falls). It plays by itself the first time its great one is fought (App.embark),
-// and whenever its job on the board is asked for it (js/ui/panels.js). A click on Skip, or Esc, ends it.
-// No film (an old browser, no network, the old look): the fight simply begins.
+// PARAXITICAL — the film of each great one, some twenty seconds: the Lord tells, in Yuval's words and voice (December 29), who this child of his
+// was, how it became what it is, and that it now sends its people after you. The picture shows just that, and everybody of its land is in it.
+// Filmed with the game's own models and sets (tools/film/falls). It plays when its land opens on the map: the next time the map is opened, once in a profile
+// (UI.panelMissions): the Mother's on the first map, the Colossus' after she has fallen, the Abbot's after him. The great one's own job on the board
+// shows it again to whoever asks (js/ui/panels.js). A click on Skip, or Esc, ends it.
+// No film (an old browser, no network, the old look): the map simply opens.
 import { AUDIO, playMusic, stopMusic } from '../engine/audio.js';
 import { LOOK25 } from '../sculpt/flag.js';
 
@@ -27,13 +28,16 @@ function load(m) {
   v.preload = 'auto'; v.playsInline = true; v.disablePictureInPicture = true; v.src = `assets/film/${FILMS[m.boss].src}.mp4`; v.load();
   return ready[m.boss] = v;
 }
-export const seenFilm = (app, m) => hasFilm(m) && !!app.game.meta.films?.includes(m.boss);
-export function preloadBossFilm(app, m) { if (hasFilm(m) && !seenFilm(app, m)) load(m); }
+const lost = new Set(); // the films that would not play: not tried again until the page is loaded again
+const due = (app, m) => hasFilm(m) && !lost.has(m.boss) && !app.game.meta.falls?.includes(m.boss);
+// the film of the land the road now goes through
+export const landFilm = (g) => { const S = g.decree.steps; return { decree: true, boss: S[Math.min(g.run.decreeStep, S.length - 1)].boss }; };
+export function preloadBossFilm(app, m) { if (due(app, m)) load(m); }
 export const filmName = (m) => `Watch ${FILMS[m.boss].of} story`;
 
-// app.film while it is on (js/main.js asks it every frame, before the game). once: not if it has been seen
-export function startBossFilm(app, m, { once = false } = {}) {
-  if (!hasFilm(m) || app.film || (once && seenFilm(app, m))) return null;
+// app.film while it is on (js/main.js asks it every frame, before the game). once: not if it has been seen. then: when it is over, before it clears
+export function startBossFilm(app, m, { once = false, then = null } = {}) {
+  if (!hasFilm(m) || app.film || (once && !due(app, m))) return null;
   const v = load(m); if (!v) return null; delete ready[m.boss];
   const said = FILMS[m.boss].said, meta = app.game.meta, el = document.createElement('div'); el.className = 'film'; el.append(v);
   el.insertAdjacentHTML('beforeend', '<div class="film-say"></div><button class="film-skip">Skip ▸▸</button>');
@@ -42,10 +46,12 @@ export function startBossFilm(app, m, { once = false } = {}) {
   const words = (t) => { const s = said.find(([a, z]) => t >= a && t < z) || null; if (s === line) return; line = s; say.textContent = s ? s[2] : ''; say.className = 'film-say' + (s ? ' in' : '') + (s?.[3] ? ' big' : ''); };
   const over = () => {
     if (F.over) return; F.over = true; el.style.pointerEvents = 'none'; skip.remove(); say.remove(); window.removeEventListener('keydown', keys, true); document.removeEventListener('visibilitychange', away);
-    if (bus) bus.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, 0.12); if (v.currentTime > 1 && !seenFilm(app, m)) { (meta.films ||= []).push(m.boss); app.game.saveMeta(); } if (app.audioOn) playMusic(app.music);
+    if (bus) bus.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, 0.12); if (app.audioOn) playMusic(app.music);
+    if (v.currentTime <= 0.5) lost.add(m.boss); else if (due(app, m)) { (meta.falls ||= []).push(m.boss); app.game.saveMeta(); }
+    then?.();
   };
-  // (no key of the fight behind it is heard)
-  const keys = (e) => { e.stopImmediatePropagation(); if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (v.currentTime > 0.8 || v.error) over(); } };
+  // (no key reaches what is behind it, and the Enter that opened the map, still held, does not skip it)
+  const keys = (e) => { e.stopImmediatePropagation(); if (!e.repeat && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (v.currentTime > 0.8 || v.error) over(); } };
   const F = app.film = {
     over: false, el,
     tick(dt) { // true while there is no need to draw the game
@@ -55,7 +61,7 @@ export function startBossFilm(app, m, { once = false } = {}) {
     },
     end() { over(); if (app.film === F) app.film = null; el.remove(); v.pause(); v.removeAttribute('src'); v.load(); bus?.disconnect(); },
   };
-  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); app.wakeAudio(); }); // (a click on the film is not a click on the fight behind it)
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); app.wakeAudio(); }); // (a click on the film is not a click on what is behind it)
   skip.addEventListener('click', over); window.addEventListener('keydown', keys, true); document.addEventListener('visibilitychange', away); document.body.append(el); stopMusic();
   if (AUDIO.ctx) try { bus = AUDIO.ctx.createGain(); bus.gain.value = AUDIO.sfx; bus.connect(AUDIO.master); AUDIO.ctx.createMediaElementSource(v).connect(bus); } catch (e) { bus = null; } // through the game's own volume and mute
   v.play().catch(() => { if (!document.hidden) over(); });

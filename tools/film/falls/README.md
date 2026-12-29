@@ -1,4 +1,4 @@
-# The three falls: the film before each great one's fight (`assets/film/mother.mp4`, `colossus.mp4`, `abbot.mp4`)
+# The three falls: the film of each great one, played when its land opens on the map (`assets/film/mother.mp4`, `colossus.mp4`, `abbot.mp4`)
 
 About 22 seconds each, 1280x720, 24 fps, played by `js/ui/bossfilm.js`. The words and the voice are Yuval's (December 29; the recordings are not in the
 repository, ask Yuval for them). Each shows what the voice says: the child in its first shape, how it fell, and the great one sending every kind of foe of its land.

@@ -119,7 +119,7 @@ js/
                       and sky, and the Lord's Eye; hamlet25.js: the clickable places of the hamlet
   ui/                 every screen. ui.js is the core (title, Settings, How to Play); setup.js (run start, the
                       Lord, boons), lessons.js, chart.js (worlds and bodies), town.js, panels.js (jobs and contracts,
-                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, worldmap.js (the map: the road to the great ones and the jobs on it), mapland.js (the drawing under it: a land for each great one), results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: the three traitors, spoils, old age), bossfilm.js (the film before each great one's fight, `assets/film`), stations.js (each town place's first-visit intro) add to the
+                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, worldmap.js (the map: the road to the great ones and the jobs on it), mapland.js (the drawing under it: a land for each great one), results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: the three traitors, spoils, old age), bossfilm.js (the film of each great one, when its land opens on the map: `assets/film`), stations.js (each town place's first-visit intro) add to the
                       same UI class; common.js has shared helpers; icons, glyphs, portraits, doll, shopview and
                       spellscenes draw pictures
   tutorial/           film.js (plays the film before the opening), tear.js (the worm falls out of the Lord's Eye),
