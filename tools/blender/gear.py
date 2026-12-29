@@ -118,11 +118,26 @@ def weapon(k):
     elif k == 'shield':
         def ht(X, Y): R = .66; return np.maximum(np.maximum(np.abs(X) - .225, Y - .27), np.hypot(np.abs(X) + R - .225, Y - .16) - R)
         z = lambda X, Y: -.7 * X * X - .1 * Y * Y; cc = cross(C['red'], 0xb8ab90, .03); col = lambda X, Y, Z: np.where((ht(X, Y) > -.028)[..., None], dk(X, Y, Z), np.where((((np.abs(X) < .03) | (np.abs(Y - .08) < .03)))[..., None], rgb(0xb0a284) * (.8 + .2 * noise(X * 30, Y * 30, 0))[..., None], clothc(0x65201a)(X, Y, Z)) * (1 - .5 * smooth(.35, .6, noise(X * 22, Y * 9, 3)))[..., None])
-        W.fn((-.25, -.42, -.12), (.25, .3, .06), lambda X, Y, Z: np.maximum(ht(X, Y), np.abs(Z - z(X, Y)) - .0125 - .006 * (ht(X, Y) > -.028)) * .85, c=col, pat='wood', k=.002, soft=False); W.ell((0, .08, .02), (.05, .05, .034), c=metalc(0x9a9a94, .3), pat='metal', k=.004); rivets(W, [(x, y, .016 + z(x, y)) for x, y in ((-.2, .24), (.2, .24), (0, .25), (-.205, .1), (.205, .1), (-.18, -.05), (.18, -.05), (-.12, -.2), (.12, -.2), (0, -.36))], .009); W.sub('cap', a=(-.15, .2, .03), b=(.02, -.08, .04), r1=.012, r2=.004, k=.004)
+        W.fn((-.25, -.42, -.12), (.25, .3, .06), lambda X, Y, Z: np.maximum(ht(X, Y), np.abs(Z - z(X, Y)) - .0125 - .006 * (ht(X, Y) > -.028)) * .85, c=col, pat='wood', k=.002, soft=False); W.ell((0, .08, .02), (.05, .05, .034), c=metalc(0x9a9a94, .3), pat='metal', k=.004); rivets(W, [(x, y, .016 + z(x, y)) for x, y in ((-.2, .24), (.2, .24), (0, .25), (-.205, .1), (.205, .1), (-.18, -.05), (.18, -.05), (-.12, -.2), (.12, -.2), (0, -.3))], .009); W.sub('cap', a=(-.15, .2, .03), b=(.02, -.08, .04), r1=.012, r2=.004, k=.004)
+    elif k == 'lid':  # the head of a barrel: planks, two battens, half an iron hoop left on it, a rope to hang it by
+        R = .235; pl = lambda X: np.abs(((X + .235) / .078) % 1 - .5) * .078; pc = lambda X: np.floor((X + .235) / .078)
+        def lc(X, Y, Z): g = noise(X * 60, Y * 5, 7); return wood(X, Y, Z) * (.72 + .5 * noise(pc(X) * 3.7, 2, 5) + .18 * (g - .5))[..., None] * (1 - .6 * smooth(.034, .039, pl(X)))[..., None]
+        W.fn((-.26, -.26, -.05), (.26, .26, .05), lambda X, Y, Z: np.maximum(np.hypot(X, Y) - R + .012 * (noise(pc(X) * 5.3, np.sign(Y), 1) > .6), np.abs(Z - .004 * (noise(pc(X) * 2.1, 0, 9) - .5)) - .015 + .008 * smooth(.034, .039, pl(X)) + .0025 * noise(X * 70, Y * 6, 3)) * .85, c=lc, pat='wood', k=.002, soft=False)
+        for y in (-.1, .1): W.box((0, y, .021), (.195, .026, .011), e=.005, c=lambda X, Y, Z: wood(X, Y, Z) * .72, pat='wood', k=.002, rough=(.003, 20)); rivets(W, [(x, y, .033) for x in (-.155, -.075, 0, .075, .155)], .008, dk)
+        a = np.linspace(.35, 5.1, 26); W.line([(np.cos(t) * (R + .004), np.sin(t) * (R + .004), .003 * np.sin(t * 5)) for t in a], .0135, c=metalc(0x6a5240, .8), pat='metal', k=.003); rivets(W, [(np.cos(t) * (R + .002), np.sin(t) * (R + .002), .013) for t in (.6, 1.9, 3.3, 4.7)], .008, dk)
+        W.line([(-.05, .222, .02), (-.03, .285, .012), (.03, .285, .008), (.05, .222, .02)], .008, c=blotch(0x8a7048, 0x5a4830, 30), pat='leather', k=.003, disp=lambda X, Y, Z: .002 * np.sin(X * 300 + Y * 200)); W.sub('cap', a=(-.12, .06, .02), b=(.03, -.04, .026), r1=.007, r2=.003, k=.003)
+    elif k == 'bellShield':  # half of a church bell, sawn down the middle and worn on the arm; its clapper still hangs in it
+        br = blotch(C['bronze'], 0x46564a, 16); ys = np.array([-.36, -.335, -.28, -.16, 0, .14, .2, .245, .262]); ws = np.array([.262, .264, .232, .196, .172, .156, .136, .085, .02]); wd = lambda Y: np.interp(Y, ys, ws)
+        band = lambda Y: sum(np.exp(-((Y - y) / w) ** 2) for y, w in ((-.31, .012), (-.262, .007), (-.24, .005), (.115, .009), (.142, .005)))
+        crk = lambda X, Y: smooth(.006, .001, np.abs(X - .085 - .014 * np.sin(Y * 60) - .1 * (Y + .3))) * (Y < -.13)
+        W.fn((-.29, -.37, -.01), (.29, .28, .19), lambda X, Y, Z: np.maximum(np.maximum(np.abs(np.hypot(X, Z * 1.75) - wd(Y) - .006 * band(Y)) * .62 - .0085 + .008 * crk(X, Y), -Z), np.maximum(-.36 - Y, Y - .262)) * .8, c=lambda X, Y, Z: br(X, Y, Z) * (.86 + .35 * np.clip(band(Y), 0, 1) - .55 * crk(X, Y))[..., None], pat='gold', k=.002, soft=False)
+        W.line([(-.05, .235, .03), (-.045, .31, .03), (0, .335, .03), (.045, .31, .03), (.05, .235, .03)], [.016, .014, .015, .014, .016], c=br, pat='gold', k=.008)
+        W.cap((0, -.2, .05), (0, -.4, .055), .011, .014, c=dk, pat='metal', k=.003).ell((0, -.425, .055), (.036, .042, .036), c=dk, pat='metal', k=.006)
+        zf = lambda x, y: np.sqrt(max(0, wd(y) ** 2 - x * x)) / 1.75; W.line([(0, .08, zf(0, .08) + .004), (0, -.19, zf(0, -.19) + .004)], .011, c=C['gold'], pat='gold', k=.004).line([(x, -.115, zf(x, -.115) + .004) for x in np.linspace(-.06, .06, 7)], .01, c=C['gold'], pat='gold', k=.004)  # the cross turned over
     return W
 
 
-WEAPONS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook']
+WEAPONS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield']
 
 
 def keg():

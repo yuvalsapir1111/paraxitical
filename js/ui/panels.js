@@ -148,7 +148,7 @@ export class UIPanels {
     const tag = (id) => { const st = state(id), x = GEAR[id], n = st ? 0 : g.gearLocked(id); return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : n ? `<div class="ar-tag shut">${GLYPH.soul.repeat(n)}</div>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
     const wall = () => {
       const list = goods(slot); sel = demo && !sel ? null : list.find(id => state(id)) || list[0];
-      $m('.ar-wall').className = `ar-wall ${slot === 'weapon' || slot === 'chest' || slot === 'legs' ? 'hang' : 'shelf'} k-${slot}`;
+      $m('.ar-wall').className = `ar-wall ${['weapon', 'chest', 'legs', 'shield'].includes(slot) ? 'hang' : 'shelf'} k-${slot}`;
       $m('.ar-wall').innerHTML = `<div class="ar-beam"></div>${list.map((id, i) => `<div class="ar-item" style="--i:${i}" data-act="mpick" data-arg="${id}"><i class="ar-hook"></i><div class="ar-pic">${gearPic(id)}</div><div class="ar-n">${esc(GEAR[id].name)}</div><div class="ar-t"></div></div>`).join('')}`;
       all('.ar-tabs button').forEach(b => b.classList.toggle('on', b.dataset.arg === slot));
       show();
@@ -194,7 +194,7 @@ export class UIPanels {
     const stats = STAT_KEYS.map(k => `<div class="bd-stat">${statFlask(k, h.stats[k])}<div class="bd-does"><i>${does[k][0]}</i><b>${does[k][1]}</b><span>${does[k][2]}</span></div></div>`).join('');
     const ups = Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`).join(', ');
     this.panel(`<div class="ar-sign"><b>${esc(h.name)}</b><span>${h.title} of ${w.name}, yours since year ${Math.floor(h.possessedYear)}</span></div>
-      <div class="bd-rack">${hang('weapon')}</div><div class="ar-niche"><div class="ar-doll" style="filter:${this.ageFilter(h)}"></div></div><div class="bd-rack r">${['head', 'shoulders', 'chest', 'legs', 'feet'].map(hang).join('')}</div>
+      <div class="bd-rack">${hang('weapon')}${worn.shield ? hang('shield') : ''}</div><div class="ar-niche"><div class="ar-doll" style="filter:${this.ageFilter(h)}"></div></div><div class="bd-rack r">${['head', 'shoulders', 'chest', 'legs', 'feet'].map(hang).join('')}</div>
       ${lifeCandle(h.age, h.lifespan, `${h.age} years old, ${g.agePhase().toLowerCase()}. Dies of old age at ${h.lifespan}`)}
       <div class="bd-side"><div class="bd-stats"><div class="bd-shelf"></div>${stats}</div>
         <div class="bd-page"><p>${esc(h.past)}</p><p><i>“${esc(h.omen)}”</i></p>${ups ? `<p>${ups}</p>` : ''}

@@ -230,7 +230,8 @@ export class Game {
     const dmgTaken = Math.max(0.4, 1 - 0.1 * (up.scar || 0) - gs('guard'));
     return {
       thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'),
-      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave'),
+      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: Math.max(1, 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave')),
+      sunder: gs('sunder') > 0, gift: gs('gift'), drag: gs('drag'), shield: GEAR[this.gearOf(h).shield] || null,
       dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')),
     };
   }
@@ -280,7 +281,7 @@ export class Game {
   // what the worm itself brings to a fight: damage a second, and the share of blows its grip lets through
   wormForce(e = this.hostEffective()) {
     const r = this.run, own = [...Object.entries(r.spells), ['throw', r.throwLv || 0]].filter(([, t]) => t > 0);
-    const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1);
+    const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1) * (1 + (e.gift || 0));
     const force = own.reduce((a, [g, t]) => a + (Game.GIFT_DPS[g] || 4) * (1 + (t - 1) * 0.3), 0);
     return { dps: force * mul / e.cdMul, through: 1 / (1 + 0.072 * force) };
   }
@@ -290,7 +291,7 @@ export class Game {
     const yearF = 1 + r.year / RULES.runYears * 1.3, diffF = 0.9 + m.difficulty * 0.15;
     const k = TUNE.difficulty * TUNE.enemyStats * yearF * diffF;
     const H = Game.heavyScale(this.heavyK());
-    const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { far: d.ranged || d.flying, hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * 0.5), dps: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1) / d.cd }; };
+    const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { far: d.ranged || d.flying, hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * (e.sunder ? 0 : 0.5)), blow: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1), dps: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1) / d.cd }; };
     const waves = m.waves.map(w => w.map(foe)), sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
     if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * CONTRACT_KINDS.elite.hpMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
     const dodge = this.host.archetype === 'hunter' ? 0.75 : 1;
@@ -298,17 +299,19 @@ export class Game {
     // wounds carry over between waves, so the whole mission adds up; on a job of attrition the worm's kills close some
     const mend = m.attrition ? ATTRITION.mend * 0.19 * worm.dps / dps : 0;
     let lost = 0, peak = 0;
-    const fight = (incoming, hp, kills) => { lost = Math.max(0, lost + incoming * hp * taken - mend * kills); peak = Math.max(peak, lost); };
+    // a shield takes whole blows away: one when the wave begins, and one more each time it is up again (js/battle/shield.js)
+    const S = e.shield, stopped = (blow, hp, k = 1) => (S ? (1 + (S.every ? hp / Math.max(0.1, dps) / S.every : 0)) * blow * k * TUNE.blows * e.dmgTaken * worm.through / e.hpMax : 0);
+    const fight = (incoming, hp, kills, blow, k) => { const raw = incoming * hp * taken; lost = Math.max(0, lost + Math.max(raw * 0.55, raw - stopped(blow, hp, k)) - mend * kills); peak = Math.max(peak, lost); };
     for (const w of waves) {
       if (!w.length) continue;
       // two foes strike at a time (MOVE.strikers) while the others circle; bows and flyers keep shooting over them
       const near = w.filter(f => !f.far), n = near.length;
       const blows = n ? 0.34 * sum(near, f => f.dps) / n * Math.min(2, n) * Math.pow(Math.max(1, n / 2), 0.27) : 0;
-      fight(blows + 0.05 * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length);
+      fight(blows + 0.05 * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length, sum(w, f => f.blow) / w.length);
     }
     if (m.boss && BOSSES[m.boss]) { // a great one shrugs off most gifts and never waits its turn: its health counts many times over
       const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08), bk = m.bossK || 1;
-      fight(d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) / d.cd, d.hp * kb * bk * 13.3, 20);
+      fight(d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) / d.cd, d.hp * kb * bk * 13.3, 20, d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1), 0.5 / 13.3);
     }
     const ratio = peak <= 0 ? 9 : 1 / peak;
     const level = ratio >= READY.safe ? 'safe' : ratio >= READY.fight ? 'fight' : 'deadly';

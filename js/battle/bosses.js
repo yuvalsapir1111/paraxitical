@@ -169,6 +169,7 @@ export class BattleBosses {
   }
 
   updateChains(dt) {
+    this.tidyDrags();
     for (let i = this.chains.length - 1; i >= 0; i--) {
       const c = this.chains[i];
       if (c.to.dead && c.alive) { c.alive = false; floatText(c.to.center, 'CHAIN BREAKS', 'green'); }
