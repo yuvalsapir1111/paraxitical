@@ -1,8 +1,8 @@
-// PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, Puppet, and the Second Chance. (Blink: blink.js)
+// PARAXITICAL — Battle, the cast spells: Ground, Vortex, Leech, Smite, Sever, Boil, and the Second Chance. (Blink: blink.js; Summon Thrall: thralls.js)
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import * as THREE from 'three';
 import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';
-import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilFx, boilBurstFx, puppetFx } from '../engine/fx.js';
+import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilFx, boilBurstFx } from '../engine/fx.js';
 import { TUNE, LEECH, BOIL, PASSIVES } from '../game/data.js';
 import { SFX, sfxAt as at } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
@@ -549,57 +549,6 @@ export class BattleSpells {
       for (const o of near) { o.boil = 1.6; o.boilCaught = true; o.boilFrom = 0; }
     }
     if (tier >= 3) for (const o of this.enemies) if (!o.dead && o !== e && o.center.distanceTo(c) < 3.5) this.damage(o, 45 * this.spellMul(), { cause: 'boil', dir: V(Math.sign(o.pos.x - c.x), 1, 0), source: 'spell' });
-  }
-
-  // ---------- Puppet ----------
-  castPuppet(e) {
-    if (!this.has('puppet') || !e || e.dead || e.boss || e.ally > 0) return;
-    if (!this.ready('puppet')) return;
-    this.startCd('puppet');
-    const tier = this.spellTier('puppet') || 1;
-    const targets = [e];
-    if (tier >= 2) targets.push(...this.enemies.filter(o => o !== e && !o.dead && !o.boss && !(o.ally > 0) && flat(o.pos, e.pos) < 4).slice(0, 2));
-    for (const t of targets) {
-      t.ally = 10 * (this.mods.puppetDur || 1);
-      t.attackT = -1;
-      t.body.setEyes('green');
-      t.body.setFlash(0.8, 0x9dffb0);
-      ring(t.center, 0x9dffb0, 2.5, 0.5, false); puppetFx(t.center.clone().setZ(t.pos.z + 0.9));
-      floatText(t.center.add(V(0, 1, 0)), 'PUPPET', 'green');
-      this.stats.puppets++; this.run.stats.puppets++; this.earned();
-    }
-    this.castFlourish(e.center);
-    SFX.puppet();
-    this.game.ui.tutorialDone('puppet');
-  }
-  updateSteer(dt) {
-    const P = this.pointer;
-    this.steerTarget = null;
-    if (!P.down || P.mode === 'grab' || P.mode === 'stir') return;
-    if (!this.enemies.some(o => o.ally > 0 && !o.dead)) return;
-    let best = 6 * pxPerUnit(); const sc = { x: 0, y: 0 };
-    for (const o of this.enemies) {
-      if (o.dead || o.ally > 0 || o.grabbed) continue;
-      worldToScreen(o.center, sc); const d = Math.hypot(sc.x - P.x, sc.y - P.y);
-      if (d < best) { best = d; this.steerTarget = o; }
-    }
-    const t = this.steerTarget;
-    if (t) {
-      this.steerFx = (this.steerFx || 0) - dt;
-      if (this.steerFx <= 0) { this.steerFx = 0.3; ring(V(t.pos.x, 0.08, t.pos.z), 0x9dffb0, 1.8, 0.3); }
-      if (t !== this._lastSteer) { floatText(t.center.add(V(0, 1.3, 0)), 'KILL HIM', 'green'); this._lastSteer = t; }
-    }
-  }
-
-  unpuppet(e) {
-    e.ally = 0;
-    e.body.setEyes(null);
-    if ((this.spellTier('puppet') || 1) >= 3 && !e.dead) {
-      const c = e.center;
-      this.kill(e, 'boil', V(0, 1, 0), 99);
-      for (const o of this.enemies) if (!o.dead && o.center.distanceTo(c) < 3.5) this.damage(o, 40 * this.spellMul(), { cause: 'puppet', dir: V(Math.sign(o.pos.x - c.x), 1, 0), source: 'spell' });
-      ring(c, 0x9dffb0, 4, 0.5, false);
-    }
   }
 
   // ---------- Second Chance ----------

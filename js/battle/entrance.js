@@ -51,6 +51,7 @@ export class BattleEntrance {
     R.camTargetX = clamp(e.pos.x, -10, 10); R.camTargetZ = e.pos.z; R.spread = clamp((e.scale || 1) * 0.6, 1, 1.5) * (LOOK25 ? BATTLE_ZOOM : 1); R.lift = clamp((e.scale || 1) - 0.9, 0, 1.6); // a giant is looked up at, whole
     R.punchTarget = S.roared ? (LOOK25 ? 0.24 : 0.42) : walking ? 0.12 : LOOK25 ? 0.18 : 0.3;
     this.animateActor(h, dt);
+    for (const t of this.thralls) { t.mode = 'idle'; t.look(e.pos.x - t.pos.x, 0); this.animateActor(t, dt); } // (their time stands still too)
     for (const a of this.enemies) this.animateActor(a, dt);
     this.game.ui.hud(this);
     if (S.t >= END) this.endEntrance();

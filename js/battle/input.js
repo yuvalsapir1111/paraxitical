@@ -178,8 +178,7 @@ export class BattleInput {
     } else if (g.type === 'circle') {
       this.castVortex(this.aimSpot(this.spotAt(g.cx, g.cy), 3));
     } else if (g.type === 'spiral') {
-      const e = this.pickActor(g.cx, g.cy, (o) => !o.dead && !o.boss && !o.prop && !(o.ally > 0)) || this.nearestTo(g.cx, g.cy, 8);
-      if (e) this.castPuppet(e);
+      this.castPuppet(); // (wherever it is drawn: it needs no foe)
     } else if (g.type === 'vee') {
       this.castBlink(this.spotAt(g.cx, g.cy)); // (exactly where the tip is: no aim help)
     }
@@ -238,12 +237,6 @@ export class BattleInput {
     return out.map(o => o[1]);
   }
 
-  nearestTo(sx, sy, m = 4) { // the living foe nearest a point of the screen, within m metres of it
-    let best = null, bd = m * pxPerUnit(); const s = { x: 0, y: 0 };
-    for (const e of this.enemies) { if (e.dead || e.boss || e.prop || e.ally > 0) continue; worldToScreen(e.center, s); const d = Math.hypot(s.x - sx, s.y - sy); if (d < bd) { bd = d; best = e; } }
-    return best;
-  }
-
   key(k, down) {
     if (this.result) return void (down && [' ', 'enter', 'escape'].includes(k) && this.rushGather());
     if (this.entrance || this.harvest) { if (down && [' ', 'enter', 'escape'].includes(k)) this.entrance ? this.skipEntrance() : this.skipHarvest(); return; }
@@ -270,7 +263,7 @@ export class BattleInput {
     else if (k === 'a') { if (this.grab) this.rendTear(this.grab.actors[0]); }
     else if (k === 's') this.castSever(P.world.clone().add(V(-1, 0, 0)), P.world.clone().add(V(1, 0, 0)));
     else if (k === 'd') { const e = hover(); if (e) this.castBoil(e); }
-    else if (k === 'f') { const e = hover(); if (e) this.castPuppet(e); }
+    else if (k === 'f') this.castPuppet();
     else if (k === 'g') this.castLeech(this.enemies.filter(e => !e.dead));
     else if (k === 'h') this.castSmite(this.spotAt(P.x, P.y));
   }

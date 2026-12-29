@@ -37,7 +37,7 @@ export class UIHud {
     this._cdEls = null;
   }
 
-  spellSlot(s, cls = '') { return `<div class="spell ${cls}" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].name}</div></div>`; }
+  spellSlot(s, cls = '') { return `<div class="spell ${cls}" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].short || SPELLS[s].name}</div></div>`; }
 
   contractLine(c) {
     const met = c.elite ? c.eliteDead : c.got >= c.n;

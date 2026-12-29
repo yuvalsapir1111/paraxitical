@@ -203,7 +203,7 @@ export const MISSION_TIERS = {
 // next great one would pay (Game.makeMission)
 export const SHADE = { pay: 0.6 };
 // Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
-// mend: the share of full health each foe gives back when a gift (or a puppet) kills it, not the body's own blade
+// mend: the share of full health each foe gives back when a gift (or a thrall) kills it, not the body's own blade
 export const ATTRITION = { mend: 0.03 };
 export const MISSION_TYPES = {
   purge:  { label: 'Purge',  waves: [2, 3], mix: null },
@@ -267,7 +267,7 @@ export const SPELLS = {
   sever:  { name: 'Sever',  gesture: 'Slash',               cd: 9,  icon: '⟋', desc: 'Cut every foe on a line.',       tiers: ['Cut', 'Double cut', 'Burning cut'] },
   boil:   { name: 'Boil',   gesture: 'Click fast',          cd: 10, icon: '✺', desc: 'Click a foe until it pops. The healthier it is, the more clicks.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
   smite:  { name: 'Smite',  gesture: 'Draw a zigzag',       cd: 14, icon: 'ϟ', desc: 'The Eye\'s green lightning blasts foes apart and throws the rest into the air.', tiers: ['Strike', 'Wider strike, longer stun', 'Three strikes'] },
-  puppet: { name: 'Puppet', gesture: 'Draw a spiral',       cd: 20, icon: '꩜', desc: 'Make a foe fight for you.',      tiers: ['Control 1', 'Control 3', 'Puppets explode'] },
+  puppet: { name: 'Summon Thrall', short: 'Thrall', gesture: 'Draw a spiral', cd: 20, icon: '꩜', desc: 'Your old bodies rise and fight beside you. Draw it anywhere. You can\'t hurt them.', tiers: ['3 thralls for 10s', '12s, they hit harder', '14s, they burst at the end'] },
   blink:  { name: 'Blink',  gesture: 'Draw a V',            cd: 15, icon: 'V', desc: 'Stand somewhere else at once: at the tip of the V. Your shadow stays behind, and the foes nearer to it than to you strike it instead.', tiers: ['A shadow for 2s', 'The shadow stays 2.5s', 'The shadow bursts'] },
 };
 // Grasp's Throw path, once a gift of its own (Hurl, until December 27). run.throwLv 0..3; 0 = the throw every worm has.
@@ -284,6 +284,9 @@ export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
 // Blink (js/battle/blink.js). By tier: how long the shadow stays (s). burst, reach: what the third tier's burst hurts, and how far (m);
 // least: the shortest jump (m)
 export const BLINK = { secs: [2, 2.5, 2.5], burst: 20, reach: 2.6, least: 1.5 };
+// Summon Thrall (js/battle/thralls.js; its id is still `puppet`, so that saved runs keep it). n: how many rise. By tier: how long they stay (s)
+// and how hard they hit. hp and dmg are shares of what a Militia of the same fight has. burst, reach: the third tier's burst, each (m)
+export const THRALL = { n: 3, secs: [10, 12, 14], dmg: [1, 1.25, 1.25], hp: 1.3, speed: 3.6, burst: 25, reach: 2.6, glow: 0.28 };
 export const SPELL_ORDER = ['grasp', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet', 'blink'];
 export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech', 'smite']; // (Blink is only bought: a tome gives what it always gave)
 export const TIER_COST = [0, 120, 260]; // (old flat prices; see tierPrice)
@@ -346,9 +349,9 @@ export const PARASITES = {
     did: 'You tore 50 foes apart in one run.', mods: { melee: 1.3, graspCost: 0.5, rendCost: 0.5, vortexDmg: 0.6 },
   },
   crown: {
-    name: 'The Crown', where: 'Replaces the whole head', style: 'Puppets last twice as long and cost less. A body costs 10% less to keep. Host stats -20%.',
-    task: 'Turn 20 foes into puppets', count: (s) => s.puppets, of: 20, good: 'Puppets last twice as long', bad: 'Your body is 20% weaker',
-    did: 'You made puppets of 20 foes in one run.', mods: { upkeep: 0.9, puppetDur: 2, puppetCost: 0.6, hostStats: 0.8 },
+    name: 'The Crown', where: 'Replaces the whole head', style: 'Thralls stay half as long again. A body costs 10% less to keep. Host stats -20%.',
+    task: 'Raise 30 thralls', count: (s) => s.puppets, of: 30, good: 'Thralls stay 50% longer', bad: 'Your body is 20% weaker',
+    did: 'You raised 30 thralls in one run.', mods: { upkeep: 0.9, thrallDur: 1.5, hostStats: 0.8 },
   },
   spineLeech: {
     name: 'Spine Leech', where: 'Coiled around the spine', style: 'Host moves and attacks 50% faster, but ages 40% faster.',
@@ -441,7 +444,7 @@ export const TRAINING = {
   sever:  { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'zealot'], say: 'SLASH THROUGH A LINE OF THEM.' },
   boil:   { goal: 3, foes: ['grunt', 'knight', 'ghoul'], say: 'CLICK ONE FAST UNTIL IT BOILS. BIG ONES TAKE MORE.' },
   smite:  { goal: 3, foes: ['grunt', 'ghoul', 'archer', 'knight'], say: 'DRAW A ZIGZAG OVER THEM.' },
-  puppet: { goal: 3, foes: ['grunt', 'knight', 'ghoul', 'grunt'], say: 'DRAW A SPIRAL ON ONE. MAKE IT FIGHT FOR YOU.' },
+  puppet: { goal: 3, foes: ['grunt', 'knight', 'ghoul', 'grunt'], say: 'DRAW A SPIRAL ANYWHERE. THE DEAD WILL FIGHT FOR YOU.' },
   blink:  { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'zealot'], say: 'YOU LAND AT ITS TIP. THEY STRIKE YOUR SHADOW.' },
   // advanced yards: not a gift of their own, they join gifts together. Offered once every gift in needs is owned.
   heavyHurl: { goal: 2, name: 'Heavy into heavy', icon: 'throw', needs: ['grasp', 'ground'], foes: ['knight', 'brute', 'knight'],
@@ -520,7 +523,7 @@ export const CONTRACT_STYLES = [
   { id: 'boil',   cause: 'boil',   needs: ['boil'],           text: (n) => `Boil ${n} foes until they burst`, verb: 'boiled', icon: 'boil' },
   { id: 'leech',  cause: 'leech',  needs: ['leech'],          text: (n) => `Drain ${n} foes dry`, verb: 'drained', icon: 'leech' },
   { id: 'smite',  cause: 'smite',  needs: ['smite'],          text: (n) => `Smite ${n} foes`, verb: 'smitten', icon: 'smite' },
-  { id: 'puppet', cause: 'puppet', needs: ['puppet'],         text: (n) => `Let your puppets kill ${n} foes`, verb: 'betrayed', icon: 'puppet' },
+  { id: 'puppet', cause: 'puppet', needs: ['puppet'],         text: (n) => `Let your thralls kill ${n} foes`, verb: 'thralled', icon: 'puppet' },
 ];
 // three kinds of card. stake: share of the mission's essence reward; win: profit on top of the stake; fav: favour multiplier
 export const CONTRACT_KINDS = {
