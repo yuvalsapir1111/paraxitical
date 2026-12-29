@@ -27,6 +27,12 @@ export const KIND = { host: 'hostBase', grunt: 'grunt', knight: 'knight', ghoul:
 // the host classes (js/sculpt/hosts.js): host_<archetype>. Their baked files are marked lazy in index.json and load
 // after everything else, so the first screen is not slower; until one is in, the host wears the base body.
 export const HOST_CLASSES = ['butcher', 'gravedigger', 'guard', 'hunter', 'monk', 'pilgrim', 'ringer', 'squire', 'widow', 'witch'];
+// the three zones' foes (tools/foes): only as baked files, there is nothing to sculpt them from in the browser
+export const ZONE_KINDS = ['sea_shackled', 'sea_cannon', 'sea_anchor', 'sea_octopus', 'sea_helmsman', 'sea_netted', 'sea_harpooner', 'sea_crab', 'sea_lamprey', 'sea_figurehead',
+  'flesh_maggot', 'flesh_fly', 'flesh_mantis', 'flesh_beetle', 'flesh_mass', 'flesh_half', 'flesh_throats', 'flesh_hands', 'flesh_twins', 'flesh_tick',
+  'church_soldier', 'church_bowman', 'church_bearer', 'church_templar', 'church_saint', 'church_censer', 'church_bellhead', 'church_seraph', 'church_gate', 'church_stone',
+  'sea_ray', 'sea_jelly', 'flesh_moth', 'flesh_cherub', 'church_gargoyle', 'church_angel'];
+for (const k of ZONE_KINDS) KIND[k] = k;
 for (const a of HOST_CLASSES) KIND['host_' + a] = 'host' + a[0].toUpperCase() + a.slice(1);
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };
@@ -255,12 +261,13 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   // parts that move on their own (wings), on a pivot at their root
   const pivots = {};
   for (const [k, [joint, at]] of Object.entries(opts.attach || {})) {
-    if (!geo[k] || !J[joint]) continue;
+    const on = J[joint] || pivots[joint]; if (!geo[k] || !on) continue; // a wing's tip hangs on the wing
     if (k === 'hat' && gear?.head) continue; // a bought helmet replaces the class's hat or hood
-    const p = new THREE.Group(); p.position.copy(B(...at)); J[joint].add(p);
+    const p = new THREE.Group(); p.position.copy(B(...at)); on.add(p);
     holder(p, geo[k], k, 0.006); pivots[k] = p;
   }
-  if (opts.wings) flapWings(body, [pivots.wingN, pivots.wingF].filter(Boolean), opts.wings);
+  if (opts.wings === 'soar') soar(body, pivots, opts.beat);
+  else if (opts.wings) flapWings(body, [pivots.wingN, pivots.wingF].filter(Boolean), opts.wings);
   // the great ones (tools/bosses): a staff tilted in the hand, parts that are light and not surface, soft glows on any joint, parts that live
   for (const [k, z] of Object.entries(opts.tilt || {})) if (pivots[k]) pivots[k].rotation.x = -z;
   if (pivots.worm && body.wormTail) { body.wormTail.removeFromParent(); body.wormTail = null; } // the Rival's worm is sculpted now: no string of beads
@@ -307,6 +314,19 @@ function flapWings(body, wings, how) {
       if (!g.parent) return;
       g.rotation.x = base[i] + (how === 'fly' && live ? Math.sin(body._wt * 46 + i * 1.7) * 0.5 : st.mode === 'walk' && live ? Math.sin(body._wt * 30 + i) * 0.1 : 0);
     });
+  };
+}
+
+// great wings spread to the sides (and a jellyfish's bell). beat: [how fast, how far, held how high, the tip's lag: how far, how high]
+function soar(body, { wingN, wingF, tipN, tipF, bell }, [w, amp, rest, tipAmp = 0, tipRest = 0]) {
+  const an = body.animate.bind(body); let up = rest, tip = tipRest;
+  body.animate = (dt, st) => {
+    an(dt, st);
+    body._wt = (body._wt ?? Math.random() * 9) + dt;
+    const a = body._wt * w, live = st.mode !== 'dead' && st.mode !== 'down', k = 1 - Math.exp(-dt * (live ? 30 : 5));
+    up += ((live ? rest + amp * (Math.sin(a) + 0.22 * Math.sin(a * 2)) : -0.75) - up) * k; tip += ((live ? tipRest + tipAmp * Math.sin(a - 1.15) : -0.5) - tip) * k;
+    if (wingN) wingN.rotation.z = -up; if (wingF) wingF.rotation.z = up; if (tipN) tipN.rotation.z = -tip; if (tipF) tipF.rotation.z = tip;
+    if (bell) { const q = live ? Math.sin(a) : -0.6; bell.scale.set(1 + 0.07 * q, 1 - 0.08 * q, 1 + 0.07 * q); }
   };
 }
 

@@ -19,6 +19,7 @@ function reach(th, sh, f, h) {
 }
 // both feet: f forward of the body's middle, y off the ground (T.hy and T.hf already say where the hips are)
 function feet(sp, fL, yL, fR, yR) {
+  const q = sp.stride || 1; fL *= q; fR *= q; yL *= q; yR *= q; if (q < 1) T.hy *= 0.3 + 0.7 * q; // a long robe lets it take short steps only, and hides the knees
   const h = (sp.th + sp.sh) * 0.996 + T.hy;
   reach(sp.th, sp.sh, fL - T.hf, h - yL); T.Lx = leg[0] - T.hx; T.kl = leg[1];
   reach(sp.th, sp.sh, fR - T.hf, h - yR); T.Rx = leg[0] - T.hx; T.kr = leg[1];
@@ -28,7 +29,7 @@ function feet(sp, fL, yL, fR, yR) {
 function walk(b, dt, S) {
   const sp = b.sp25, k = b.fitK ||= b.fit.scale.y * b.inner.scale.y, v = S.v / k; // the body's own pace, in its own size
   const A = clamp(0.22 + v * 0.1, 0.24, 0.46), D = clamp(0.66 - v * 0.03, 0.54, 0.66), L = sp.th + sp.sh, heavy = clamp((b.o.bulk || 1) - 0.8, 0, 0.8);
-  S.u = (S.u + v * dt * D / (2 * A)) % 1;
+  S.u = (S.u + v * dt * D / (2 * A * (sp.stride || 1))) % 1;
   const a = S.u * Math.PI * 2, s = Math.cos(a - 0.35), c2 = Math.cos(a * 2 - 0.5);
   T.hy = -0.012 - (L - Math.sqrt(L * L - A * A)) * (0.62 + 0.38 * Math.cos(a * 2)) * (1 + heavy * 0.35); T.hf = 0.03; // highest over the standing leg, lowest between two steps
   T.hx = 0.05; T.hw = s * 0.13; T.hz = Math.sin(a) * (0.05 + heavy * 0.05);
@@ -151,6 +152,8 @@ export function livePose(b, dt, st) {
   else if (st.mode === 'attack') { if (st.t < S.last) S.swing++; S.last = st.t; attack(b, st.t, S); rate = 60; }
   else if (st.mode === 'act') { const p = st.pose; for (const n of K) T[n] = p[n] || 0; feet(b.sp25, p.fL ?? 0.17, p.yL || 0, p.fR ?? -0.17, p.yR || 0); rate = st.rate || 12; } // a scene poses it by hand (js/battle/harvest.js)
   if (st.mode !== 'attack' && S.last >= 0) { S.swing++; S.last = -1; }
+  const air = b.sp25.air; // it never touches the ground: the legs hang the way it was built to carry them [thigh, knee, thigh, knee, lean]
+  if (air && rate) { const w = Math.sin(S.t * 2.1 + S.seed) * 0.07; T.hy = 0; T.hx = air[4]; T.Lx = air[0] + w; T.kl = air[1] - w; T.Rx = air[2] - w; T.kr = air[3] + w; }
   if (st.reach && st.mode !== 'grip') { T.lx = lx; T.lz = lz; T.el = -0.2; } // the off hand is busy with a gift
   if (!S.cur) S.cur = { ...T };
   if (rate) S.blend = 0.22; else if (S.blend > 0) { S.blend -= dt; rate = 18; } // out of our pose and into the game's

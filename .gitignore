@@ -10,6 +10,8 @@ __pycache__/
 
 # what the boss and film tools make on the way
 tools/bosses/raw/
+tools/foes/raw/
+tools/foes/raw_*.err
 tools/film/frames/
 tools/film/tolls.wav
 .wrangler/

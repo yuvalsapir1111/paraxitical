@@ -60,43 +60,43 @@ export const WORLDS = [
   {
     id: 'oruth', name: 'Oruth', epithet: 'The Bell-Cities', like: { might: 4 }, life: [56, 78], tier: 2,
     palette: { skyTop: 0x0b0f0e, skyBot: 0x26302c, fog: 0x1b2420, ground: 0x2f3532, stone: 0x4a5250, accent: 0x9fd3a8, cloth: 0x5a2020 },
-    style: 'spires', roster: { grunt: 4, archer: 2, zealot: 2, knight: 2, brute: 1 }, boss: 'bellAbbot',
+    style: 'spires', boss: 'bellAbbot',
     lore: 'Towers of black bells ring every hour for a god that is not yours.',
   },
   {
     id: 'vhal', name: 'Vhal Marrow', epithet: 'The Bone Marshes', like: { vigor: 4 }, life: [37, 55], tier: 1,
     palette: { skyTop: 0x080b0a, skyBot: 0x1f2b22, fog: 0x18241c, ground: 0x263023, stone: 0x3a4436, accent: 0x7fbf8a, cloth: 0x3e5b4a },
-    style: 'marsh', roster: { ghoul: 4, grunt: 3, archer: 2, brute: 2 }, boss: 'motherHooks',
+    style: 'marsh', boss: 'motherHooks',
     lore: 'Stilt-villages over black water, where the drowned are fished up and eaten.',
   },
   {
     id: 'celest', name: 'Celestine Rot', epithet: 'The Rotting Choir', like: { vigor: -3 }, life: [74, 100], tier: 3,
     palette: { skyTop: 0x0d0c10, skyBot: 0x2b2830, fog: 0x221f26, ground: 0x302c33, stone: 0x56505a, accent: 0xc9c2b0, cloth: 0x6b1a1a },
-    style: 'cathedral', roster: { zealot: 3, grunt: 3, archer: 2, knight: 2 }, boss: 'choirColossus',
+    style: 'cathedral', boss: 'choirColossus',
     lore: 'An ancient choir sings without breath. Its singers rot but never stop.',
   },
   {
     id: 'kharn', name: 'Kharn Ash', epithet: 'The Iron Steppe', like: { might: 4, grace: 4 }, life: [35, 53], tier: 2,
     palette: { skyTop: 0x100b0a, skyBot: 0x3a2622, fog: 0x2a1c18, ground: 0x33282a, stone: 0x4d4040, accent: 0xd06a4a, cloth: 0x8e1b1b },
-    style: 'steppe', roster: { grunt: 3, zealot: 3, archer: 3, brute: 2 }, boss: 'rivalParasite',
+    style: 'steppe', boss: 'rivalParasite',
     lore: 'Ash-plains of horse-lords who burn their dead and their living.',
   },
   {
     id: 'ysmere', name: 'Ysmere', epithet: 'The Drowned Abbeys', like: { grace: -3 }, life: [70, 94], tier: 3,
     palette: { skyTop: 0x070b0d, skyBot: 0x1c2a2e, fog: 0x15222a, ground: 0x223036, stone: 0x3d4b52, accent: 0x8fc7c0, cloth: 0x2a3e44 },
-    style: 'abbey', roster: { grunt: 3, ghoul: 2, knight: 3, archer: 2 }, boss: 'motherHooks',
+    style: 'abbey', boss: 'motherHooks',
     lore: 'Abbeys half sunk in a grey sea. The monks breathe water now.',
   },
   {
     id: 'gallow', name: 'Gallow Reach', epithet: 'The Hanging Woods', like: { vigor: 4, grace: 4 }, life: [48, 70], tier: 1,
     palette: { skyTop: 0x0a0c09, skyBot: 0x262b1f, fog: 0x1d2118, ground: 0x2a2e22, stone: 0x434838, accent: 0xb5c46a, cloth: 0x4b3a20 },
-    style: 'woods', roster: { grunt: 4, ghoul: 3, brute: 2, archer: 1 }, boss: 'choirColossus',
+    style: 'woods', boss: 'choirColossus',
     lore: 'Every tree bears a hanged man. Some of them still kick.',
   },
   {
     id: 'sepulch', name: 'Sepulchra', epithet: 'The City of Tombs', like: { vigor: -3 }, life: [68, 92], tier: 2,
     palette: { skyTop: 0x0c0a0c, skyBot: 0x2a2228, fog: 0x1f1a1e, ground: 0x2d282a, stone: 0x544a4e, accent: 0xd89a9a, cloth: 0x5a2030 },
-    style: 'tombs', roster: { knight: 3, zealot: 3, grunt: 2, archer: 2 }, boss: 'bellAbbot',
+    style: 'tombs', boss: 'bellAbbot',
     lore: 'A city where the dead outnumber the living a thousand to one, and vote.',
   },
 ];
@@ -147,24 +147,44 @@ export const RELICS = {
   saintBone:   { name: 'Saint-Bone',   icon: 'hourglass', desc: 'Hosts age 15% slower.' },
 };
 // ---------- Enemies ----------
+// Three great ones, three peoples (December 29, voted by the team). A foe is only ever met in the land of its own great one (`zone`), or at the
+// Rival's, who steals from all three. The sculpts are in tools/foes, what each does besides its plain blow in js/battle/foes.js.
+// role: what it is for in a fight. Every wave, practice yard and scene asks for roles, never for names (foeOf, below)
+//   soldier: the crowd   shooter: from afar   fast: gets to you first   big: a heavy that strikes hard   tough: a heavy that stands   flyer: in the air
 // weight: light (can be grabbed), heavy (must be grounded, knocked down or in the air), colossal (bosses)
+// skill: its own trick (SKILL), shot: what it shoots (SHOTS), blow: how it swings (js/battle/motion.js). cost: its share of a wave (1 for a light one, 3 for a heavy)
+// guard: how often its shield turns a blade from the front. stone: blades only chip it, a crash cracks it
 export const ENEMIES = {
-  grunt:  { name: 'Militia',   hp: 40,  dmg: 6,  speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0, weapon: 'sword', armor: 0 },
-  archer: { name: 'Bowman',    hp: 28,  dmg: 5,  speed: 2.0, range: 9,   cd: 2.3,  weight: 'light', xp: 3, plunder: 2, scale: 0.95, weapon: 'bow', armor: 0, ranged: true },
-  zealot: { name: 'Flagellant',hp: 24,  dmg: 8,  speed: 4.2, range: 1.3, cd: 0.8,  weight: 'light', xp: 3, plunder: 1, scale: 0.92, weapon: 'flail', armor: 0 },
-  ghoul:  { name: 'Ghoul',     hp: 30,  dmg: 7,  speed: 3.8, range: 1.2, cd: 0.9,  weight: 'light', xp: 3, plunder: 1, scale: 0.85, weapon: 'claws', armor: 0, hunch: true },
-  knight: { name: 'Templar',   hp: 115, dmg: 12, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, weapon: 'sword', armor: 0.4, shield: true },
-  brute:  { name: 'Brute',     hp: 150, dmg: 17, speed: 1.4, range: 1.9, cd: 1.9,  weight: 'heavy', xp: 9, plunder: 6, scale: 1.35, weapon: 'maul', armor: 0.1 },
-  // late game: the bug-humans. `from` is the year they start to appear (earlier on harder jobs), `cost` their share of a wave
-  locust: { name: 'Locust-Child', hp: 22, dmg: 5, speed: 4.9, range: 1.1, cd: 0.7, weight: 'light', xp: 2, plunder: 1, scale: 0.8, weapon: 'claws', armor: 0, hunch: true, from: 25, cost: 0.6, bug: true,
-            lore: 'Comes in swarms. Fast and fragile.' },
-  mantis: { name: 'Mantis-Penitent', hp: 75, dmg: 15, speed: 2.8, range: 1.9, cd: 1.3, weight: 'light', xp: 6, plunder: 3, scale: 1.1, weapon: 'claws', armor: 0.1, from: 45, cost: 1.6, bug: true, lunge: true,
-            lore: 'Waits, then lunges across the ground with both scythes.' },
-  wasp:   { name: 'Wasp-Cantor', hp: 45, dmg: 7, speed: 2.6, range: 10, cd: 2.6, weight: 'light', xp: 6, plunder: 3, scale: 0.95, weapon: 'claws', armor: 0, ranged: true, flying: true, from: 35, cost: 3, bug: true,
-            lore: 'Flies out of reach and spits acid. Swoops low now and then: hit it then, or pull it down.' },
-  beetle: { name: 'Carapace Brother', hp: 230, dmg: 18, speed: 1.2, range: 1.8, cd: 2.0, weight: 'heavy', xp: 12, plunder: 8, scale: 1.3, weapon: 'maul', armor: 0.2, from: 70, cost: 3.5, bug: true, shell: true,
-            lore: 'Its shell turns blows from the front. Strike its back, or knock it down.' },
+  // the Mother of Hooks: everybody who ever drowned
+  sea_shackled:  { name: 'Shackled',         zone: 'motherHooks', role: 'soldier', hp: 42,  dmg: 6,  speed: 2.0, range: 1.5, cd: 1.25, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'tangle', voice: 'ogre' },
+  sea_netted:    { name: 'Netted',           zone: 'motherHooks', role: 'soldier', hp: 36,  dmg: 6,  speed: 2.4, range: 1.6, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', skill: 'net', voice: 'ogre' },
+  sea_cannon:    { name: 'Cannoneer',        zone: 'motherHooks', role: 'shooter', hp: 30,  dmg: 9,  speed: 1.7, range: 9,   cd: 3.4,  weight: 'light', xp: 4, plunder: 2, scale: 1.0,  ranged: true, shot: 'cannon', voice: 'ogre' },
+  sea_octopus:   { name: 'Drowned Preacher', zone: 'motherHooks', role: 'fast',    hp: 30,  dmg: 7,  speed: 3.8, range: 1.7, cd: 0.95, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  skill: 'lash', voice: 'shade' },
+  sea_anchor:    { name: 'Anchor-Hand',      zone: 'motherHooks', role: 'big',     hp: 155, dmg: 17, speed: 1.4, range: 2.1, cd: 2.0,  weight: 'heavy', xp: 9, plunder: 6, scale: 1.3,  armor: 0.1, skill: 'anchor', voice: 'giant' },
+  sea_crab:      { name: 'Boatswain',        zone: 'motherHooks', role: 'big',     hp: 160, dmg: 16, speed: 1.3, range: 2.0, cd: 2.0,  weight: 'heavy', xp: 9, plunder: 6, scale: 1.3,  armor: 0.15, blow: 'rake', skill: 'grip', voice: 'giant' },
+  sea_helmsman:  { name: 'Helmsman',         zone: 'motherHooks', role: 'tough',   hp: 115, dmg: 12, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, armor: 0.25, guard: 0.45, skill: 'bash', voice: 'ogre' },
+  sea_jelly:     { name: 'Sister Medusa',    zone: 'motherHooks', role: 'flyer',   hp: 40,  dmg: 7,  speed: 2.2, range: 7,   cd: 2.6,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'spark', voice: 'shade' },
+  // the Flesh Colossus: what crawls out of him
+  flesh_maggot:  { name: 'Maggot Novice',    zone: 'choirColossus', role: 'soldier', hp: 40,  dmg: 6,  speed: 2.1, range: 1.4, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'burst', voice: 'beast' },
+  flesh_half:    { name: 'Half-Eaten Monk',  zone: 'choirColossus', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'feed', voice: 'ogre' },
+  flesh_throats: { name: 'Three Throats',    zone: 'choirColossus', role: 'shooter', hp: 30,  dmg: 6,  speed: 1.9, range: 9,   cd: 2.7,  weight: 'light', xp: 4, plunder: 2, scale: 1.0,  ranged: true, shot: 'bile', voice: 'beast' },
+  flesh_mantis:  { name: 'Praying Mantis',   zone: 'choirColossus', role: 'fast',    hp: 56,  dmg: 11, speed: 3.0, range: 1.9, cd: 1.2,  weight: 'light', xp: 5, plunder: 3, scale: 1.1,  cost: 1.6, armor: 0.1, blow: 'rake', lunge: true, voice: 'beast' },
+  flesh_beetle:  { name: 'Reliquary Beetle', zone: 'choirColossus', role: 'big',     hp: 170, dmg: 17, speed: 1.2, range: 1.8, cd: 2.0,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.3, cost: 3.3, armor: 0.1, blow: 'rake', shell: true, skill: 'ram', voice: 'beast' },
+  flesh_twins:   { name: 'Two Deacons',      zone: 'choirColossus', role: 'tough',   hp: 135, dmg: 10, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, armor: 0.3, trait: 'twice', voice: 'ogre' },
+  flesh_moth:    { name: 'Moth Abbess',      zone: 'choirColossus', role: 'flyer',   hp: 42,  dmg: 6,  speed: 2.6, range: 8,   cd: 3.4,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'dust', voice: 'bite' },
+  // the Bell Abbot: his church
+  church_saint:  { name: 'Gilded Saint',     zone: 'bellAbbot', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.7, cd: 1.2,  weight: 'light', xp: 3, plunder: 3, scale: 1.0,  trait: 'gilt', voice: 'shade' },
+  church_censer: { name: 'Coal Deacon',      zone: 'bellAbbot', role: 'shooter', hp: 30,  dmg: 6,  speed: 1.9, range: 8,   cd: 2.7,  weight: 'light', xp: 4, plunder: 2, scale: 1.0,  ranged: true, shot: 'coals', voice: 'ogre' },
+  church_bowman: { name: 'Psalm Bowman',     zone: 'bellAbbot', role: 'shooter', hp: 28,  dmg: 5,  speed: 2.0, range: 9,   cd: 2.3,  weight: 'light', xp: 3, plunder: 2, scale: 0.98, weapon: 'bow', ranged: true, shot: 'psalm', voice: 'ogre' },
+  church_bellhead: { name: 'Bell-Head',      zone: 'bellAbbot', role: 'fast',    hp: 28,  dmg: 8,  speed: 4.1, range: 1.3, cd: 0.85, weight: 'light', xp: 3, plunder: 1, scale: 0.98, skill: 'cross', voice: 'shade' },
+  church_templar: { name: 'Unholy Templar',  zone: 'bellAbbot', role: 'big',     hp: 160, dmg: 18, speed: 1.4, range: 2.1, cd: 1.9,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.32, cost: 3.2, armor: 0.25, skill: 'quake', voice: 'giant' },
+  church_seraph: { name: 'Fallen Seraph',    zone: 'bellAbbot', role: 'big',     hp: 170, dmg: 16, speed: 1.4, range: 2.2, cd: 2.0,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.32, cost: 3.3, armor: 0.15, skill: 'feathers', voice: 'giant' },
+  church_stone:  { name: 'Stone Saint',      zone: 'bellAbbot', role: 'tough',   hp: 190, dmg: 16, speed: 1.0, range: 2.1, cd: 2.2,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.32, cost: 3.3, armor: 0.15, blow: 'rake', stone: true, bloodless: true, skill: 'stomp', voice: 'giant' },
+  church_gate:   { name: 'Gatekeeper',       zone: 'bellAbbot', role: 'tough',   hp: 135, dmg: 14, speed: 1.3, range: 2.1, cd: 1.9,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.3,  cost: 3.2, armor: 0.25, guard: 0.65, skill: 'bash', voice: 'giant' },
+  church_gargoyle: { name: 'Gargoyle',       zone: 'bellAbbot', role: 'flyer',   hp: 54,  dmg: 8,  speed: 2.4, range: 7,   cd: 3.0,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, dive: true, stone: true, bloodless: true, blow: 'rake', shot: 'lead', voice: 'beast' },
+  church_angel:  { name: 'Bone Angel',       zone: 'bellAbbot', role: 'flyer',   hp: 40,  dmg: 7,  speed: 2.6, range: 8,   cd: 2.9,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'horn', voice: 'shade' },
 };
+for (const d of Object.values(ENEMIES)) d.armor ??= 0;
 
 export const BOSSES = {
   bellAbbot: {
@@ -179,8 +199,8 @@ export const BOSSES = {
   },
   choirColossus: {
     name: 'The Flesh Colossus', title: 'A Thousand Fused Monks', hp: 1400, dmg: 22, speed: 0.8, range: 2.8, cd: 2.6, scale: 2.6, xp: 90,
-    desc: 'A giant of fused singers. It eats corpses to heal.',
-    hint: 'Vortex or throw the corpses away before it feeds.',
+    desc: 'It swallowed a monastery, and vermin live in all its mouths. It spits them out, and eats them back to heal.',
+    hint: 'Kill the vermin before it eats them back.',
   },
   rivalParasite: {
     name: 'The Rival', title: 'Another Worm, Another Master', hp: 1000, dmg: 16, speed: 2.2, range: 2.0, cd: 1.3, scale: 1.5, xp: 90,
@@ -205,12 +225,13 @@ export const SHADE = { pay: 0.6 };
 // Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
 // mend: the share of full health each foe gives back when a gift (or a thrall) kills it, not the body's own blade
 export const ATTRITION = { mend: 0.03 };
+// mix: how many of each role, from the people of the land the job is in
 export const MISSION_TYPES = {
-  purge:  { label: 'Purge',  waves: [2, 3], mix: null },
-  horde:  { label: 'Horde',  waves: [3, 3], mix: { grunt: 4, zealot: 3, ghoul: 3 }, countMul: 1.5, hpMul: 0.7 },
-  hunt:   { label: 'Hunt',   waves: [2, 2], mix: { brute: 2, knight: 2, grunt: 1 }, countMul: 0.6 },
-  siege:  { label: 'Siege',  waves: [2, 3], mix: { archer: 3, knight: 2, grunt: 2 } },
-  ritual: { label: 'Ritual', waves: [2, 3], mix: { zealot: 4, grunt: 2, archer: 1 } },
+  purge:  { label: 'Purge',  waves: [2, 3], mix: { soldier: 5, shooter: 2, fast: 3, tough: 1.8, big: 1.5 } },
+  horde:  { label: 'Horde',  waves: [3, 3], mix: { soldier: 5, fast: 4 }, countMul: 1.5, hpMul: 0.7 },
+  hunt:   { label: 'Hunt',   waves: [2, 2], mix: { big: 2, tough: 2, soldier: 1 }, countMul: 0.6 },
+  siege:  { label: 'Siege',  waves: [2, 3], mix: { shooter: 3, tough: 2, soldier: 2 } },
+  ritual: { label: 'Ritual', waves: [2, 3], mix: { fast: 4, soldier: 2, shooter: 1 } },
 };
 
 // The map is three lands, one for each great one (December 29, Yuval's request). places: the film sets its jobs are fought in, lair: where
@@ -254,6 +275,14 @@ export const ZONES = {
     names: ['Gallows Hill', 'the Ash Procession', 'the Charnel Fields', 'Black Mill', 'Hollow Cross', 'the Burnt Camp'], texts: {},
   },
 };
+
+// Whose people are met where. The Rival has none of his own: he has stolen some from each of his betters
+export const PEOPLE = { motherHooks: [], choirColossus: [], bellAbbot: [], rivalParasite: ['sea_shackled', 'flesh_half', 'church_saint', 'church_bowman', 'sea_octopus', 'church_bellhead', 'sea_anchor', 'church_templar', 'flesh_twins', 'flesh_moth'] };
+for (const [k, d] of Object.entries(ENEMIES)) PEOPLE[d.zone].push(k);
+export const landAt = (place) => Object.keys(ZONES).find(k => ZONES[k].lair === place || ZONES[k].places.includes(place)) || 'bellAbbot';
+export const foesOf = (land, role) => PEOPLE[land].filter(k => ENEMIES[k].role === role);
+// one of a role: the i-th of its kinds (they take turns), or any of them
+export function foeOf(land, role, i = Math.floor(Math.random() * 9)) { const L = foesOf(land, role); return L[i % L.length] || PEOPLE[land][0]; }
 
 export const MISSION_TEXTS = {
   purge: [
@@ -475,21 +504,21 @@ export const LORD = {
 };
 
 // ---------- Spell training: a safe little arena right after a gift is learned ----------
-// goal: clean casts needed to pass · foes: who stands in the yard (kept topped up) · say: the Lord's one line
+// goal: clean casts needed to pass · foes: who stands in the yard, by role (kept topped up) · say: the Lord's one line
 // Heavy foes are there on purpose, so the player sees what the gift does (and doesn't do) to them.
 export const TRAINING = {
-  grasp:  { goal: 3, foes: ['ghoul', 'grunt', 'ghoul', 'grunt', 'knight'], say: 'HOLD ONE, THEN THROW IT INTO THE OTHERS. THE BIG ONE IS TOO HEAVY.' },
-  ground: { goal: 3, foes: ['knight', 'grunt', 'brute'], say: 'SMASH THEM DOWN. EVEN THE BIG ONES.' },
-  rend:   { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'zealot'], say: 'HOLD ONE, THEN SHAKE IT APART.' },
-  vortex: { goal: 3, foes: ['grunt', 'ghoul', 'zealot', 'grunt', 'knight'], say: 'DRAW A CIRCLE WHERE THEY CROWD.' },
-  leech:  { goal: 3, foes: ['grunt', 'ghoul', 'knight'], say: 'SWIPE UP THROUGH THEM. DRINK.' },
-  sever:  { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'zealot'], say: 'SLASH THROUGH A LINE OF THEM.' },
-  boil:   { goal: 3, foes: ['grunt', 'knight', 'ghoul'], say: 'CLICK ONE FAST UNTIL IT BOILS. BIG ONES TAKE MORE.' },
-  smite:  { goal: 3, foes: ['grunt', 'ghoul', 'archer', 'knight'], say: 'DRAW A ZIGZAG OVER THEM.' },
-  puppet: { goal: 3, foes: ['grunt', 'knight', 'ghoul', 'grunt'], say: 'DRAW A SPIRAL ANYWHERE. THE DEAD WILL FIGHT FOR YOU.' },
-  blink:  { goal: 3, foes: ['grunt', 'ghoul', 'grunt', 'zealot'], say: 'YOU LAND AT ITS TIP. THEY STRIKE YOUR SHADOW.' },
+  grasp:  { goal: 3, foes: ['fast', 'soldier', 'fast', 'soldier', 'tough'], say: 'HOLD ONE, THEN THROW IT INTO THE OTHERS. THE BIG ONE IS TOO HEAVY.' },
+  ground: { goal: 3, foes: ['tough', 'soldier', 'big'], say: 'SMASH THEM DOWN. EVEN THE BIG ONES.' },
+  rend:   { goal: 3, foes: ['soldier', 'fast', 'soldier', 'fast'], say: 'HOLD ONE, THEN SHAKE IT APART.' },
+  vortex: { goal: 3, foes: ['soldier', 'fast', 'fast', 'soldier', 'tough'], say: 'DRAW A CIRCLE WHERE THEY CROWD.' },
+  leech:  { goal: 3, foes: ['soldier', 'fast', 'tough'], say: 'SWIPE UP THROUGH THEM. DRINK.' },
+  sever:  { goal: 3, foes: ['soldier', 'fast', 'soldier', 'fast'], say: 'SLASH THROUGH A LINE OF THEM.' },
+  boil:   { goal: 3, foes: ['soldier', 'tough', 'fast'], say: 'CLICK ONE FAST UNTIL IT BOILS. BIG ONES TAKE MORE.' },
+  smite:  { goal: 3, foes: ['soldier', 'fast', 'shooter', 'tough'], say: 'DRAW A ZIGZAG OVER THEM.' },
+  puppet: { goal: 3, foes: ['soldier', 'tough', 'fast', 'soldier'], say: 'DRAW A SPIRAL ANYWHERE. THE DEAD WILL FIGHT FOR YOU.' },
+  blink:  { goal: 3, foes: ['soldier', 'fast', 'soldier', 'fast'], say: 'YOU LAND AT ITS TIP. THEY STRIKE YOUR SHADOW.' },
   // advanced yards: not a gift of their own, they join gifts together. Offered once every gift in needs is owned.
-  heavyHurl: { goal: 2, name: 'Heavy into heavy', icon: 'throw', needs: ['grasp', 'ground'], foes: ['knight', 'brute', 'knight'],
+  heavyHurl: { goal: 2, name: 'Heavy into heavy', icon: 'throw', needs: ['grasp', 'ground'], foes: ['tough', 'big', 'tough'],
     say: 'ONLY A HEAVY CAN DROP A HEAVY. SMASH ONE DOWN, LIFT IT, THROW IT AT THE OTHERS.' },
 };
 export const trainName = (id) => TRAINING[id]?.name || SPELLS[id]?.name || id;
