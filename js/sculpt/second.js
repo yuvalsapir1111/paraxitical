@@ -13,9 +13,9 @@ const DEAD = {
   larva: { up: [0.22, -0.08], back: [-0.02, 0.05], tip: [0, 0], low: [-0.05, 0.12], fall: { up: 0.5, back: -0.65, tip: 0 } },
   tide: { up: [0, 0], back: [0, 0], tip: [0, 0], low: [0, 0], fall: { up: 0, back: 0, tip: 0 } },
 };
-// u: seconds since its back struck the floor (before that: less than 0). A pure function of the time: the films ask for any moment of it
+// u: seconds since its back struck the floor (before that: less than 0): what hung falls down once and lies still, it does not flutter. A pure function of the time: the films ask for any moment of it
 export function layDead(pv, how, u) {
-  const D = DEAD[how]; if (!D) return; const own = (g) => g.userData.own ||= g.rotation.clone(), w = u < 0 ? 1 : Math.exp(-4.2 * u) * Math.cos(10 * u), go = (f, r) => r + (f - r) * w;
+  const D = DEAD[how]; if (!D) return; const own = (g) => g.userData.own ||= g.rotation.clone(), w = u < 0 ? 1 : Math.exp(-6.5 * u) * Math.cos(6.5 * u), go = (f, r) => r + (f - r) * w;
   for (const [n, d, i, low] of [['wingN', 1, 0], ['wingF', -1, 1], ['lowN', 1, 0, 1], ['lowF', -1, 1, 1]]) { const g = pv[n]; if (g?.parent) { own(g); g.rotation.z = -d * go(D.fall.up * (low ? 0.4 : 1), low ? D.low[i] : D.up[i]); g.rotation.y = d * go(D.fall.back, D.back[i]); } }
   for (const [n, d, i] of [['tipN', 1, 0], ['tipF', -1, 1]]) { const g = pv[n]; if (g?.parent) { own(g); g.rotation.z = -d * go(D.fall.tip, D.tip[i]); g.rotation.y = d * go(D.fall.back * 0.5, 0.05); } }
   if (pv.tail) { const o = own(pv.tail); pv.tail.rotation.set(o.x + go(0.6, -0.95), o.y + go(0.1, 0.45), 0); }

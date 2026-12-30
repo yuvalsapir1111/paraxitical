@@ -25,9 +25,9 @@ const TRAITOR = { motherHooks: { w: 0.655, h: 0.887, /* (nearest to us: a ninth 
 // The one whose worm is gone, in the body it had changed into: it hangs limp from the light in its chest, and when that is torn out it falls in a heap
 // (20 pictures of a real fall in one, made by tools/film/dying.mjs and dying.py, which prints these numbers). w, h: its size, as above; x, y: its chest in the first picture; c: its middle
 const FALL = {
-  motherHooks: { w: 1.039, h: 0.866, x: 63.7, y: 29.0, c: 50.5 },
-  choirColossus: { w: 1.257, h: 1.000, x: 35.4, y: 43.6, c: 44.9 },
-  bellAbbot: { w: 1.054, h: 1.000, x: 37.0, y: 35.1, c: 48.9 },
+  motherHooks: { w: 1.089, h: 0.857, x: 65.3, y: 28.3, c: 52.8 },
+  choirColossus: { w: 1.259, h: 1.000, x: 35.4, y: 43.6, c: 44.9 },
+  bellAbbot: { w: 1.045, h: 1.000, x: 37.4, y: 35.1, c: 49.3 },
 };
 const FALLS = 20, FALL_FPS = 15, dies = {}; // dies: the strips that have arrived
 const SKY = ['calm', 'hurt', 'rage', 'storm'], pic = (n) => `assets/story/${n}.webp`;
