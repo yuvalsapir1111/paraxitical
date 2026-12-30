@@ -170,7 +170,7 @@ export class BattleBosses {
       if (e.dead || this.game.ui.app?.battle !== this) return;
       if (line === 'bell') { SFX.bell(1.4); addShake(1); return; } // the song's slam swells up slowly: his bell gives it the blow
       SFX.abbot(line);
-      if (text) floatText(e.center.add(V(0, 3, 0)), text, 'red big');
+      if (text) this.turning ? this.game.ui.bossStageSay(text) : floatText(e.center.add(V(0, 3, 0)), text, 'red big');
     }, at * 1000);
   }
 

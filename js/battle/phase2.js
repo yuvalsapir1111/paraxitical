@@ -1,6 +1,7 @@
 // PARAXITICAL — Battle, what the three great ones turn into at half their health (December 30, Yuval).
-//   1. a scene of a few seconds: the Mother leaps onto the ship behind the fight, the Colossus shuts himself in a cocoon, the Abbot breaks
-//      the bell on his head and drives his cross into his breast. A click (or Space, Enter, Esc) skips it
+//   1. a scene of some seven seconds, filmed from close by, cut after cut (js/battle/turnfilm.js), on the clock of its song, which breaks off and slams
+//      back in: the Mother leaps onto the ship behind the fight and drinks the sea, the Colossus winds himself in and shuts himself in a cocoon,
+//      the Abbot breaks the bell on his head and drives his cross into his breast. Two clicks (or Space, Enter, Esc) skip it
 //   2. nothing can hurt it for a while, and its people come in numbers. It is over when they are dead (or after SECOND[..].most seconds)
 //   3. it comes back in its second body (tools/bosses/second.py), with other attacks. Every one of them is drawn on the floor before it lands
 // Only the real ones of a decree: their shades, and the one of the opening's ambush, stay as they are (bossPhase2 in bosses.js).
@@ -16,6 +17,7 @@ import { ENEMIES, foeOf } from '../game/data.js';
 import { makeBossBody } from './actors.js';
 import { ARENA, LANE, V, Chain, Ribbon, clamp } from './parts.js';
 import { SPEW } from './foes.js';
+import { Strand } from './turnfilm.js';
 
 // scale: how big the second body is. least, most: seconds it stays out of reach. foes: who comes meanwhile, in this order.
 // hurt: how much of a plain blow, a gift or a thrown thing it feels. fast: how much quicker it moves and strikes
@@ -25,6 +27,7 @@ export const SECOND = {
   bellAbbot: { kind: 'bellAbbot2', scale: 2.3, least: 5, most: 13, foes: ['soldier', 'fast', 'soldier', 'shooter', 'soldier', 'fast', 'soldier'], hurt: 0.5, fast: 1.45, says: 'I AM YOUR GOD NOW', tip: 'When he leaps, a red circle follows you. <b>BLINK</b> out of it.' },
 };
 const DOWN = { secs: 4.6, need: 0.055 }; // the butterfly on the floor: how long, and how much of its health hard blows must take at once to bring it there
+const HUSH = 1.5; // the Abbot: seconds between the blow and the silence
 const GREEN = 0x2be35c, SEA = 0x1c8a5a, FIRE = 0xff6a1e, BLOOD = 0xc4281c, SILK = 0xc9a486;
 const _turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0)); // the sculpts face +x, the bodies +z
 const r1 = () => Math.random() * 2 - 1, rnd = (a, b) => a + Math.random() * (b - a), at = (x) => sfxAt(x, R.camX || 0);
@@ -32,6 +35,9 @@ const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, mix = (
 
 // ---------- poses (js/battle/motion.js says what each joint is) ----------
 const P = {
+  reel: { hy: -0.08, hf: -0.12, hx: -0.12, tx: -0.42, ty: 0.3, nx: -0.45, lx: -0.9, el: -0.6, lz: -0.9, rx: -0.6, er: -0.6, rz: 0.9, fL: 0.24, fR: -0.3 },
+  slump: { hy: -0.2, hf: 0.04, hx: 0.16, tx: 0.55, ty: -0.12, nx: 0.42, lx: -0.25, el: -0.35, lz: -0.25, rx: -0.25, er: -0.35, rz: 0.25, fL: 0.26, fR: -0.24 },
+  gaze: { hy: -0.14, hx: 0.06, tx: 0.2, nx: -0.42, lx: -0.2, el: -0.6, lz: -0.55, rx: -0.2, er: -0.6, rz: 0.55, fL: 0.24, fR: -0.24 },
   crouch: { hy: -0.28, hf: -0.05, hx: 0.2, tx: 0.6, nx: -0.5, lx: 0.3, el: -0.8, lz: -0.5, rx: 0.3, er: -0.8, rz: 0.5, fL: 0.3, fR: -0.3 },
   leap: { tx: -0.15, nx: -0.2, lx: -2.6, el: -0.2, lz: -0.5, rx: -2.6, er: -0.2, rz: 0.5, fL: 0.1, fR: -0.3, yR: 0.1 },
   drink: { tx: -0.32, nx: -0.55, lx: -1.5, el: -0.15, lz: -1.15, rx: -1.5, er: -0.15, rz: 1.15, fL: 0.05, fR: -0.05 },
@@ -98,9 +104,9 @@ export class BattlePhase2 {
   // ---------- half of its health is gone ----------
   startTurn(e) {
     const B = e.boss, id = B.id, S = SECOND[id], seen = this.game.meta.turnsSeen ||= [];
-    turnMusic(id); this.releaseGrab(true); Object.assign(this.pointer, { down: false, mode: 'none', stroke: [], hist: [] });
+    if (id !== 'bellAbbot') turnMusic(id); this.releaseGrab(true); // (his breaks off a little later: scene_bellAbbot) Object.assign(this.pointer, { down: false, mode: 'none', stroke: [], hist: [] });
     for (const c of this.chains) c.alive = false;
-    B.turn = { id, S, step: 'scene', t: 0, real: 0, x: e.pos.x, met: seen.includes(id), queue: [], sent: 0, wait: 0, last: 0, y: 0, z: 0 }; if (!B.turn.met) { seen.push(id); this.game.saveMeta?.(); }
+    B.turn = { id, S, step: 'scene', t: 0, real: 0, x: e.pos.x, met: seen.includes(id), queue: [], sent: 0, wait: 0, last: 0, y: 0, z: 0, d: Math.sign(this.host.pos.x - e.pos.x) || 1 }; if (!B.turn.met) { seen.push(id); this.game.saveMeta?.(); }
     e.bossBusy = false; e.eating = false; B.spew = 0; B.eatT = 0; e.stun = e.down = e.getup = e.pinT = 0; e.fall = 0; e.attackT = -1; e.airborne = false; e.pos.y = 0;
     for (const o of this.enemies) if (o !== e && !o.dead) o.attackT = -1;
     // its second body is made now, unseen: the moment of the last blow hides the work
@@ -113,7 +119,7 @@ export class BattlePhase2 {
     const old = e.body; nb.root.visible = true; nb.inner.scale.setScalar(scale); nb.scale = scale; nb.zOff = old.zOff || 0; e.wear(nb); return old;
   }
   endScene() { // the fight goes on, and it is out of reach
-    const T = this.turning; if (!T) return; this.turning = null; R.punchTarget = 0; this.game.ui.bossStageEnd();
+    const T = this.turning; if (!T) return; this.turning = null; R.punchTarget = 0; this.endFilm(T); this.game.ui.bossStageEnd();
     if (T.step === 'scene') { T.step = 'siege'; T.t = 0; T.queue = T.S.foes.map((r, i) => foeOf(T.id, r, i)); T.wait = 0.2; T.told = false; this.game.ui.hint('', 0.01); this.game.ui.waveText(T.id === 'motherHooks' ? 'HER CHILDREN COME' : T.id === 'choirColossus' ? 'GUARD OF THE COCOON' : 'THE FAITHFUL COME'); }
   }
   // (the player is in the middle of a fight, clicking: the first click only asks)
@@ -157,18 +163,32 @@ export class BattlePhase2 {
   // ====================================================================== the Mother of Hooks
   // she leaps onto the ship (the ring under its bow), and drinks the sea
   begin_motherHooks(T, e) {
-    T.at = this.mission.place === 'hooks' ? { x: 0, y: 2.35, z: -5.1 } : { x: 0, y: 2.0, z: -3.6 }; T.up = 0.55; T.over = 1.25;
-    floatText(e.center.add(V(0, 2.4, 0)), 'COME, MY CHILDREN', 'red big'); SFX.voice?.('shade', 1.4); addShake(0.4); addImpact(0.5);
+    T.at = this.mission.place === 'hooks' ? { x: 0, y: 2.35, z: -5.1 } : { x: 0, y: 2.0, z: -3.6 }; T.up = 2.1; T.over = 2.85; T.sea0 = 4.15; // (the song slams back in 4.2 seconds after it broke off)
+    SFX.voice?.('shade', 1.4); addShake(0.7); addImpact(0.5); blood(e.center.add(V(0, 0.8, 0.6)), 26, V(-T.d * 0.6, 0.5, 0.4), 6, 1.2);
   }
   scene_motherHooks(T, e, t, dt) {
     if (T.step === 'return') return this.dive_motherHooks(T, e, t, dt);
-    const A = T.at, k = ease((t - T.up) / (T.over - T.up)); e.away = t > T.up; e.mode = 'act'; e.rate = 14; e.look(t < T.over ? A.x - T.x || 0.2 : 0.25, t < T.over ? -0.4 : 1);
-    e.pose = t < T.up ? P.crouch : t < T.over ? P.leap : P.drink;
-    if (this.past(T, T.up)) { SFX.hurl(); at(e.pos.x); groundShockFx(V(T.x, 0, LANE), 2); dustFx(V(T.x, 0, 0.3), 6, 1.6); addShake(0.5); T.rope = [new Chain(), new Chain()]; }
+    const A = T.at, k = ease((t - T.up) / (T.over - T.up)), s = T.x >= A.x ? 1 : -1, L = R.spellLight, f = this.faceOf(T, e, dt); e.away = t > T.up; e.mode = 'act'; e.rate = t < 0.35 ? 24 : t > T.up ? 14 : 8;
+    e.look(t < 1.35 ? T.d * 0.5 : t < T.over ? A.x - T.x || 0.2 : 0.2, t < 1.35 ? 0.9 : t < T.over ? -0.4 : 1);
+    e.pose = t < 0.35 ? P.reel : t < 0.85 ? P.slump : t < 1.35 ? P.gaze : t < 1.75 ? P.raise : t < T.up ? P.crouch : t < T.over ? P.leap : t < 3.2 ? P.land : P.drink;
+    // it bleeds, and looks up: at the sea. The hooks go up into the yards
+    if (t < 1.2 && Math.random() < dt * 9) blood(f.clone().add(V(r1() * 0.3, -0.7, 0.3)), 3, V(0, -0.2, 0.3), 2, 0.6); if (this.past(T, 0.95)) { SFX.whisper?.(); SFX.vortex?.(0.7); }
+    if (this.past(T, 1.5)) { SFX.hurl(); SFX.clink(); T.rope = [new Chain(), new Chain()]; addShake(0.2); } if (this.past(T, 1.8)) { SFX.clink(); SFX.crunch?.(0.6); addShake(0.35); }
+    if (this.past(T, T.up)) { SFX.hurl(); at(e.pos.x); groundShockFx(V(T.x, 0, LANE), 2); dustFx(V(T.x, 0, 0.3), 3, 1); addShake(0.5); }
     if (t > T.up) { e.pos.x = mix(T.x, A.x, k); e.pos.y = A.y * k + Math.sin(k * Math.PI) * 1.2; e.body.zOff = A.z * k; }
-    if (T.rope) { const c = this.mid(e); T.rope.forEach((r, i) => { const to = V(A.x + (i ? 1.5 : -1.5), 6.1, A.z - 0.9), from = c.clone().add(V((i ? 0.7 : -0.7), 1.1, 0)), q = ease((t - T.up + 0.12) / 0.3); r.set(Array.from({ length: 12 }, (_, j) => from.clone().lerp(to, j / 11 * q).add(V(0, Math.sin(j / 11 * Math.PI) * 0.25 * (1 - k), 0)))); }); }
-    if (this.past(T, T.over)) { SFX.slam(); SFX.clink(); addShake(0.8); for (let i = 0; i < 10; i++) sprite('splat', V(A.x + r1() * 1.6, A.y + rnd(0, 2), A.z + 0.6), { size: 0.2, color: 0x4a3a2a, add: false, life: 0.8, vel: V(r1() * 3, rnd(0, 3), 2), gravity: 9 }); }
-    this.cam(mix(T.x * 0.7, A.x, k), 1.6 + 1.7 * Math.min(1, k * 2), 1.3); return t > 2.5;
+    if (T.rope) { const c = this.mid(e); T.rope.forEach((r, i) => { const to = V(A.x + (i ? 1.5 : -1.5), 6.1, A.z - 0.9), from = c.clone().add(V((i ? 0.7 : -0.7), 1.1, 0)), q = ease((t - 1.5) / 0.3); r.set(Array.from({ length: 12 }, (_, j) => from.clone().lerp(to, j / 11 * q).add(V(0, Math.sin(j / 11 * Math.PI) * (0.25 - 0.9 * (t > 1.8 ? 0 : 1 - q)) * (1 - k), 0)))); }); }
+    if (this.past(T, T.over)) { SFX.slam(); SFX.clink(); addShake(0.8); for (let i = 0; i < 14; i++) sprite('splat', V(A.x + r1() * 1.6, A.y + rnd(0, 2), A.z + 0.6), { size: 0.2, color: 0x4a3a2a, add: false, life: 0.8, vel: V(r1() * 3, rnd(0, 3), 2), gravity: 9 }); }
+    if (this.past(T, 3.3)) this.game.ui.bossStageSay('COME, MY CHILDREN');
+    // the sea answers: a shine under her that grows, and then all of it at once
+    if (this.past(T, T.sea0)) { const c = this.mid(e); SFX.vortex?.(1.8); SFX.splatter(1); addShake(1); addImpact(0.6); ring(c, GREEN, 6, 0.6, false); for (let i = 0; i < 40; i++) sprite('glow', V(A.x + r1() * 6, 0.2, A.z + rnd(0.6, 2)), { size: rnd(0.25, 0.7), color: i % 3 ? SEA : 0xa0ffcc, life: rnd(0.6, 1.1), vel: V(r1() * 2, rnd(4, 9), 0), gravity: 9, opacity: 0.9, fadeIn: 0.03 }); }
+    if (t > T.sea0) this.drinks(T, e, dt); else { const g = ease((t - 3) / 1.1); L.color.setHex(t < T.over ? 0xb8c8d8 : GREEN); if (t < T.over) L.position.copy(f).add(V(T.d * 1.6, 0.6, 2.4)); else L.position.set(A.x, A.y - 0.4, A.z + 2.2); L.intensity = t < 1.35 ? 14 : t < T.over ? 6 : 5 + 14 * g; }
+    const c = this.mid(e); this.film(T, t, [
+      [0, [f.x + T.d * 2.2, f.y - 1.2, f.z + 5.6, f.x, f.y - 0.5, f.z], [f.x + T.d * 1.4, f.y - 0.9, f.z + 4.0, f.x, f.y - 0.15, f.z]],
+      [1.35, [T.x + s * 3.6, 0.7, 9.0, mix(T.x, A.x, 0.35), 3.3, -1.6], [T.x + s * 3.2, 0.7, 8.4, mix(T.x, A.x, 0.5), 3.7, -2.4]],
+      [T.up + 0.12, [A.x - s * 3.2, 0.7, 5.8, c.x, c.y + 0.6, c.z], [A.x - s * 2.8, 0.8, 5.0, c.x, c.y + 0.9, c.z]],
+      [3.15, [f.x + 1.5, f.y - 1.5, f.z + 5.8, f.x, f.y - 0.6, f.z], [f.x + 0.6, f.y - 1.1, f.z + 4.2, f.x, f.y - 0.3, f.z]],
+      [T.sea0, [A.x - 3.6, 0.6, 5.0, A.x, A.y + 2.1, A.z], [A.x - 0.9, 2.0, 12.0, A.x, A.y + 1.5, A.z]],
+    ], 6.7); this.cam(A.x, 3.3, 1.3); return t > 6.7;
   }
   skip_motherHooks(T, e) { const A = T.at; if (T.step === 'return') { this.lands(T, e, true); return; } e.away = true; e.pos.set(A.x, A.y, LANE); e.body.zOff = A.z; e.mode = 'act'; e.pose = P.drink; T.rope?.forEach(r => r.dispose()); T.rope = null; }
   mid(e) { return e.center.setZ(LANE + (e.body.zOff || 0)); }
@@ -182,21 +202,27 @@ export class BattlePhase2 {
       const s = Math.random() < 0.5 ? -1 : 1, from = V(c.x + s * rnd(3.2, 11), rnd(0.1, 0.7), c.z + rnd(-1.2, 0.6)), life = rnd(0.7, 1.1), v = c.clone().sub(from).multiplyScalar(1 / life); v.y += 2.4 * life; sprite(Math.random() < 0.75 ? 'glow' : 'star', from, { size: rnd(0.35, 0.8), color: Math.random() < 0.6 ? GREEN : 0x7dffb0, life: life / 0.8, grow: -0.55, vel: v, gravity: 4.8, opacity: 0.85, fadeIn: 0.12 });
     }
     // seven strands that reach from the water to her, and pull
-    T.sea ||= Array.from({ length: 7 }, (_, i) => ({ rb: new Ribbon(22, 0.05 + 0.03 * (i % 3), i % 2 ? GREEN : 0x8affc0, true), x: (i - 3) * 2.1 + r1() * 0.6, z: rnd(-1.6, 0.4), w: rnd(2, 4), p: rnd(0, 6) })); const on = ease((T.step === 'return' ? 9 : T.t) / 1.2);
+    T.sea ||= Array.from({ length: 7 }, (_, i) => ({ rb: new Ribbon(22, 0.05 + 0.03 * (i % 3), i % 2 ? GREEN : 0x8affc0, true), x: (i - 3) * 2.1 + r1() * 0.6, z: rnd(-1.6, 0.4), w: rnd(2, 4), p: rnd(0, 6) })); const on = this.turning && T.step === 'scene' ? ease((T.t - T.sea0) / 1) : 1;
     for (const q of T.sea) { const to = c.clone().add(V(clamp(q.x * 0.12, -0.7, 0.7), 0.1, 0)), n = Array.from({ length: 22 }, (_, i) => { const u = 1 - i / 21 * on, s = Math.sin(u * Math.PI), v = V(mix(to.x, c.x + q.x, u), mix(to.y, -0.1, u * u * 0.6 + u * 0.4), mix(to.z, c.z + q.z, u)); v.x += Math.sin(u * 9 + this.t * q.w * 2 + q.p) * 0.24 * s; v.y -= Math.cos(u * 7 + this.t * q.w * 2 + q.p) * 0.2 * s + s * 0.9; return v; }); q.rb.set(n); }
     const L = R.spellLight; L.color.setHex(GREEN); L.position.copy(c).add(V(0, 0.4, 1.6)); L.intensity = Math.max(L.intensity, 9 + 5 * Math.sin(T.t * 6) + 9 * ease(T.t / T.S.most));
   }
   dry(T) { for (const q of T?.sea || []) q.rb.dispose(); if (T) T.sea = null; }
-  comes_motherHooks(T, e) { T.step = 'return'; T.dive = 1.75; T.hit = 2.3; T.x = clamp(this.host.pos.x + (this.host.pos.x > 0 ? -5 : 5), -9, 9); this.sceneOn(T); }
+  comes_motherHooks(T, e) { T.step = 'return'; T.dive = 2.75; T.hit = 3.3; T.x = clamp(this.host.pos.x + (this.host.pos.x > 0 ? -5 : 5), -9, 9); this.sceneOn(T); }
   // her hair rises and her eyes light up; then she comes back
   dive_motherHooks(T, e, t, dt) {
     const A = T.at, k = clamp((t - T.dive) / (T.hit - T.dive), 0, 1); e.mode = 'act'; e.rate = 12; e.look(k > 0 ? T.x - A.x : 0.2, k > 0 ? 0.7 : 1);
     if (t < T.dive) this.drinks(T, e, dt);
-    if (this.past(T, 0.55)) { const c = this.mid(e); this.wear(e, T.body, T.S.scale); e.pos.set(A.x, A.y, LANE); e.body.zOff = A.z; SFX.bossRoar(); SFX.vortex?.(1.4); addShake(0.9); addImpact(0.7); for (let i = 0; i < 3; i++) ring(c, GREEN, 3 + i * 2, 0.6 + i * 0.15, false); sprite('glow', c.setZ(c.z + 1), { size: 7, color: GREEN, life: 0.6, grow: 0.4, opacity: 0.8, fadeIn: 0.05 }); floatText(this.mid(e).add(V(0, 3, 0)), T.S.says, 'green big'); }
-    e.pose = t < 0.55 ? P.drink : t < T.dive - 0.2 ? P.raise : t < T.dive ? P.crouch : t < T.hit ? P.leap : P.land; if (t >= T.hit) e.rate = 24;
+    if (this.past(T, 0.55)) { const c = this.mid(e); this.wear(e, T.body, T.S.scale); e.pos.set(A.x, A.y, LANE); e.body.zOff = A.z; SFX.bossRoar(); SFX.vortex?.(1.4); addShake(0.9); addImpact(0.7); for (let i = 0; i < 3; i++) ring(c, GREEN, 3 + i * 2, 0.6 + i * 0.15, false); sprite('glow', c.setZ(c.z + 1), { size: 7, color: GREEN, life: 0.6, grow: 0.4, opacity: 0.8, fadeIn: 0.05 }); this.game.ui.bossStageSay(T.S.says, 'green'); }
+    if (this.past(T, 1.7)) { SFX.voice?.('shade', 1.5); addShake(0.5); ring(this.mid(e), GREEN, 6, 0.6, false); }
+    e.pose = t < 0.55 ? P.drink : t < 1.7 ? P.gaze : t < T.dive - 0.2 ? P.raise : t < T.dive ? P.crouch : t < T.hit ? P.leap : P.land; if (t >= T.hit) e.rate = 24;
     e.pos.x = mix(A.x, T.x, k); e.pos.y = A.y * (1 - k * k) + Math.sin(k * Math.PI) * 1.5; e.body.zOff = A.z * (1 - ease(k));
     if (this.past(T, T.dive)) { this.dry(T); SFX.hurl(); mark(T.x, 2.2, GREEN, 0.7); } if (this.past(T, T.hit)) this.lands(T, e);
-    this.cam(k > 0 ? mix(A.x, (T.x + this.host.pos.x) / 2, ease(k)) : A.x, 3.3 - 1.4 * ease(k), 1.3); return t > T.hit + 0.75;
+    const f = this.faceOf(T, e, dt), c = this.mid(e), s = T.x >= A.x ? 1 : -1; this.film(T, t, [
+      [0, [A.x - 1.4, 1.6, 5.2, A.x, A.y + 2.2, A.z], [A.x - 1.0, 1.9, 4.2, A.x, A.y + 2.5, A.z]],
+      [0.6, [f.x + 1.2, f.y - 0.9, f.z + 5.2, f.x, f.y + 0.3, f.z], [f.x + 0.4, f.y - 0.5, f.z + 3.4, f.x, f.y + 0.15, f.z]],
+      [1.7, [A.x - s * 2.6, 0.6, 5.4, A.x, A.y + 2.5, A.z], [A.x - s * 2.2, 0.7, 7.0, A.x, A.y + 2.4, A.z]],
+      [T.dive + 0.1, [T.x - s * 3.8, 0.9, 8.6, c.x, Math.min(3.2, c.y + 0.4), c.z], [T.x - s * 3.4, 1.0, 9.6, c.x, Math.min(2.6, c.y + 0.4), c.z]],
+    ], T.hit + 0.75); this.cam((T.x + this.host.pos.x) / 2, 1.9, 1.3); return t > T.hit + 0.75;
   }
   lands(T, e, quick) {
     this.dry(T); if (e.body !== T.body) this.wear(e, T.body, T.S.scale); e.pos.set(T.x, 0, LANE); e.body.zOff = 0; e.away = false; at(e.pos.x); SFX.slam(); SFX.splatter(1); addShake(1.1); addImpact(0.6); groundShockFx(V(T.x, 0, LANE), 2.2); ring(V(T.x, 0.1, 0), GREEN, 7, 0.6); dustFx(V(T.x, 0, 0.3), 8, 1.8, 0x2a5a44);
@@ -207,7 +233,7 @@ export class BattlePhase2 {
   // ====================================================================== the Flesh Colossus
   // he folds his arms over himself, and what he is made of closes round him
   begin_choirColossus(T, e) {
-    floatText(e.center.add(V(0, 2.8, 0)), 'IT CLOSES', 'red big'); SFX.hymn(); SFX.squelch(1.3); addShake(0.4); e.look(Math.sign(this.host.pos.x - e.pos.x) || 1, 0.55);
+    SFX.hymn(); SFX.squelch(1.3); addShake(0.6); addImpact(0.4); T.shut = 5.0; T.end = 7.7; // (its song is quiet for 8.4 seconds, and slams back in as the first of its people come)
     T.g = new THREE.Group(); T.pods = ['podN', 'podF'].map((n, i) => { const m = partMesh(bakedPart(T.S.kind, n)), g = new THREE.Group(); m.rotation.y = -Math.PI / 2; g.add(m); T.g.add(g); g.userData.s = i ? 1 : -1; return g; }); T.g.scale.setScalar(0.001); T.g.visible = false; R.actors.add(T.g); T.props.push(T.g); T.big = 2.35; T.g.position.set(e.pos.x, 0, LANE);
     T.glow = new THREE.PointLight(0xff5a2a, 0, 9, 1.6); T.glow.position.set(0, 0.2, 1.3); T.g.add(T.glow);
   }
@@ -217,39 +243,65 @@ export class BattlePhase2 {
   }
   scene_choirColossus(T, e, t, dt) {
     if (T.step === 'return') return this.hatch(T, e, t, dt);
-    e.mode = 'act'; e.pose = t < 0.5 ? P.roar : P.hug; e.rate = 8; const c = this.mid(e), k = ease((t - 0.75) / 0.85);
-    if (t > 0.3 && t < 1.7) for (let i = 0; i < 2; i++) { const a = rnd(0, 6.28), y = rnd(0.2, 4.6), q = V(c.x + Math.cos(a) * 2.6, y, 0.3 + Math.sin(a) * 1.1); sprite('puff', q, { w: 0.16, h: 1.2, color: i ? SILK : 0xa8604c, add: false, life: 0.45, rot: rnd(0, 6), spin: 4, vel: V((c.x - q.x) * 2.4, rnd(-0.6, 0.6), 0), opacity: 0.9 }); }
-    if (this.past(T, 0.5)) { SFX.squelch(1.3); SFX.boil(); blood(c, 30, V(0, 0.4, 0.4), 5, 1.4); } if (this.past(T, 1.1)) { SFX.squelch(1.2); SFX.rip(); addShake(0.3); }
-    this.pod(T, 1 - ease((t - 0.85) / 0.8), k, 0); if (this.past(T, 1.65)) { e.body.root.visible = false; SFX.slam(); SFX.squelch(1.4); addShake(0.8); addImpact(0.4); bloodMist(c, 1.2); dustFx(V(e.pos.x, 0, 0.4), 6, 1.6); }
-    this.cam(e.pos.x * 0.85, 1.7, 1.12); R.punchTarget = 0.12; return t > 2.4;
+    const X = e.pos.x, d = T.d, c = this.mid(e), f = this.faceOf(T, e, dt), L = R.spellLight, shut = T.shut, k = ease((t - 3.35) / 1.0), tight = ease((t - 2.2) / 1.6);
+    e.mode = 'act'; e.pose = t < 0.3 ? P.reel : t < 1.5 ? { ...P.roar, tz: 0.05 * Math.sin(t * 31), nz: 0.08 * Math.sin(t * 23) } : t < 2.3 ? P.slump : P.hug; e.rate = t < 0.3 ? 24 : 7; if (e.body !== T.body) e.look(d * 0.45, 0.9);
+    // all its faces cry out, and it bleeds from between them
+    if (t < 1.6 && Math.random() < dt * 16) blood(c.clone().add(V(r1() * 0.8, rnd(-0.6, 1.4), 0.9)), 5, V(r1() * 0.4, 0.2, 0.7), 3, 0.8); if (this.past(T, 0.35)) { SFX.bossRoar?.(); addShake(0.5); }
+    // the flesh of the floor comes up and winds round it, tighter and tighter
+    if (this.past(T, 1.5)) { SFX.squelch(1.4); SFX.boil(); T.strands = Array.from({ length: 11 }, (_, i) => new Strand(46, 0.1 + 0.05 * (i % 3), [0x9c4a3a, 0xb8705a, 0x7c2e26][i % 3])); T.props.push(...T.strands); for (let i = 0; i < 8; i++) dustFx(V(X + r1() * 2.4, 0, r1()), 2, 1, 0x5a2a20); }
+    if (T.strands && t < shut) T.strands.forEach((q, i) => { const a0 = i / 11 * 6.283 + 0.3, g = ease((t - 1.5 - (i % 4) * 0.14) / 1.9), w = i % 2 ? 1 : -1, H = 4.7 - (i % 3) * 0.55, wob = (1 - tight) * 0.22;
+      q.set((u, o) => { const v = u * Math.max(0.02, g), h = clamp((v - 0.16) / 0.84, 0, 1), out = 1 - ease(v / 0.2), y = v < 0.16 ? 1.1 * Math.sin(v / 0.16 * 1.57) * 0.55 : 0.6 + (H - 0.6) * h, ra = (1.5 - 0.42 * h) * (1.42 - 0.34 * tight) + 1.3 * out + wob * Math.sin(v * 23 + t * 5 + i), a = a0 + w * h * 8.4 + 0.12 * Math.sin(t * 3 + i + v * 9); o.set(X + Math.cos(a) * ra, y, Math.sin(a) * ra * 0.82); }, i * 2); });
+    if (t > 1.6 && t < 3.4) { if (Math.random() < dt * 9) { SFX.squelch(0.6); addShake(0.08); } if (Math.random() < dt * 14) blood(V(X + r1() * 1.2, rnd(0.6, 4), 1.1), 4, V(0, 0, 0.6), 2, 0.7); }
+    // the two halves rise, and shut on its last face
+    this.pod(T, 1 - ease((t - 3.9) / (shut - 3.9)) ** 1.3, k, 0); if (this.past(T, 3.4)) { SFX.rip(); SFX.squelch(1.3); addShake(0.5); dustFx(V(X, 0, 0.6), 6, 1.6); } if (this.past(T, 4.3)) SFX.voice?.('giant', 0.8);
+    if (this.past(T, shut)) { e.body.root.visible = false; for (const q of T.strands || []) q.removeFromParent(); SFX.slam(); SFX.squelch(1.4); addShake(1); addImpact(0.5); bloodMist(c, 1.2); blood(V(X, 2.4, 1.6), 30, V(0, 0.3, 0.8), 6, 1.1); dustFx(V(X, 0, 0.4), 6, 1.6); }
+    // and there is something alive in it
+    if (t > shut) { const b = [5.75, 6.55, 7.2].reduce((v, m) => Math.max(v, t > m ? Math.exp(-(t - m) * 4.5) : 0), 0); this.pod(T, 0, 1, b); for (const m of [5.75, 6.55, 7.2]) if (this.past(T, m)) { SFX.heartbeat?.(1); addShake(0.12); } }
+    L.color.setHex(t < shut ? 0xff8a5a : 0xff5a2a); L.position.set(X + d * 1.6, t < 3.4 ? f.y : 2.4, 3.4); L.intensity = t < shut ? 12 : 5;
+    this.film(T, t, [
+      [0, [f.x + d * 2.4, f.y - 1.4, f.z + 6.4, f.x, f.y - 0.9, f.z], [f.x + d * 1.6, f.y - 1.3, f.z + 4.6, f.x, f.y - 0.8, f.z]],
+      [1.5, [X - d * 4.2, 0.5, 8.6, X, 2.1, 0], [X - d * 2.6, 0.6, 10.4, X, 3.0, 0]],
+      [3.3, [X + d * 1.0, 2.0, 11.0, X, 2.9, 0], [X + d * 0.3, 2.9, 6.8, X, 3.4, 0]],
+      [shut + 0.15, [X + d * 3.0, 0.6, 9.6, X, 3.0, 0], [X + d * 1.6, 1.0, 7.6, X, 2.8, 0]],
+      [6.75, [X * 0.9, 2.4, 14.0, X, 3.3, 0], [X * 0.85, 2.8, 17.0, X * 0.95, 3.2, 0]],
+    ], T.end); this.cam(X * 0.85, 1.7, 1.12); return t > T.end;
   }
-  skip_choirColossus(T, e) { if (T.step === 'return') { this.outOfPod(T, e); this.pod(T, 1, 0, 0); e.pos.y = 1.1; } else { this.pod(T, 0, 1, 0); e.body.root.visible = false; } }
+  skip_choirColossus(T, e) { if (T.step === 'return') { this.outOfPod(T, e); this.pod(T, 1, 0, 0); e.pos.y = 1.1; } else { this.pod(T, 0, 1, 0); e.body.root.visible = false; for (const q of T.strands || []) q.removeFromParent(); } }
   siege_choirColossus(T, e, dt) {
     const w = 1.1 + 1.4 * T.t / T.S.most, b = Math.exp(-((T.ph = ((T.ph || 0) + dt * w) % 1) * 5)), was = T.b0 || 0; T.b0 = T.ph; this.pod(T, 0, 1, b); T.g.rotation.z = 0.03 * Math.sin(T.t * 17) * Math.max(0, T.t / T.S.most - 0.4); e.mode = 'idle'; e.look(Math.sign(this.host.pos.x - e.pos.x) || 1, 0.55);
     if (was > T.ph) { at(e.pos.x); SFX.heartbeat?.(1); SFX.squelch(0.5); addShake(0.05); if (Math.random() < 0.5) blood(V(e.pos.x + r1(), rnd(1, 4), 1), 5, V(0, 0, 0.5), 2, 0.7); }
   }
   comes_choirColossus(T, e) { T.step = 'return'; this.sceneOn(T); }
   hatch(T, e, t, dt) { // it tears, and what comes out has wings
-    const k = ease((t - 0.9) / 0.45), b = t < 0.9 ? Math.abs(Math.sin(t * 19)) : 0; if (t < 0.9 && Math.random() < dt * 30) { blood(V(e.pos.x + r1() * 0.4, rnd(0.8, 4.6), 1.1), 6, V(0, 0.4, 0.8), 4, 1); if (Math.random() < 0.3) SFX.squelch(0.8); }
-    this.pod(T, 0.12 * ease(t / 0.9) + 0.88 * k, 1 - ease((t - 1.5) / 0.7), b); T.g.rotation.z = t < 0.9 ? 0.05 * Math.sin(t * 41) * t : 0;
-    if (this.past(T, 0.9)) {
-      this.outOfPod(T, e); const c = this.mid(e); SFX.rip(); SFX.splatter(1); SFX.bossRoar(); addShake(1.2); addImpact(0.9); blood(c, 90, V(0, 0.7, 0.4), 11, 1.8); bloodMist(c, 1.6); organs(c, 5, null, 9, true); decal(e.pos.x, 0.8, 2.6); ring(c, 0xffb090, 8, 0.7, false); floatText(c.add(V(0, 3.2, 0)), T.S.says, 'red big');
+    const X = e.pos.x, d = T.d, H = 1.7, u = t - H, k = ease(u / 0.45), b = t < H ? Math.abs(Math.sin(t * 13)) * (0.4 + t / H) : 0, L = R.spellLight; if (t < H && Math.random() < dt * (8 + 26 * t / H)) { blood(V(X + r1() * 0.4, rnd(0.8, 4.6), 1.1), 6, V(0, 0.4, 0.8), 4, 1); if (Math.random() < 0.3) SFX.squelch(0.8); }
+    for (const m of [0.25, 0.8, 1.2]) if (this.past(T, m)) { SFX.squelch(1.2); SFX.rip(); addShake(0.3 + m * 0.2); } const jolt = [0.25, 0.8, 1.2].reduce((v, m) => v + (t > m ? 0.024 * ease((t - m) / 0.12) : 0), 0);
+    this.pod(T, jolt + 0.02 * ease(t / H) + 0.8 * k, 1 - ease((u - 0.6) / 0.7), b); T.g.rotation.z = t < H ? 0.045 * Math.sin(t * 41) * t / H : 0; L.color.setHex(0xff5a2a); L.position.set(X, 2.4, 1.4 + 1.4 * k); L.intensity = t < H ? 3 + 16 * t / H + 6 * b : 26 * (1 - ease(u / 1.4)) + 6;
+    if (this.past(T, H)) {
+      this.outOfPod(T, e); const c = this.mid(e); SFX.rip(); SFX.splatter(1); SFX.bossRoar(); addShake(1.2); addImpact(0.9); blood(c, 90, V(0, 0.7, 0.4), 11, 1.8); bloodMist(c, 1.6); organs(c, 5, null, 9, true); decal(X, 0.8, 2.6); ring(c, 0xffb090, 8, 0.7, false);
     }
-    if (e.body === T.body) { e.mode = 'act'; e.pose = t < 1.5 ? P.hug : t < 2.4 ? P.roar : P.hang; e.rate = t < 1.5 ? 20 : 9; e.body.wing = t < 1.35 ? 'fold' : t < 2.0 ? 'open' : 'beat'; e.look(Math.sign(this.host.pos.x - e.pos.x) || 1, 1.6); e.pos.y = 1.5 * ease((t - 1.2) / 1.2); if (this.past(T, 1.45)) { SFX.hurl(); addShake(0.4); this.gust(e.pos.x, 5); } }
-    this.cam(e.pos.x * 0.85, 2.3, 1.22); R.punchTarget = t < 0.9 ? 0.2 : 0; return t > 2.9;
+    if (this.past(T, H + 0.9)) this.game.ui.bossStageSay(T.S.says);
+    if (e.body === T.body) { e.mode = 'act'; e.pose = u < 0.6 ? P.hug : u < 1.7 ? P.roar : P.hang; e.rate = u < 0.6 ? 20 : 9; e.body.wing = u < 0.55 ? 'fold' : u < 1.5 ? 'open' : 'beat'; e.look(d * (t < 3.2 ? 0.35 : 1), t < 3.2 ? 1 : 1.6); e.pos.y = 1.5 * ease((u - 0.5) / 1.6); if (this.past(T, H + 0.55)) { SFX.hurl(); addShake(0.4); this.gust(X, 5); } if (this.past(T, H + 1.5)) { SFX.hurl(); this.gust(X, 5); } }
+    const f = e.body === T.body ? this.faceOf(T, e, dt) : T.g.position; this.film(T, t, [
+      [0, [X + d * 2.0, 1.5, 8.0, X, 2.8, 0], [X + d * 0.7, 2.3, 5.4, X, 2.8, 0]],
+      [H, [X + d * 2.8, 0.5, 9.0, X, 2.9, 0], [X + d * 2.2, 0.5, 10.6, X, 3.5, 0]],
+      [H + 1.1, [f.x + d * 1.5, f.y - 0.9, f.z + 5.8, f.x, f.y - 0.3, f.z], [f.x + d * 0.9, f.y - 0.7, f.z + 4.6, f.x, f.y - 0.2, f.z]],
+      [H + 1.95, [X * 0.9 - d, 1.0, 13.0, X, 4.0, 0], [X * 0.85, 1.8, 15.5, X * 0.95, 3.7, 0]],
+    ], 4.5); this.cam(X * 0.85, 2.3, 1.22); return t > 4.5;
   }
   outOfPod(T, e) { if (e.body === T.body) return; this.wear(e, T.body, T.S.scale); e.fly = 1; }
   gust(x, n) { for (let i = 0; i < n * 3; i++) { const s = i % 2 ? 1 : -1; sprite('puff', V(x + s * rnd(0.5, 1.5), rnd(0.1, 0.8), rnd(-0.5, 1)), { size: rnd(0.8, 1.6), color: 0x9a7a62, add: false, opacity: 0.35, life: 0.7, grow: 1, vel: V(s * rnd(3, 8), 0.5, 0), drag: 2 }); } }
 
   // ====================================================================== the Bell Abbot
-  // the song is silent for four and a half seconds (abbotSpeaks): he breaks his bell in it, and the slam that ends it is his change
+  // a blow has rung his bell. Then his song falls silent for four and a half seconds (abbotSpeaks): he breaks the bell in it, and the slam that
+  // ends it is his change. The scene's own clock, s, is that of the silence: it starts HUSH seconds in
   begin_bellAbbot(T, e) {
-    this.abbotSpeaks(e); e.look(Math.sign(this.host.pos.x - e.pos.x) || 1, 0.75); addShake(0.4); T.shards = [];
+    T.shards = []; e.look(T.d, 1); SFX.bell(1.5); SFX.clink(); addShake(0.8); addImpact(0.6); ring(e.body.head.getWorldPosition(V()), 0xffd27a, 7, 0.7, false);
   }
+  hush(T, e) { if (T.hushed) return; T.hushed = true; turnMusic(T.id); this.abbotSpeaks(e); }
   breaksBell(T, e) {
     const b = e.body, H = b.head; b.root.updateMatrixWorld(true); for (const f of b.fused) f.hide(H); for (const c of [...H.children]) c.visible = false; // the bell, the flames in it, the eyes that shone out of it
     const bare = partMesh(bakedPart(T.S.kind, 'bare')); bare.rotation.y = -Math.PI / 2; bare.scale.setScalar(1.12 / (H.scale.x || 1)); H.add(bare); T.bare = bare; const c = H.localToWorld(V(0, 0.2, 0)), z = H.getWorldScale(V()).x;
-    for (let i = 0; i < 6; i++) { const m = partMesh(bakedPart(T.S.kind, 'shard' + i)); m.position.copy(H.localToWorld(V())); H.getWorldQuaternion(m.quaternion); m.quaternion.multiply(_turn); m.scale.setScalar(z); R.actors.add(m); const a = i / 6 * 6.28; T.shards.push({ m, v: V(Math.cos(a) * 5, 3.5 + Math.random() * 3, Math.abs(Math.sin(a)) * 2.4 + 0.6), w: V(r1() * 7, r1() * 7, r1() * 7) }); T.props.push(m); }
+    for (let i = 0; i < 6; i++) { const m = partMesh(bakedPart(T.S.kind, 'shard' + i)); m.position.copy(H.localToWorld(V())); H.getWorldQuaternion(m.quaternion); m.quaternion.multiply(_turn); m.scale.setScalar(z); R.actors.add(m); const a = i / 6 * 6.28; T.shards.push({ m, v: V(Math.cos(a) * 5, 3.5 + Math.random() * 3, Math.abs(Math.sin(a)) * 1.2 + 0.2), w: V(r1() * 7, r1() * 7, r1() * 7) }); T.props.push(m); }
     SFX.bell(1.5); SFX.crunch(1); SFX.clink(); addShake(1.1); addImpact(0.8); ring(c, 0xffd27a, 9, 0.7, false); sprite('flash', c.clone().setZ(1.6), { size: 3.6, life: 0.2, color: 0xffd9a0, opacity: 0.8 }); for (let i = 0; i < 18; i++) sprite('star', c.clone().setZ(1), { size: rnd(0.2, 0.5), color: 0xffc060, life: 0.6, vel: V(r1() * 8, rnd(0, 7), rnd(0, 3)), gravity: 12 }); blood(c, 20, V(0, 0.6, 0.4), 5, 1);
   }
   holdsCross(T, e) {
@@ -257,18 +309,30 @@ export class BattlePhase2 {
   }
   scene_bellAbbot(T, e, t, dt) {
     for (const s of T.shards) { if (s.m.position.y > 0.1 || s.v.y > 0) { s.v.y -= 20 * dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += s.w.x * dt; s.m.rotation.y += s.w.y * dt; if (s.m.position.y < 0.12) { s.m.position.y = 0.12; if (s.v.y < -3) { SFX.clink(); s.v.multiplyScalar(0.35).setY(1.6); s.w.multiplyScalar(0.4); } else { s.v.set(0, 0, 0); s.w.set(0, 0, 0); } } } }
+    const X = e.pos.x, d = T.d, real = t, f = this.faceOf(T, e, dt), L = R.spellLight, last = T.last; t -= HUSH; T.last -= HUSH; T.t -= HUSH; if (this.past(T, 0)) this.hush(T, e); // (past() counts on the clock of the silence too)
     if (e.body !== T.body) {
-      e.mode = 'act'; e.pose = t < 0.35 ? P.roar : t < 1.35 ? P.grasp : t < 2.0 ? P.tear : t < 3.35 ? P.aim : t < 3.95 ? P.stab : P.twist; e.rate = t > 1.35 && t < 1.6 || t > 3.35 && t < 3.6 ? 34 : 9;
-      if (t > 0.5 && t < 1.35) { e.pose = { ...P.grasp, tz: Math.sin(t * 47) * 0.05, nz: Math.sin(t * 53) * 0.07 }; if (Math.random() < dt * 14) { SFX.crunch(0.5); addShake(0.12); const c = e.body.head.getWorldPosition(V()); sprite('star', c.add(V(r1() * 0.5, 0.6 + r1() * 0.4, 1)), { size: 0.4, color: 0xffc060, life: 0.3 }); } }
+      e.mode = 'act'; e.pose = t < -1.1 ? P.reel : t < -0.3 ? P.slump : t < 1.35 ? P.grasp : t < 2.0 ? P.tear : t < 3.35 ? P.aim : t < 3.95 ? P.stab : P.twist; e.rate = t < -1.1 || t > 1.35 && t < 1.6 || t > 3.35 && t < 3.6 ? 34 : 9; e.look(d * (t < 1.95 ? 0.55 : t < 3.85 ? 1 : 0.6), t < 1.95 ? 0.8 : t < 3.85 ? 0.22 : 0.8); // (from the side, while the cross is in his hands)
+      if (t < -0.3) e.pose = { ...e.pose, nz: 0.16 * Math.sin(real * 26) * Math.exp(-real * 2.2) };
+      if (t > 0.1 && t < 1.35) { e.pose = { ...P.grasp, tz: Math.sin(t * 47) * 0.05, nz: Math.sin(t * 53) * 0.07 }; if (Math.random() < dt * 14) { SFX.crunch(0.5); addShake(0.12); const c = e.body.head.getWorldPosition(V()); sprite('star', c.add(V(r1() * 0.5, 0.6 + r1() * 0.4, 1)), { size: 0.4, color: 0xffc060, life: 0.3 }); } }
       if (this.past(T, 1.35)) this.breaksBell(T, e); if (this.past(T, 2.15)) this.holdsCross(T, e);
       if (T.cross) { const g = T.cross, up = ease((t - 2.15) / 0.5), k = ease((t - 3.35) / 0.12); g.position.set(0, mix(0.6, 0.33, up), mix(1.18, 0.74, k)); g.rotation.z = 2.2 * ease((t - 3.95) / 0.45); g.rotation.x = mix(-0.35, 0, up); g.scale.setScalar(0.9 * Math.max(0.01, up)); }
-      const c = e.body.torso.localToWorld(V(0, 0.33, 0.45));
+      const c = e.body.torso.localToWorld(V(0, 0.33, 0.45)); L.color.setHex(0xffc890); L.position.set(f.x + d * 1.8, f.y + 0.4, f.z + 3); L.intensity = 8;
       if (this.past(T, 3.45)) { SFX.sever(); SFX.splatter(1); SFX.crunch(1); addShake(0.8); addImpact(0.6); blood(c, 60, V(0, 0.4, 0.8), 9, 1.3); bloodSpray(c, V(e.facing, 0.3, 0), 1); }
       if (this.past(T, 3.95)) { SFX.rip(); SFX.crunch(1); SFX.squelch(1.4); addShake(0.6); } if (t > 3.5 && Math.random() < dt * 30) blood(c, 4, V(0, 0.2, 0.7), 4, 0.8);
-      if (t > 3.95) { e.shove(r1() * 1.6); const L = R.spellLight; L.color.setHex(FIRE); L.position.copy(c).setZ(2); L.intensity = 40 * ease((t - 3.95) / 0.55); if (Math.random() < dt * 40) sprite('flame', c.clone().add(V(r1() * 0.8, r1() * 1.4, 0.5)), { size: rnd(0.5, 1.1), color: FIRE, life: 0.4, vel: V(0, 2.5, 0), opacity: 0.9 }); }
+      if (t > 3.95) { e.shove(r1() * 1.6); L.color.setHex(FIRE); L.position.copy(c).setZ(c.z + 1.2); L.intensity = 8 + 26 * ease((t - 3.95) / 0.55); if (Math.random() < dt * 40) sprite('flame', c.clone().add(V(r1() * 0.8, r1() * 1.4, 0.5)), { size: rnd(0.5, 1.1), color: FIRE, life: 0.4, vel: V(0, 2.5, 0), opacity: 0.9 }); }
       if (t >= 4.5) this.becomesPrince(T, e);
-    } else { e.mode = 'act'; e.pose = t < 4.75 ? P.hug : P.roar; e.rate = t < 4.75 ? 30 : 13; e.body.wing = t < 4.7 ? 'fold' : 'open'; e.look(Math.sign(this.host.pos.x - e.pos.x) || 1, 1.1); if (t > 4.5 && Math.random() < dt * 26) this.flames(e.pos.x + r1() * 1.8, 0.2, 1); }
-    this.cam(e.pos.x * 0.88, t < 4.5 ? 1.9 : 2.3, t < 4.5 ? 1.0 : 1.25); R.punchTarget = t > 0.4 && t < 1.35 || t > 2.6 && t < 4.4 ? 0.2 : 0; return t > 6.2;
+    } else { e.mode = 'act'; e.pose = t < 4.85 ? P.hug : P.roar; e.rate = t < 4.85 ? 30 : 11; e.body.wing = t < 4.8 ? 'fold' : 'open'; e.look(d * 0.4, 1); L.color.setHex(FIRE); L.position.set(X + d * 1.5, 1.2, 3); L.intensity = 10 + 14 * Math.exp(-(t - 4.5) * 2); if (Math.random() < dt * 22) this.flames(X + r1() * 2.2, 0.2, 1); }
+    const h = (x, y, z, up = 0) => [f.x + d * x, f.y + y, f.z + z, f.x, f.y + up, f.z], ch = e.body !== T.body ? f.y - 1.15 : 2.4; T.last = last; T.t = real;
+    this.film(T, real, [
+      [0, h(1.9, -0.8, 5.2, 0.3), h(1.4, -0.7, 4.2, 0.35)],
+      [HUSH, h(0.8, -1.5, 5.4, 0.35), h(0.3, -1.2, 4.2, 0.45)],
+      [HUSH + 1.25, h(2.0, -2.2, 9.0, -0.1), h(1.5, -1.2, 5.4, -0.2)],
+      [HUSH + 2.0, [X + d * 2.6, f.y - 0.3, 9.4, X + d * 1.3, f.y - 0.6, 0], [X + d * 2.2, f.y - 0.5, 8.0, X + d * 1.25, f.y - 0.6, 0]],
+      [HUSH + 3.25, [X + d * 1.7, ch - 0.5, 6.4, X + d * 1.0, ch + 0.15, 0], [X + d * 1.4, ch - 0.4, 5.4, X + d * 0.9, ch + 0.2, 0]],
+      [HUSH + 3.85, h(0.5, -1.7, 4.2, -0.4), h(0.3, -1.4, 3.3, -0.25)],
+      [HUSH + 4.5, [X + d * 3.0, 0.45, 8.6, X, 2.7, 0], [X + d * 2.4, 0.5, 10.4, X, 3.4, 0]],
+      [HUSH + 5.75, h(1.0, -0.8, 5.4, 0.1), h(0.6, -0.55, 3.8, 0.2)],
+    ], HUSH + 7.0); this.cam(X * 0.88, 2.3, 1.25); return t > 7.0;
   }
   becomesPrince(T, e) {
     if (e.body === T.body) return; const c = this.mid(e); this.wear(e, T.body, T.S.scale); T.cross?.removeFromParent(); SFX.slam(); SFX.bossRoar(); addShake(1.4); addImpact(1); addKick(0, -0.4); this.hitstop = 0;
@@ -276,7 +340,7 @@ export class BattlePhase2 {
     for (let i = 0; i < 26; i++) this.flames(e.pos.x + r1() * 2.4, rnd(0, 2), 1.5); for (const x of [-3.4, -1.7, 1.7, 3.4]) floorFx('scorch', V(e.pos.x + x, 0, r1()), { size: 2.2, color: 0x000000, add: false, life: 9, opacity: 0.6 });
   }
   flames(x, y, k = 1) { sprite('flame', V(x, y + 0.3, rnd(-0.6, 0.9)), { size: rnd(0.6, 1.2) * k, color: Math.random() < 0.6 ? FIRE : 0xffa040, life: rnd(0.35, 0.7), vel: V(r1() * 0.6, rnd(1.6, 4), 0), opacity: 0.9, grow: 0.3 }); }
-  skip_bellAbbot(T, e) { if (!T.shards.length) this.breaksBell(T, e); for (const s of T.shards) s.m.removeFromParent(); this.becomesPrince(T, e); e.body.wing = 'beat'; }
+  skip_bellAbbot(T, e) { this.hush(T, e); if (!T.shards.length) this.breaksBell(T, e); for (const s of T.shards) s.m.removeFromParent(); this.becomesPrince(T, e); e.body.wing = 'beat'; }
   // he circles over the fight and spits fire on it, laughing
   siege_bellAbbot(T, e, dt) {
     const up = ease(T.t / 1.1), was = e.pos.x; if (T.x1 === undefined) { T.x1 = e.pos.x; T.a = Math.asin(clamp(e.pos.x / 8, -1, 1)); SFX.hurl(); this.gust(e.pos.x, 5); addShake(0.4); }
@@ -467,6 +531,6 @@ export class BattlePhase2 {
   }
 
   // the battle is taken off the stage, or won: nothing of all this stays behind
-  clearSecond() { for (const g of [...strips]) off(g); const T = this.bossActor?.boss?.turn; for (const m of T?.props || []) m.removeFromParent(); T?.rope?.forEach(r => r.dispose()); this.dry(T); this.turning = null; if (this.bossActor) { this.bossActor.fly = 0; this.bossActor.away = false; } R.spellLight.color.setHex(0x7fbf8a); }
+  clearSecond() { for (const g of [...strips]) off(g); const T = this.bossActor?.boss?.turn; this.endFilm(this.turning); for (const m of T?.props || []) m.removeFromParent(); T?.rope?.forEach(r => r.dispose()); this.dry(T); this.turning = null; if (this.bossActor) { this.bossActor.fly = 0; this.bossActor.away = false; } R.spellLight.color.setHex(0x7fbf8a); }
 }
 const BALL = new THREE.SphereGeometry(1, 12, 9), DISC = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), RIM = new THREE.RingGeometry(0.93, 1, 48).rotateX(-Math.PI / 2);

@@ -575,7 +575,13 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
     body has fallen, so a new boss needs nothing of its own; `BELLY` in `harvest.js` moves the cut if it lands badly.
 - **What a great one turns into (December 30, Yuval's designs, `js/battle/phase2.js`):** at half its health a boss of a Decree changes its body
   and its whole way of fighting. No blow is so hard that it skips this: the health stops at half. Three steps:
-  1. **A scene of 2.5 to 6 seconds.** The fight holds its breath. The first click only shows "CLICK AGAIN TO SKIP", the second skips. A little quicker for a great one met before.
+  1. **A small cutscene of 7 to 8.5 seconds, filmed from close by** (December 30, Yuval: "show what is happening to the boss"; before, 2.5 to 6 seconds in the fight's own picture). The fight
+     holds its breath, the camera leaves its box and cuts from one picture to the next (`js/battle/turnfilm.js`), on the clock of the song, which breaks off and slams back in. What it says stands large
+     over the lower bar. *The Mother:* she bleeds and looks up; throws her hooks into the yards; leaps; opens her arms on the bow; and with the slam the sea rushes into her. *The Colossus:* its faces cry
+     out; strands of flesh come up out of the floor and wind round it; the two halves of the cocoon shut on its last face; its heart starts to beat inside. *The Abbot:* the blow has rung his bell; he
+     grips it and breaks it; holds up his cross; drives it in, seen from the side; twists it, and burns from inside; and the Prince opens his wings. The Mother's and the Colossus' return is
+     filmed the same way (4 seconds: her hair rises and her eyes light up; the cocoon tears and the wings open). Whoever stands between the camera and the great one is not drawn for that picture.
+     The first click only shows "CLICK AGAIN TO SKIP", the second skips. A little quicker for a great one met before (not the Abbot, whose words are recorded).
   2. **Out of reach.** Nothing can hurt it ("UNTOUCHABLE") while 7 to 10 of its people come. It is over when they are dead, after 5 to 7 seconds at the
      soonest and 13 to 15 at the latest.
   3. **The second body**, a sculpt of its own (`tools/bosses/second.py`), quicker, with new attacks. Every one is drawn on the floor before it lands.

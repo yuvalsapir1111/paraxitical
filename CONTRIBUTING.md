@@ -112,7 +112,7 @@ js/
   game/               the rules: data.js (every number, spell, enemy, item, world) and game.js (a run: money,
                       missions, hosts, ageing, favour, saving)
   battle/             a fight. combat.js is its core (setup, update loop, host, enemies, damage, thrown bodies);
-                      grab.js, spells.js, thralls.js (Summon Thrall: the three helpers), bosses.js, entrance.js (a boss walks in), phase2.js (what a boss turns into at half its health, and how it fights then), harvest.js and harvestparts.js (a boss dies and its worm is cut out), gather.js (the souls of the dead come to the hand after a won fight), soul.js (the Lord's worm tears itself out of a dead traitor, where harvest.js cannot play), input.js and moves.js (who strikes,
+                      grab.js, spells.js, thralls.js (Summon Thrall: the three helpers), bosses.js, entrance.js (a boss walks in), phase2.js (what a boss turns into at half its health, and how it fights then), turnfilm.js (the camera of those scenes: `film(T, t, cuts, end)`), harvest.js and harvestparts.js (a boss dies and its worm is cut out), gather.js (the souls of the dead come to the hand after a won fight), soul.js (the Lord's worm tears itself out of a dead traitor, where harvest.js cannot play), input.js and moves.js (who strikes,
                       who circles) add to the same Battle class; parts.js has
                       Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; foes.js what
                       each enemy does besides its plain blow (shots, tricks, traits); vermin.js the bugs of the Flesh Colossus; menufight.js the silent fight behind the title

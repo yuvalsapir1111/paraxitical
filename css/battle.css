@@ -161,6 +161,10 @@ body.worm-cursor .btn, body.worm-cursor button, body.worm-cursor [data-act] { cu
 .boss-stage.named .bs-name { opacity: 1; }
 .bs-skip { position: absolute; right: 3%; bottom: 3.6%; font-family: var(--f-head); font-size: 17px; letter-spacing: 0.3em; color: var(--bone); opacity: 0; transition: opacity 0.3s; }
 .boss-stage.asked .bs-skip { opacity: 0.85; }
+/* what it says while it changes */
+.bs-say { position: absolute; left: 0; right: 0; bottom: 13.5%; text-align: center; font-family: var(--f-deco); font-size: 58px; line-height: 1.05; letter-spacing: 0.04em; color: #f6e2d2; text-shadow: 0 0 34px rgba(200, 40, 40, 0.9), 0 3px 12px #000, 0 0 3px #000; animation: bsSay 2.2s cubic-bezier(.2, .8, .3, 1) both; }
+.bs-say.green { color: #dcffe4; text-shadow: 0 0 34px rgba(43, 227, 92, 0.85), 0 3px 12px #000, 0 0 3px #000; }
+@keyframes bsSay { 0% { opacity: 0; transform: scale(1.12); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
 .bs-k { font-family: var(--f-head); font-size: 17px; letter-spacing: 0.4em; color: #ff6a5a; text-shadow: 0 2px 6px #000; }
 .bs-n { font-family: var(--f-deco); font-size: 92px; line-height: 1.05; color: #f6e2d2; text-shadow: 0 0 44px rgba(200, 40, 40, 0.8), 0 4px 12px #000; transform-origin: 0 60%; }
 .boss-stage.named .bs-n { animation: bsSlam 0.5s cubic-bezier(.15, 1.5, .4, 1); }

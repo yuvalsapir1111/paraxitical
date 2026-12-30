@@ -28,6 +28,7 @@ import { BattleHarvest } from './harvest.js';
 import { BattleGather } from './gather.js';
 import { BattleQuake } from './quake.js';
 import { BattlePhase2 } from './phase2.js';
+import { BattleTurnFilm } from './turnfilm.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -1215,4 +1216,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleQuake, BattlePhase2, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleQuake, BattlePhase2, BattleTurnFilm, BattleInput);
