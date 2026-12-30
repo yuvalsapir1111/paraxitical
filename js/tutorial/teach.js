@@ -182,8 +182,9 @@ export class Teacher {
   guess(reason) {
     const yard = this.app.training?.spell;
     const owned = (id) => this.usable(id) && this.battle?.canUse(id);
+    if (yard && this.app.training.T?.steps) return null; // (it says the next step by itself: practice.js)
     if (yard && !this.app.training.T?.needs) return owned(yard) ? yard : null;
-    const byReason = { 'CLOSE THE LOOP': 'vortex', 'ONE MORE TURN': 'puppet', 'STRAIGHT DOWN': 'ground', 'STRAIGHT UP': 'leech', 'FASTER': null, 'LONGER': null };
+    const byReason = { 'HOLD IT FIRST': 'grasp', 'CLOSE THE LOOP': 'vortex', 'ONE MORE TURN': 'puppet', 'STRAIGHT DOWN': 'ground', 'STRAIGHT UP': 'leech', 'FASTER': null, 'LONGER': null };
     const want = byReason[reason];
     if (want && owned(want)) return want;
     return TEACH_ORDER.find(id => owned(id) && !this.known(id) && this.mayHint(id)) || null;

@@ -6,7 +6,7 @@ import { portrait } from './portraits.js';
 import { SCENE, townRects, townHover, townFlash } from '../world/scenes.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
-import { CLASSES, SELLERS, GEAR } from '../game/data.js';
+import { CLASSES, SELLERS, GEAR, RELICS } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
 import { $, esc, BRAND, DEFAULT_TOWN, SHOP_SIGN, SPOTS_DEBUG, towerArt, fetchPics } from './common.js';
 
@@ -45,8 +45,9 @@ export class UITown {
       : `<div class="hshut" data-id="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%"></div>`).join('');
     // the Tower: its own building, open from year 10, shut for a while after a death inside
     const tWait = g.towerWait(), tOpen = tWait === 0;
-    const towerSpot = `<div class="tower-spot ${tOpen ? 'open' : 'shut'}" data-act="towerSpot" data-tip="${tOpen ? 'Climb for big prizes' : `Opens in ${tWait} years`}" style="left:${TW.rect[0]}%;top:${TW.rect[1]}%;width:${TW.rect[2]}%;height:${TW.rect[3]}%">${TW.drawn === false ? '' : towerArt(tOpen)}${tOpen ? '' : `<div class="tw-wait">${GLYPH.lock}<b>${tWait}</b>${GLYPH.hourglass}</div>`}</div>
-      <div class="hlabel tower-label" data-act="towerSpot" style="left:${TW.label[0]}%;top:${TW.label[1]}%"><div class="hn plaque">Tower</div></div>`;
+    const goal = tOpen && open('tower') && g.towerGoal(), relic = goal && RELICS[goal.relic]; // what waits up there, said in the town already
+    const towerSpot = `<div class="tower-spot ${tOpen ? 'open' : 'shut'}" data-act="towerSpot" data-tip="${tOpen ? (relic ? `Floor ${goal.floor}: ${esc(relic.name)}. ${esc(relic.desc)}` : 'Climb for big prizes') : `Opens in ${tWait} years`}" style="left:${TW.rect[0]}%;top:${TW.rect[1]}%;width:${TW.rect[2]}%;height:${TW.rect[3]}%">${TW.drawn === false ? '' : towerArt(tOpen)}${tOpen ? '' : `<div class="tw-wait">${GLYPH.lock}<b>${tWait}</b>${GLYPH.hourglass}</div>`}</div>
+      <div class="hlabel tower-label" data-act="towerSpot" style="left:${TW.label[0]}%;top:${TW.label[1]}%"><div class="hn plaque">Tower</div>${relic && !quiet ? `<div class="hv">Win the ${esc(relic.name)}</div>` : ''}</div>`;
     requestAnimationFrame(() => this.fitLabels()); document.fonts?.ready.then(() => this.fitLabels()); setTimeout(() => this.fitLabels(), 1300); // again once the title font has loaded and the painting has settled
     this.act('towerSpot', () => { if (!open('tower')) return; g.touch('tower'); this.placeNudge?.(); if (g.towerWait() > 0) { SFX.fizzle?.(); const el = this.root.querySelector('.tower-spot'); el?.classList.remove('shake'); void el?.offsetWidth; el?.classList.add('shake'); return; }
       this.panelTower(); });

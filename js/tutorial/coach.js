@@ -57,24 +57,29 @@ export class Coach {
 // a green arrow with the word over the worm, then over the body it sits in: the player never has to look for themselves
 export function youMark(app) {
   const r = app.game.run, b = app.battle, C = app.crawl; // (nobody steers the worm that crawls out of its broken body, giant.js: no arrow over it. December 28, Ofek)
-  let p = null, host = null;
+  let p = null, host = null, quiet = false;
   if (r?.tutorial && !app.held) {
     if (app.state === 'crawl' && C?.phase === 'born') p = C.you || null; // (over the tear it falls in, then over the worm that lies there)
     else if (app.state === 'crawl' && C && !C.old) p = C.phase === 'free' || C.phase === 'leap' && !C.into ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'crawl' && C) p = C.phase === 'free' && !C.locked ? C.worm.pos.clone().setY(1.0) : null;
     else if (app.state === 'battle' && b && !b.result && !(b.host.fall > 0.3)) { host = b.host; p = host.pos.clone(); p.y += 2.75 * host.scale; }
   }
-  litBody(app, host);
+  // a great one's second half is full of bodies: a small arrow over the player's own, no word (SECOND[..].mark, js/battle/phase2.js. December 30, Ofek)
+  const B = app.state === 'battle' && b && !b.result && !b.turning && !b.harvest && !b.host.dead && b.bossActor?.boss, S = B && (B.second || B.turn?.S);
+  if (!p && S?.mark && !app.held) { quiet = true; host = b.host; p = host.pos.clone(); p.y += 2.5 * host.scale; }
+  litBody(app, host, quiet);
   let el = app.youEl;
   if (!p) { el?.remove(); app.youEl = null; return; }
   if (!el || !el.isConnected) { el = app.youEl = document.createElement('div'); el.className = 'you-mark'; el.innerHTML = '<b>YOU</b><i></i>'; document.body.appendChild(el); }
+  el.classList.toggle('quiet', quiet);
   const s = worldToScreen(p); el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
 }
 // the body the player sits in: a soft green edge all over it, no light around it (December 25, Omer), and a worm on its neck big enough to see
-function litBody(app, host) {
+function litBody(app, host, quiet) {
   if (app.youLit && app.youLit !== host) glowOf(app.youLit, 0);
   app.youLit = host; if (!host) return;
   glowOf(host, 0.12 + Math.sin(performance.now() / 420) * 0.03);
+  if (quiet) return;
   const B = host.body, tail = B.wormTail;
   if (!host.youWorm) { host.youWorm = true; if (tail && tail !== B.torso && tail !== B.head) tail.scale.multiplyScalar(1.7); }
 }

@@ -10,12 +10,14 @@ const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
 // the opening's steps, in order: [name, label, fights behind it] (js/tutorial/opening.js)
 const OPENING_STEPS = [['crawl', 'Crawl', 0], ['hold', 'Hold + throw', 0], ['giant', 'Giant + mage', 0], ['fight2', 'Fight 2', 1], ['weapon', 'Weapons', 2], ['goal', 'Beat all 3', 2], ['power', 'Buy a power', 2], ['slow', 'First town', 2]];
 
+const MODE_KEY = 'paraxitical.dev'; // Dev Mode, the switch on the main menu: off until somebody turns it on, and remembered on this computer (December 30, Ofek)
 export function initDev(app) {
   const el = document.getElementById('dev');
   const saved = JSON.parse(localStorage.getItem(PRESET_KEY) || '{}');
   // (sliders kept from before December 29: the whispers are gone, and a year costs what a strong Will used to add)
   const old = saved.__live; if (old && 'whisperAccuracy' in old) { delete old.whisperAccuracy; if (old.upkeep) old.upkeep = Math.round(old.upkeep * 1.25); }
-  if (old) Object.assign(TUNE, old);
+  let mode = false; try { mode = localStorage.getItem(MODE_KEY) === '1'; } catch (e) { /* private mode: off */ }
+  if (old && mode) Object.assign(TUNE, old);
   const G = app.game, B = () => app.battle, toast = (t) => app.ui.toast(t, 2200);
   let speed = 1, tuningOpen = false, sureUntil = 0;
 
@@ -177,7 +179,7 @@ export function initDev(app) {
   // what is switched on is written on the button, so nobody tests with it on and forgets
   const tab = document.createElement('button'); tab.id = 'dev-tab'; tab.type = 'button'; document.body.appendChild(tab);
   const marks = () => { const on = [G.devGod && 'GOD', G.devNoCd && 'NO CD', speed !== 1 && (speed ? '×' + speed : 'PAUSED')].filter(Boolean); tab.textContent = ['DEV TOOL', ...on].join(' · '); tab.classList.toggle('on', on.length > 0); };
-  const open = (on = el.classList.contains('hidden')) => { if (on) draw(); el.classList.toggle('hidden', !on); tab.classList.toggle('hidden', on); };
+  const open = (on = el.classList.contains('hidden')) => { if (on) draw(); el.classList.toggle('hidden', !on); tab.classList.toggle('hidden', on || !mode); };
   tab.addEventListener('click', () => { open(); tab.blur(); });
   setInterval(() => { if (!el.classList.contains('hidden')) values(); }, 400);
 
@@ -234,5 +236,15 @@ export function initDev(app) {
   // an action that returns true has already drawn the panel the way it wants it
   const run = (act, arg) => { let keep; try { keep = actions[act]?.(arg); } catch (e) { console.error('dev', act, e); toast('That did not work here: see the console'); } if (keep !== true && !el.classList.contains('hidden')) { const y = el.scrollTop, foe = el.querySelector('#d-foe')?.value, boss = el.querySelector('#d-boss')?.value; draw(); el.scrollTop = y; if (foe) el.querySelector('#d-foe').value = foe; if (boss) el.querySelector('#d-boss').value = boss; } marks(); };
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-dev]'); if (b) { run(b.dataset.dev, b.dataset.arg); b.blur?.(); } });
-  marks();
+  // off is the game as players have it: no button, no cheat left on, and the sliders at their own values (what was set in them waits for the next on)
+  app.dev = {
+    get on() { return mode; },
+    set(on) {
+      mode = on; try { localStorage.setItem(MODE_KEY, on ? '1' : '0'); } catch (e) { /* this session only */ }
+      const gore = TUNE.gore; Object.assign(TUNE, TUNE_DEFAULTS, on ? saved.__live : null); if (!on) TUNE.gore = gore; // (Gore is also in Settings)
+      if (!on) { G.devGod = G.devNoCd = G.devAllSpells = false; speed = 1; }
+      marks(); open(false);
+    },
+  };
+  marks(); open(false);
 }

@@ -478,8 +478,15 @@ export class Game {
   // would winning this job be the body's last? (it dies of old age when the job's years are over)
   yearsOf(m) { return Math.max(1, Math.round(m.years * this.agingMul())); }
   lastJob(m) { return this.host.age + (m.tower ? m.years : this.yearsOf(m)) >= this.host.lifespan; }
-  // the pot each floor pays into
-  towerPrize(n) { return { le: Math.round(25 + n * 14), xp: Math.round(8 + n * 4), relic: n % TOWER.relicEvery === 0 }; }
+  // which relic waits on which floor is known from the start, so there is something to climb for (December 30): one order for the whole run, without what the worm already has
+  towerRelics() { const r = this.run, order = r.towerOrder = r.towerOrder || shuffle(Object.keys(RELICS)); return order.filter(k => !(r.relics || []).includes(k) && !(r.tower?.relics || []).includes(k)); }
+  // the pot each floor pays into, for a climb that stands on the floor `from`. relic: which one. When none is left, its floor pays double essence
+  towerPrize(n, from = this.run.tower?.floor ?? this.towerFrom()) {
+    const E = TOWER.relicEvery, at = n % E === 0, relic = at && this.towerRelics()[n / E - Math.floor(from / E) - 1] || null;
+    return { le: Math.round(25 + n * 14) * (at && !relic ? 2 : 1), xp: Math.round(8 + n * 4), relic };
+  }
+  // the next relic on the way up: { relic, floor }, or null
+  towerGoal(from = this.run.tower?.floor ?? this.towerFrom()) { const E = TOWER.relicEvery, floor = (Math.floor(from / E) + 1) * E, relic = floor <= TOWER.floors && this.towerRelics()[0]; return relic ? { relic, floor } : null; }
   finishTowerFloor(mission, battle) {
     const r = this.run, h = this.host, t = r.tower, st = battle.stats;
     const won = battle.result?.win;
@@ -488,10 +495,7 @@ export class Game {
     if (won) {
       const p = this.towerPrize(mission.tower);
       t.le += p.le + st.le; t.xp += p.xp + Math.round(st.xp * TUNE.xpGain);
-      if (p.relic) {
-        const free = Object.keys(RELICS).filter(k => !(r.relics || []).includes(k) && !t.relics.includes(k));
-        if (free.length) { const k = pick(free); t.relics.push(k); rep.relic = k; }
-      }
+      if (p.relic) { t.relics.push(p.relic); rep.relic = p.relic; }
       t.floor = mission.tower;
       t.hpFrac = Math.min(1, battle.host.hp / battle.host.hpMax + 0.2); // a breath between floors
       this.passYears(1);

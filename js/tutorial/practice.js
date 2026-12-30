@@ -22,7 +22,7 @@ export class AppPractice {
     this.startTraining(list[0], null);
   }
   startTraining(spell, done) {
-    const g = this.game, T = TRAINING[spell];
+    const g = this.game, T0 = TRAINING[spell], T = T0?.big && g.run?.spells[T0.big.with] > 0 ? { ...T0, ...T0.big } : T0; // (without the other gift: the plain yard)
     if (!T || !g.host || this.battle) return done && done();
     if (!LOOK25 && !PUPPET.ready) return this.whenArt(() => this.startTraining(spell, done));
     const land = landAt(g.world.id); if (this.foesLate(PEOPLE[land], spell)) return this.whenFoes(PEOPLE[land], () => this.startTraining(spell, done)); // (the people of the land it stands in)
@@ -38,7 +38,7 @@ export class AppPractice {
     b.stake = 0;
     b.nextWave = () => {}; // the yard never runs out
     // a yard, not a fight: the body stands still and never swings, the foes are still targets that never strike back
-    b.hostPassive = true; b.host.pos.x = -6;
+    b.hostPassive = true; b.host.pos.x = -6; b.noFoeIntro = true;
     b.hurtHost = () => {};
     const SLOTS = [-1.5, 1, 3.5, 6, 8.5];
     const spawn0 = b.spawnEnemy.bind(b);
@@ -50,8 +50,9 @@ export class AppPractice {
       return e;
     };
     // only this gift (and what it is built on) works here
-    const allow = new Set(T.needs || [spell, ...(spell === 'rend' ? ['grasp'] : [])]);
+    const allow = new Set(T.needs || [spell, ...(spell === 'rend' ? ['grasp'] : []), ...(T.steps ? [T.with] : [])]);
     const has0 = b.has.bind(b); b.has = (id) => allow.has(id) && has0(id);
+    if (T.steps) { b.noTips = true; const torn = b.tornApart.bind(b); b.tornApart = (e) => { torn(e); if (e.weight === 'heavy') this.trainingCast(spell, true); }; } // only a big one in pieces counts
     b.cdMul = () => 0; // no recharge while learning (December 24, Ofek): a missed try is never followed by a wait
     this.ui.battleHUD(b);
     document.body.classList.add('practice');
@@ -68,7 +69,7 @@ export class AppPractice {
   updateTraining(dt) {
     const tr = this.training, b = this.battle; if (!tr || !b || tr.ended) return;
     tr.t += dt; tr.quietT += dt;
-    for (const e of b.enemies) if (e.dummy && !e.dead) e.hp = e.hpMax; // targets don't wear down
+    for (const e of b.enemies) if (e.dummy && !e.dead && !(tr.T.steps && e.grabbed)) e.hp = e.hpMax; // targets don't wear down (in the hand they do: it takes as many shakes as in a fight)
     // keep the yard stocked: whoever is missing walks back in
     const alive = b.enemies.filter(e => !e.dead && !(e.ally > 0));
     if ((tr.spawnT -= dt) <= 0 && alive.length + b.spawnQueue.length < tr.T.foes.length) {
@@ -92,14 +93,24 @@ export class AppPractice {
       if (!tr.laterShown && tr.t > 25) { tr.laterShown = true; this.ui.trainingBar(tr.spell, tr.n, tr.T.goal, true, this.setPos()); }
       return;
     }
+    if (tr.T.steps) { // Rend with Ground: smash a big one down, hold it, shake it. Each step is shown on the foe itself, in two words
+      const held = b.grab?.actors?.some(a => a.weight === 'heavy' && !a.dead), loose = alive.find(e => e.weight === 'heavy' && e.pinT > 0 && !e.grabbed), step = held ? 'shake' : loose ? 'hold' : 'ground';
+      if (step === tr.step && tr.quietT < 4 || step === 'ground' && !alive.some(e => e.weight === 'heavy' && Math.abs(e.pos.x - b.host.pos.x) < 12)) return;
+      tr.step = step; tr.quietT = 0; this.ui.clearHint();
+      if (step === 'ground') this.ui.tutorialHint('ground');
+      else if (step === 'hold') { this.teach.hintId = 'rend'; this.teach.show('rend', loose); this.teach.words('<b>HOLD + SHAKE</b>'); }
+      else this.ui.hint('<b>SHAKE!</b>', 999, `<div class="hspell">${SPELL_ICON.rend}</div>`);
+      return;
+    }
     // the gesture is shown again whenever the player has gone quiet for a few seconds
     const near = alive.some(e => Math.abs(e.pos.x - b.host.pos.x) < 12);
     if (near && !this.ui.hintFor && tr.quietT > (tr.n ? 6 : 1.2)) { tr.quietT = 0; this.ui.tutorialHint(tr.spell); }
     // the way out is offered, never led with
     if (!tr.laterShown && tr.t > 25) { tr.laterShown = true; this.ui.trainingBar(tr.spell, tr.n, tr.T.goal, true, this.setPos()); }
   }
-  trainingCast(id) {
+  trainingCast(id, whole = false) {
     const tr = this.training; if (!tr || tr.ended || id !== tr.spell) return;
+    if (tr.T.steps && !whole) { tr.quietT = 0; return; } // (one shake of several)
     tr.n++; tr.quietT = 0;
     SFX.coin();
     this.ui.trainingBar(tr.spell, tr.n, tr.T.goal, true, this.setPos());
