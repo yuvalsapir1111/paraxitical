@@ -9,6 +9,7 @@ import { ART } from '../art/art.js';
 import { TRAINING, GEAR, GEAR_SLOTS, GEAR_WORDS, SELLERS } from '../game/data.js';
 import { showHost } from './shopview.js';
 import { GLYPH } from './glyphs.js';
+import { GEAR_ICON } from './gearicons.js';
 import { lifeCandle, statFlask } from './bodypage.js';
 import { esc, TAP, countTo, gearPic } from './common.js';
 import { powerRows } from './passives.js';
@@ -147,7 +148,7 @@ export class UIPanels {
     if (demo) slot = GEAR[rec].slot;
     const F = '<span class="flame"></span>', OWN = { worn: 'Worn', drunk: 'Drunk' };
     this.panel(`<div class="ar-sign"><b>${S.short}</b></div><div class="ar-purse">${F}<b>${Math.round(r.le)}</b></div>
-      ${slots.length < 2 ? '' : `<div class="ar-tabs">${slots.map(([s, name]) => `<button data-act="mslot" data-arg="${s}">${name}</button>`).join('')}</div>`}
+      ${slots.length < 2 ? '' : `<div class="ar-tabs">${slots.map(([s, name]) => `<button data-act="mslot" data-arg="${s}" title="${name}" aria-label="${name}">${GEAR_ICON[s]}</button>`).join('')}</div>`}
       <div class="ar-wall"></div><div class="ar-niche"><div class="ar-doll"></div></div><div class="ar-info"></div><i class="ar-candle"></i>`);
     const box = this.over.firstChild, $m = (q) => box.querySelector(q), all = (q) => box.querySelectorAll(q); box.classList.add('armoury');
     const tag = (id) => { const st = state(id), x = GEAR[id], n = st ? 0 : g.gearLocked(id); return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : n ? `<div class="ar-tag shut">${GLYPH.soul.repeat(n)}</div>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };

@@ -270,7 +270,7 @@ the `--t-…` names in `css/base.css`).
 
 **Three sellers, not seven stalls (creator's call)** - The town has three shops (`SELLERS` in `js/game/data.js`):
 - **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens in the opening, after the second fight.
-- **The Armourer** (the right half of the smithy) sells all armour, with tabs: Helmets, Pauldrons, Chestplates, Leggings, Footwear, Shields.
+- **The Armourer** (the right half of the smithy) sells all armour, with a tab for each kind: helmets, pauldrons, chestplates, leggings, footwear, shields. Each tab is one fixed drawing, no words (`js/ui/gearicons.js`; December 30, Ofek); the name shows when the mouse rests on one.
   It opens as soon as the first weapon is bought.
 - **The Apothecary** (the stall left of the Cathedral) sells potions. It opens with the rest of the town, when the opening is over.
 No shop explains itself with a card (December 24): the opening shows the first two with a hand, and the rest work the same way.
