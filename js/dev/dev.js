@@ -206,7 +206,7 @@ export function initDev(app) {
     bossFight: (i) => {
       needRun(); freeRun(); const r = G.run, n = i === '' || i == null ? Math.min(r.decreeStep, G.decree.steps.length - 1) : +i, s = G.decree.steps[n];
       leave(); r.decreeStep = n; VALUES.sat.set(Math.max(G.bossGoal().have, s.sat)); G.saveRun();
-      const m = G.makeMission({ decree: true, step: s, boss: s.boss, name: s.name, text: s.text, difficulty: 3 + n * 1.5 + (1 + r.year / 55) * 0.4 });
+      const m = G.makeMission({ decree: true, step: s, boss: s.boss, name: s.name, text: s.text, difficulty: 3 + n * 1.5 + (1 + r.year / RULES.yearStep) * 0.4 });
       m.waves = []; // the boss comes by itself after the last wave
       app.embark(m, null);
     },

@@ -21,16 +21,16 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
 
 **Built** - The tithe is gone (`addSat`, `boonOffers`, `takeBoon` in `js/game/game.js`; `BOONS` in `js/game/data.js`; `boonChoice` in
 `js/ui/ui.js`).
-- Every 90 favour (`RULES.boonEvery`), a boon becomes pending and the payout lines say "The Lord is pleased".
+- The first at 90 favour (`RULES.boonFirst`), then every 130 (`RULES.boonEvery`; 90 until December 30), a boon becomes pending and the payout lines say "The Lord is pleased".
 - Back in town, before any lesson cards, the eye opens: "CHOOSE ONE GIFT." There are three cards and the
   player must take one. The screen repeats if more than one boon is pending.
-- Each card has a window with the gift itself in it, lit and moving (`js/ui/giftscenes.js`): an hourglass that turns back over, a bowl of
+- Each card has a window with the gift itself in it, lit and moving (`js/ui/giftscenes.js`): a bowl of
   green fire, a worm reading in a forbidden book, and one scene for each relic. Under it stands what it changes, now and after
-  (34 ➜ 26). The chosen card is sealed with wax and the other two fall to ash. (December 26)
+  (45 ➜ 70). The chosen card is sealed with wax and the other two fall to ash. (December 26)
 - The cards:
   - A relic the run doesn't have yet, if any are left.
-  - Two of these: Green Fire (90 + 30 per boon taken, plus a little per year of essence), Stolen Years (the host gets 8 years
-    younger the first time in a run, then 7, 6 and so on, never under 1; at most once in each land, December 30, Yuval), Forbidden Lore (25 + 15 per boon taken of worm XP).
+  - Green Fire (90 + 30 per boon taken, plus a little per year of essence).
+  - Forbidden Lore (25 + 15 per boon taken of worm XP).
 
 ### The story the game tells (December 27; it replaces the three bells of December 25)
 Yuval: "the story must be made precise". One thread from the first minute to the last, a few words at a time:
@@ -46,7 +46,7 @@ all of it is told at the start.)
 3. **KILL THE 3 TRAITORS** (`goalScene`, before December 28 BEAT ALL 3): the film's big picture, alive. The Eye fills the storm; the three step out of the dark one by one in
    front of it, each with a green light beating deep in the chest, where the worm is; the Eye turns to rage.
    "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body. It waits for a click.
-4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
+4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "270 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
 5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
    beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then flies
    back into the Eye (`soulHome`): "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "I AM WHOLE AGAIN."
@@ -1805,6 +1805,24 @@ Yuval's answers to ten small points of a playtest, and what was built:
   never makes it shake without an end. The shake setting also turns the jolt down.
 - **Not changed:** the Rend gesture, the numbers of the Bell Abbot (he got a second body instead, and so did the other two), and the second campaign, which is not finished. **The Tower** keeps no record of the best floor: it will unlock special
   loot in the city (necklaces, charms) once such things are in the game.
+
+## December 30: fewer gifts, shorter lives, and fights that grow with a strong body (cards by Ofek and Yuval)
+Whole runs were played on paper (the game's own rules, 120 to 200 runs of each kind of player), and jobs were played out in the real fight code by a scripted hand.
+- **Stolen Years is gone**, and gifts come less often: the first at 90 favour, so that one still comes before the first great one, then every 130. About 8 in a won run (it was 9 to 10).
+  When all six relics are taken there are two cards instead of three. A run saved before loads as it was.
+- **Bodies live about a fifth shorter** (`life` in `WORLDS`): a body on offer has about 32 years left, it was 42. The opening's bodies die at 54 (64). Because the price follows
+  the years left, a body also costs about 45 essence less.
+- **A job takes more years:** easy 2 (1 or 2), medium 4 (3 or 4), hard 6 to 7 (5 to 7), a great one 8 to 9 with its extra year (7 to 9).
+- **A run has 270 years** (250), and the danger grows a little slower with the years (`RULES.yearStep`), so there are as many jobs in a run as before.
+  Runs that are won use at least 3 bodies about 95 times in 100 (it was 54 to 84), and are won about as often as before.
+- **Fights grow with a strong body** (`STRONG` in `js/game/data.js`, `Game.growFor`). Only after the first great one is dead, and never on an easy job. The game's own danger number
+  (`readiness`: body, gear and worm) says how strong the player is for this very job. What is over a fair fight is caught up with by 40%, in up to ten steps: up to two more foes in each
+  wave, then every foe 4% tougher and 5% harder a step. Each step pays 3% more essence and XP. A great one grows only for a body far above it.
+  - Played out, a strong body's lowest health on a medium job: land 2 from 75% to 58%, land 3 from 53% to 45%. It lost 1 or 2 of 15 to 18 such jobs, and none before.
+  - A weak body gets exactly the same jobs as before.
+- **An arrow shows that a move can be made stronger**, in a first run only (`Game.upgradeToShow`): first over Throw, as soon as there are 40 XP and no new gift to learn (nothing else on the
+  page answers until it is bought, but the page can be closed), later once over the first next level that can be paid for. Then one line: "Every move has levels. Come back with more XP".
+- *Playtest:* does a strong player notice the harder jobs as a challenge or as a punishment? Does changing bodies feel like a choice?
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).

@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { stat } from '../engine/stats.js';
-import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, STRONG, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
@@ -184,12 +184,12 @@ export class Game {
     return c;
   }
   // the opening's first body: the swarm breaks it for good. No foe of the opening wears anything like its wide hat
-  openingBody() { return this.scriptedBody('gravedigger', { age: 20, lifespan: 64, cost: 0, stats: { might: 15, vigor: 16 } }); }
+  openingBody() { return this.scriptedBody('gravedigger', { age: 20, lifespan: 54, cost: 0, stats: { might: 15, vigor: 16 } }); }
   // the three the mage throws down in its place: the player takes one, and the real run begins with it (js/tutorial/giant.js). As young as the
   // first, and each worth the same as it was (blows x health within 3%): what one has more of, it has less of something else
   newBodies() {
     return [['butcher', { might: 17, vigor: 14 }, 'axe'], ['guard', { might: 13, vigor: 18 }, 'sword'], ['squire', { might: 13, vigor: 15, grace: 13 }, 'spear']]
-      .map(([kind, stats, weapon]) => { const c = this.scriptedBody(kind, { age: 20, lifespan: 64, cost: 0, stats, weapon }); this.gearOf(c); return c; });
+      .map(([kind, stats, weapon]) => { const c = this.scriptedBody(kind, { age: 20, lifespan: 54, cost: 0, stats, weapon }); this.gearOf(c); return c; });
   }
 
   // Last chance (December 18 playtest: a player was stuck with too little essence for any body): when no body on offer is
@@ -342,7 +342,7 @@ export class Game {
   makeMissions() {
     const r = this.run, w = this.world, near = this.decree.steps[Math.min(r.decreeStep, this.decree.steps.length - 1)].boss;
     const out = [];
-    const yearD = 1 + r.year / 55;
+    const yearD = 1 + r.year / RULES.yearStep;
     // always three jobs: an easy, a medium and a hard one, or a second medium until the hard ones open (December 25)
     const base = yearD + this.power();
     const tiers = !this.hardOpen() ? ['easy', 'medium', 'medium'] : ['easy', 'medium', 'hard'];
@@ -359,9 +359,26 @@ export class Game {
     if (step && this.bossGoal().ready && this.gate('decree')) {
       out.push(this.makeMission({ decree: true, step, boss: step.boss, name: step.name, text: step.text, difficulty: this.decreeDanger() }));
     }
+    for (const m of out) this.growFor(m);
     return out;
   }
-  decreeDanger() { const r = this.run; return 3 + r.decreeStep * 1.5 + (1 + r.year / 55) * 0.4; } // how dangerous the next great one's own mission is
+  // a job, or a great one, for a body that has grown strong (STRONG in data.js). It is weighed when the board is laid out
+  growFor(m) {
+    const S = STRONG;
+    if (this.run.tutorial || !this.host || this.run.decreeStep < S.from || !S[m.tier]) return;
+    const easy = S[m.tier], was = this.readiness(m).ratio;
+    if (was <= easy) return;
+    const aim = easy * Math.pow(was / easy, 1 - S.share), W = m.waves, full = W.map(w => w.length + S.foes);
+    let n = 0;
+    while (n < S.most && this.readiness(m).ratio > aim) {
+      const i = m.decree ? -1 : W.map((w, k) => k).filter(k => W[k].length && W[k].length < full[k]).sort((a, b) => W[a].length - W[b].length)[0] ?? -1;
+      if (i >= 0) { const L = W[i].filter(t => !ENEMIES[t].flying); W[i].push(pick(L.length ? L : foesOf(m.land, 'soldier'))); }
+      else { m.hpMul *= 1 + S.hp; m.dmgMul *= 1 + S.dmg; if (m.boss) { m.bossK *= 1 + S.hp; m.bossDmg *= 1 + S.dmg; } }
+      n++;
+    }
+    m.grown = n; m.reward = Math.round(m.reward * (1 + S.pay * n)); m.xpBonus = Math.round(m.xpBonus * (1 + S.pay * n));
+  }
+  decreeDanger() { const r = this.run; return 3 + r.decreeStep * 1.5 + (1 + r.year / RULES.yearStep) * 0.4; } // how dangerous the next great one's own mission is
   // The way to the next great one. Favour is counted from the death of the last one, and at least BOSS_JOBS jobs must be won
   // in between: before December 24 her own reward (about 160) paid for the whole way to the next.
   static BOSS_JOBS = 3;
@@ -389,7 +406,7 @@ export class Game {
     const waves = [];
     const lvl = this.wormLevel(), heavyCap = lvl < 5 ? 1 : 99;
     for (let i = 0; i < waveCount; i++) {
-      let budget = (3.6 + d * 1.5 + r.year / 45 + i * (TT.grow ?? 1.4)) * TUNE.enemyCount * Math.sqrt(TUNE.difficulty) * Math.sqrt(T.countMul || 1) * (TT.size || 1);
+      let budget = (3.6 + d * 1.5 + r.year / 48 + i * (TT.grow ?? 1.4)) * TUNE.enemyCount * Math.sqrt(TUNE.difficulty) * Math.sqrt(T.countMul || 1) * (TT.size || 1);
       if (o.small) budget = 3;
       if (o.boss) budget *= 0.6;
       const list = [];
@@ -626,31 +643,30 @@ export class Game {
     r.boonMark = r.boonMark ?? r.titheMark ?? 0;
     if (r.boonsPending > 1) r.boonsPending = 1; // (older saves could stack several)
     // at most one boon per mission, and never more than one waiting: extra favour carries to the next win
-    if (r.sat >= r.boonMark + RULES.boonEvery && !(r.boonsPending > 0) && !rep?.boon) {
-      r.boonMark += RULES.boonEvery;
+    const every = r.boonMark ? RULES.boonEvery : RULES.boonFirst;
+    if (r.sat >= r.boonMark + every && !(r.boonsPending > 0) && !rep?.boon) {
+      r.boonMark += every;
       r.boonsPending = (r.boonsPending || 0) + 1;
       if (rep) { rep.lines.push(['The Lord is pleased', 'a boon awaits']); rep.boon = true; }
     }
   }
-  // three different gifts: a relic when one is left, then the others in random order
+  // a relic when one is left, green fire and lore
   boonOffers() {
-    const r = this.run, n = r.boonsTaken || 0, h = this.host;
+    const r = this.run, n = r.boonsTaken || 0;
     const free = Object.keys(RELICS).filter(k => !(r.relics || []).includes(k));
     const out = [];
     if (free.length) out.push({ kind: 'relic', relic: pick(free) });
-    const rest = ['essence', 'youth', 'xp'].filter(k => k !== 'youth' || (h && h.age > 20 && r.youthLand !== r.decreeStep)).sort(() => R() - 0.5);
-    for (const k of rest) if (out.length < 3) out.push({ kind: k, amount: BOONS[k].amount(n, r.year, r.youths || 0) });
+    for (const k of shuffle(['essence', 'xp'])) out.push({ kind: k, amount: BOONS[k].amount(n, r.year) });
     return out;
   }
   takeBoon(b) {
-    const r = this.run, h = this.host;
+    const r = this.run;
     if (!b || !(r.boonsPending > 0)) return false;
     if (r.boonsPending > 1) r.boonsPending = 1;
     r.boonsPending--; r.boonsTaken = (r.boonsTaken || 0) + 1;
     if (b.kind === 'relic') r.relics = [...(r.relics || []), b.relic];
     else if (b.kind === 'essence') r.le += b.amount;
     else if (b.kind === 'xp') { r.xp += b.amount; r.xpTotal += b.amount; }
-    else if (b.kind === 'youth' && h) { h.age = Math.max(16, h.age - b.amount); r.youths = (r.youths || 0) + 1; r.youthLand = r.decreeStep; } // (not again until the next land, and then a year less)
     this.log(`The Lord granted a boon: ${b.kind === 'relic' ? RELICS[b.relic].name : BOONS[b.kind].name}.`);
     this.saveRun();
     return true;
@@ -792,7 +808,7 @@ export class Game {
   upgradeSpell(spell) {
     const c = this.tierCost(spell);
     if (c == null || !this.run.spells[spell] || this.run.xp < c) return false;
-    this.run.xp -= c; this.run.spells[spell]++; this.count('bought', { what: 'gift', id: spell, level: this.run.spells[spell], cost: c });
+    this.run.xp -= c; this.run.spells[spell]++; this.levelled('gift'); this.count('bought', { what: 'gift', id: spell, level: this.run.spells[spell], cost: c });
     this.saveRun(); return true;
   }
   // Grasp's second path: a stronger throw. It costs what Hurl did as a gift
@@ -800,7 +816,7 @@ export class Game {
   upgradeThrow() {
     const c = this.throwCost();
     if (c == null || !this.run.spells.grasp || this.run.xp < c) return false;
-    this.run.xp -= c; this.run.throwLv = (this.run.throwLv || 0) + 1; this.count('bought', { what: 'gift', id: 'throw', level: this.run.throwLv, cost: c });
+    this.run.xp -= c; this.run.throwLv = (this.run.throwLv || 0) + 1; this.levelled(this.run.throwLv > 1 ? 'gift' : 'throw'); this.count('bought', { what: 'gift', id: 'throw', level: this.run.throwLv, cost: c });
     this.saveRun(); return true;
   }
   // how many times an always-on power has been bought
@@ -829,6 +845,17 @@ export class Game {
     const can = (c) => c != null && r.xp >= c;
     return can(this.throwCost()) || spells.some(s => r.spells[s] > 0 && can(this.tierCost(s))) || (this.passivesOpen() && Object.keys(PASSIVES).some(p => can(this.passiveCost(p)))) ? 'upgrade' : null;
   }
+  // The upgrade a new player is shown (December 30, Ofek), only once there is XP for it: first the stronger throw, which is cheap, and later the
+  // first next level of a gift. 'throw', the id of a gift, or null when both were bought or this is not a first run. meta.levelled: what was bought
+  upgradeToShow() {
+    const r = this.run, m = this.meta, L = m.levelled || {};
+    if (!r || r.tutorial || m.runs) return null;
+    if (!L.throw && !r.throwLv) return r.xp >= this.throwCost() ? 'throw' : null;
+    if (L.gift || Object.values(r.spells).some(t => t > 1) || r.throwLv > 1) return null;
+    const cost = (s) => (s === 'throw' ? this.throwCost() : this.tierCost(s)) ?? Infinity;
+    return ['throw', ...Object.keys(r.spells).filter(s => r.spells[s] > 0)].filter(s => cost(s) <= r.xp).sort((a, b) => cost(a) - cost(b))[0] || null;
+  }
+  levelled(what) { const m = this.meta; if (m.levelled?.[what]) return; m.levelled = { ...m.levelled, [what]: true }; this.saveMeta(); }
   buyPassive(id) {
     const c = this.passiveCost(id);
     if (c == null || this.run.xp < c) return false;
