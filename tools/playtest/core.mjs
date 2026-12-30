@@ -62,7 +62,7 @@ export async function watch(req, { files, db }, key) {
   if (!key || key.length < 12) return say({ error: 'no password yet' }, 503);
   if (!same(req.headers.get('x-playtest-key') || '', encodeURIComponent(key))) return say({ error: 'wrong password' }, 401);
   const q = new URL(req.url).searchParams, op = q.get('op'), id = q.get('id') || '';
-  if (req.method === 'GET' && op === 'list') return say((await db.prepare('SELECT id, began, name, secs FROM films WHERE pieces > 0 ORDER BY began DESC').all()).results);
+  if (req.method === 'GET' && op === 'list') return say((await db.prepare('SELECT id, began, name, secs, bytes FROM films WHERE pieces > 0 ORDER BY began DESC').all()).results);
   const film = ID.test(id) && await db.prepare('SELECT pieces FROM films WHERE id = ?').bind(id).first();
   if (!film) return say({ error: 'no such film' }, 404);
   if (req.method === 'GET' && op === 'film') { // PACK pieces from `n` on; fewer (x-pieces) = that was the end

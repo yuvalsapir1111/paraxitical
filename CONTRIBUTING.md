@@ -107,7 +107,8 @@ js/
   app-shared.js       constants the App's files share
   engine/             renderer (render.js), Low/High graphics (gfx.js), sound (audio.js), songs (music.js),
                       generated textures,
-                      blood and spell effects (fx.js), mixin.js (lets one class live in several files)
+                      blood and shared effects (fx.js), the looks of the gifts, one file each (spellfx/),
+                      mixin.js (lets one class live in several files)
   game/               the rules: data.js (every number, spell, enemy, item, world) and game.js (a run: money,
                       missions, hosts, ageing, favour, saving)
   battle/             a fight. combat.js is its core (setup, update loop, host, enemies, damage, thrown bodies);
@@ -155,7 +156,7 @@ the main source of conflicts.
 
 | Area | Folders |
 | --- | --- |
-| Fights, spells, enemies, bosses | `js/battle/`, `js/engine/fx.js`, `css/battle.css` |
+| Fights, spells, enemies, bosses | `js/battle/`, `js/engine/fx.js`, `js/engine/spellfx/`, `css/battle.css` |
 | Town, shops, menus, HUD | `js/ui/`, `js/world/`, `css/town.css`, `css/title.css`, `css/chart.css` |
 | Run rules, economy, missions, data | `js/game/` |
 | Tutorial and opening | `js/tutorial/`, `css/tutorial.css` |

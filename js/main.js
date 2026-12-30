@@ -143,6 +143,7 @@ class App {
   }
 
   possess(cand) {
+    if (this.state === 'possess') return; // it is on its way into one already: never paid for twice
     const g = this.game;
     const last = g.lastChance(cand, this.cands), le0 = g.run.le;
     if (!g.possess(cand, this.cands)) {
@@ -440,7 +441,7 @@ class App {
     render();
     this.ui.drawTrails(dt);
     this.coach.update(dt); this.moveLight.update(dt); youMark(this);
-    FX.noBolts = this.state !== 'title' && !!this.game.run?.tutorial;
+    FX.noBolts = this.state !== 'title' && !!this.game.run?.tutorial && !this.giant?.show?.storm; // (the mage's Smite is the one exception)
     this.ui.tutBadge(this.state !== 'title' && !this.film && this.crawl?.phase !== 'born'); // (not in the film's Eye and tear: its Skip stood in the same place as the film's, and a second click there threw the whole tutorial away)
   }
 

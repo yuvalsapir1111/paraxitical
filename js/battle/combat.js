@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addKick, addImpact, toon } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { handRune, kill } from '../engine/spellfx/kit.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
 import { TUNE, RULES, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
@@ -883,7 +884,7 @@ export class Battle {
     // there out of reach): a body aloft for over 4 seconds simply drops
     if (this.t - (e.whirlT ?? -9) < 0.3) e.airT = 0; // held up by a Vortex on purpose
     if ((e.airT = (e.airT || 0) + dt) > 4 && !e.grabbed) { e.pos.y = Math.min(e.pos.y, 0); e.vel.set(0, Math.min(0, e.vel.y), 0); }
-    if (!e.prop && e.vel.length() > 10) hurlTrailFx(e.center.clone().setZ(e.pos.z + 0.6), e.vel); // a streak behind a hurled body
+    if (!e.prop && e.vel.length() > 10 && (!LOOK25 || this.t - (e.thrownT ?? -9) < 1.2 && this.t - (e.whirlT ?? -9) > 0.5)) hurlTrailFx(e.center.clone().setZ(e.pos.z + 0.6), e.vel); // a streak behind a hurled body
     if (e.prop === 'keg' && !e.gone && (e.fuseT = (e.fuseT || 0) - dt) <= 0) { e.fuseT = 0.045; fuseFx(e.center); } // lit in flight
     e.pos.addScaledVector(e.vel, dt);
     e.spin += e.vel.x * dt * -0.35;
@@ -1137,6 +1138,7 @@ export class Battle {
     this.castAt = at.clone();
     R.spellLight.position.copy(at).add(V(0, 1, 3));
     R.spellLight.intensity = 40;
+    if (LOOK25 && !this.host.dead) handRune(this.host.body.handPos()); // a hoop of runes opens round the hand
     castSigilFx(at.clone().add(V(0, 0, 0.6)), 0x9dffb0, 1.4); // the worm's turning sigil wherever a gift takes hold
   }
 
@@ -1187,7 +1189,7 @@ export class Battle {
     for (const p of this.props || []) p.remove();
     this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
     for (const a of this.arrows) a.m.parent?.remove(a.m);
-    for (const v of this.vortexes) v.g.parent?.remove(v.g);
+    for (const v of this.vortexes) kill(v.g);
     for (const c of this.chains) c.rb.dispose();
     this.tidyDrags(true);
     for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }

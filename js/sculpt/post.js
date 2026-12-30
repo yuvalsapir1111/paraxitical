@@ -36,11 +36,11 @@ export function makeComposer(renderer, scene, camera) {
   };
   comp.addPass(bloom);
   const grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, tGlow: { value: null }, uPx: { value: new THREE.Vector2() }, uTime: { value: 0 }, uImpact: { value: 0 }, uHurt: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, tGlow: { value: null }, uPx: { value: new THREE.Vector2() }, uTime: { value: 0 }, uImpact: { value: 0 }, uHurt: { value: 0 }, uCut: { value: new THREE.Vector4() }, uCutK: { value: 0 }, uCutL: { value: 0 }, uAsp: { value: 1.6 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     // uImpact (a big blow: colour fringes split outward from the middle and the frame flares for a moment) and
     // uHurt (the body near death: colour drains and the edges darken red) were added in the December 22 polish
-    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform vec2 uPx; uniform float uTime; uniform float uImpact; uniform float uHurt; varying vec2 vUv; ${SAFE_GLSL}
+    fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tGlow; uniform vec2 uPx; uniform float uTime; uniform float uImpact; uniform float uHurt; uniform vec4 uCut; uniform float uCutK, uCutL, uAsp; varying vec2 vUv; ${SAFE_GLSL}
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
       vec3 film(vec3 x){ x *= 1.34; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); } // bright things roll off like film
       vec3 raw(vec2 p){ return safeCol(texture2D(tDiffuse, p).rgb); }
@@ -57,13 +57,28 @@ export function makeComposer(renderer, scene, camera) {
         float l = lum(f); return l < lo || l > hi ? n : f;
       }
       vec3 px(vec2 p){ return sRGBTransferOETF(vec4(film(edge(p) + texture2D(tGlow, p).rgb), 1.0)).rgb; } // light -> display
+      vec2 h2(vec2 p){ return vec2(h(p), h(p + 17.3)); }
       void main(){
-        vec3 c = px(vUv);
+        // Sever (js/engine/spellfx/sever.js): the picture is a pane of glass. Its two halves slide along the cut, and it is cracked beside it.
+        vec2 P = vUv; float crack = 0.0, facet = 0.0;
+        if (uCutK > 0.001) {
+          vec2 as = vec2(uAsp, 1.0), a = uCut.xy * as, dv = normalize(uCut.zw * as - a), r = vUv * as - a; float s = dot(r, dv), y = dot(r, vec2(-dv.y, dv.x));
+          float on = smoothstep(uCutL * 3.4 - 1.2, uCutL * 3.4 - 1.35, s) * uCutK, far = exp(-abs(y) * 2.6);
+          P -= sign(y) * dv / as * 0.034 * on * far;
+          float w = on * smoothstep(0.24, 0.03, abs(y) + 0.07 * sin(s * 23.0) * cos(s * 9.0));
+          if (w > 0.002) {
+            vec2 g = vec2(s * 10.0 + y * (y > 0.0 ? 9.0 : -6.0), y * 4.6 + (y > 0.0 ? 40.0 : 0.0)), ig = floor(g), best = vec2(0.0); float d1 = 9.0, d2 = 9.0;
+            for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 cell = ig + vec2(float(i), float(j)), q = cell + h2(cell) - g; float dd = dot(q, q); if (dd < d1) { d2 = d1; d1 = dd; best = cell; } else if (dd < d2) d2 = dd; }
+            vec2 o = h2(best + 3.1) - 0.5; P += o * 0.045 * w / as; facet = (h(best) - 0.42) * w; crack = smoothstep(0.055, 0.0, sqrt(d2) - sqrt(d1)) * w;
+          }
+        }
+        vec3 c = px(P);
         if (uImpact > 0.001) {
           vec2 d = (vUv - 0.5) * uImpact * 0.014;
-          c.r = px(vUv + d).r; c.b = px(vUv - d).b;
+          c.r = px(P + d).r; c.b = px(P - d).b;
           c *= 1.0 + uImpact * 0.12;
         }
+        c = c * (1.0 + facet * 0.55) + vec3(0.02, 0.1, 0.055) * max(0.0, facet) + vec3(0.5, 0.95, 0.68) * crack * 0.55;
         float l = dot(c, vec3(0.3,0.59,0.11));
         float green = smoothstep(0.04, 0.2, c.g - max(c.r, c.b)); // magic keeps its colour, everything else has faded
         c = mix(vec3(l), c, mix(0.86, 1.08, green) - uHurt * 0.45);
