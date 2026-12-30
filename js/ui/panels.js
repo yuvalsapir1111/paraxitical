@@ -123,8 +123,8 @@ export class UIPanels {
   }
 
   // The shops: an armourer's wall. The goods hang on iron hooks or stand on a shelf, each a photograph of its real model with its
-  // price tag; what the body has on carries a wax seal. The host stands in its niche wearing whatever is picked. Numbers stay
-  // hidden: a name, up/down marks, one price. The wall is built once per kind of goods and then only changed in place.
+  // price tag; what the body has on carries a wax seal. The host stands in its niche wearing whatever is picked. Under each price is
+  // what the piece does to the body's numbers (Game.gearGives), and under the host the same with words. The wall is built once per kind of goods and then only changed in place.
   panelMarket(seller = 'weaponsmith') {
     const g = this.game, h = g.host, r = g.run, w = g.world, S = SELLERS[seller];
     const slots = GEAR_SLOTS.filter(([s]) => S.slots.includes(s));
@@ -151,17 +151,23 @@ export class UIPanels {
       <div class="ar-wall"></div><div class="ar-niche"><div class="ar-doll"></div></div><div class="ar-info"></div><i class="ar-candle"></i>`);
     const box = this.over.firstChild, $m = (q) => box.querySelector(q), all = (q) => box.querySelectorAll(q); box.classList.add('armoury');
     const tag = (id) => { const st = state(id), x = GEAR[id], n = st ? 0 : g.gearLocked(id); return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : n ? `<div class="ar-tag shut">${GLYPH.soul.repeat(n)}</div>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
+    // +5, −0.11, +10%: a piece's numbers as the body's page writes them. What isn't one of its four numbers is a share, or only a mark
+    const SHARE = ['move', 'gift', 'crit', 'lifesteal', 'thorns'], ICON = { dmg: GLYPH.might, hp: GLYPH.vigor, atk: GLYPH.grace, guard: GLYPH.armour };
+    const num = (k, v) => (v > 0 ? '+' : '−') + (k === 'atk' ? (Math.abs(v) / 100).toFixed(2) : Math.abs(v) + (k === 'dmg' || k === 'hp' ? '' : '%')), side = (v) => v > 0 ? 'up' : 'down', word = (k, v) => k === 'cleave' && v < 0 ? 'Hits only one' : GEAR_WORDS[k] || k;
+    const adds = (id) => Object.entries(g.gearGives(id)).map(([k, v]) => `<span class="${side(v)}">${ICON[k]}${num(k, v)}</span>`).join('') + Object.entries(GEAR[id].stats).filter(([k]) => !ICON[k]).map(([k, v]) => `<em class="${side(v)}">${word(k, v)}</em>`).join('');
+    const does = (id) => { const own = g.gearGives(id); return [...Object.entries(own).map(([k, v]) => [k, v, num(k, v)]), ...Object.entries(GEAR[id].stats).filter(([k]) => !ICON[k]).map(([k, v]) => [k, v, SHARE.includes(k) ? num(k, Math.round(v * 100)) : '<i></i>'])]
+      .map(([k, v, n]) => `<span class="ar-mark ${side(v)}"><b>${n}</b>${word(k, v)}</span>`).join(''); };
     const wall = () => {
       const list = goods(slot); sel = demo && !sel ? null : list.find(id => state(id)) || list[0];
       $m('.ar-wall').className = `ar-wall ${['weapon', 'chest', 'legs', 'shield'].includes(slot) ? 'hang' : 'shelf'} k-${slot}`;
-      $m('.ar-wall').innerHTML = `<div class="ar-beam"></div>${list.map((id, i) => `<div class="ar-item" style="--i:${i}" data-act="mpick" data-arg="${id}"><i class="ar-hook"></i><div class="ar-pic">${gearPic(id)}</div><div class="ar-n">${esc(GEAR[id].name)}</div><div class="ar-t"></div></div>`).join('')}`;
+      $m('.ar-wall').innerHTML = `<div class="ar-beam"></div>${list.map((id, i) => `<div class="ar-item" style="--i:${i}" data-act="mpick" data-arg="${id}"><i class="ar-hook"></i><div class="ar-pic">${gearPic(id)}</div><div class="ar-n">${esc(GEAR[id].name)}</div><div class="ar-t"></div><div class="ar-adds">${adds(id)}</div></div>`).join('')}`;
       all('.ar-tabs button').forEach(b => b.classList.toggle('on', b.dataset.arg === slot));
       show();
     };
     const show = () => {
       const it = GEAR[sel], st = it && state(sel), lost = demo && (!it || !can(sel)); // lost: nothing to buy is picked, so the hand is on the piece
       const wear = { ...g.gearOf(h) }; if (it && it.slot !== 'potion') wear[it.slot] = sel;
-      const marks = !it ? '' : Object.entries(it.stats).map(([k, v]) => `<span class="ar-mark ${v > 0 ? 'up' : 'down'}"><i></i>${GEAR_WORDS[k] || k}</span>`).join('') + (it.slot === 'potion' ? '<span class="ar-mark">1 fight</span>' : '');
+      const marks = !it ? '' : does(sel) + (it.slot === 'potion' ? '<span class="ar-mark"><b>1</b>Fight</span>' : '');
       const other = it?.slot === 'potion' && !st && GEAR[h.potion]; // the body holds one potion at a time
       $m('.ar-info').innerHTML = !it ? '' : `<div class="ar-name" title="${esc(it.desc)}">${esc(it.name)}</div><div class="ar-marks">${marks}</div>${st ? `<div class="ar-own">${OWN[st]}</div>`
         : g.gearLocked(sel) ? `<div class="ar-own">For sale after ${g.gearLocked(sel) > 1 ? `${g.gearLocked(sel)} bosses` : 'your first boss'}</div>`

@@ -598,8 +598,8 @@ export const GEAR = {
   ironTincture: { slot: 'potion', name: 'Tincture of Iron', cost: 35, desc: 'The skin hardens for one mission.', stats: { guard: 0.15 }, look: { c: '#5d6368' } },
   bloodCup:     { slot: 'potion', name: 'Blood Cup', cost: 40, desc: 'Hits heal the body, for one mission.', stats: { lifesteal: 0.08 }, look: { c: '#8e1b1b' } },
 };
-// the plain-word marks a stall shows instead of numbers
-export const GEAR_WORDS = { dmg: 'Damage', hp: 'Health', guard: 'Armour', atk: 'Swing speed', move: 'Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well', sunder: 'Ignores armour', gift: 'Stronger gifts', drag: 'Drags foes in', block: 'Blocks blows', toll: 'Stuns foes' };
+// what a stall calls each thing a piece does. The first four are the numbers of the body's page (Game.gearGives), the rest are special
+export const GEAR_WORDS = { dmg: 'Power', hp: 'Health', atk: 'Attack Speed', guard: 'Armour', move: 'Walk Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well', sunder: 'Ignores armour', gift: 'Stronger gifts', drag: 'Drags foes', block: 'Blocks blows', toll: 'Stuns foes' };
 // a shield that stops a blow (js/battle/shield.js): the share of a Great One's blow that still comes through, how far the Bell Shield is heard and how long it stuns
 export const BLOCK = { boss: 0.5, tollR: 4.5, tollStun: 1.2 };
 // the Drowned Hook's pull: how near a foe is left alone, how far the hook reaches, how fast it draws, how long the foe is dazed
