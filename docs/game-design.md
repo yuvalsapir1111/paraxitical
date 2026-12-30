@@ -1685,6 +1685,25 @@ name, how it ended and at what age, foes slain and years ridden. The body still 
 **Longest ridden** are marked. **Save picture** and **Copy picture** make one image of the run (the last 8 bodies, the Decree, the
 year and the game's address) to send to a friend. It is made in the browser and nothing is uploaded.
 
+## December 30: what players do, in Mixpanel (Ofek)
+The game counts a few moments, so the team can see where new players stop, which fights are lost and what is bought. They are in the Mixpanel
+project OYO-studios. Nothing in the game changes.
+
+| Event | When | What comes with it |
+| --- | --- | --- |
+| `game_open`, `leave` | The page opens or closes | phone or computer, first visit or not; the screen the player left from, after how many seconds |
+| `run_start`, `run_end` | A run begins or ends | with the opening or not; won or not, why, jobs, bosses, bodies, years |
+| `opening_step`, `opening_skip`, `opening_done` | The tutorial | the step |
+| `body_taken`, `body_lost` | A body is taken or lost | kind, price, age, how it died |
+| `fight_start`, `fight_end` | Every job, boss and Tower floor | place, difficulty, won or not, seconds, kills, health left, how often each gift was used, strokes that failed |
+| `bought` | Gear, gifts, levels, passives, upgrades | which one, level, price |
+
+- **Anonymous:** a player is a random number made up by their browser. No name, no address, nothing typed. **Settings > Anonymous statistics** turns it off,
+  and so does a browser that asks not to be tracked.
+- **Never counted:** a game on our own computers, `?dev`, the speed test, scripted browsers, and the fight behind the title.
+- **Code:** `js/engine/stats.js` (the game), `tools/playtest/stats.mjs` (our door on Cloudflare, which holds the token). A new event has to be added to the
+  list in both.
+
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
 

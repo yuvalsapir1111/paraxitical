@@ -7,6 +7,7 @@
 //    are known or a great one is dead, each gift's path at most HINTS times, and Settings has a switch. The practice yards always show theirs.
 //  - near misses say what was wrong ("CLOSE THE LOOP"), a click on a foe says the body swings by itself.
 //  - a small local log of how learning went, exported with Shift+L for playtests.
+import { noted } from '../engine/stats.js';
 import { SPELLS, SPELL_ORDER } from '../game/data.js';
 import { worldToScreen } from '../engine/render.js';
 import { V, flat } from '../battle/parts.js';
@@ -59,6 +60,7 @@ function pathStart(d) { const m = d.match(/M\s*([\d.]+)\s+([\d.]+)/); return m ?
 // ---------- the playtest log ----------
 const LOG_KEY = 'hostbound_log';
 export function log(ev, data = {}) {
+  noted(ev, data); // (the few the team counts: js/engine/stats.js)
   try {
     const a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
     a.push({ t: Date.now(), ev, ...data });

@@ -7,6 +7,7 @@ import { SPELL_ICON } from './icons.js';
 import { SFX, AUDIO, setVolume } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
 import { GFX } from '../engine/gfx.js';
+import { statsOn, setStats } from '../engine/stats.js';
 import { $, SHOP_SIGN } from './common.js';
 import { UISetup } from './setup.js';
 import { UILessons } from './lessons.js';
@@ -187,6 +188,7 @@ export class UI {
         <div class="k">Magic hints</div>${pickOne('s-hints', this.game.meta.noHints ? '0' : '1', [['1', 'On'], ['0', 'Off']])}
         <div class="k">Gore</div>${pickOne('s-gore', TUNE.gore >= 1 ? '1' : TUNE.gore > 0 ? '0.4' : '0', [['1', drops(3) + 'Full'], ['0.4', drops(1) + 'Less'], ['0', drops(0) + 'Off']])}
         <div class="k">Graphics</div><div>${pickOne('s-gfx', GFX.pref, [['auto', 'Auto'], ['high', 'High'], ['mid', 'Medium'], ['low', 'Low']])}<div class="gfx-note" id="s-gfx-note"></div></div>
+        <div class="k">Anonymous statistics</div>${pickOne('s-stats', statsOn() ? '1' : '0', [['1', 'On'], ['0', 'Off']])}
         ${title ? `<div class="k">The opening</div><div><button class="btn" data-act="replayOpening">▶ Play it again</button></div>
         <div class="k">Speed test</div><div><button class="btn" type="button" id="s-speed" title="F2 shows the frame rate at any time">Run it</button><div class="gfx-note">Fourteen fights by themselves, about two minutes, then the frame rate.</div></div>` : ''}
       </div>
@@ -196,7 +198,7 @@ export class UI {
     $('#s-fs')?.addEventListener('change', (e) => { if (e.target.checked !== this.isFullscreen()) this.toggleFullscreen(); });
     const choose = (id, fn) => $('#' + id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; SFX.thunk?.(); b.parentNode.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); fn(b.dataset.v); });
     const note = () => { $('#s-gfx-note').textContent = GFX.pref === 'auto' ? `Now: ${{ high: 'High', mid: 'Medium', low: 'Low' }[GFX.level]}. When fights run slowly, Auto goes down to Medium, and to Low only if it must.` : GFX.mid ? 'The full look with fewer pixels, softer shadows and fewer particles.' : GFX.low ? 'Lower resolution, no shadows or glow, fewer particles.' : 'Shadows, glow and full detail.'; };
-    choose('s-hints', (v) => { const m = this.game.meta; m.noHints = v === '0'; this.game.saveMeta(); if (m.noHints) this.app?.teach?.clear(); }); choose('s-gore', (v) => { TUNE.gore = +v; }); choose('s-gfx', (v) => { GFX.set(v); note(); }); note();
+    choose('s-hints', (v) => { const m = this.game.meta; m.noHints = v === '0'; this.game.saveMeta(); if (m.noHints) this.app?.teach?.clear(); }); choose('s-gore', (v) => { TUNE.gore = +v; }); choose('s-stats', (v) => setStats(v === '1')); choose('s-gfx', (v) => { GFX.set(v); note(); }); note();
     $('#s-speed')?.addEventListener('click', () => { this.over.innerHTML = ''; this.app.speed.start(); });
   }
 

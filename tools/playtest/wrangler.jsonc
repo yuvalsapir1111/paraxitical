@@ -1,4 +1,5 @@
-// The films' store and viewing page on Cloudflare (README.md). No secrets here: the password is set with `wrangler secret put PLAYTEST_KEY`.
+// The films' store and viewing page on Cloudflare, and the counts' way to Mixpanel (README.md). No secrets here: the password and the token
+// are set with `wrangler secret put PLAYTEST_KEY` and `wrangler secret put MIXPANEL_TOKEN`.
 {
   "name": "paraxitical-playtest",
   "main": "worker.mjs",
@@ -7,10 +8,12 @@
   "workers_dev": true,
   "preview_urls": false,
   "assets": { "directory": "./site", "run_worker_first": ["/api/*"] },
+  "vars": { "MIXPANEL_HOST": "api-eu.mixpanel.com" }, // the project OYO-studios lives in the EU (Data Residency in its settings)
   "r2_buckets": [{ "binding": "FILMS", "bucket_name": "paraxitical-films" }],
   "d1_databases": [{ "binding": "DB", "database_name": "paraxitical-films", "database_id": "d7fedbda-0d8b-4700-89f5-ae14f8d068aa" }],
   "ratelimits": [
     { "name": "REC", "namespace_id": "4101", "simple": { "limit": 600, "period": 60 } },
-    { "name": "WATCH", "namespace_id": "4102", "simple": { "limit": 100, "period": 60 } }
+    { "name": "WATCH", "namespace_id": "4102", "simple": { "limit": 100, "period": 60 } },
+    { "name": "STATS", "namespace_id": "4103", "simple": { "limit": 300, "period": 60 } }
   ]
 }

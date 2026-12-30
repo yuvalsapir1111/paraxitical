@@ -29,6 +29,7 @@ import { GFX } from './engine/gfx.js';
 import { warmFights, warmRest, warmLow, readyScene } from './engine/warm.js';
 import { portraitRoom } from './ui/portraits.js';
 import { askToRecord } from './ui/record.js';
+import { startStats, stat, fightStart, fightEnd } from './engine/stats.js';
 import { TOWN_ZOOM, TOWN_CAMY, TOWN_LOOK, MENU_PALETTE, pick } from './app-shared.js';
 import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
@@ -80,6 +81,7 @@ class App {
     if (opening === undefined) opening = !g.meta.tutorialDone && !g.meta.skipLessons;
     if (opening) g.resetTutorial(); else { g.meta.skipLessons = true; g.saveMeta(); }
     g.clearRun();
+    stat('run_start', { opening: !!opening, run: (g.meta.runs || 0) + 1, parasite, decree: opening ? 'bells' : decree });
     this.ui.missions = null; this.news = [];
     this.ui.clear();
     if (opening) { // the story is about the three traitors, so it is always that decree
@@ -307,6 +309,7 @@ class App {
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
+    fightStart(g, mission, place, lesson);
     if (lesson) { const O = g.constructor.OPENING; b.soulPay = { from: O.le, to: O.le + O.pay }; this.startOpeningFight(lesson); } // (what the souls of this fight are worth: openingWon)
   }
   // ---------- battle flow: each frame of a fight, and its end ----------
@@ -334,7 +337,7 @@ class App {
     this.ui.chanceAsk(cost, (yes) => { this.held = false; if (this.battle !== b) return; if (yes) b.secondChance(cost); else b.hostDies(src); });
   }
   finishBattle() {
-    const g = this.game, b = this.battle;
+    const g = this.game, b = this.battle; fightEnd(b);
     this.battle = null;
     if (this.mission.tower) return this.finishTower(b);
     const hostName = g.host.name;
@@ -415,6 +418,7 @@ class App {
     buildVoid(result.win ? MENU_PALETTE : { ...MENU_PALETTE, skyTop: 0x120404, skyBot: 0x3a0c0c, fog: 0x2a0a0a, accent: 0xc43a3a });
     this.setMusic(result.win ? 'menu' : 'torment');
     if (!result.win) SFX.torment();
+    const r = this.game.run; stat('run_end', { won: !!result.win, cause: result.cause || 'won', jobs_done: r.missionsDone, bosses_dead: r.decreeStep, bodies: r.hostsUsed, years: Math.round(r.year) });
     const summary = this.game.endRun(result);
     this.ui.runEnd(summary, () => this.title());
   }
@@ -554,6 +558,7 @@ async function boot() {
   await window.HB_STYLES?.(12000); // a stylesheet that had to be asked for again (index.html)
   const bootEl = document.getElementById('boot');
   bootEl.classList.add('gone');
+  startStats(app); // counts for the team (js/engine/stats.js)
   askToRecord(); // a playtester may let the team film the game (js/ui/record.js)
   setTimeout(() => bootEl.remove(), 1200);
 }
