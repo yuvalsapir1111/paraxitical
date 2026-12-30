@@ -27,6 +27,7 @@ import { UIGallery } from './gallery.js';
 import { UIVictory } from './victory.js';
 import { UIWorldMap } from './worldmap.js';
 import { UIStory } from './story.js';
+import { UIPause } from './pause.js';
 import { mixin } from '../engine/mixin.js';
 
 export class UI {
@@ -86,7 +87,7 @@ export class UI {
   }
   get game() { return this.app.game; }
   act(name, fn) { this.actions[name] = fn; return name; }
-  clear() { this.root.innerHTML = ''; this.over.innerHTML = ''; this.hudEl = null; this.clearGhost(); this.hintFor = null; $('#labels').innerHTML = ''; this.veil(); this.settleResults = null; }
+  clear() { this.app?.unpause(); this.root.innerHTML = ''; this.over.innerHTML = ''; this.hudEl = null; this.clearGhost(); this.hintFor = null; $('#labels').innerHTML = ''; this.veil(); this.settleResults = null; }
   // every screen change dips through black like a candle guttering
   veil() { const v = $('#veil'); if (!v) return; v.classList.remove('go'); void v.offsetWidth; v.classList.add('go'); this.root.classList.remove('enter'); void this.root.offsetWidth; this.root.classList.add('enter'); }
   // a themed wait between scenes: the turning sigil and one line
@@ -132,8 +133,10 @@ export class UI {
           <label class="ts-vol iron-set"><span>Volume</span>${this.dial('t-vol', 'volume')}</label>
           <div class="title-foot">Runs ${g.meta.runs} · Decrees ${g.meta.wins}</div>
         </div>
+        ${this.app.dev ? `<label class="ts-dev"><span>Dev Mode</span><input type="checkbox" id="t-dev" ${this.app.dev.on ? 'checked' : ''}><i></i></label>` : ''}
       </div>`;
     this.bindDials(this.root);
+    $('#t-dev')?.addEventListener('change', (e) => { SFX.click?.(); this.app.dev.set(e.target.checked); e.target.blur(); });
   }
 
   // ---------- full screen: a corner button on every screen, the F key, and a line in Settings ----------
@@ -235,4 +238,4 @@ export class UI {
       ${extra}</div>`;
   }
 }
-mixin(UI, UISetup, UILessons, UITower, UIChart, UITombs, UIGates, UIBodyRoom, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIAchievements, UIGallery, UIVictory, UIStory, UIWorldMap);
+mixin(UI, UISetup, UILessons, UITower, UIChart, UITombs, UIGates, UIBodyRoom, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIAchievements, UIGallery, UIVictory, UIStory, UIWorldMap, UIPause);

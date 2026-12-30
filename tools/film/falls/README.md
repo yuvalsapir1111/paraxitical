@@ -27,9 +27,9 @@ filmed at, and rename its frames.
 Several processes film the same shot, each its own pictures, so a body must come out the same in every one of them, or it trembles from picture to picture: what is built with chance in it goes through `same()`
 (`../js/film/sons.js`), which builds it twice and keeps the second. The last picture, the world that opens, is a shader of its own (`../js/film/world.js`).
 
-## The clips of the Tower's practice climb (`assets/film/tower-*.mp4`, December 30)
+## The clips of the Tower's practice climb (`assets/film/tower-*.mp4`, December 30; no longer in the game: the climb is shorter without them)
 
-Filmed the same way (`../js/film/tower.js`, played by `js/ui/towerlesson.js`), with people the game already has, so step 2 is not needed. No voice, and it runs 1.15 times faster than its shots are written:
-`SPEED=1.15 W=1280 node shoot.js run tower frames 0 440 3 0 auto` (offsets 0, 1, 2) and `python mix.py tower - tower.wav`. The game uses four pieces of it, cut with `-ss <from> -t <length>` before both
-inputs of the ffmpeg line above, the sound faded out over the last 0.25 s: win 2.375 + 2.6, up 5.083 + 3.5, leave 11.25 + 2.55, die 13.875 + 4.2. When the prize changes in each is in `towerlesson.js`.
+Filmed the same way (`../js/film/tower.js`, once played by `js/ui/towerlesson.js`), with people the game already has, so step 2 is not needed. No voice, and it runs 1.15 times faster than its shots are written:
+`SPEED=1.15 W=1280 node shoot.js run tower frames 0 440 3 0 auto` (offsets 0, 1, 2) and `python mix.py tower - tower.wav`. The game used four pieces of it, cut with `-ss <from> -t <length>` before both
+inputs of the ffmpeg line above, the sound faded out over the last 0.25 s: win 2.375 + 2.6, up 5.083 + 3.5, leave 11.25 + 2.55, die 13.875 + 4.2.
 The two pictures `assets/ui/tower-leave.webp` and `tower-die.webp` are the stills at 15.2 and 18.25.
