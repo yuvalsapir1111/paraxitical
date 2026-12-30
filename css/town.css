@@ -365,6 +365,11 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .skillwrap.with-pas { grid-template-columns: 1fr 262px 400px; gap: 12px; }
 /* beside the passives the tree is narrow, and up to four powers stand in a row */
 .with-pas .snode { width: 92px; padding: 4px 2px 5px; } .with-pas .snode.sel { outline-offset: 1px; } .with-pas .spath { padding: 5px 9px; }
+/* what you have can be made stronger, shown once (Game.upgradeToShow): a small arrow over it, a hand on its price */
+.up-arrow { position: absolute; left: 50%; bottom: calc(100% + 2px); width: 26px; margin-left: -13px; pointer-events: none; z-index: 3; filter: drop-shadow(0 0 7px rgba(157, 255, 176, 0.9)); animation: upArrow 0.7s ease-in-out infinite alternate; } .up-arrow svg { display: block; width: 100%; height: auto; fill: var(--glow); } @keyframes upArrow { to { transform: translateY(-8px); } }
+.skillwrap .spath .up-arrow svg { width: 100%; height: auto; }
+.sdetail:has(.hand) { overflow: visible; } .sdetail:has(.hand) [data-act=practice] { display: none; } .up-said { color: var(--glow); font-size: 17px; text-align: center; }
+.skillwrap.only-up :is(.snode:not(.sel), .spath:not(.up)) { opacity: 0.3; animation: none; pointer-events: none; } .skillwrap.only-up .gpath:not(:has(.hand)) { opacity: 0.35; pointer-events: none; }
 /* the powers that are always on (js/ui/passives.js): a sign, a name, one short line, and the price */
 .pas-col { height: var(--sh); padding: 10px 12px; border-color: rgba(201, 162, 74, 0.7); box-shadow: inset 0 0 22px rgba(201, 162, 74, 0.12); display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .pas-h { text-align: center; line-height: 1.1; font-family: var(--f-head); font-size: 25px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--gold2); }

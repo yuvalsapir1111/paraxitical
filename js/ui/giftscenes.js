@@ -34,17 +34,6 @@ function limb(N, M, r, flat, tint, mat) {
 // ---------- the gifts ----------
 // each builds itself into `g` and returns what moves it: (t) seconds. L is the card's own light
 const cycle = (t, n = 5) => (t % n) / n;
-function hourglass(g, L) { // this body grows younger: the glass turns over, and the sand is back on top
-  const prof = (y) => 0.05 + 0.4 * Math.pow(Math.sin(Math.min(1, Math.abs(y) / 0.62) * Math.PI * 0.5), 0.9) * (Math.abs(y) > 0.55 ? 0.94 : 1);
-  add(g, lathe(Array.from({ length: 41 }, (_, i) => { const y = -0.66 + i * 0.033; return [prof(y), y]; }), 48), new THREE.MeshPhysicalMaterial({ color: 0xcfe0d8, transparent: true, opacity: 0.2, roughness: 0.04, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }));
-  const cap = lathe([[0, 0], [0.55, 0], [0.58, 0.03], [0.58, 0.08], [0.5, 0.12], [0.46, 0.15], [0, 0.15]], 44); for (const s of [1, -1]) { const c = add(g, cap, IRON(), 0, s * 0.66); if (s < 0) c.rotation.x = Math.PI; }
-  const post = lathe([[0.05, -0.68], [0.035, -0.5], [0.06, -0.3], [0.035, -0.1], [0.055, 0], [0.035, 0.1], [0.06, 0.3], [0.035, 0.5], [0.05, 0.68]], 14); for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5; add(g, post, BONE(), Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5); }
-  const sand = std(0xd2a24e, 0.9, 0, { emissive: 0x6a3e10, emissiveIntensity: 0.6 }), fill = (lo, hi) => lathe([[0, lo], ...Array.from({ length: 13 }, (_, i) => { const y = lo + (hi - lo) * i / 12; return [Math.max(0.01, prof(y) - 0.03), y]; }), [0, hi]], 32);
-  const up = add(g, fill(0.02, 0.4), sand), dn = add(g, fill(-0.62, -0.3), sand); add(g, new THREE.CylinderGeometry(0.012, 0.016, 0.62, 8), sand, 0, -0.3);
-  let was = -1; const set = (k) => { if (Math.abs(k - was) < 0.012) return; was = k; up.geometry.dispose(); up.geometry = fill(0.02, 0.05 + 0.5 * k); dn.geometry.dispose(); dn.geometry = fill(-0.62, -0.6 + 0.5 * (1 - k)); };
-  L.color.set(0xe8b070); g.scale.setScalar(0.95);
-  return (t) => { const c = cycle(t); g.rotation.z = c < 0.2 ? Math.PI * (1 - Math.cos(c / 0.2 * Math.PI)) / 2 : 0; g.rotation.y = 0.35 + Math.sin(t * 0.6) * 0.12; set(c < 0.2 ? 0.22 : 0.22 + 0.7 * Math.min(1, (c - 0.2) / 0.6)); };
-}
 function fireBowl(g, L) { // life essence: the green fire leaps up
   add(g, lathe([[0, 0], [0.2, 0.02], [0.44, 0.16], [0.56, 0.38], [0.6, 0.4], [0.62, 0.45], [0.56, 0.46], [0.42, 0.3], [0, 0.22]], 44), std(0x3d3a37, 0.55, 0.7, { side: THREE.DoubleSide }));
   for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, l = add(g, new THREE.CapsuleGeometry(0.035, 0.42, 4, 8), IRON(), Math.cos(a) * 0.36, -0.12, Math.sin(a) * 0.36); l.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); }
@@ -113,7 +102,7 @@ function ashHeart(g, L) { // more health: burned to ash, and it will not stop
   g.position.y = -0.14; g.scale.setScalar(0.92); L.color.set(0xff8040);
   return (t) => { const c = t * 1.15 % 1, b = Math.exp(-c * 11) + 0.65 * Math.exp(-Math.max(0, c - 0.24) * 13) * (c > 0.24); beat.scale.set(1 + 0.07 * b, 1 - 0.03 * b, 1 + 0.07 * b); ash.emissiveIntensity = 0.5 + 2.6 * b; L.intensity = 2.5 + 7 * b; g.rotation.y = -0.25 + Math.sin(t * 0.5) * 0.3; };
 }
-const MAKE = { youth: hourglass, essence: fireBowl, xp: loreBook, saintBone: candles, bellShard, hookChain, choirTongue, rivalEye, ashHeart };
+const MAKE = { essence: fireBowl, xp: loreBook, saintBone: candles, bellShard, hookChain, choirTongue, rivalEye, ashHeart };
 
 // ---------- the windows ----------
 let GL = null; const SEEN = new Map();

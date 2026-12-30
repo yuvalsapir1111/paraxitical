@@ -43,11 +43,13 @@ export const TUNE_SPEC = [
 // are lighter again: over 21 kinds of played-out fights, 40 of each, a job costs about what it did
 export const CROWD = { strikers: 3, young: 2, youngJobs: 5, blows: 0.98 };
 export const RULES = {
-  runYears: 250,
+  runYears: 270,               // (250 until December 30: every job takes more years since then, and there are as many jobs in a run as before)
+  yearStep: 60,                // jobs and great ones are one point more dangerous for every so many years of the run (55 until then)
   refundRate: 0.4,             // LE back when leaving a host in town
   satDecayPerYear: 1.0,
   titheEvery: 40,              // (old) every N satisfaction gained → tithe; replaced by boons
-  boonEvery: 90,               // every N favour gained, the Lord offers a choice of boons
+  boonFirst: 90,               // the first gift of a run, so that one comes before the first great one
+  boonEvery: 130,              // and then every N favour gained, the Lord offers a choice of boons (90 until December 30, Ofek: fewer of them)
   titheLE: 70,
   lePerKill: 1,
   wagerReturnBonus: 0.2,       // LE profit on a won wager (on top of the stake)
@@ -66,46 +68,47 @@ export const bodyPrice = (points, years) => Math.max(BODY_PRICE.min, Math.round(
 
 // ---------- Worlds ----------
 // like: what its bodies are better and worse at (added to each body's stats, and shown on its gate). life: the ages they die at, first and last
+// (about a fifth shorter since December 30, Ofek: a run goes through more bodies)
 // palette: sky top, sky bottom, fog, ground, stone, accent (moon / light)
 export const WORLDS = [
   {
-    id: 'oruth', name: 'Oruth', epithet: 'The Bell-Cities', like: { might: 4 }, life: [56, 78], tier: 2,
+    id: 'oruth', name: 'Oruth', epithet: 'The Bell-Cities', like: { might: 4 }, life: [47, 64], tier: 2,
     palette: { skyTop: 0x0b0f0e, skyBot: 0x26302c, fog: 0x1b2420, ground: 0x2f3532, stone: 0x4a5250, accent: 0x9fd3a8, cloth: 0x5a2020 },
     style: 'spires', boss: 'bellAbbot',
     lore: 'Towers of black bells ring every hour for a god that is not yours.',
   },
   {
-    id: 'vhal', name: 'Vhal Marrow', epithet: 'The Bone Marshes', like: { vigor: 4 }, life: [37, 55], tier: 1,
+    id: 'vhal', name: 'Vhal Marrow', epithet: 'The Bone Marshes', like: { vigor: 4 }, life: [34, 47], tier: 1,
     palette: { skyTop: 0x080b0a, skyBot: 0x1f2b22, fog: 0x18241c, ground: 0x263023, stone: 0x3a4436, accent: 0x7fbf8a, cloth: 0x3e5b4a },
     style: 'marsh', boss: 'motherHooks',
     lore: 'Stilt-villages over black water, where the drowned are fished up and eaten.',
   },
   {
-    id: 'celest', name: 'Celestine Rot', epithet: 'The Rotting Choir', like: { vigor: -3 }, life: [74, 100], tier: 3,
+    id: 'celest', name: 'Celestine Rot', epithet: 'The Rotting Choir', like: { vigor: -3 }, life: [61, 82], tier: 3,
     palette: { skyTop: 0x0d0c10, skyBot: 0x2b2830, fog: 0x221f26, ground: 0x302c33, stone: 0x56505a, accent: 0xc9c2b0, cloth: 0x6b1a1a },
     style: 'cathedral', boss: 'choirColossus',
     lore: 'An ancient choir sings without breath. Its singers rot but never stop.',
   },
   {
-    id: 'kharn', name: 'Kharn Ash', epithet: 'The Iron Steppe', like: { might: 4, grace: 4 }, life: [35, 53], tier: 2,
+    id: 'kharn', name: 'Kharn Ash', epithet: 'The Iron Steppe', like: { might: 4, grace: 4 }, life: [33, 45], tier: 2,
     palette: { skyTop: 0x100b0a, skyBot: 0x3a2622, fog: 0x2a1c18, ground: 0x33282a, stone: 0x4d4040, accent: 0xd06a4a, cloth: 0x8e1b1b },
     style: 'steppe', boss: 'rivalParasite',
     lore: 'Ash-plains of horse-lords who burn their dead and their living.',
   },
   {
-    id: 'ysmere', name: 'Ysmere', epithet: 'The Drowned Abbeys', like: { grace: -3 }, life: [70, 94], tier: 3,
+    id: 'ysmere', name: 'Ysmere', epithet: 'The Drowned Abbeys', like: { grace: -3 }, life: [58, 77], tier: 3,
     palette: { skyTop: 0x070b0d, skyBot: 0x1c2a2e, fog: 0x15222a, ground: 0x223036, stone: 0x3d4b52, accent: 0x8fc7c0, cloth: 0x2a3e44 },
     style: 'abbey', boss: 'motherHooks',
     lore: 'Abbeys half sunk in a grey sea. The monks breathe water now.',
   },
   {
-    id: 'gallow', name: 'Gallow Reach', epithet: 'The Hanging Woods', like: { vigor: 4, grace: 4 }, life: [48, 70], tier: 1,
+    id: 'gallow', name: 'Gallow Reach', epithet: 'The Hanging Woods', like: { vigor: 4, grace: 4 }, life: [41, 57], tier: 1,
     palette: { skyTop: 0x0a0c09, skyBot: 0x262b1f, fog: 0x1d2118, ground: 0x2a2e22, stone: 0x434838, accent: 0xb5c46a, cloth: 0x4b3a20 },
     style: 'woods', boss: 'choirColossus',
     lore: 'Every tree bears a hanged man. Some of them still kick.',
   },
   {
-    id: 'sepulch', name: 'Sepulchra', epithet: 'The City of Tombs', like: { vigor: -3 }, life: [68, 92], tier: 2,
+    id: 'sepulch', name: 'Sepulchra', epithet: 'The City of Tombs', like: { vigor: -3 }, life: [56, 75], tier: 2,
     palette: { skyTop: 0x0c0a0c, skyBot: 0x2a2228, fog: 0x1f1a1e, ground: 0x2d282a, stone: 0x544a4e, accent: 0xd89a9a, cloth: 0x5a2030 },
     style: 'tombs', boss: 'bellAbbot',
     lore: 'A city where the dead outnumber the living a thousand to one, and vote.',
@@ -223,16 +226,23 @@ export const BOSSES = {
 // ---------- Missions ----------
 // how hard a job is: difficulty offset, waves, years it takes and how much it pays
 export const MISSION_TIERS = {
-  easy:   { label: "Easy",   dOff: -0.5, waves: [1, 2], years: [1, 2], mul: 1, size: 0.6 },
-  medium: { label: "Medium", dOff: 1,    waves: [2, 3], years: [3, 4], mul: 2.2, size: 0.9 },
+  easy:   { label: "Easy",   dOff: -0.5, waves: [1, 2], years: [2, 2], mul: 1, size: 0.6 },
+  medium: { label: "Medium", dOff: 1,    waves: [2, 3], years: [4, 4], mul: 2.2, size: 0.9 },
   // earned (see Game.hardOpen), so it pays well. A job of attrition since December 24: many small waves, see ATTRITION
-  hard:   { label: "Hard",   dOff: 3.5, min: 6, waves: [5, 6], bossWaves: [2, 3], years: [5, 7], mul: 5, size: 0.9, grow: 0.5, hp: 0.7, dmg: 1.2, bossK: 0.4, attrition: true },
-  decree: { label: "Decree", dOff: 3,    waves: [3, 4], years: [6, 8], mul: 4.5, size: 1.2 },
+  hard:   { label: "Hard",   dOff: 3.5, min: 6, waves: [5, 6], bossWaves: [2, 3], years: [6, 7], mul: 5, size: 0.9, grow: 0.5, hp: 0.7, dmg: 1.2, bossK: 0.4, attrition: true },
+  decree: { label: "Decree", dOff: 3,    waves: [3, 4], years: [7, 8], mul: 4.5, size: 1.2 },
   tower:  { label: "Tower",  dOff: 0,    waves: [3, 4], years: [1, 1], mul: 5.5, size: 1.15 }, // the high floors of the Tower
 };
 // The shade of a great one, met on a hard job (December 26): bossK above is its health, and it pays this share of what the
 // next great one would pay (Game.makeMission)
 export const SHADE = { pay: 0.6 };
+// The fights grow with whoever has grown strong (December 30, Yuval). Once `from` great ones are dead, a job (never an easy one) and a great one
+// look at how this very body, its gear and its worm would do in them (Game.readiness: 2 and more is "you'll manage"). What is over the number of its kind
+// (medium, hard, decree: what a fair fight reads as there, in played-out fights) is caught up with by the share `share` and no more, so whatever
+// the player buys still helps. Nobody under it meets anything harder.
+// It grows step by step: one more foe in a wave (`foes` a wave at most), then every foe a little tougher and harder (`hp`, `dmg` a step). most: steps
+// pay: how much more essence and XP a step brings
+export const STRONG = { from: 1, medium: 2, hard: 3, decree: 1.3, share: 0.4, foes: 2, hp: 0.04, dmg: 0.05, most: 10, pay: 0.03 };
 // Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
 // mend: the share of full health each foe gives back when a gift (or a thrall) kills it, not the body's own blade
 export const ATTRITION = { mend: 0.03 };
@@ -635,10 +645,9 @@ export const CONTRACT_KINDS = {
 };
 
 // ---------- The Lord's boons: each time favour crosses RULES.boonEvery, the Lord offers three and the worm picks one ----------
-// kinds: relic (one of RELICS the run lacks), essence (a windfall), youth (years off the host's age), xp (worm XP)
+// kinds: relic (one of RELICS the run lacks), essence (a windfall), xp (worm XP). Stolen Years, which made the body younger, is gone (December 30, Ofek)
 export const BOONS = {
   relic:   { name: 'A Relic',        icon: 'relic' },
   essence: { name: 'Green Fire',     icon: 'essence', amount: (n, year) => 90 + n * 30 + Math.round(year * 0.6) },
-  youth:   { name: 'Stolen Years',   icon: 'hourglass', amount: (n, year, times) => Math.max(1, 8 - times) }, // times: how often it was taken this run. Once in each land
   xp:      { name: 'Forbidden Lore', icon: 'xp', amount: (n) => 25 + n * 15 },
 };
