@@ -11,6 +11,19 @@ const TRUNK = [PEL, NECK, SHL, SHR, HIL, HIR], LIMBS = [HEAD, ELL, ELR, HAL, HAR
 const THICK = { motherHooks: [0.19, 0.13, 0.12, 0.05], choirColossus: [0.24, 0.2, 0.13, 0.06], bellAbbot: [0.17, 0.17, 0.13, 0.07], rivalParasite: [0.16, 0.15, 0.12, 0.06] };
 const dice = (n) => () => { n = (n + 0x6D2B79F5) | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+// The points tremble against each other and the floor for a second or more before they come to rest. A dead weight does not: once it has struck the floor its fall is
+// smoothed, and within CALM seconds it is where it will lie, and still.
+const CALM = 0.7;
+function calmed(F, hit) {
+  const end = F.at(-1), n1 = Math.min(F.length - 1, hit + Math.round(CALM / H)), out = F.slice(0, n1 + 1);
+  for (let n = hit + 1; n <= n1; n++) {
+    const u = (n - hit) / Math.max(1, n1 - hit), w = u * u * (3 - 2 * u), r = Math.min(12, (n - hit) >> 1, F.length - 1 - n), P = new Float64Array(end.length); let all = 0;
+    for (let k = -r; k <= r; k++) { const g = 1 - Math.abs(k) / (r + 1), Q = F[n + k]; all += g; for (let i = 0; i < P.length; i++) P[i] += Q[i] * g; }
+    for (let i = 0; i < P.length; i++) P[i] = P[i] / all * (1 - w) + end[i] * w; out[n] = P;
+  }
+  return out;
+}
+
 export class Fall {
   // a: the actor ({ body, pos, scale }), way: where it falls to (1 or -1), hitAt: seconds until its back strikes the floor. seed: another fall. ms: how long it may look for a good one
   constructor(a, id, way, hitAt, seed = 1, ms = Infinity) {
@@ -34,7 +47,7 @@ export class Fall {
     const mx = q(PEL, 0) + ux * 0.4, mz = q(PEL, 2) + uz * 0.4, clear = Math.min(...[ELL, ELR, HAL, HAR].map(i => (q(i, 2) > mz ? Math.abs(q(i, 0) - mx) * (i === HAL || i === HAR ? 0.8 : 1.6) : Math.hypot(q(i, 0) - mx, q(i, 2) - mz)))) / (0.3 * k);
     // it ends on the line of the fight, wherever it rolled: what it drifted aside is taken back while it falls
     const off = mz - this.r.bz, over = hit || frames.length - 1; frames.forEach((F, n) => { const g = Math.min(1, n / over), z = off * g * g * (3 - 2 * g); for (let i = 2; i < F.length; i += 3) F[i] -= z; });
-    return { frames, hit: hit || frames.length - 1, good: (up > 0.75 ? 1 : up) * (away > 0.9 ? 1 : 0.5 * away) * Math.min(1, 0.5 + 0.5 * clear) };
+    return { frames: calmed(frames, over), hit: over, good: (up > 0.75 ? 1 : up) * (away > 0.9 ? 1 : 0.5 * away) * Math.min(1, 0.5 + 0.5 * clear) };
   }
   get over() { return this.F.length - 1; }
   set(n) { const r = this.r, F = this.F, i = Math.max(0, Math.min(F.length - 1, Math.floor(n))), j = Math.min(F.length - 1, i + 1), k = Math.min(1, Math.max(0, n - i)); r.Q.set(F[i]); r.P.set(F[j]); r.pose(k); r.O.set(r.P); }

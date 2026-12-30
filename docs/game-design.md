@@ -1719,8 +1719,9 @@ in its green light: THE LORD IS WHOLE (THE LORD IS PLEASED for the other two Dec
 great ones, each struck out as its worm goes home, with the year it fell; the run in numbers that count up (years, slain, bodies, the most kills in a row, the most in one
 fight, the oldest body); the bodies; the new worms, given like prizes; and what is still to play (how to open it is in its tip). A click shows all of it at once. The shared
 picture of a won run is that same stage. `topCombo`, `topKills` and `fell` in the run's stats are for this screen; what a run saved before it does not have is left out.
-**The last film** (words and voice by Yuval, December 30; 48.75 s, cut to the recording): it takes the place of the third worm's way home, before this screen, and can be watched again from it
-(`startWinFilm` in `js/ui/bossfilm.js`, `tools/film/js/film/win.js`). When it cannot play, the third worm goes home as before.
+**The last film** (words and voice by Yuval, December 30; 57 s, cut to the recording): it takes the place of the third worm's way home, before this screen, and can be watched again from it
+(`startWinFilm` in `js/ui/bossfilm.js`, `tools/film/js/film/win.js`). After the last words the picture goes out and out, until the whole world is seen; black creeps over it from where the Eye hangs, a glowing green
+shell closes round it, and it opens like the Eye (Yuval's idea; `tools/film/js/film/world.js`). When it cannot play, the third worm goes home as before.
 
 **Built (December 23, `js/ui/gallery.js`)** - The end screen shows every body the worm wore, one by one: portrait (greyed by age),
 name, how it ended and at what age, foes slain and years ridden. The body still worn at the end is the last one. **Bloodiest** and

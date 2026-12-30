@@ -139,7 +139,8 @@ export const flick = (t, s = 0) => 0.9 + 0.07 * Math.sin(t * 13 + s) + 0.05 * Ma
 
 // ---------- filming ----------
 export async function setup(name) {
-  await BAKED.promise; F = (await import(FILMS[name])).default; await BAKED.want(F.need); clearWorld(); for (const g of [R.actors, R.fx]) while (g.children.length) g.remove(g.children[0]); R.animated.length = 0;
+  await BAKED.promise; F = (await import(FILMS[name])).default; await BAKED.want(F.need); await BAKED.lazy; clearWorld(); // (all of them: what has loaded by now changes how a body is built, and every process has to build the same one)
+  for (const g of [R.actors, R.fx]) while (g.children.length) g.remove(g.children[0]); R.animated.length = 0;
   R.keyLight.shadow.mapSize.set(2048, 2048); const sc = R.keyLight.shadow.camera; Object.assign(sc, { left: -9, right: 9, top: 8, bottom: -8, near: 2, far: 46 }); sc.updateProjectionMatrix(); R.keyLight.shadow.map?.dispose(); R.keyLight.shadow.map = null; R.keyLight.shadow.radius = 4; R.keyLight.shadow.bias = -0.0006;
   R.fill = new THREE.PointLight(0xffa050, 0, 40, 1.5); R.scene.add(R.fill); R.edge = new THREE.PointLight(0x7fa6e0, 0, 40, 1.3); R.scene.add(R.edge); R.scene.fog = null;
   await F.sets(); let at = 0; for (const s of F.shots) { s.a = at; s.b = at += s.len; }

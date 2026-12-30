@@ -19,10 +19,13 @@ The words under the picture are written by the game (`FILMS` in `js/ui/bossfilm.
 
 ## The last film (`../js/film/win.js`, December 30)
 
-When the third of them is dead: 48.75 s, 1170 frames, `run win frames 0 1170 4 0 auto` (offsets 0 to 3); its people are all in the game already. The great ones in it are the second bodies, dead
+When the third of them is dead: 57 s, 1368 frames, `run win frames 0 1368 4 0 auto` (offsets 0 to 3); its people are all in the game already. The great ones in it are the second bodies, dead
 (`js/battle/fall.js`, the same falls as in the fight). `python mix.py win <the voice> win.wav` mixes it over the menu's song; the voice starts half a second in. When the recording changes, set the lengths of the shots (`shots`),
 the sounds (`mix.py`) and the words (`FILMS.win` in `js/ui/bossfilm.js`) to it. A shot that only moves need not be filmed again: move it by whole pictures (1/24 s), give it the `clock` it was
 filmed at, and rename its frames.
+
+Several processes film the same shot, each its own pictures, so a body must come out the same in every one of them, or it trembles from picture to picture: what is built with chance in it goes through `same()`
+(`../js/film/sons.js`), which builds it twice and keeps the second. The last picture, the world that opens, is a shader of its own (`../js/film/world.js`).
 
 ## The clips of the Tower's practice climb (`assets/film/tower-*.mp4`, December 30)
 

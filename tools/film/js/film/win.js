@@ -4,15 +4,17 @@
 // The shots hang on the words as they were recorded (the voice starts half a second in): FILMS.win in js/ui/bossfilm.js has the same times. When the voice changes, change
 // `len` here and the times there. (`clock`: these shots were moved after they had been filmed, and keep the time they were filmed at: falls.js)
 import { R, THREE, V, S, person, foe, stand, act, blend, keyed, gait, idle, child, along, halo, coil, shafts, chestOf, lit, flick, bugs, sea } from './falls.js';
-import { boss, stage, mist, dust, cam, pose, breathe } from './sons.js';
+import { boss, stage, same, mist, dust, cam, pose, breathe } from './sons.js';
 import { filmEye } from './eye.js';
+import { filmWorld } from './world.js';
 import { makeBossBody } from '../battle/actors.js';
 import { Fall } from '../battle/fall.js';
 import { greatBell, chain, clamp, mix, smooth, noise, fbm, mesh, paint, rng, PAT, TAU } from './props.js';
 
 // ---------- the three great ones, dead: as they were in the end, changed, and lying (or hanging) by their own weight ----------
 const DYING = { hy: -0.42, hx: 0.06, tx: -0.12, nx: -0.55, lx: -0.9, el: -1.5, lz: 0.25, rx: -0.8, er: -1.4, rz: -0.2, fL: -0.34, fR: -0.42 }; // on its knees (js/battle/harvest.js)
-export function changed(id, scale, x, z, way) { const b = makeBossBody(id, null, id + '2'); b.inner.scale.setScalar(scale); b.scale = scale; b.root.position.set(x, 0, z); b.yaw.rotation.y = -way * Math.PI / 2; for (let i = 0; i < 40; i++) act(b, 0.05, DYING, -way); b.yaw.rotation.y = -way * Math.PI / 2; b.setEyes?.(null); b.root.updateMatrixWorld(true); return b; }
+export const changed = (id, scale, x, z, way) => same(id, () => kneeling(id, scale, x, z, way));
+function kneeling(id, scale, x, z, way) { const b = makeBossBody(id, null, id + '2'); b.inner.scale.setScalar(scale); b.scale = scale; b.root.position.set(x, 0, z); b.yaw.rotation.y = -way * Math.PI / 2; for (let i = 0; i < 40; i++) act(b, 0.05, DYING, -way); b.yaw.rotation.y = -way * Math.PI / 2; b.setEyes?.(null); b.root.updateMatrixWorld(true); return b; }
 export const actor = (b) => ({ body: b, pos: b.root.position.clone(), scale: b.scale, spin: 0 });
 
 const GREEN = 0x3cff70, p1 = V(), p2 = V(), p3 = V();
@@ -49,8 +51,8 @@ function wings(st, b, t, k) { b.torso.updateWorldMatrix(true, false); st.wing.fo
 const looked = (t, on, o = {}) => ({ key: [on > 0.02 ? new THREE.Color(0x9fb0c4).lerp(new THREE.Color(0xa8ffba), clamp(on * 1.4)) : 0x9fb0c4, mix(1.1, 3.6, on)], from: [-1.5, 11, 13], aim: [0, 1, 0], hemi: [on > 0.3 ? 0x6fd08a : 0x7f8fae, 0x1c2a20, mix(0.55, 0.9, on)], moon: [0x9fc0ff, mix(1.6, 0.8, on)], moonAt: [5, 9, -10], ...o });
 
 export default {
-  need: ['motherHooks2', 'choirColossus2', 'bellAbbot2', HERALD, ...FOLK, ...KNIGHTS, ...DROWNED],
-  fade: (t) => smooth(0, 0.9, t) * (1 - smooth(47.7, 48.55, t)),
+  need: ['motherHooks', 'choirColossus', 'bellAbbot', 'motherHooks2', 'choirColossus2', 'bellAbbot2', HERALD, ...FOLK, ...KNIGHTS, ...DROWNED],
+  fade: (t) => smooth(0, 0.9, t) * (1 - smooth(56.15, 56.95, t)),
   async sets() {
     // nowhere: black ground, the Lord's Eye, and who has won
     await stage('pit', null, (st) => {
@@ -78,6 +80,8 @@ export default {
     await stage('nave', 'celest', (st) => { const r = rng(21); st.p = Array.from({ length: 11 }, (_, i) => { const b = person(FOLK[(i * 3 + 1) % FOLK.length]); st.add(b.root); b.at = { x: [-1.0, 0.8, -2.2, 2.1, 0.0, -1.5, 1.4, -2.9, 2.9, -0.5, 0.6][i], z: [1.5, 1.0, 0.6, 0.1, -0.5, -1.0, -1.4, -1.0, -1.6, -2.4, -2.9][i], v: 2.0 + r() * 0.8, u: r() }; return b; }); st.coils = st.p.map(() => st.add(coil())); st.glows = st.p.map(() => st.add(halo(GREEN, 1))); st.beam = st.add(shafts([[-1.0, 4.4, 0.4, 1.8, 9, 0.05], [1.3, 4.4, 0.2, 2.0, 9, -0.05], [0, 4.4, -1.5, 3.0, 9, 0]], 0x7dff9a, 0.35));
       st.w = Array.from({ length: 26 }, (_, i) => { const w = st.add(child(0.028 + r() * 0.018, WORM)); w.at = { x: (r() - 0.5) * 5.4, z: 3.4 - r() * 5.5, t0: -0.5 + r() * 1.9, v: 4.5 + r() * 2, p: r() * TAU, l: 0.35 + r() * 0.25 }; return w; }); dust(st, 260, [[-3, 0, -2], [3, 4, 4.5]], 0x9dffb0, 0.01, 5, -1.5); });
     await stage('quay', 'vhal', (st) => { st.p = Array.from({ length: 15 }, (_, i) => { const b = person(FOLK[(i * 5 + 1) % FOLK.length]); st.add(b.root); const row = i / 5 | 0; b.at = { x: (i % 5 - 2) * 1.25 + (row % 2) * 0.6, z: 2.4 - row * 1.35, d: 0.12 * Math.abs(i % 5 - 2) + row * 0.16 }; return b; }); st.coils = st.p.map(() => st.add(coil())); st.glows = st.p.map(() => st.add(halo(GREEN, 1))); mist(st, [[0, 0.7, 2.8, 18, 1.8, 0x2f4a3c, 0.3, 2]]); dust(st, 220, [[-5, 0, -3], [5, 5, 5]], 0x9dffb0, 0.012, 5, 0.8); });
+    // the whole world, from far away
+    await stage('world', null, (st) => { st.w = st.add(filmWorld()); });
   },
   shots: [
     // "Worm... My son. It is done." who won, on his knee before the Eye, and the last worm in his raised hand
@@ -93,7 +97,7 @@ export default {
       lit({ key: [0xb4c8e0, 3.6], from: [-5, 8, 10], aim: [0, 2, 0], hemi: [0x7f93b0, 0x2e3a3c, 1.15], moon: [0xa8c8ff, 4.2], moonAt: [4, 9, -11], fill: [0xff9a50, 1.6 * flick(t), [-3.2, 1.6, 1.6], 8] }); } },
     // "The Flesh Colossus is meat."
     { id: 'colossus', len: 2.5, st: 'maw', N: 6, cam: [[0, cam(-0.7, 4.7, 5.6, 0.75, 0.35, -0.6, 47, { lens: 0.03 })], [2.5, cam(-0.3, 4.1, 4.9, 0.8, 0.4, -0.6, 46, { lens: 0.03 }), 'l']], go(t, lt, st) {
-      const m = st.m; st.fall.see(9); m.lay(0.42 + lt * 0.6); m.dim(0); m.root.updateMatrixWorld(true);
+      const m = st.m; st.fall.see(9); m.lay(9); m.dim(0); m.root.updateMatrixWorld(true);
       st.bg.forEach((b, i) => { const a = b.a + b.v * t * 0.35; if (b.on) { const u = 1.5 - 3.6 * ((b.p / 9 + t * 0.03 * b.v) % 1), h = b.r / 4; st.bugs.put(i, u, 0.35 + h * 1.15, -0.72 - 0.75 * h * h + 0.10 * Math.sin(b.p * 5), a, b.s * 0.95, t * 24 + i, -0.9 + h * 0.7); } else { const q = mix(b.r + 1.1, 1.1, (t * b.v * 0.3 + b.p) % 1); st.bugs.put(i, 0.1 + Math.cos(b.a) * q * 1.3, 0.03, -1.2 + Math.abs(Math.sin(b.a)) * q * 1.4, -b.a + Math.PI, b.s, t * 30 + i); } }); st.bugs.done();
       lit({ key: [0xffb080, 2.3 * flick(t)], from: [-4, 8, 9], aim: [0, 1, 0], hemi: [0x7a5a58, 0x3a1c14, 0.75], moon: [0xff7a50, 2.6], moonAt: [-5, 7, -10], fill: [0xff7a38, 2.0 * flick(t), [-2.6, 1.4, 2.0], 9], edge: [0x86a8e0, 1.6, [-3, 3, 0.6], 8] }); } },
     // "And the bell of the Abbot will never ring again." it stops rocking, and the last candle goes out
@@ -141,10 +145,16 @@ export default {
       eye(st, { o: 1.05, P: 0, k: 1.05, y: -0.95, p: 0.045 }); const k = smooth(0.45, 1.75, lt), o = smooth(1.3, 2.5, lt); herald(st, t, blend({ ...ONEKNEE, nx: 0.42, tx: 0.3 }, { hy: -0.01, fL: 0.09, fR: -0.09, tx: mix(0.05, -0.14, o), nx: mix(0.05, -0.28, o), lx: mix(0.0, -0.35, o), el: -0.35, lz: mix(-0.12, -0.75, o), rx: mix(0.0, -0.35, o), er: -0.35, rz: mix(0.12, 0.75, o) }, k), 0, 6.2);
       st.worm.visible = false; st.beam.visible = true; st.beam.position.set(0, 0, -2.2); st.beam.tick(t, 0.5 + 0.35 * o); st.k = smooth(0.2, 1.6, lt); crowdOff(st); eyes(st.h, st.k); wings(st, st.h, t, smooth(1.35, 2.7, lt)); lit(dark(t, 1, { spot: [GREEN, 0.7 * st.k, [0, 1.5, 7.2], 4] })); }, late(t, lt, st) { st.wg.visible = false; chestOf(st.h, 0.3, 0.13, p1); st.coil.at(p1, 0.10, st.k * (0.8 + 0.3 * Math.sin(t * 9)), t); st.glow.at(p1, 1.1, 0.16 * st.k); } },
     // "And show them their god."
-    { id: 'god', len: 4.05, st: 'pit', N: 4, cam: [[0, cam(0.3, 0.55, 10.4, 0, 2.6, 0, 48, { lens: 0.016, focus: 5 })], [2.6, cam(0, 0.6, 11.8, 0, 3.9, 0, 50, { lens: 0.014, focus: 8 }), 'out'], [4.05, cam(0, 1.2, 11.2, 0, 7.2, 0, 47, { lens: 0.01, focus: 30 }), 'in2']], shake: (lt) => 0.10 + (lt > 1.1 ? 0.7 * Math.exp(-(lt - 1.1) * 3) : 0), go(t, lt, st) {
+    { id: 'god', len: 2.7, st: 'pit', N: 4, cam: [[0, cam(0.3, 0.55, 10.4, 0, 2.6, 0, 48, { lens: 0.016, focus: 5 })], [2.6, cam(0, 0.6, 11.8, 0, 3.9, 0, 50, { lens: 0.014, focus: 8 }), 'out'], [4.05, cam(0, 1.2, 11.2, 0, 7.2, 0, 47, { lens: 0.01, focus: 30 }), 'in2']], shake: (lt) => 0.10 + (lt > 1.1 ? 0.7 * Math.exp(-(lt - 1.1) * 3) : 0), go(t, lt, st) {
       eye(st, { o: 1.08 + 0.02 * Math.sin(t * 2), P: 0, k: 1.12, y: -0.7, p: mix(0.05, 0.035, smooth(0.9, 1.3, lt)), rip: lt > 1.1 && lt < 1.9 ? 2.6 * (lt - 1.1) / 0.8 : -1 }); const a = smooth(0.5, 1.12, lt); herald(st, t, { hy: -0.01, fL: 0.1, fR: -0.1, tx: -0.10, nx: -0.12, lx: -0.2, el: -0.4, lz: -0.45, rx: mix(-0.3, -2.75, a), er: mix(-0.5, -0.12, a), rz: mix(0.5, 0.18, a) }, 0, 6.2);
       st.crowd.forEach((b, i) => { b.root.visible = true; stand(b, b.at.x * 1.15, 0, b.at.z, 0, 1); const u = smooth(1.1 + (i % 7) * 0.09 + (i >> 3) * 0.12, 1.7 + (i % 7) * 0.09 + (i >> 3) * 0.12, lt); act(b, t + i, { hy: -0.02, fL: 0.05, fR: -0.06, tx: -0.03, nx: mix(0.1, -0.15, u), lx: 0.05, el: -0.15, lz: -0.14, rx: mix(0.05, -2.7, u), er: -0.15, rz: 0.12 }); });
       st.worm.visible = false; st.beam.visible = true; st.beam.position.set(0, 0, -5); st.beam.tick(t, 0.6); eyes(st.h, 1); wings(st, st.h, t, 1 + 0.12 * a); lit(dark(t, 1.1, { spot: [GREEN, 0.7, [0, 1.6, 7.2], 4] })); }, late(t, lt, st) { st.wg.visible = false; hosts(st, st.crowd, t, () => 0.85); chestOf(st.h, 0.3, 0.13, p1); st.coil.at(p1, 0.10, 0.9 + 0.2 * Math.sin(t * 9), t); st.glow.at(p1, 1.1, 0.15); } },
+    // no words: from high over the lands and out, until the world is a small dark thing; black creeps over it, a green shell closes round it, it is still; and it opens like the Eye
+    { id: 'world', len: 9.6, st: 'world', N: 4, cam: [[0, cam(0, 0, 5, 0, 0, 0, 40, { lens: 0 })]], hand: 0, go(t, lt, st) {
+      const w = st.w.u, beat = (a) => (lt > a ? Math.exp(-(lt - a) * 5) : 0), o = 1 - Math.exp(-Math.max(0, lt - 6.6) * 6.5) * Math.cos(Math.max(0, lt - 6.6) * 7.5); w.uT.value = lt;
+      w.uD.value = 1 + Math.exp(mix(Math.log(0.10), Math.log(4.5), smooth(-1.6, 4.9, lt) ** 1.15)) + 0.10 * Math.max(0, lt - 4.9) - 2.3 * smooth(6.45, 8.9, lt); w.uTurn.value = 0.05 * lt;
+      w.uBlack.value = clamp((lt - 1.3) / 4.4) ** 1.1; w.uShell.value = smooth(2.8, 5.7, lt) * (0.86 + 0.3 * (beat(5.5) + beat(6.1))); w.uSlit.value = smooth(6.05, 6.55, lt) * 1.35; w.uO.value = lt > 6.6 ? Math.max(0, o) : 0; w.uHit.value = beat(6.6) + 0.5 * beat(7.35);
+      w.uPup.value = mix(0.17, 0.042, smooth(7.2, 7.5, lt)); w.uL.value.set(0, 0); w.uC.value.set(0.02 * beat(6.6) * Math.sin(t * 91), 0.02 * beat(6.6) * Math.sin(t * 77 + 1)); lit(dark(t, 0)); } },
   ],
 };
 const HIT = [0.15, 1.0, 1.75], HOME = [1.68333, 2.43333, 3.33333]; // the threads light up; the worms arrive

@@ -61,11 +61,17 @@ function pose(b, P) { // P: the joints, in radians and body units
   b.legL.rotation.x = b.legR.rotation.x = -(P.hx || 0); b.knL.rotation.x = b.knR.rotation.x = 0.05;
   for (const k in b.pivots || {}) { const p = b.pivots[k], r = p.userData.r0 ||= p.rotation.clone(); p.rotation.set(r.x + (P[k + 'x'] || 0), r.y + (P[k + 'y'] || 0), r.z + (P[k + 'z'] || 0)); }
 }
+// what is built by chance, built the same in every process: once to fill the caches (the first of a kind draws more numbers than the next), and then for good, with dice of its own
+const WARM = new Set(); let nth = 0;
+export function same(key, make) { if (!WARM.has(key)) { WARM.add(key); make(); } const keep = Math.random; Math.random = dice(++nth * 7919); try { return make(); } finally { Math.random = keep; } }
+// A film is shot by several processes side by side, so whatever is built by chance has to come out the same in each of them: its dice start again with every stage.
+// (Without it a dead body lay a little differently in every second picture, and seemed to tremble.)
+const dice = (n) => () => { n = (n + 0x6D2B79F5) | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 async function stage(name, set, build, sky = [1.7, 2.7]) {
   const g = new THREE.Group(); g.name = name; R.scene.add(g); let s = null;
   if (set) { const W = R.world; R.world = g; s = await loadSet(set); placeSet(s); R.world = W; }
   const built = [...g.children], c = g.children.find(o => o.name === 'sky'); if (c && set !== 'town') { c.scale.set(sky[0], sky[1], 1); c.position.y = -2.05 + 5.1 * sky[1]; }
-  const st = S.stages[name] = { g, name, built, ticks: [], set: s }; const add = (o, tick) => { g.add(o); if (tick) st.ticks.push(tick); return o; }; st.add = add; await build(st, add, g); g.visible = false; return st;
+  const st = S.stages[name] = { g, name, built, ticks: [], set: s }; const add = (o, tick) => { g.add(o); if (tick) st.ticks.push(tick); return o; }; st.add = add; Math.random = dice([...name].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)); await build(st, add, g); g.visible = false; return st;
 }
 const mist = (st, list) => { for (const [x, y, z, w, h, c, k, s] of list) { const f = fogCard(w, h, c, k, s); f.position.set(x, y, z); st.add(f, (t) => f.tick(t)); } };
 const dust = (st, n, box, c, size, seed, rise) => { const m = motes(n, box, c, size, seed, rise); st.add(m, (t) => m.tick(t)); };

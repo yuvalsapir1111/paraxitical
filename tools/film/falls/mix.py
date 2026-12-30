@@ -5,7 +5,7 @@ import pathlib,subprocess,sys,numpy as np,soundfile as sf
 from functools import lru_cache
 from scipy import signal
 WHO,VOICE,OUT=sys.argv[1:4]; ROOT=pathlib.Path(__file__).resolve().parents[3]; BANK=ROOT/'assets'/'sfx'; LEAD=.5 if WHO=='win' else .6; R=48000
-DUR={'mother':21.6,'colossus':22.4,'abbot':21.7,'tower':18.35,'win':48.75}[WHO]; n=int(DUR*R); rng=np.random.default_rng(9); t=np.arange(n)/R; dry=np.zeros((2,n)); room=np.zeros(n)
+DUR={'mother':21.6,'colossus':22.4,'abbot':21.7,'tower':18.35,'win':57.0}[WHO]; n=int(DUR*R); rng=np.random.default_rng(9); t=np.arange(n)/R; dry=np.zeros((2,n)); room=np.zeros(n)
 def ramp(a,b,x): x=np.clip((x-a)/(b-a),0,1); return x*x*(3-2*x)
 def bp(x,a,b,o=2): return signal.sosfilt(signal.butter(o,(a,b),'bandpass',fs=R,output='sos'),x)
 def load(f,ch=1): return np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-nostdin','-i',str(f),'-ar',str(R),'-ac',str(ch),'-f','f32le','-']),np.float32).astype(float)
@@ -86,7 +86,7 @@ elif WHO=='tower': # no voice; the film runs 1.15 times faster than its shots ar
 elif WHO=='win': # the shots of tools/film/js/film/win.js, and the times they start at
     H=[14.45,15.3,16.05]; G=[21.1,21.85,22.75] # (HIT and HOME there)
     # done: the last worm in his raised hand, and the Eye wakes over him
-    air([(0,.7),(5.1,1),(5.2,.5),(14.2,.6),(14.3,1.1),(23.2,1.5),(24.9,1.3),(26.5,.8),(26.6,.3),(32.25,.35),(32.45,1.4),(39,1.2),(48.75,1.5)],50,420,.024,.8); tone(.1,5,[(41.2,1),(61.7,.6),(82.4,.6)],.2,1.6,.8,(30,1800),0,.2); heart(.5,5.0,.42,1.0)
+    air([(0,.7),(5.1,1),(5.2,.5),(14.2,.6),(14.3,1.1),(23.2,1.5),(24.9,1.3),(26.5,.8),(26.6,.3),(32.25,.35),(32.45,1.4),(39,1.2),(47.3,1.5),(48.6,.9),(52.6,.45),(53.9,.2),(54.02,1.7),(57,1.1)],50,420,.024,.8); tone(.1,5,[(41.2,1),(61.7,.6),(82.4,.6)],.2,1.6,.8,(30,1800),0,.2); heart(.5,5.0,.42,1.0)
     for a in (.6,1.3,1.9,2.7,3.4,4.2): fx('slime_%d'%int(a*10%9),a,.13,.8,.1,.35,(120,5000))
     fx('gooey_1',2.0,.14,.45,0,.5,(70,2400)); fx('shade_13',1.0,.09,.5,0,1.1,(110,1700),True)
     # the mother: her last breath, chains and water
@@ -120,6 +120,13 @@ elif WHO=='win': # the shots of tools/film/js/film/win.js, and the times they st
     fx('boom_1',38.92,.4,.6,0,.7,(25,1100)); tone(38.9,2.7,[(82.4,1),(123.5,.8),(164.8,.6),(246.9,.35)],.17,1.1,.4,(50,3000)); heart(39.1,41.4,.4,.85)
     fx('swish_6',42.1,.3,.4,0,.6,(39,8000),True); fx('gush_1',42.95,.3,.6,0,.6); fx('leather_1',42.8,.22,.5,-.3,.6); fx('leather_2',42.9,.22,.5,.3,.6); fx('boom_0',42.95,.6,.7,0,.6,(26,1600)); fx('swish_8',43.05,.3,.4,0,.6); heart(41.75,48.1,.45,.66)
     fx('giant_1',45.8,.42,.5,0,.9,(40,4600)); fx('boom_0',45.8,.95,.58,0,.7,(24,1700)); fx('braam_0',45.8,.7,.68,0,.8); fx('thunder_0',45.85,.5,.55,0,.8,(33,2600)); tone(45.8,2.9,[(41.2,1),(61.7,.8),(82.4,.9),(123.5,.6),(164.8,.5),(246.9,.35),(329.6,.2)],.42,.05,1.2,(28,4600)); voices(46.1,48.0,['ogre_1','ogre_3','giant_3','giant_4'],.05,(.6,.9),.2)
+    # out, and the world goes black: a long breath, something that burns its way round it, two beats of a heart, nothing; and it opens
+    fx('swish_6',47.35,.42,.26,0,.8,(30,5000)); tone(47.5,6.2,[(55,1),(58.3,.55),(82.4,.7),(110,.35),(116.5,.2)],.30,3.6,.5,(28,1800),0,.2); air([(0,0),(48.6,0),(50.6,1),(52.6,.7),(53.3,0),(57,0)],1200,6500,.012,2.3)
+    for a in 48.8+np.cumsum(rng.exponential(.022,190)): fx('tick_%d'%rng.integers(3),min(a,53.0),.02+.05*rng.random(),.7+1.0*rng.random(),rng.random()*1.6-.8,.4,(500,9000))
+    for a in (49.0,49.8,50.5,51.1,51.8,52.3): fx('gooey_%d'%(int(a*10)%2),a,.12,.34,rng.random()-.5,.7,(50,1800)); fx('creak_%d'%(int(a*10)%3),a+.3,.09,.34,rng.random()-.5,.8,(50,2200))
+    for a in (52.9,53.5): fx('boom_1',a,.62,.55,0,.6,(24,900)); fx('gooey_0',a,.12,.4,0,.4,(60,1200))
+    fx('swish_6',53.0,.5,.30,0,.6,(39,9000),True); fx('shade_13',53.1,.14,.45,0,1.1,(110,2400),True)
+    fx('gooey_0',54.0,.6,.36,0,.8,(50,3200)); fx('gush_1',54.03,.3,.45,0,.7); fx('boom_0',54.0,1,.5,0,.8,(22,1700)); fx('boom_1',54.03,.8,.45,0,.7,(22,1400)); fx('braam_0',54.02,.8,.62,0,.8); fx('thunder_0',54.05,.55,.5,0,.8,(30,2600)); fx('giant_3',54.1,.34,.4,0,1,(36,3800)); tone(54.0,3.0,[(41.2,1),(61.7,.8),(82.4,.9),(123.5,.6),(164.8,.5),(246.9,.35),(329.6,.2)],.44,.04,1.2,(26,4600)); fx('gooey_1',54.65,.32,.55,0,.5,(70,3600)); heart(55.0,56.6,.5,.8)
 else:
     air([(0,.8),(4.6,1.1),(4.75,.4),(12,.6),(17.8,.6),(17.9,1.1),(21.7,1)],50,420,.026,.8); tone(.1,2.9,[(110,1),(164.8,.7),(220,.5),(277.2,.35),(329.6,.2)],.16,.8,.5,(60,2600)); fx('gooey_1',.5,.12,.5,0,.4,(80,3000)); fx('shade_13',.4,.08,.6,0,1.1,(110,1800),True)
     for a in (.9,1.6,2.9,3.2,3.5,3.8,4.1): fx('slime_%d'%int(a*10%9),a,.09,.75,.15,.35,(120,5000))
@@ -137,9 +144,9 @@ else:
 m=int(3.0*R); q=np.arange(m)/R
 for c in (0,1): ir=bp(rng.normal(size=m),110,5200)*np.exp(-q*2.4)*ramp(.02,.09,q); ir/=np.sqrt((ir**2).sum()); dry[c]+=signal.fftconvolve(room,ir)[:n]*.55
 # the great one's own song: from the place where it grows the way the film does
-song=load(ROOT/'assets'/'music'/f'{dict(tower="menu",win="menu").get(WHO,WHO)}.mp3',2).reshape(-1,2).T; e=np.sqrt(signal.fftconvolve((song**2).mean(0),np.ones(R)/R,'valid')[::R]); L=int(np.ceil(DUR)); g,q0=(23,21) if WHO=='win' else (17,8); best=max(range(0,len(e)-L-2),key=lambda i:np.log(e[i+g:i+L].mean()+1e-4)-np.log(e[i:i+q0].mean()+1e-4)*.8+.5*np.log(e[i+g:i+L].mean()+1e-4)); s=song[:,best*R:best*R+n]; s=s/np.sqrt((s**2).mean()); lev=np.interp(t,[0,1.5,12,17,DUR],[0,.55,.75,1.1,1.1]); print('song from',best,'s')
+song=load(ROOT/'assets'/'music'/f'{dict(tower="menu",win="menu").get(WHO,WHO)}.mp3',2).reshape(-1,2).T; e=np.sqrt(signal.fftconvolve((song**2).mean(0),np.ones(R)/R,'valid')[::R]); L=int(np.ceil(DUR)); g,q0=(23,21) if WHO=='win' else (17,8); best=10 if WHO=='win' else max(range(0,len(e)-L-2),key=lambda i:np.log(e[i+g:i+L].mean()+1e-4)-np.log(e[i:i+q0].mean()+1e-4)*.8+.5*np.log(e[i+g:i+L].mean()+1e-4)); s=song[:,best*R:best*R+n]; s=s/np.sqrt((s**2).mean()); lev=np.interp(t,[0,1.5,12,17,DUR],[0,.55,.75,1.1,1.1]); print('song from',best,'s')
 if WHO=='tower': lev=np.interp(t,[0,.8,15.5,16.5,DUR],[0,.6,.7,.35,.3]); dry*=np.interp(t,[0,13.5,15.5,DUR],[1.7,1.7,1,.85])
-if WHO=='win': lev=np.interp(t,[0,1.5,14,22.8,23.2,26.4,27,32.2,32.5,38.7,39.3,41.55,43,47.5,DUR],[0,.75,.8,.9,1.45,1.35,.6,.6,1.35,1.3,.85,.95,1.4,1.5,1.2]); print('the song from',best,'s')
+if WHO=='win': lev=np.interp(t,[0,1.5,14,22.8,23.2,26.4,27,32.2,32.5,38.7,39.3,41.55,43,47.3,49,53,53.8,54,55.6,DUR],[0,.75,.8,.9,1.45,1.35,.6,.6,1.35,1.3,.85,.95,1.4,1.4,.8,.45,.2,1.6,1.5,1.2]); print('the song from',best,'s')
 if WHO=='mother': lev*=np.interp(t,[0,8.8,9.0,12.6,12.8,99],[1,1,.45,.45,1,1])
 # the voice on top; everything under it steps back while he speaks
 v=load(VOICE) if VOICE!='-' else np.zeros(R); v=v/np.sqrt((v[np.abs(v)>.02]**2).mean() if v.any() else 1)*.17; v=v[:n-int(LEAD*R)]; one=np.zeros(n); one[int(LEAD*R):int(LEAD*R)+len(v)]=v; vo=np.stack([one,one]); m2=int(2.2*R); q=np.arange(m2)/R
