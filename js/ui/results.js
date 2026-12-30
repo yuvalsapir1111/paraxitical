@@ -135,30 +135,29 @@ export class UIResults {
   // ---------- end of run ----------
   // a won run is not the end of the game: the other goals that are open, then the parasites still asleep and what wakes each (December 27)
   leftToPlay(run, fresh) {
-    const m = this.game.meta, card = (cls, icon, name, how) => `<div class="lp-c ${cls}"><i>${icon}</i><b>${esc(name)}</b><span>${esc(how)}</span></div>`;
+    const m = this.game.meta, card = (cls, icon, name, how) => `<div class="lp-c ${cls}" data-tip="${esc(how)}"><i>${icon}</i><b>${esc(name)}</b><span>${esc(how)}</span></div>`;
     const goals = DECREES.filter(d => d.id !== run.decreeId).map(d => m.decrees.includes(d.id) ? card(fresh.includes(d.id) ? 'open new' : 'open', eyeSVG(1), d.name, fresh.includes(d.id) ? 'New: just opened. Pick it in New Game' : 'Open. Pick it in New Game') : card('', GLYPH.lock, d.name, d.unlock));
     const worms = this.game.achOpen() ? PARASITE_ORDER.filter(k => !m.parasites.includes(k)).map(k => card('', GLYPH.lock, PARASITES[k].name, PARASITES[k].task)) : [];
     return goals.length + worms.length ? `<div class="left-play"><div class="lp-h">Still to play</div><div class="lp-row">${[...goals, ...worms].join('')}</div></div>` : '';
   }
   runEnd(summary, again) {
+    if (summary.result.win) return this.victory(summary, again); // (js/ui/victory.js)
     this.clear();
     const { result, unlocks, decrees, run } = summary;
     this.unlockNote([...(summary.untold || []).map(u => this.parasiteNote(u)), ...decrees.map(id => DECREES.find(d => d.id === id)).map(d => ({ icon: eyeSVG(1), name: d.name, did: d.unlock }))], 1.2); // (the ones earned earlier were told on the way)
-    const win = result.win;
     const D = DECREES.find(d => d.id === run.decreeId) || DECREES[0], burn = 'The Lord takes you back, to burn forever.';
-    const why = { decree: D.won, starved: `Your life essence ran out. ${burn}`, time: `Your ${RULES.runYears} years are over, and ${D.lost}. ${burn}`, host: `No body would have you. ${burn}` }[result.cause];
+    const why = { starved: `Your life essence ran out. ${burn}`, time: `Your ${RULES.runYears} years are over, and ${D.lost}. ${burn}`, host: `No body would have you. ${burn}` }[result.cause];
     this.act('again', () => again());
     const bodies = summary.bodies || [];
     this.bindPicture(summary);
-    this.root.innerHTML = `<div class="runend ${win ? 'win' : ''}">
-      <div class="lord-eye" style="width:200px;height:94px">${eyeSVG(1, win ? '#7fbf8a' : '#c43a3a')}</div>
-      <h1>${win ? 'THE LORD IS PLEASED' : 'ETERNAL TORMENT'}</h1>
+    this.root.innerHTML = `<div class="runend">
+      <div class="lord-eye" style="width:200px;height:94px">${eyeSVG(1, '#c43a3a')}</div>
+      <h1>ETERNAL TORMENT</h1>
       <div class="rsub">${why}</div>
       ${this.galleryHTML(bodies)}
       <div class="rsub rstat">Year ${Math.min(RULES.runYears, Math.floor(run.year))} · ${run.stats.kills} slain · favour ${Math.round(run.satPeak)} at its peak</div>
       ${unlocks.length ? unlocks.map(u => `<div class="rsub rnews">New parasite: ${esc(PARASITES[u].name)}<small>${esc(PARASITES[u].did)}</small></div>`).join('') : ''}
-      ${(win ? [] : decrees).map(id => DECREES.find(x => x.id === id)).map(d => `<div class="rsub rnews">A new Decree is unsealed: ${esc(d.name)}<small>${esc(d.did)}</small></div>`).join('')}
-      ${win ? this.leftToPlay(run, decrees) : ''}
+      ${decrees.map(id => DECREES.find(x => x.id === id)).map(d => `<div class="rsub rnews">A new Decree is unsealed: ${esc(d.name)}<small>${esc(d.did)}</small></div>`).join('')}
       <div class="rbtns"><button class="btn big green" data-act="again">Return to the dark</button>${bodies.length ? this.pictureButtons() : ''}</div>
     </div>`;
     this.playGallery();

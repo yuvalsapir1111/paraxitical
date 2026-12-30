@@ -278,11 +278,13 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   // the great ones (tools/bosses): a staff tilted in the hand, parts that are light and not surface, soft glows on any joint, parts that live
   for (const [k, z] of Object.entries(opts.tilt || {})) if (pivots[k]) pivots[k].rotation.x = -z;
   if (pivots.worm && body.wormTail) { body.wormTail.removeFromParent(); body.wormTail = null; } // the Rival's worm is sculpted now: no string of beads
+  const lights = [];
   for (const [k, [joint, at, gain]] of Object.entries(opts.lit || {})) {
     const on = J[joint] || pivots[joint]; if (!geo[k] || !on) continue;
-    const m = new THREE.Mesh(geo[k], litMat(gain)); m.rotation.y = -Math.PI / 2; m.position.copy(B(...at)); on.add(m);
+    const m = new THREE.Mesh(geo[k], litMat(gain)); m.rotation.y = -Math.PI / 2; m.position.copy(B(...at)); on.add(m); lights.push(m);
   }
-  for (const [joint, x, y, z, c, s] of opts.glow || []) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); g.material.opacity = 0.55; (J[joint] || pivots[joint])?.add(g); }
+  for (const [joint, x, y, z, c, s] of opts.glow || []) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); g.material.opacity = 0.55; (J[joint] || pivots[joint])?.add(g); lights.push(g); }
+  if (boss) body.dim = (k) => dimLights(lights, k); // (when it dies: js/battle/fall.js)
   if (boss) stirParts(body, pivots, BOW[kind]);
   body.pivots = pivots; // (the film moves them by hand: tools/film)
   // candle flames and other lights on the torso
@@ -348,6 +350,10 @@ function soar(body, { wingN, wingF, tipN, tipF, bell }, [w, amp, rest, tipAmp = 
 // flames and glowing eyes sculpted into a great one: drawn as light, in their own colours
 const LIT = new Map();
 export function litMat(gain = 1) { if (!LIT.has(gain)) { const m = new THREE.MeshBasicMaterial({ vertexColors: true }); m.color.setScalar(gain); LIT.set(gain, m); } return LIT.get(gain); }
+// what shines in a great one goes out: k 1 as it was, 0 dark. The light itself is shared, so whoever dies takes a copy of it first
+function dimLights(L, k) {
+  for (const m of L) { const u = m.userData; if (!u.own) { u.own = m.material = m.material.clone(); u.was = m.isSprite ? u.own.opacity : u.own.color.clone(); } if (m.isSprite) { u.own.opacity = u.was * k; m.visible = k > 0.01; } else u.own.color.copy(u.was).multiplyScalar(0.04 + 0.96 * k); }
+}
 // what moves by itself on a great one: the four hooked arms and the crown of hooks of the Mother, the organ on the Colossus's back, the
 // Rival's worm. Slowly while it stands; drawn back and thrown forward with a blow (it lands at 0.55, js/battle/motion.js); up while it casts.
 // x, y: how far each part goes with the blow. Only looks: nothing here hits anybody

@@ -107,7 +107,8 @@ export class Game {
     this.saveRun();
     return this.run;
   }
-  static freshStats() { return { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [] }; }
+  static freshStats() { return { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [], topCombo: 0, topKills: 0, fell: [] }; } // (the last three, for the victory screen: js/ui/victory.js; fell: the year each great one died)
+  best(st) { const s = this.run.stats; s.topCombo = Math.max(s.topCombo || 0, st.maxCombo || 0); s.topKills = Math.max(s.topKills || 0, st.kills || 0); }
   get decree() { return DECREES.find(d => d.id === this.run.decreeId) || DECREES[0]; }
   parasiteMods() { return PARASITES[this.run?.parasite || 'vermis'].mods || {}; }
   count(ev, props) { stat(ev, props); } // for the team's numbers (js/engine/stats.js)
@@ -461,7 +462,7 @@ export class Game {
     const r = this.run, h = this.host, t = r.tower, st = battle.stats;
     const won = battle.result?.win;
     const rep = { tower: true, won, floor: mission.tower, hostDied: false };
-    r.stats.kills += st.kills; h.kills += st.kills;
+    r.stats.kills += st.kills; h.kills += st.kills; this.best(st);
     if (won) {
       const p = this.towerPrize(mission.tower);
       t.le += p.le + st.le; t.xp += p.xp + Math.round(st.xp * TUNE.xpGain);
@@ -535,7 +536,7 @@ export class Game {
     r.missionsDone++;
     if (won && mission.tier === 'medium') r.mediumWins = (r.mediumWins || 0) + 1;
     if (h.potion) { rep.potion = h.potion; h.potion = null; }
-    r.stats.kills += st.kills; // (rends and puppets are counted as they happen, in js/battle)
+    r.stats.kills += st.kills; this.best(st); // (rends and puppets are counted as they happen, in js/battle)
     h.kills += st.kills;
     h.missions++;
     // XP (half on defeat)
@@ -585,7 +586,7 @@ export class Game {
         }
       }
       if (mission.decree) {
-        rep.giftsOpen = Object.keys(SKILL_TREE).some(s => this.giftWaits(s)); this.openAchievements(); r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
+        rep.giftsOpen = Object.keys(SKILL_TREE).some(s => this.giftWaits(s)); this.openAchievements(); (r.stats.fell ||= [])[r.decreeStep] = Math.max(1, Math.floor(r.year)); r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
         this.log(`An enemy of the Lord is dead: ${mission.title}.`);
         if (r.decreeStep >= this.decree.steps.length) rep.runWon = true;
       }

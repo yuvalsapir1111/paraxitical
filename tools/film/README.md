@@ -17,3 +17,12 @@ node traitors.mjs sky 1440 810 "calm=sky({pain:0,open:0.55,t:0,show:.75})" "rage
 node traitors.mjs boss 900 957 "m=lit(0)" "mg=glow(0)" "a=lit(1)" "ag=glow(1)" "c=lit(2)" "cg=glow(2)"
 python traitors.py . ../../assets/story
 ```
+
+The same three dead (`<id>-dies.webp`): the second body hangs limp from the light in its chest and falls, 20 pictures of a real fall in one strip. For each of
+`motherHooks`, `choirColossus`, `bellAbbot`; the last line prints the numbers for `FALL` in `js/ui/story.js`. The copy on port 8797 needs the second bodies
+(`assets/models/<id>2.bin`, from the game).
+
+```
+node dying.mjs motherHooks frames 2
+python dying.py frames motherHooks ../../assets/story
+```

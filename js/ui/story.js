@@ -22,9 +22,20 @@ const lordsEye = () => {
 // The three traitors under the Eye: the film's last great picture in layers, so that it moves and fits a window of any shape (assets/story, taken by
 // tools/film/js/film/traitors.js). of: how wide and how high each stands in a picture as high as the tallest; at: its chest, in percent of its own picture
 const TRAITOR = { motherHooks: { w: 0.655, h: 0.887, /* (nearest to us: a ninth bigger) */ x: 49.6, y: 42.7 }, choirColossus: { w: 0.752, h: 0.981, x: 41.9, y: 44.3 }, bellAbbot: { w: 0.659, h: 0.973, x: 50.4, y: 50.4 } };
+// The one whose worm is gone, in the body it had changed into: it hangs limp from the light in its chest, and when that is torn out it falls in a heap
+// (20 pictures of a real fall in one, made by tools/film/dying.mjs and dying.py, which prints these numbers). w, h: its size, as above; x, y: its chest in the first picture; c: its middle
+const FALL = {
+  motherHooks: { w: 1.039, h: 0.866, x: 63.7, y: 29.0, c: 50.5 },
+  choirColossus: { w: 1.257, h: 1.000, x: 35.4, y: 43.6, c: 44.9 },
+  bellAbbot: { w: 1.054, h: 1.000, x: 37.0, y: 35.1, c: 48.9 },
+};
+const FALLS = 20, FALL_FPS = 15, dies = {}; // dies: the strips that have arrived
 const SKY = ['calm', 'hurt', 'rage', 'storm'], pic = (n) => `assets/story/${n}.webp`;
 let kept = null; // the pictures on their way, asked for a while before they are needed
-export function preloadTraitors() { kept ||= [...SKY.map(n => 'eye-' + n), ...Object.keys(TRAITOR).flatMap(id => [id, id + '-soul'])].map(n => { const i = new Image(); i.src = pic(n); return i; }); }
+export function preloadTraitors() {
+  kept ||= [...SKY.map(n => 'eye-' + n), ...Object.keys(TRAITOR).flatMap(id => [id, id + '-soul'])].map(n => { const i = new Image(); i.src = pic(n); return i; });
+  for (const id in FALL) if (!dies[id]) { const i = dies[id] = new Image(); i.src = pic(id + '-dies'); }
+}
 
 export class UIStory {
   // ---------- the three traitors ----------
@@ -55,13 +66,20 @@ export class UIStory {
   soulHome(fell, done) {
     const steps = this.game.decree.steps, n = steps.length - fell - 1, { el, boss, line, at, again, look, way, leave, wait } = this.threeScene('short', '', done);
     el.classList.add('say'); look('rage');
-    boss.forEach((b, i) => { b.classList.add('in', i < fell ? 'dead' : 'named'); if (i >= fell) b.classList.add('tied'); });
+    // the fallen lie as they fell, in their last bodies (no strip: the old picture, gone dark)
+    const limp = (b, id, n) => {
+      const F = FALL[id], i = dies[id]; if (!F || !i?.naturalWidth) return null; const f = b.querySelector('.gs-fig'), d = document.createElement('i'), soul = f.querySelector('.gs-soul'); d.className = 'gs-dies';
+      d.style.cssText = `--w:${F.w};--h:${F.h};--c:${F.c};background-image:url(${pic(id + '-dies')})`; f.classList.add('limp'); f.append(d); d.append(soul); soul.style.left = F.x + '%'; soul.style.top = F.y + '%';
+      const see = (n) => { d.style.backgroundPosition = `${(n % 5) * 25}% ${Math.floor(n / 5) * 100 / 3}%`; }; see(n); return see;
+    };
+    let see = null; boss.forEach((b, i) => { b.classList.add('in', i < fell ? 'dead' : 'named'); if (i >= fell) b.classList.add('tied'); if (i <= fell) { const f = limp(b, steps[i].boss, i < fell ? FALLS - 1 : 0); if (i === fell) see = f; } });
     at(0.5, () => { boss[fell].classList.add('torn'); SFX.heartbeat(1.2); });
     at(1.1, () => {
       const b = boss[fell], strip = wormStrip(), fly = document.createElement('i'); b.classList.remove('tied', 'torn'); b.classList.add('dead');
       SFX.rip(); SFX.splatter(0.9); again(el, 'jolt'); fly.className = 'gs-fly'; if (strip) fly.style.backgroundImage = `url(${strip})`; else fly.innerHTML = GLYPH.soul; el.append(fly); fly.style.offsetPath = way(b);
       fly.animate([['100%', 1, 1, 0], ['88%', 1, 1.25, 0.25], ['6%', 1, 0.5, 0.94], ['0%', 0, 0.3, 1]].map(([offsetDistance, opacity, k, offset]) => ({ offsetDistance, opacity, transform: `scale(${k})`, offset })), { duration: 1300, easing: 'cubic-bezier(0.5, 0, 0.7, 1)', fill: 'both' });
     });
+    if (see) { for (let i = 1; i < FALLS; i++) at(1.1 + i / FALL_FPS, () => see(i)); at(1.78, () => { SFX.fall(1.5); SFX.thud(1.2); again(el, 'jolt'); }); }
     at(1.9, () => SFX.whisper?.());
     at(2.4, () => { look('calm', 'fed'); SFX.possess(); });
     at(2.8, () => { SFX.lord(); line.innerHTML = n > 1 ? `${['', 'ONE', 'TWO', 'THREE', 'FOUR'][n] || n} MORE.` : n === 1 ? 'ONE MORE.' : 'I AM WHOLE AGAIN.'; again(line, 'in'); });

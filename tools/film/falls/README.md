@@ -17,6 +17,12 @@ repository, ask Yuval for them). Each shows what the voice says: the child in it
 
 The words under the picture are written by the game (`FILMS` in `js/ui/bossfilm.js`). When a recording changes, change their times, and the shots' (`shots` in each film), with it.
 
+## The last film (`../js/film/win.js`, December 30)
+
+When the third of them is dead: 47.75 s, 1146 frames, `run win frames 0 1145 3 0 auto`; its people are all in the game already. The great ones in it are the second bodies, dead
+(`js/battle/fall.js`, the same falls as in the fight). Its words are approved; there is no recording yet, so `python mix.py win - win.wav` mixes it without a voice, over the menu's song.
+With the recording: set the lengths of the shots (`shots`), the sounds (`mix.py`) and the words (`FILMS.win` in `js/ui/bossfilm.js`) to it, and film it again.
+
 ## The clips of the Tower's practice climb (`assets/film/tower-*.mp4`, December 30)
 
 Filmed the same way (`../js/film/tower.js`, played by `js/ui/towerlesson.js`), with people the game already has, so step 2 is not needed. No voice, and it runs 1.15 times faster than its shots are written:

@@ -35,7 +35,8 @@ import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
 import { preloadFilm } from './tutorial/film.js';
 import { preloadTraitors } from './ui/story.js';
-import { preloadBossFilm, landFilm } from './ui/bossfilm.js';
+import { winner, stageWinner } from './ui/victory.js';
+import { preloadBossFilm, landFilm, startWinFilm, preloadWinFilm } from './ui/bossfilm.js';
 import { preloadTowerLesson } from './ui/towerlesson.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
@@ -283,6 +284,7 @@ class App {
     const land = mission.land || landAt(placeOf(mission, this.game.world)), cast = mission.lesson ? [...foesOf(land, 'soldier'), ...foesOf(land, 'fast')] : mission.boss ? [...PEOPLE[land], mission.boss] : PEOPLE[land];
     if (this.foesLate(cast, mission)) return this.whenFoes(cast, () => this.embark(mission, contract));
     if (mission.boss) preloadTraitors(); // (the scene after the fight)
+    if (mission.decree && this.game.run.decreeId === 'bells' && this.game.run.decreeStep === this.game.decree.steps.length - 1) preloadWinFilm();
     const place = placeOf(mission, this.game.world); // the film set it is fought in
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
@@ -366,7 +368,10 @@ class App {
     this.state = 'results';
     if (quiet) this.setMusic('menu');
     const after = () => {
-      if (rep.runEnd && fell) { this.ui.clear(); return this.ui.soulScene({ fell: before.step }, () => this.endRun(rep.runEnd)); } // the last worm goes back too, before the end screen
+      if (rep.runEnd && fell) { // the last worm goes back too, before the end screen: the film of it, or the scene all three have
+        const end = () => this.endRun(rep.runEnd), scene = () => this.ui.soulScene({ fell: before.step }, end); this.ui.clear();
+        if (!rep.runEnd.win || !startWinFilm(this, (seen) => (seen ? end() : scene()))) scene(); return;
+      }
       if (rep.runEnd) return this.endRun(rep.runEnd);
       if (rep.hostDied) {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';
@@ -418,10 +423,10 @@ class App {
     clearFX();
     setView('box', EYE_SHOT);
     buildVoid(result.win ? MENU_PALETTE : { ...MENU_PALETTE, skyTop: 0x120404, skyBot: 0x3a0c0c, fog: 0x2a0a0a, accent: 0xc43a3a });
-    this.setMusic(result.win ? 'menu' : 'torment');
+    this.setMusic(result.win ? 'win' : 'torment');
     if (!result.win) SFX.torment();
     const r = this.game.run; stat('run_end', { won: !!result.win, cause: result.cause || 'won', jobs_done: r.missionsDone, bosses_dead: r.decreeStep, bodies: r.hostsUsed, years: Math.round(r.year) });
-    const summary = this.game.endRun(result);
+    const who = result.win && winner(this.game), summary = this.game.endRun(result); if (result.win) summary.stage = stageWinner(who);
     this.ui.runEnd(summary, () => this.title());
   }
 

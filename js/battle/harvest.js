@@ -10,6 +10,7 @@ import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { kill } from '../engine/spellfx/kit.js';
 import { skyEye } from '../tutorial/tear.js';
 import { ARENA, LANE, V, clamp } from './parts.js';
+import { Fall } from './fall.js';
 import { Beam, Pulled, Wound, halo, lieOf } from './harvestparts.js';
 
 const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k, r1 = () => Math.random() * 2 - 1, GREEN = 0x3fe06c;
@@ -26,9 +27,6 @@ const HIT = { hy: -0.06, hf: -0.1, hx: -0.1, tx: -0.5, ty: 0.3, nx: -0.5, lx: -1
 const REEL = { hy: -0.14, hf: 0.06, hx: 0.1, tx: 0.3, ty: -0.2, nx: 0.35, lx: 0.1, lz: -0.3, el: -0.3, rx: -0.2, rz: 0.3, er: -0.4, fL: 0.26, fR: -0.2 };
 const KNEES = { hy: -0.42, hx: 0.06, tx: 0.28, nx: 0.55, lx: 0.12, lz: -0.16, el: -0.25, rx: 0.1, rz: 0.16, er: -0.25, fL: -0.34, fR: -0.42 };
 const CLUTCH = { ...KNEES, tx: -0.12, nx: -0.55, lx: -0.9, el: -1.5, lz: 0.25, rx: -0.8, er: -1.4, rz: -0.2 }; // it feels the thing move in it
-const TOPPLE = { hy: -0.16, tx: -0.22, nx: -0.35, lx: -1.7, lz: -0.8, el: -0.4, rx: -1.5, rz: 0.85, er: -0.4, fL: -0.05, fR: -0.12 };
-const LIE = { tx: -0.06, nx: -0.3, lx: -2.35, lz: -0.75, el: -0.35, rx: -2.15, rz: 0.8, er: -0.35, fL: 0.08, fR: -0.1 };
-const JERK = { ...LIE, tx: -0.4, nx: -0.7, lx: -1.9, rx: -1.7, el: -0.8, er: -0.8 };
 // and the host
 const FLY = { hy: -0.05, tx: 0.3, nx: -0.1, lx: -2.0, lz: -0.5, el: -0.5, rx: -2.5, er: -0.7, rz: 0.4, fL: 0.36, yL: 0.36, fR: -0.3, yR: 0.22 };
 const LAND = { hy: -0.32, hx: 0.15, tx: 0.5, nx: -0.3, lx: -0.7, lz: -0.6, el: -0.6, rx: -1.0, er: -0.9, rz: 0.5, fL: 0.3, fR: -0.28 };
@@ -58,7 +56,7 @@ export class BattleHarvest {
     setMuffle(0); R.hurtTarget = 0; R.punchTarget = 0; h.pull = null; h.stun = 0; h.attackT = -1; h.target = null; this.lessonSlow = 0;
     // it falls backward, away from the host. Near the end of the field it reels a few steps inward first, and the host gives way
     const way = Math.sign(e.pos.x - h.pos.x) || -h.facing || 1, tall = 2.05 * z, over = clamp((e.pos.x + way * tall) * way - (ARENA - 0.5), 0, 5);
-    const S = this.harvest = { e, way, z, t: 0, real: 0, last: 0, stop: 0, x0: e.pos.x, x1: e.pos.x - way * over, h0: h.pos.x, y0: e.pos.y, tall, hops: [], worm: null, wound: null, beam: null, eye: null, drip: 0, suck: 0, thump: 0.2,
+    const S = this.harvest = { e, way, z, t: 0, real: 0, last: 0, stop: 0, x0: e.pos.x, x1: e.pos.x - way * over, h0: h.pos.x, y0: e.pos.y, z0: e.body.zOff || 0, fall: null, tall, hops: [], worm: null, wound: null, beam: null, eye: null, drip: 0, suck: 0, thump: 0.2,
       cam: { x: R.camX, zoom: R.camZoom / (R.spreadNow || 1), lift: R.liftNow || 0 }, doom: [], glow: halo() };
     this.enemies.filter(o => o !== e && !o.dead && !(o.ally > 0)).forEach((o, i) => S.doom.push({ o, at: o.airborne || o.pos.y > 0.1 ? 0 : T.knees + 0.1 + (i % 6) * 0.13 })); // what served it falls with it
     e.look(-way, 0); e.airborne = e.grabbed = false; e.bossBusy = false; e.pinT = 0; e.stun = 0; e.fall = 0; e.spin = 0;
@@ -89,26 +87,28 @@ export class BattleHarvest {
 
   // ---------- the giant ----------
   giantDies(S, e, t, dt) {
-    const pose = t < 0.3 ? HIT : t < T.knees - 0.22 ? REEL : t < T.creep + 0.1 ? KNEES : t < T.topple ? CLUTCH : t < T.slam ? TOPPLE : t > T.stab && t < T.stab + 0.16 || t > T.yank && t < T.yank + 0.18 ? JERK : LIE;
-    e.pos.x = mix(S.x0, S.x1, ease((t - 0.1) / (T.knees - 0.1))); e.pos.y = S.y0 * (1 - ease(t / 0.3));
-    e.fall = t < T.topple ? 0 : Math.pow(clamp((t - T.topple) / (T.slam - T.topple), 0, 1), 2.3); // like a tree
-    if (t > T.slam) { const u = t - T.slam; e.fall = 1 - 0.05 * Math.abs(Math.sin(u * 11)) * Math.exp(-u * 6.5); }
-    e.body.animate(dt, { mode: 'act', pose, rate: pose === JERK ? 26 : t < T.topple ? 11 : 13, facing: e.facing, hx: e.hx, hz: 0 });
+    const pose = t < 0.3 ? HIT : t < T.knees - 0.22 ? REEL : t < T.creep + 0.1 ? KNEES : CLUTCH;
+    e.pos.x = mix(S.x0, S.x1, ease((t - 0.1) / (T.knees - 0.1))); e.pos.y = S.y0 * (1 - ease(t / 0.3)); e.body.zOff = S.z0 * (1 - ease(t / 0.45)); e.body.wing = 'limp'; // (it may have been in the air, or behind the line)
+    if (t >= T.topple && !S.fall) S.fall = new Fall(e, e.boss.id, S.way, T.slam - T.topple, 1 + Math.floor(Math.random() * 1e4), 10); // from here on it falls by its own weight
+    e.body.animate(dt, { mode: 'act', pose, rate: t < 0.3 ? 16 : 11, facing: e.facing, hx: e.hx, hz: 0 });
     e.settle(dt); e.sync();
     // what is in it beats, and shines through the skin
     const T0 = e.body.torso, k = ease((t - T.creep) / 0.5) * (1 - ease((t - T.stab) / 0.2)), b = Math.exp(-((t * 1.9) % 1) * 5); S.glow.visible = k > 0.01;
-    if (k > 0.01) { T0.updateWorldMatrix(true, false); const lying = clamp(e.fall, 0, 1); S.glow.position.copy(T0.localToWorld(V(0, 0.16, 0.2))); S.glow.position.y = Math.max(S.glow.position.y, S.belly ? S.belly.y : 0); S.glow.position.z += 0.4; S.glow.scale.set((1.5 + 0.7 * b) * S.z * mix(0.6, 0.75, lying), (1.2 + 0.5 * b) * S.z * 0.6, 1); S.glow.material.opacity = k * (0.2 + 0.4 * b) * (R.composer ? 1 : 1.5); }
+    if (k > 0.01) { T0.updateWorldMatrix(true, false); const lying = clamp((t - T.topple) / (T.slam - T.topple), 0, 1); S.glow.position.copy(T0.localToWorld(V(0, 0.16, 0.2))); S.glow.position.y = Math.max(S.glow.position.y, S.belly ? S.belly.y : 0); S.glow.position.z += 0.4; S.glow.scale.set((1.5 + 0.7 * b) * S.z * mix(0.6, 0.75, lying), (1.2 + 0.5 * b) * S.z * 0.6, 1); S.glow.material.opacity = k * (0.2 + 0.4 * b) * (R.composer ? 1 : 1.5); }
     if ((S.thump -= dt) <= 0 && t > T.creep && t < T.stab) { S.thump = 0.53; SFX.heartbeat?.(0.8); }
     if (t < T.slam && Math.random() < dt * 26) blood(e.center.add(V(r1() * 0.5 * S.z, r1() * 0.4 * S.z, 0.4)), 1, V(0, -0.2, 0.2), 2, 0.5);
   }
 
   // where everything will happen, once it lies: the belly, the place to stand on, the skin round them
-  harvestPlace(S) {
+  harvestPlace(S) { S.fall.rested(() => this.harvestSpot(S)); }
+  harvestSpot(S) {
     const b = S.e.body, way = S.way; b.root.updateMatrixWorld(true); const lie = S.lie = lieOf(b);
-    const c = b.torso.localToWorld(V().copy(b.head.position).multiplyScalar(BELLY[S.e.boss.id] ?? 0.34)), z = LANE + 0.16 * S.z, d = 0.22;
+    const c = b.torso.localToWorld(V().copy(b.head.position).multiplyScalar(BELLY[S.e.boss.id] ?? 0.34)), d = 0.22; let ridge = 0, z = c.z; // on the ridge of the belly, a little to our side of it, as far as it is still belly there
+    for (let i = -4; i <= 4; i++) ridge = Math.max(ridge, lie(c.x, c.z + i * 0.08, 0.16, 0.6)); for (let i = -4; i <= 6; i++) { const q = c.z + i * 0.08; if (q <= c.z + 0.16 * S.z && lie(c.x, q, 0.16, 0.6) > ridge * 0.86) z = q; }
     const y = lie(c.x, z, 0.3, 0.6), slope = clamp((lie(c.x, z + d, 0.3) - lie(c.x, z - d, 0.3)) / (2 * d), -1.1, 0.1);
+    S.along = b.head.getWorldPosition(V()).sub(b.hips.getWorldPosition(V())).setY(0).normalize(); if (S.along.x * way < 0.7) S.along.set(way, 0, 0); // the cut runs the way the body lies
     S.belly = V(c.x, y + 0.03, z); S.skin = V(0, 1, -slope).normalize(); if (S.skin.z < 0.42) S.skin.set(0, 0.9, 0.44).normalize(); // (turned a little to the camera, to be seen into)
-    S.stand = { x: c.x - way * 0.92 }; const f = lie(S.stand.x + way * 0.3, LANE, 0.2, 0.6), r = lie(S.stand.x - way * 0.3, LANE, 0.2, 0.6), top = Math.max(f, r) - 0.05; S.stand.y = Math.max(0, top - 0.02); S.floor = (x, z) => S.lie(x, z, 0.12);
+    S.stand = { x: c.x - way * 0.92 }; const f = lie(S.stand.x + way * 0.3, LANE, 0.2, 0.6), r = lie(S.stand.x - way * 0.3, LANE, 0.2, 0.6), top = Math.max(f, r) - 0.05; S.stand.y = clamp(top - 0.02, 0, y + 0.42); /* (up to the knees in what she is dressed in, or it could not reach) */ S.floor = (x, z) => S.lie(x, z, 0.12);
   }
 
   // ---------- the host ----------
@@ -188,16 +188,19 @@ export class BattleHarvest {
     else if (n === 'land') { SFX.thud?.(); SFX.squelch?.(0.6); addShake(0.22); blood(V(h.pos.x, S.stand.y + 0.05, 0.2), 8, V(0, 1, 0.2), 3, 0.7); }
     else if (n === 'raise') SFX.swing?.(0.7);
     else if (n === 'stab') {
-      SFX.hit?.(1); SFX.sever?.(); SFX.splatter?.(1); addShake(0.6); addImpact(0.5); S.stop = 0.08; S.wound = new Wound(CUT, GAPE); S.wound.place(B, V(way, 0, 0), S.skin, S.lie); S.drip = 0;
+      S.fall?.jolt(1);
+      SFX.hit?.(1); SFX.sever?.(); SFX.splatter?.(1); addShake(0.6); addImpact(0.5); S.stop = 0.08; S.wound = new Wound(CUT, GAPE); S.wound.place(B, S.along, S.skin, S.lie); S.drip = 0;
       const p = B.clone().add(V(way * CUT * 0.45, 0.05, 0.05)); blood(p, 34, V(way * 0.3, 1, 0.2), 8, 1.1); bloodMist(p, 0.8); bloodSpray(p, V(-way * 0.4, 1, 0), 0.8);
     }
     else if (n === 'torn') { SFX.rip?.(); SFX.splatter?.(1); addShake(0.3); guts(B.clone(), V(-way * 0.2, 0.7, 0.7), 4.5); blood(B.clone(), 26, V(0, 1, 0.3), 6, 1.4); decal(B.x, 1.3, 1.2); }
     else if (n === 'reach') { SFX.squelch?.(1); SFX.gulp?.(); blood(B.clone(), 14, V(-way * 0.3, 1, 0.3), 3.6, 0.9); S.worm = null; }
     else if (n === 'tug1' || n === 'tug2') {
+      S.fall?.jolt(0.5);
       SFX.squelch?.(1.1); SFX.crunch?.(0.5); addShake(0.16); blood(B.clone(), 10, V(0, 1, 0.3), 4, 0.8);
       if (!S.worm) { h.body.root.updateMatrixWorld(true); S.worm = new Pulled(B, LONG, FAT, e.boss.id === 'rivalParasite'); S.worm.p[0].y += 0.2; }
     }
     else if (n === 'yank') {
+      S.fall?.jolt(1.15);
       SFX.rip?.(); SFX.splatter?.(1); SFX.chomp?.(); addShake(0.75); addImpact(0.5); S.stop = 0.06;
       blood(B.clone(), 60, V(-way * 0.15, 1, 0.2), 9, 1.3); bloodMist(B.clone().add(V(0, 0.3, 0)), 1); guts(B.clone(), V(0, 1, 0.4), 6); organs(B.clone(), 3, V(0, 1, 0.3), 7);
     }
@@ -234,9 +237,9 @@ export class BattleHarvest {
     if (S.real < S.asked + 0.3) return;
     const e = S.e, h = this.host; for (const d of S.doom) if (!d.o.dead) this.kill(d.o, 'melee', V(1, 0.3, 0), 20);
     S.worm?.remove(); S.worm = null; S.beam?.remove(); S.beam = null; if (S.eye && !S.gone) S.eye.leave(); S.eye = null; S.gone = true; S.stop = 0; R.spellLight.intensity = 0;
-    e.pos.x = S.x1; e.pos.y = 0; e.fall = 1; e.body.animate(1, { mode: 'act', pose: LIE, rate: 30, facing: e.facing, hx: e.hx, hz: 0 }); e.slide = e.slideV = 0; e.sync();
+    e.pos.x = S.x1; e.pos.y = 0; e.body.zOff = 0; e.slide = e.slideV = 0; if (!S.fall) { e.sync(); S.fall = new Fall(e, e.boss.id, S.way, T.slam - T.topple, 1, 10); } S.fall.end(); e.body.animate(0, { mode: 'dead' }); e.sync();
     if (S.last < T.slam) this.harvestMark('slam', S); if (!S.lie) { this.harvestPlace(S); S.from = h.pos.clone(); }
-    if (!S.wound) { S.wound = new Wound(CUT, GAPE); S.wound.place(S.belly, V(S.way, 0, 0), S.skin, S.lie); } Object.assign(S.wound, { cut: 1, open: 0.7 }); S.wound.shape(); S.wound.light(0.1);
+    if (!S.wound) { S.wound = new Wound(CUT, GAPE); S.wound.place(S.belly, S.along, S.skin, S.lie); } Object.assign(S.wound, { cut: 1, open: 0.7 }); S.wound.shape(); S.wound.light(0.1);
     Object.assign(S.cam, { x: clamp(S.belly.x - S.way * 0.5, -12.5, 12.5), zoom: BATTLE_ZOOM * 1.35, lift: S.stand.y + 0.9 - 1.75 }); S.t = S.last = T.shut - 0.001;
   }
   endHarvest() { // (dispose: the battle is taken off the stage)

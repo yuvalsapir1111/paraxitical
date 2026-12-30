@@ -24,6 +24,7 @@ import { UIResults } from './results.js';
 import { UIStations } from './stations.js';
 import { UIAchievements } from './achievements.js';
 import { UIGallery } from './gallery.js';
+import { UIVictory } from './victory.js';
 import { UIWorldMap } from './worldmap.js';
 import { UIStory } from './story.js';
 import { mixin } from '../engine/mixin.js';
@@ -234,4 +235,4 @@ export class UI {
       ${extra}</div>`;
   }
 }
-mixin(UI, UISetup, UILessons, UITower, UIChart, UITombs, UIGates, UIBodyRoom, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIAchievements, UIGallery, UIStory, UIWorldMap);
+mixin(UI, UISetup, UILessons, UITower, UIChart, UITombs, UIGates, UIBodyRoom, UITown, UIPanels, UIHud, UITrail, UIResults, UIStations, UIAchievements, UIGallery, UIVictory, UIStory, UIWorldMap);

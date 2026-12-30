@@ -32,7 +32,7 @@ export class Ragdoll {
   constructor(a, dir, power) {
     const b = this.b = a.body, sp = b.sp25; this.a = a; b.root.updateMatrixWorld(true); dropStreak(b);
     this.P = new Float64Array(ALL * 3); this.O = new Float64Array(ALL * 3); this.Q = new Float64Array(ALL * 3); // now, a step ago (their difference is the speed), and for drawing between two steps
-    this.k = V().setFromMatrixScale(b.fit.matrixWorld).y; this.acc = 0; this.still = 0; this.spin = a.spin; this.mode = 0; this.off = V(); this.vx = this.vy = 0;
+    this.k = V().setFromMatrixScale(b.fit.matrixWorld).y; this.R = RAD.slice(); this.acc = 0; this.still = 0; this.spin = a.spin; this.mode = 0; this.off = V(); this.vx = this.vy = 0;
     const at = (i, o, x = 0, y = 0, z = 0) => _v.set(x, y, z).applyMatrix4(o.matrixWorld).toArray(this.P, i * 3);
     const J = (n) => (!b.attached[n] && b.stumps?.[n]) || b[n]; // a part lost earlier lies somewhere else by now: its stump is still in place
     at(PEL, b.hips); at(NECK, J('head')); at(HEAD, b.head, 0, 0.2, 0.02); at(SHL, J('armL')); at(SHR, J('armR')); at(ELL, b.elL); at(ELR, b.elR); at(HAL, b.handL); at(HAR, b.handR);
@@ -125,9 +125,9 @@ export class Ragdoll {
         const i = A * 3, n = K * 3, j = B * 3, q = ((P[n] - (P[i] + P[j]) / 2) * fx + (P[n + 1] - (P[i + 1] + P[j + 1]) / 2) * fy + (P[n + 2] - (P[i + 2] + P[j + 2]) / 2) * fz) * w - 0.025; if (q >= 0) continue;
         const m = -q * w * 0.6, g = q * w * 0.2; P[n] += fx * m; P[n + 1] += fy * m; P[n + 2] += fz * m; P[i] += fx * g; P[i + 1] += fy * g; P[i + 2] += fz * g; P[j] += fx * g; P[j + 1] += fy * g; P[j + 2] += fz * g;
       }
-      for (const i of pts) { const r = RAD[i] * k; if (P[i * 3 + 1] < r) P[i * 3 + 1] = r; }
+      for (const i of pts) { const r = this.R[i] * k; if (P[i * 3 + 1] < r) P[i * 3 + 1] = r; }
     }
-    for (const i of pts) { const o = i * 3; if (P[o + 1] > RAD[i] * k + 0.004) continue; const f = i === FOL || i === FOR ? 0.12 : 0.55; O[o] = P[o] - (P[o] - O[o]) * f; O[o + 2] = P[o + 2] - (P[o + 2] - O[o + 2]) * f; O[o + 1] = P[o + 1] + (P[o + 1] - O[o + 1]) * 0.12; } // the floor holds what lies on it
+    for (const i of pts) { const o = i * 3; if (P[o + 1] > this.R[i] * k + 0.004) continue; const f = i === FOL || i === FOR ? 0.12 : 0.55; O[o] = P[o] - (P[o] - O[o]) * f; O[o + 2] = P[o + 2] - (P[o + 2] - O[o + 2]) * f; O[o + 1] = P[o + 1] + (P[o + 1] - O[o + 1]) * 0.12; } // the floor holds what lies on it
     if (mode === 2) { // held by the chest, the rest hangs
       this.chest(_t); const x = this.tx - _t.x, y = this.ty - _t.y, z = this.tz - _t.z;
       for (const i of TRUNK) { const o = i * 3; P[o] += x; P[o + 1] += y; P[o + 2] += z; O[o] += x; O[o + 1] += y; O[o + 2] += z; }
@@ -156,6 +156,7 @@ export class Ragdoll {
 
 const LIMIT = 16, CHEST = [SHL, SHR, HIL, HIR], HIPS = [PEL];
 const sigOf = (at) => (at.head ? 1 : 0) + (at.torso ? 2 : 0) + (at.armL ? 4 : 0) + (at.armR ? 8 : 0) + (at.legL ? 16 : 0) + (at.legR ? 32 : 0);
+export const PT = { PEL, NECK, HEAD, SHL, SHR, ELL, ELR, HAL, HAR, HIL, HIR, KNL, KNR, FOL, FOR }; // (for whoever moves the points by hand: js/battle/fall.js)
 const _v = V(), _t = V(), _x = V(), _y = V(), _z = V(), _d = V(), _e = V(), _f = V(), up = V(), hx = V(), sx = V(), p = Array.from({ length: ALL }, () => V()), _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), qBase = new THREE.Quaternion(), qHip = new THREE.Quaternion(), qTor = new THREE.Quaternion();
 // the turn whose x axis is x, and whose y axis is as near y as it can be

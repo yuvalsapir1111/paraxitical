@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-30 (a front line of three and a second row that throws; three lands with 25 foes of their own, voted by the team; a film for each great one; shields, a new slot, and three new weapons) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
+**Last meaningful update:** 2026-12-30 (a won run ends on a screen of its own, and the great ones die limp, in their second bodies; a front line of three and a second row that throws; three lands with 25 foes of their own, voted by the team; a film for each great one; shields, a new slot, and three new weapons) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -50,6 +50,8 @@ all of it is told at the start.)
 5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
    beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then flies
    back into the Eye (`soulHome`): "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "I AM WHOLE AGAIN."
+   The one that has died hangs there limp, in the body it had changed into, and falls in a heap when the worm is torn out; the ones before it lie as they
+   fell (December 30, Yuval: the first forms, standing there dead, looked stiff).
 6. **The end** answers the start. Won: "The Lord has his whole soul back, and you are the herald of the new world that is to come." Out of time:
    his traitor children still hold his soul, and he takes the worm back to burn forever (`won` and `lost` of each Decree in `js/game/data.js`).
 
@@ -470,7 +472,7 @@ Where the two changed the same thing, the opening's gameplay stays and is filmed
   about a third further back (`BATTLE_ZOOM` 0.76; nearer again since December 25, but it steps back for a throw) and looks higher while a body is held or flying. A flick up now sends the body
   up to about 7 m, straight above, and down again inside the field; before, it hit the back wall. The flick is read as the fastest
   tenth of a second before letting go, so a cursor stopped by the edge of the screen still throws.
-- The end-of-run gallery is shown before the Lord's real Eye, darkened behind the words; the drawn eye is hidden there.
+- The end-of-run gallery is shown before the Lord's real Eye, darkened behind the words; the drawn eye is hidden there. (A won run has a screen of its own: "The end of a run".)
 
 **Speed.** The goal is 60 fps on a laptop. Auto graphics lowers the picture's resolution as soon as a fight runs under
 52 fps, goes to Medium below 30, and drops shadows and glow only if that is still too slow. **F2** shows a frame counter; adding **`?bench`** to the address plays a
@@ -571,6 +573,10 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
     from the fight; the second goes to the victory. Nothing can hurt the body meanwhile.
   - It plays for every boss of a Decree, the Rival Parasite too (its worm is red). The weaker great ones of Hard jobs and the
     Tower, the tutorial's giant and the classic look keep the quick burst.
+  - It falls by its own weight (December 30, Yuval: the bodies looked stiff, and wings still beat): `js/battle/fall.js` tries out a few falls of the ragdoll in
+    a hundredth of a second and plays the first that ends on its back with the belly free. From then on the limbs are loose and the trunk is held, and every
+    stab and tug jolts it. What the second bodies have besides limbs (wings, hair, tail, hem) goes limp in `layDead` (`js/sculpt/second.js`), and the lights
+    inside them go out (`dim` in `js/sculpt/dress25.js`).
   - The wound, the worm (a rope with weight) and the beam are in `js/battle/harvestparts.js`. The cut follows the shape of whatever
     body has fallen, so a new boss needs nothing of its own; `BELLY` in `harvest.js` moves the cut if it lands badly.
 - **What a great one turns into (December 30, Yuval's designs, `js/battle/phase2.js`):** at half its health a boss of a Decree changes its body
@@ -1706,6 +1712,14 @@ Summon Thrall was not touched. Every cast turns a rune ring at the hand.
 - **Status:** built. The first early cast in a fight says ON COOLDOWN, once per profile; later ones show only the clock icon.
 
 ## The end of a run
+
+**A run that is won (December 30, `js/ui/victory.js`; Yuval: "more thematic").** The player's own body, in what it wore at the end, stands in 3D before the whole Eye
+in its green light: THE LORD IS WHOLE (THE LORD IS PLEASED for the other two Decrees), and under it its name, "the first of his heralds". Then, one after the other: the three
+great ones, each struck out as its worm goes home, with the year it fell; the run in numbers that count up (years, slain, bodies, the most kills in a row, the most in one
+fight, the oldest body); the bodies; the new worms, given like prizes; and what is still to play (how to open it is in its tip). A click shows all of it at once. The shared
+picture of a won run is that same stage. `topCombo`, `topKills` and `fell` in the run's stats are for this screen; what a run saved before it does not have is left out.
+**The last film** (words approved by Yuval, December 30): it takes the place of the third worm's way home, before this screen, and can be watched again from it
+(`startWinFilm` in `js/ui/bossfilm.js`, `tools/film/js/film/win.js`). It waits for its pictures (`soon` there), and for the voice.
 
 **Built (December 23, `js/ui/gallery.js`)** - The end screen shows every body the worm wore, one by one: portrait (greyed by age),
 name, how it ended and at what age, foes slain and years ridden. The body still worn at the end is the last one. **Bloodiest** and
