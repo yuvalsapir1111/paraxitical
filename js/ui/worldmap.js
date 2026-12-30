@@ -43,7 +43,6 @@ const roadAt = (s, f) => {
 
 // home: the hamlet the road starts from
 const HOME_SVG = `<svg viewBox="0 0 120 96" fill="#3a2416" stroke="#20120a" stroke-width="2" stroke-linejoin="round"><path d="M8 88 V58 L26 40 L44 58 V88 Z"/><path d="M78 88 V62 L95 46 L112 62 V88 Z"/><path d="M42 88 V38 L60 8 L78 38 V88 Z"/><path d="M60 8 V-2" stroke-width="3"/><path d="M53 88 V72 Q60 62 67 72 V88 Z M20 70 h11 v10 h-11 Z M89 70 h11 v10 h-11 Z M55 42 h10 v13 h-10 Z" fill="#ffcf7a" stroke="none"/></svg>`;
-const COMPASS = `<svg viewBox="0 0 120 120" fill="none" stroke="#3a2416" stroke-width="2"><circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="34" stroke-width="1"/><path d="M60 4 L68 52 L60 60 L52 52 Z M60 116 L52 68 L60 60 L68 68 Z M4 60 L52 52 L60 60 L52 68 Z M116 60 L68 68 L60 60 L68 52 Z" fill="#3a2416"/><path d="M42 60 Q60 44 78 60 Q60 76 42 60 Z" fill="#c8b68c"/><circle cx="60" cy="60" r="6" fill="#3a2416"/></svg>`;
 
 export class UIWorldMap {
   // where the body stands on the road: which stretch, and how far along it
@@ -66,14 +65,14 @@ export class UIWorldMap {
         : `<div class="jm-need" title="The Lord's favour. Every job won brings you closer">${GLYPH.favour}<b>${Math.min(Math.round(G.have), G.need)}</b> / ${G.need}</div>`) : '';
       return `<div class="jm-lair ${st} ${i === at.s - 1 && felled ? 'falling' : ''}" ${m ? `data-act="msel" data-arg="${boss}"` : ''} style="left:${LAIR[i][0]}px;top:${LAIR[i][1]}px" title="${esc(st === 'far' ? 'Another great one, further on' : `${s.name}: ${s.text}`)}">
         <div class="jm-face">${pic}${m ? `<div class="jm-go">${GLYPH.might}</div>` : ''}</div>${st === 'done' ? '<svg class="jm-x" viewBox="0 0 100 100"><path d="M14 18 Q48 46 88 84"/><path d="M86 14 Q54 50 12 88"/></svg>' : ''}
-        ${st === 'far' ? '' : `<div class="jm-name">${esc(s.name)}</div>`}${line}</div>`;
+        ${st === 'far' || st === 'done' ? '' : `<div class="jm-name">${esc(s.name)}</div>`}${line}</div>`;
     }).join('');
 
     // the jobs lie on side paths in the land the body is in, never in the next one
     const jobs = ms.map((m, i) => ({ m, i })).filter(o => !o.m.decree), side = (i, y) => (i < 0 ? 0 : i > 1 ? W : seamAt(i, y, at.s)), X0 = side(at.s - 1, 600), X1 = side(at.s, 600), n = jobs.length + (lock ? 1 : 0), JW = Math.min(150, (X1 - X0 - 36) / n);
     const left = (X0 + X1 - n * JW) / 2, jx = jobs.map((_, k) => left + (k + 0.5) * JW), jy = 458; // the middle of each picture
     const place = ({ m, i }, k) => `<div class="jm-job tier-${m.tier}" data-act="msel" data-arg="${i}" data-job="${i}" style="left:${left + k * JW}px;top:${jy - 58}px;width:${JW}px" title="${esc(m.text)}">
-        <div class="jm-pic">${this.posterArt(m)}<div class="jm-go">${GLYPH.might}</div>${m.boss ? `<div class="jm-q">${GLYPH.boss}?</div>` : ''}</div>
+        <div class="jm-pic">${this.posterArt(m)}<div class="jm-go">${GLYPH.might}</div></div>
         <div class="ptier">${m.tierLabel} ${fit(m)}</div><div class="jm-info"><div class="jm-t">${esc(m.title)}</div><div class="pskulls" title="Danger">${skulls(m)}</div>${rd(i)}</div>
         <div class="jm-pay">${pay(m)}</div>${m.shade ? '<div class="plong" title="Shade of a great one: weaker than the real one on the road, and it pays less">Boss shade</div>' : m.attrition ? '<div class="plong" title="Many small waves. The body does not heal between them: only foes killed by your gifts, not by its own blade, give health back.">Long fight</div>' : ''}
       </div>`;
@@ -85,10 +84,10 @@ export class UIWorldMap {
     const names = D.steps.slice(0, LAIR.length).map((s, i) => `<div class="jm-zone z-${s.boss} ${i > at.s ? 'far' : ''}" style="left:${(side(i - 1, 365) + side(i, 365)) / 2}px">${esc(ZONES[s.boss].name)}</div>`).join('');
     const stops = (r.mapWon || []).filter(([s]) => s <= at.s).map(([s, f]) => { const [x, y] = roadAt(s, f); return `<div class="jm-stop" style="left:${x}px;top:${y}px">${GLYPH.might}</div>`; }).join('');
     this.panel(`<div class="jmap" style="background-image:${land(D, at.s, { W, H, LAIR, ROAD, MARK, WALK }).replace(/"/g, "'")}">
-      <svg class="jm-road" viewBox="0 0 ${W} ${H}">${ROAD.map(s => `<path class="jm-way" d="${d(s)}"/>`).join('')}${ROAD.map((s, i) => `<path class="jm-gone" data-s="${i}" pathLength="1" d="${d(s)}"/>`).join('')}<path class="jm-next" pathLength="1" d="${d(ROAD[at.s])}"/><g class="jm-sides">${sides(at.f)}</g></svg>
-      ${names}${fogs}${stops}<div class="jm-title">${esc(D.name)}</div><div class="jm-home">${HOME_SVG}</div><div class="jm-compass" style="left:${at.s ? 46 : W - 176}px">${COMPASS}</div>
+      <svg class="jm-road" viewBox="0 0 ${W} ${H}">${ROAD.map((s, i) => `<path class="jm-way ${i === at.s ? 'here' : ''}" d="${d(s)}"/>`).join('')}${ROAD.map((s, i) => `<path class="jm-gone" data-s="${i}" pathLength="1" d="${d(s)}"/>`).join('')}<path class="jm-next" pathLength="1" d="${d(ROAD[at.s])}"/><g class="jm-sides">${sides(at.f)}</g></svg>
+      ${names}${fogs}${stops}<div class="jm-title">${esc(D.name)}</div><div class="jm-home">${HOME_SVG}</div>
       ${lairs}${jobs.map(place).join('')}${shut}
-      <div class="jm-ghost"></div><div class="jm-you" title="You are here"><img src="${portrait(g.host, g.world, r.parasite)}" alt=""></div></div>`);
+      <div class="jm-ghost"></div><div class="jm-you" title="You are here"><img src="${portrait(g.host, g.world, r.parasite)}" alt=""><b>You</b></div></div>`);
     const map = this.over.querySelector('.jmap'), you = map.querySelector('.jm-you'), gone = [...map.querySelectorAll('.jm-gone')], next = map.querySelector('.jm-next'), ghost = map.querySelector('.jm-ghost');
     map.parentNode.classList.add('map-panel');
     const stand = (s, f) => {

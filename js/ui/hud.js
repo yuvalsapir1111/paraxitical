@@ -1,7 +1,8 @@
 // PARAXITICAL — UI, the battle HUD: health, waves, boss bar, banners, combo, fight-time tutorial hints and practice prompts.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, SPELLS, SPELL_ORDER, LORD, BOSSES } from '../game/data.js';
+import { RULES, SPELLS, SPELL_ORDER, LORD, BOSSES, landAt } from '../game/data.js';
 import { SPELL_ICON, eyeSVG, posterPic } from './icons.js';
+import { landInk } from './mapland.js';
 import { portrait } from './portraits.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
@@ -152,16 +153,11 @@ export class UIHud {
     setTimeout(() => s.remove(), 600);
   }
   // Poster picture: the boss (shadowed if never met) or the mission's most common foe.
+  // the picture of a job: what kind of job it is, in the ink of its land (December 30, Yuval; before, a portrait of its commonest foe).
+  // Only a great one's own job shows a face: a shade is a crowned stranger
   posterArt(m) {
-    if (m.boss && ART.has('boss_' + m.boss)) {
-      const known = m.decree || this.game.meta.bossesSeen.includes(m.boss);
-      return `<img src="${ART.get('boss_' + m.boss)}" class="${known ? '' : 'unknown'}" alt="">`;
-    }
-    const count = {};
-    for (const t of (m.waves || []).flat()) count[t] = (count[t] || 0) + 1;
-    const main = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
-    if (main && ART.has('enemy_' + main)) return `<img src="${ART.get('enemy_' + main)}" alt="">`;
-    return posterPic(m.type, !!m.boss);
+    if (m.decree && ART.has('boss_' + m.boss)) return `<img src="${ART.get('boss_' + m.boss)}" alt="">`;
+    return posterPic(m.boss ? 'shade' : m.type, landInk(landAt(m.place)));
   }
   banner(name, sub) { this.waveText(name.toUpperCase()); }
   hint(html, secs = 5, svg = '') {
