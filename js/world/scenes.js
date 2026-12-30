@@ -7,9 +7,9 @@ import { GFX } from '../engine/gfx.js';
 import { mergeStatic, dropBatches, live } from './batch.js';
 import { claimGlows } from '../engine/swarm.js';
 import { LOOK25 } from '../sculpt/flag.js';
-import { loadSet, setNow, placeSet, lordEyeMesh } from './set25.js';
+import { placeGrown, loadSet, setNow, placeSet, lordEyeMesh } from './set25.js';
 import { setLand } from '../sculpt/dress25.js';
-import { hamletPlaces } from './hamlet25.js';
+import { hamletPlaces, raiseLabel } from './hamlet25.js';
 
 const G = {};
 function geo() {
@@ -537,6 +537,8 @@ function triPrism(w, h, d) { // a gable roof: a triangle w wide, h high, run d d
   const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g;
 }
+// what the sellers have built stands in the town from then on; `fresh` is the step just paid for (App.townGrows)
+export function growTown(levels, fresh, seen) { if (!LOOK25 || SCENE.kind !== 'town3d') return; const mine = SCENE.places; raiseLabel(mine, levels); placeGrown(levels, () => SCENE.places === mine && !!mine, fresh, seen); }
 export function buildTown3D(world) {
   if (LOOK25) { stage('town3d', 'town'); return (SCENE.places = hamletPlaces()); }
   geo(); clearWorld();

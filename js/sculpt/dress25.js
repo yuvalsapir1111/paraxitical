@@ -12,7 +12,7 @@ import { partMesh, sculptMat, loadSurfaces } from './look.js';
 import { FusedBody } from './fuse.js';
 import { unpack } from './pack.js';
 import { getBytes, gunzip } from '../engine/load.js';
-import { GEAR_IDS, WEAPON_OF, SHIELD_OF, sculptPiece } from './gear25.js';
+import { GEAR_IDS, WEAPON_OF, SHIELD_OF, PAIR, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
 import { addShape } from './crypt.js';
 import { stirSecond } from './second.js';
@@ -34,8 +34,8 @@ const isFoe = (kind) => kind in ENEMIES;
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };
 // the player's shields on the arm: [size, how far off the arm, up, forward]
-const SHIELD_FIT = { lid: [1.35, 0.03, 0.02, 0.02], shield: [1.3, 0.05, 0, 0.03], bellShield: [1.2, 0.0, 0.06, 0.02] };
-export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield'];
+const SHIELD_FIT = { lid: [1.35, 0.03, 0.02, 0.02], shield: [1.3, 0.05, 0, 0.03], bellShield: [1.2, 0.0, 0.06, 0.02], mirror: [1.05, 0.05, 0.03, 0.02] };
+export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield', 'spade', 'knife', 'clapper', 'mirror'];
 // the game's bodies stand about 2.1 tall; the sculpts about 1.8
 const FIT = 1.15;
 const RES = 0.011; // mesh resolution (metres per cell); the head and weapons are finer
@@ -82,7 +82,8 @@ export function propMesh(k) {
   if (!PCACHE.has(k)) PCACHE.set(k, sculptProp(k));
   return partMesh(PCACHE.get(k), { thick: k === 'keg' ? 0.012 : 0.018 });
 }
-export const sculptWeaponGeo = (kind) => sculptWeapon(kind).mesh(kind === 'spear' || kind === 'staff' ? 0.01 : 0.008);
+const LIKE = { spade: 'spear', knife: 'sword', clapper: 'maul', mirror: 'shield' }; // (made in Blender only: without the baked file, the nearest old one)
+export const sculptWeaponGeo = (kind) => sculptWeapon(LIKE[kind] || kind).mesh(kind === 'spear' || kind === 'staff' ? 0.01 : 0.008);
 
 // ---- baked models: loaded once in the background when the 2.5D look is on; sculpting live is the fallback ----
 const CACHE = new Map(), WCACHE = new Map(), GCACHE = new Map(), PCACHE = new Map();
@@ -234,7 +235,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   // the joint each part hangs from, so armour pieces can follow the same parts
   const J = body.j25 = { pelvis: body.hips, torso: body.torso, head: body.head, uaN: body.armL, faN: body.elL, uaF: body.armR, faF: body.elR, thN: body.legL, shN: body.knL, thF: body.legR, shF: body.knR };
   // the host's bought armour: a shell per covered part, on the same joint (cut off with it)
-  for (const slot of ['chest', 'legs', 'feet', 'shoulders', 'head']) {
+  for (const slot of ['chest', 'legs', 'feet', 'shoulders', 'head', 'charm']) {
     const id = gear?.[slot];
     if (!id) continue;
     for (const [part, g] of Object.entries(gearGeo(id))) if (J[part]) holder(J[part], g, id + '/' + part, part === 'head' ? 0.009 : 0.011);
@@ -263,6 +264,7 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
     w.rotation.x = -0.35; // tip a little up from the forearm line
     holder(w, weaponGeo(wk), 'w:' + wk, 0.008);
     body.weapon = w; body.weapon25 = wk;
+    if (PAIR[gear?.weapon] && !gear.shield) { const o = new THREE.Group(); body.handL.add(o); o.rotation.x = -0.35; holder(o, weaponGeo(PAIR[gear.weapon]), 'w2:' + wk, 0.008); }
   }
   // parts that move on their own (wings), on a pivot at their root
   const pivots = {};

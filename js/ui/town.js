@@ -41,7 +41,7 @@ export class UITown {
     const open = (id) => g.isOpen(id), quiet = g.run.tutorial || g.run.slow, fresh = (id) => !quiet && !this.stationSeen(id), coach = (id) => g.needsCoach(id) || fresh(id);
     const spots = SPOTS.map(s => open(s.id)
       ? `<div class="hspot ${coach(s.id) ? 'coach' : ''}" data-act="tab" data-arg="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%;${crop(s)}"></div>
-      <div class="hlabel ${coach(s.id) ? 'coach' : ''}" id="hl-${s.id}" data-act="tab" data-arg="${s.id}" style="left:${s.lx}%;top:${s.ly}%"><div class="hn plaque">${s.name}</div>${quiet ? '' : `<div class="hv">${fresh(s.id) ? '<b class="hnew">NEW</b> ' : ''}${s.verb}</div>`}</div>`
+      <div class="hlabel ${coach(s.id) ? 'coach' : ''}" id="hl-${s.id}" data-act="tab" data-arg="${s.id}" style="left:${s.lx}%;top:${s.ly}%"><div class="hn plaque">${s.name}${g.sellerLv?.(s.id) ? ` <span class="hlv">${'◆'.repeat(g.sellerLv(s.id))}</span>` : ''}</div>${quiet ? '' : `<div class="hv">${fresh(s.id) ? '<b class="hnew">NEW</b> ' : ''}${s.verb}</div>`}</div>`
       : `<div class="hshut" data-id="${s.id}" style="left:${s.l}%;top:${s.t}%;width:${s.w}%;height:${s.h}%"></div>`).join('');
     // the Tower: its own building, open from year 10, shut for a while after a death inside
     const tWait = g.towerWait(), tOpen = tWait === 0;
@@ -183,7 +183,7 @@ export class UITown {
     else if (t === 'leave') this.confirmLeave();
   }
   panel(html, wide = true) {
-    this.act('closeOver', () => { this.over.innerHTML = ''; if (this.game.run?.tutorial && this.app.state === 'town') this.app.openingNext(); else this.placeNudge?.(); }); // (in the opening the next step may be due)
+    this.act('closeOver', () => { this.over.innerHTML = ''; if (this.townMoved && this.app.state === 'town') { this.townMoved = false; this.town(); } if (this.game.run?.tutorial && this.app.state === 'town') this.app.openingNext(); else this.placeNudge?.(); }); // (in the opening the next step may be due)
     this.over.innerHTML = `<div class="panel-wrap" data-close="1"><div class="panel frame" ${wide ? '' : 'style="width:760px"'}><button class="btn close" data-act="closeOver">✕</button>${html}</div></div>`;
     this.over.firstChild.addEventListener('mousedown', (e) => {
       if (!e.target.dataset.close) return;

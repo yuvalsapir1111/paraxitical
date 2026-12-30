@@ -49,7 +49,7 @@ export class BattleSpells {
         e.vel.set(e.vel.x * 0.3, -45, 0);
       } else {
         this.damage(e, 18 * this.spellMul(), { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
-        if (!e.dead) { e.pinT = 2.6; e.stomps = 0; e.stun = e.weight === 'heavy' ? 2.6 : 1.8; e.down = e.light ? 2.6 : 0; if (e.down) e.fall = 1; e.attackT = -1; if (!this.noTips) floatText(e.center.add(V(0, 1.2, 0)), 'PINNED: STOMP AGAIN', 'green'); }
+        if (!e.dead) { const N = 1 + this.eff.nail; /* the Grave Nail */ e.pinT = 2.6 * N; e.stomps = 0; e.stun = (e.weight === 'heavy' ? 2.6 : 1.8) * N; e.down = e.light ? 2.6 * N : 0; if (e.down) e.fall = 1; e.attackT = -1; if (!this.noTips) floatText(e.center.add(V(0, 1.2, 0)), 'PINNED: STOMP AGAIN', 'green'); }
       }
       if (LOOK25) bellDrop(e, 0); else ring(V(e.pos.x, 0.1, e.pos.z), 0x9dffb0, 3.5, 0.45);
       dustFx(e.pos, 7, 2); groundFx(e.pos); this.squash(e.pos.x, 2.4);

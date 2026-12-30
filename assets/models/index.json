@@ -235,8 +235,8 @@
  "v": {
   "host.bin": "a731446226",
   "bellAbbot.bin": "6ae7768806",
-  "weapons.bin": "e5bbccf13d",
-  "gear.bin": "df3f1fbd68",
+  "weapons.bin": "69778f5496",
+  "gear.bin": "f0a070a43c",
   "motherHooks.bin": "703d8cd36e",
   "choirColossus.bin": "868d7eec5a",
   "rivalParasite.bin": "3e25ab918b",
@@ -316,6 +316,7 @@
   "sea_shackled.bin": "590048ffa7",
   "bellAbbot2.bin": "f7c4ff3595",
   "choirColossus2.bin": "f708b44209",
-  "motherHooks2.bin": "2957ffee17"
+  "motherHooks2.bin": "2957ffee17",
+  "set_townup.bin": "05a5ae019b"
  }
 }

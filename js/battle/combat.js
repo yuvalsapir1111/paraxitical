@@ -7,7 +7,7 @@ import { LOOK25 } from '../sculpt/flag.js';
 import { handRune, kill } from '../engine/spellfx/kit.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
-import { TUNE, RULES, CROWD, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
+import { TUNE, RULES, CROWD, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE, PEAL } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 import { fightHurt } from '../engine/stats.js';
 const at = (x) => sfxAt(x, R.camX || 0);
@@ -406,6 +406,7 @@ export class Battle {
       if (this.cls === "butcher" && h.hp < h.hpMax * 0.3) dmg *= 1.5;
       const crit = Math.random() < eff.crit;
       if (crit) dmg *= 2;
+      if (eff.down && !e.boss && (e.down > 0 || e.pinT > 0)) dmg *= 1 + eff.down; // the Gravedigger's Spade
       if (i === 0) this._lastCrit = crit;
       if (!eff.sunder) dmg *= 1 - e.armor;
       this.damage(e, dmg, { cause: 'melee', dir: V(h.hx, 0.3, h.hz), crit, source: 'host' });
@@ -423,6 +424,7 @@ export class Battle {
       addKick(h.facing * (this._lastCrit ? 0.22 : 0.12), -0.04);
       if (this._lastCrit) { addShake(0.18); addImpact(0.35); }
     }
+    if (eff.peal && cleave.length && (this.peals = (this.peals || 0) + 1) % eff.peal === 0) this.tollOut(PEAL.r, PEAL.stun);
     if (eff.drag && cleave.length && (this.drags = (this.drags || 0) + 1) % eff.drag === 0) this.hookFarthest();
     // widow: finish the weak; bell-ringer: every 6th blow tolls
     if (this.cls === 'widow') for (const e of cleave) if (!e.dead && !e.boss && e.hp < e.hpMax * 0.15) { floatText(e.center.add(V(0, 1, 0)), 'MERCY', 'crit'); this.damage(e, e.hp + 1, { cause: 'melee', dir: V(h.hx, 0.3, h.hz), source: 'host' }); }
@@ -756,6 +758,7 @@ export class Battle {
       if (creative) { this.stats.creative++; this.stats.style += 1; }
       this.contractKill(e, cause);
       if (this.mission.attrition && !(e.ally > 0) && (creative || o.source === 'enemy')) this.mend(); // killed by a gift, or by a thrall
+      if ((o.source === 'spell' || (!o.source && (cause === 'rend' || cause === 'sever' || cause === 'boil'))) && !(e.ally > 0)) this.giftKill(e);
       if (this.mods.killHeal && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.mods.killHeal);
       this.stats.combo++; this.comboT = 2.2;
       this.stats.maxCombo = Math.max(this.stats.maxCombo, this.stats.combo);
@@ -934,7 +937,7 @@ export class Battle {
         if (dx * dx + dy * dy < r * r) {
           o.lastCrash = e.id; o.lastCrashT = this.t; e.lastCrash = o.id; e.lastCrashT = this.t;
           const reLaunch = !(o.airborne && (o.knockN || 0) >= 2); // a body already knocked twice in this flight is hurt, not thrown again
-          const hurt = THROW.hurt[this.throwTier()];
+          const hurt = THROW.hurt[this.throwTier()] * this.eff.hurl;
           let dmg = sp * 1.5 * hurt * this.spellMul() * (e.prop === "stone" ? 1.8 : 1);
           const dir = V(e.vel.x, 0, e.vel.z).normalize().setY(0.3);
           let stop = false; // a wall: the flying body ends its run here
@@ -1003,7 +1006,7 @@ export class Battle {
 
   impact(e, speed, dir) {
     if (e.prop) { if (e.prop === "keg") this.kegBlast(e); else { SFX.thud(Math.min(1, speed / 30)); addShake(0.2); dustFx(e.pos, 4, 1.3); } return; }
-    const dmg = Math.pow(Math.max(0, speed - 7), 1.35) * 2.4 * THROW.hurt[this.throwTier()] * this.spellMul() * (e.weight === 'heavy' ? 0.8 : 1);
+    const dmg = Math.pow(Math.max(0, speed - 7), 1.35) * 2.4 * THROW.hurt[this.throwTier()] * this.eff.hurl * this.spellMul() * (e.weight === 'heavy' ? 0.8 : 1);
     blood(e.center, 20 + dmg * 0.4, dir, 6 + dmg * 0.04, 1.2);
     decal(e.pos.x, e.pos.z, 0.8 + Math.min(2, dmg / 40));
     if (dmg > 3) { hitFx(e.center.clone().add(V(0, 0, 0.6)), dir, dmg > 40 ? 4 : dmg > 20 ? 3 : 2, false); dustFx(e.pos, dmg > 25 ? 5 : 3, 1.2 + Math.min(1, dmg / 60)); }

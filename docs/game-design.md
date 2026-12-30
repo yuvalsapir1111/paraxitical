@@ -240,7 +240,7 @@ The bet changes how the player plays that fight.
 items, and the numbers stay **hidden**: a heavier maul or a better mail coat simply is stronger. Buying means choosing
 an item, not stacking percentages.
 
-- **Slots:** weapon, helmet, pauldrons, chestplate, leggings, footwear, shield (December 29), plus potions. Each piece is unique, carries
+- **Slots:** weapon, helmet, pauldrons, chestplate, leggings, footwear, shield (December 29), charm (December 30), plus potions. Each piece is unique, carries
   the stats the Smith used to sell (damage, health, armour, swing speed, speed, thorns, lifesteal, cleave, crit, reach,
   slower aging, plague cure) and **appears on the host**.
 - **At the counter**, the host stands beside the stall **wearing the selected item** over what it already wears.
@@ -272,7 +272,7 @@ the `--t-…` names in `css/base.css`).
 - **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens in the opening, after the second fight.
 - **The Armourer** (the right half of the smithy) sells all armour, with a tab for each kind: helmets, pauldrons, chestplates, leggings, footwear, shields. Each tab is one fixed drawing, no words (`js/ui/gearicons.js`; December 30, Ofek); the name shows when the mouse rests on one.
   It opens as soon as the first weapon is bought.
-- **The Apothecary** (the stall left of the Cathedral) sells potions. It opens with the rest of the town, when the opening is over.
+- **The Apothecary** (the stall left of the Cathedral) sells potions, and charms for the neck since December 30. It opens with the rest of the town, when the opening is over.
 No shop explains itself with a card (December 24): the opening shows the first two with a hand, and the rest work the same way.
 
 **Shields and three weapons (December 29, Yuval's wish, picked by Omer)** - Armour is close to its limit (the heaviest set takes 43% off a
@@ -296,6 +296,43 @@ It is worn on the left arm beside any weapon, the big ones too, and dies with th
 - **The danger shown on a mission knows them** (`readiness` in `js/game/game.js`): blocked blows, stronger gifts and the flail count.
 - **Checked by the computer:** fights the body plays out alone. Against a bare body, early on the lid saves about a tenth of the health lost, the Templar
   Shield a fifth and the Bell Shield a third. The code is `js/battle/shield.js`, the numbers `GEAR`, `BLOCK` and `DRAG` in `js/game/data.js`.
+
+**More gear, charms and relics (December 30, Omer's cards)** - 11 more pieces to wear or hold, five charms, two potions and three relics. The goods hang cheapest first;
+more than eight in one tab turn over like a page (the weapons).
+
+| Piece | Price | What it does | Sold |
+|---|---|---|---|
+| Gravedigger's Spade | 300 | Twice the damage to a foe on the ground or held there (not to a great one) | from the start |
+| Twin Knives | 450 | One in each hand: 30% faster, +12% critical hits, a little weaker, shorter reach. With a shield on, only one is held | Weaponsmith ◆ |
+| Abbey Clapper | 1300 | +50% damage; every 4th blow that lands stuns foes nearby for 1.2 s | Weaponsmith ◆◆ |
+| Candle Crown | 420 | Gifts hurt 12% more | from the start |
+| Crow Mask | 450 | +12% critical hits, a little armour, light | Armourer ◆ |
+| Raven Mantle | 380 | Faster blows and steps, light | from the start |
+| Executioner's Harness | 900 | +35% damage and faster blows, no armour at all, light | Armourer ◆◆ |
+| Wolf Hide | 200 | Faster steps and blows, light | from the start |
+| Templar Cuisses | 650 | The most health and armour on the legs, heavy | Armourer ◆ |
+| Butcher's Boots | 380 | Heals a little with every hit | from the start |
+| Drowned Mirror | 600 | A shield that stops no blows: every 3 s it sends a shot back at whoever shot it, 2.5 times as hard | Armourer ◆◆ |
+| Wormwood, Quicksilver | 40 | Potions: gifts hurt 25% more; gifts recharge 20% faster | Apothecary ◆, ◆◆ |
+
+- **Heavy and light armour (Yuval's card).** Every heavy piece takes 3% off attack speed and walking speed, every light piece adds 3% (`WEIGHT` in `js/game/data.js`; a piece
+  with a number of its own keeps it). A full heavy set swings about a fifth of a blow a second slower than none, a full light set about a fifth faster. The shop says Heavy or Light under the price.
+- **Charms** hang round the neck, one at a time, and are lost with the body like the rest. They do what no other gear does: the Grave Nail (250: Ground holds 60% longer), the
+  Hanged Man's Rope (300: throws hurt 30% more), the Black Candle (500: gifts +25%, but the body ages 20% faster), the Jarred Leech (700: a kill with a gift heals 3%) and the Cracked Bell
+  (1500: a kill with a gift takes a second off every gift's wait).
+- **The three special charms are opened by the Tower (Yuval):** come down alive from floor 5, 10 or 15, and the Candle, the Leech or the Bell is for sale from then on, in every later run too
+  (`Game.towerCharms`, `meta.charms`). The page of the prize shows them. The best floor itself is never shown.
+- **Three more relics**, kept for the whole run: Ferryman's Coin (+15% essence from missions), Moth-Wing (gifts recharge 10% faster), Gallows-Hand (thrown foes are hurt 20% more). Numbers in `RELIC`.
+- **The danger shown on a mission knows all of them** (`readiness`). None of the new goods was checked for balance by real players yet.
+
+**The sellers can be built up (December 30, Yuval: "you upgrade the buildings you like")** - A golden plate at the top of each shop builds it up, twice: for 300 essence, then for 800
+(`UPGRADE` in `js/game/data.js`, `Game.buildSeller`). It **stays in every later life and run** (`meta.sellers`).
+- Each step brings new goods (the ◆ and ◆◆ above, on the wall from the start but dark) and makes everything there cheaper: 5%, then 10%. Nothing that was for sale before was put behind it.
+- The second step asks for a great one killed, in any run: how well a life went opens it.
+- **The town shows it.** The first step puts a striped awning, lanterns and more goods before the shop, and a ◆ on its name. The second raises a sword as tall as the house on the forge,
+  a gilded helm on the Armourer's roof, or a man-sized glass of glowing green beside the Apothecary, with gilding and braziers. It rises when the shop's page is closed.
+  They are modelled in `tools/blender/hamlet.py` (`GROWN`), baked in the town's own light with `sets.py townup` into `set_townup.bin`, and only downloaded once something is built (`placeGrown` in `js/world/set25.js`).
+- While the first run is still teaching, neither the plate nor the goods behind it are shown, so the opening's shops look as they did.
 
 **The town in 3D (December 16)** - The hamlet is now a 3D scene built from the town painting (`buildTown3D` in
 `js/world/scenes.js`), with the same places in the same order: the Black Well, the Mission Board, the Apothecary, the

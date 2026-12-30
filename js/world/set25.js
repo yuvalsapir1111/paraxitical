@@ -109,6 +109,21 @@ function mist(air, town) {
 // one of each thing a set is made of, to build their programs ahead of time (js/engine/warm.js)
 export const setSamples = (geo, map) => [new THREE.Mesh(geo, setMat(AIR.void)), new THREE.Mesh(geo, glassMat()), flames([[0, 0, 0, 1]]), mist(AIR.void), skyWall(map)];
 
+// what the sellers have built (tools/blender/hamlet.py GROWN): one file with a part for each step, in the town's own light.
+// `levels` is { seller: steps built }. A step that is new (`fresh`) rises out of the ground as soon as `seen()` says the player is looking
+let GROWN = null; const STEP = new Map();
+const loadGrown = () => GROWN ||= (async () => { await BAKED.promise; const f = 'set_townup.bin'; return unpack(await gunzip(await getBytes(BASE + f + '?v=' + BAKED.v?.[f]))); })().catch(e => { GROWN = null; console.warn('what the sellers built did not load', e); });
+export async function placeGrown(levels, still, fresh = null, seen = () => true) {
+  if (!Object.values(levels || {}).some(n => n > 0)) return;
+  const F = await loadGrown(); if (!F || !still()) return;
+  for (const [who, n] of Object.entries(levels)) for (let i = 1; i <= n; i++) {
+    const k = who + i; if (fresh && k !== fresh || !F.parts[k]) continue;
+    if (!STEP.has(k)) { const g = new THREE.Group(); g.add(Object.assign(new THREE.Mesh(F.parts[k], setMat(AIR.town)), { receiveShadow: true, renderOrder: 1 })); if (F.parts[k + ':glass']) g.add(new THREE.Mesh(F.parts[k + ':glass'], glassMat())); if (F.meta.flames[k]?.length) g.add(flames(F.meta.flames[k])); STEP.set(k, g); }
+    const g = STEP.get(k); g.scale.y = 1; g.visible = true; R.world.add(g); if (!fresh) continue;
+    let t = 0; g.scale.y = 0.001; g.visible = false;
+    R.animated.push((_, dt) => { if (t >= 1 || !seen()) return; g.visible = true; t = Math.min(1, t + dt / 1.1); const e = 1 - t; g.scale.y = Math.max(0.001, 1 - e * e * Math.cos(t * 9)); });
+  }
+}
 // put a loaded set into the world
 export function placeSet(S) {
   const air = AIR[S.name] || AIR.void, town = S.name === 'town', W = R.world;

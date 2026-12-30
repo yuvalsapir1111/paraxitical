@@ -1,9 +1,14 @@
-// PARAXITICAL — the armourer's six drawings, one for each kind of armour (December 30, Ofek). They stand on the shop's tabs instead of words and
+// PARAXITICAL — the shops' drawings, one for each kind of armour (December 30, Ofek), and the apothecary's two. They stand on the shop's tabs instead of words and
 // never change, whatever is sold or worn. All in one hand: worn gold (a: lit, b: in the shade), dark lines, on a 64 x 64 sheet.
 const draw = (body) => `<svg viewBox="0 0 64 64" class="gicon" aria-hidden="true">${body}</svg>`;
 const a = (d) => `<path class="a" d="${d}"/>`, b = (d) => `<path class="b" d="${d}"/>`, cut = (d) => `<path class="cut" d="${d}"/>`, line = (d) => `<path class="ln" d="${d}"/>`;
 
 export const GEAR_ICON = {
+  // a round bottle with wax over its cork
+  potion: draw(a('M26 8 H38 V22 Q52 28 52 42 Q52 60 32 60 Q12 60 12 42 Q12 28 26 22 Z') + b('M32 8 H38 V22 Q52 28 52 42 Q52 60 32 60 Z') + cut('M16 42 Q24 37 32 42 Q40 47 48 42 Q48 56 32 56 Q16 56 16 42 Z') + line('M24 8 H40 M26 15 H38 M24 22 H40')),
+  // a cord round a neck, and a nail and a tooth on it
+  charm: draw(line('M12 6 Q14 30 32 36 Q50 30 52 6') + a('M27 33 H37 L36 40 L32 60 L28 40 Z') + b('M32 33 H37 L36 40 L32 60 Z') + a('M17 26 L25 31 Q23 42 17 46 Q14 36 17 26 Z') + b('M47 26 L39 31 Q41 42 47 46 Q50 36 47 26 Z') + line('M27 33 H37 M28 40 H36'))
+    .replace('<path class="ln"', '<path class="cord"'),
   // a great helm from the front: the slit for the eyes, the ridge, the holes for breath
   head: draw(a('M13 23 Q14 6 32 5 Q50 6 51 23 L50 50 Q42 58 32 60 Q22 58 14 50 Z') + b('M32 5 Q50 6 51 23 L50 50 Q42 58 32 60 Z') + cut('M16 25 H29.5 V30.5 H17 Z M34.5 25 H48 L47 30.5 H34.5 Z')
     + line('M32 5 V60 M13.4 21 Q32 17 50.6 21 M14 35 Q32 38 50 35') + cut('M20 42 h3 v3 h-3 Z M25.5 43 h3 v3 h-3 Z M20 48 h3 v3 h-3 Z M25.5 49 h3 v3 h-3 Z M35.5 43 h3 v3 h-3 Z M41 42 h3 v3 h-3 Z M35.5 49 h3 v3 h-3 Z M41 48 h3 v3 h-3 Z')),

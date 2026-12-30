@@ -70,7 +70,70 @@ def pieces():
         P = G.p(n); P.shell(snapshot(B.p(n)), .024, c=metalc(0x747470, .4), pat='metal', k=.004, below=y + .12, soft=False)
         for i in range(5): P.fn((-.1, y - .08, -.1), (.2, y + .06, .1), lambda X, Y, Z, i=i, s=s: np.maximum(np.abs(np.hypot((Y - y + .045) * 1.05, Z - .006 * s) - .066 + .0035 * i + .05 * (X - .03 - .03 * i)) - .004, np.maximum(np.abs(X - .035 - .03 * i) - .02, y - .06 - Y)), c=metalc(0x8a8a86, .3, i), pat='metal', k=.002, soft=False)
         P.tor((-.004, y + .12, 0), .078, .008, c=metalc(0x9a9a94, .1), pat='metal', k=.004)
+    more(B, new, shoe)
     return out
+
+
+def more(B, new, shoe):
+    """the second lot (December 30): seven more pieces of armour, and five charms on a cord round the neck"""
+    sp = B.sp; brs = metalc(0x8a6a38, .2)
+    # a ring of iron with candles burnt down on it
+    G = new('candleCrown'); H = G.p('head'); H.tor((-.012, .205, 0), .128, .009, w=.014, s=.9, c=metalc(C['iron'], .5), pat='metal', k=.003)
+    for i in range(9): a = i * .698 + .2; x, z = -.012 + np.cos(a) * .132, np.sin(a) * .118; h = (.12, .07, .1, .05, .13, .08, .06, .11, .09)[i]; H.cyl((x, .213, z), .03, .006, e=.004, c=metalc(C['iron'], .5), pat='metal', k=.004); candle(H, x, .212, z, h, .0185, i); H.ell((x, .212 + h + .026, z), (.0085, .02, .0085), c=0xffc46a, k=.004)
+    # a plague doctor: hood, brimmed hat, glass eyes and the beak
+    G = new('crowMask'); H = G.p('head'); l = blotch(0x3a302a, 0x1a1512, 18); H.fn((-.18, -.03, -.16), (.17, .34, .16), lambda X, Y, Z: _hell(X, Y, Z) - .017, c=l, pat='leather', k=.004, soft=False, above=-.0, rough=(.003, 26))
+    H.line([(.07, .1, 0), (.15, .105, 0), (.24, .085, 0), (.32, .04, 0), (.365, -.02, 0)], [.06, .048, .034, .02, .004], c=blotch(0x5a4a38, 0x2e241b, 20), pat='leather', k=.02).line([(.12, .066, 0), (.22, .052, 0), (.31, .012, 0)], .006, c=C['leatherD'], pat='leather', k=.004); rivets(H, [(.15 + .035 * i, .1 - .012 * i, s * (.047 - .009 * i)) for i in range(4) for s in (1, -1)], .006, brs)
+    for s in (1, -1): H.tor((.105, .155, .056 * s), .032, .008, rot=(0, -.45 * s, 1.57), c=brs, pat='gold', k=.003).ell((.103, .155, .055 * s), (.012, .029, .029), c=0x7a1a12, pat='wet', k=.002)
+    H.cyl((-.012, .232, 0), .235, .007, e=.005, c=blotch(0x2a2420, 0x14110f, 14), pat='leather', k=.006, disp=lambda X, Y, Z: .006 * np.sin(np.arctan2(Z, X) * 3)).cap((-.012, .24, 0), (-.02, .36, 0), .122, .104, c=blotch(0x2a2420, 0x14110f, 14), pat='leather', k=.01, above=.232).tor((-.012, .254, 0), .121, .007, w=.014, c=0x6e1f1a, pat='cloth', k=.003)
+    # feathers, laid like slates from the neck to the elbow
+    G = new('ravenMantle'); rs = np.random.RandomState(4); fc = lambda: blotch((0x1c1a20, 0x232430, 0x15141a)[rs.randint(3)], 0x0b0a0d, 30)
+    def feather(P, p, d, L, w): p = np.array(p, float); d = np.array(d, float); d /= np.linalg.norm(d); P.cap(p, p + d * L * .55, w, w * .85, c=fc(), pat='hair', k=.002, soft=False, flat=(0 if abs(d[0]) < .5 and abs(p[0]) > abs(p[2]) else 2, .3)).cap(p + d * L * .5, p + d * L, w * .8, .002, c=fc(), pat='hair', k=.003)
+    T = G.p('torso'); T.shell(snapshot(B.p('torso')), .02, c=0x141216, pat='hair', k=.006, soft=False, above=.33, below=.53)
+    for row, (R, y, n, L) in enumerate(((.215, .37, 28, .15), (.215, .42, 28, .13), (.185, .465, 26, .12), (.145, .5, 22, .11), (.1, .53, 16, .09))):
+        for i in range(n): a = (i + .5 * (row % 2)) / n * 6.283; feather(T, (np.cos(a) * R * .93, y - .02 * abs(np.sin(a)), np.sin(a) * R * 1.22), (np.cos(a) * .4, -1, np.sin(a) * .5), L, .025)
+    for u, _, s in ARMS:
+        for row in range(4):
+            for i in range(11): a = (i + .5 * (row % 2)) / 11 * 6.283; r = .118 - .008 * row; feather(G.p(u), (np.cos(a) * r, .035 - .052 * row, .012 * s + np.sin(a) * r), (np.cos(a) * .35, -1, np.sin(a) * .35), .14, .024)
+    [T.cap((.12, .5, .05 * s), (.2, .455, .02 * s), .014, .01, c=C['bone'], pat='bone', k=.003) for s in (1, -1)]; T.ell((.2, .452, 0), (.03, .026, .026), c=C['bone'], pat='bone', k=.004).cap((.22, .45, 0), (.285, .425, 0), .013, .002, c=0x2a2420, pat='chitin', k=.004)  # a raven's skull holds it shut
+    # straps, a ring, and nothing between them and the axe
+    G = new('harness'); T = G.p('torso'); l = blotch(0x3a261b, 0x1d130d, 22); base = snapshot(B.p('torso')); red = clothc(C['red'], 2)
+    band = lambda X, Y, Z: np.minimum(np.minimum(np.abs(Y - .29 - Z * 1.15), np.abs(Y - .29 + Z * 1.15)) - .032, np.abs(Y - .115) - .03)
+    T.shell(base, .03, c=l, pat='leather', k=.003, soft=False, below=.5, above=.03, clip=band); T.shell(base, .034, c=metalc(0x8a8a86, .3), pat='metal', k=.002, soft=False, below=.47, above=.05, clip=lambda X, Y, Z: np.maximum(band(X, Y, Z) + .018, .012 - np.abs((Y * 16) % 1 - .5) * .06))
+    T.tor((.205, .29, 0), .05, .012, rot=(0, 0, 1.57), c=metalc(0x9a9a94, .3), pat='metal', k=.004).ell((.215, .29, 0), (.026, .036, .03), c=C['bone'], pat='bone', k=.004); [T.sub('ell', at=(.24, .3, .011 * s), r=(.01, .009, .008), c=0x120c08, k=.002) for s in (1, -1)]
+    T.tor((0, .5, 0), .092, .015, w=.024, rot=(0, 0, .18), c=l, pat='leather', k=.004); [T.cap((np.cos(a) * .1, .5 + np.cos(a) * .018, np.sin(a) * .1), (np.cos(a) * .165, .515 + np.cos(a) * .02, np.sin(a) * .165), .013, .001, c=metalc(0x8a8a86, .3), pat='metal', k=.004) for a in np.arange(0, 6.2, .57)]
+    r = sp['pelvis'][2]; belt(G, C['leather'], .06, r + .035, True, False, .03); skirt(G, .05, -.3, r + .02, r + .1, lambda X, Y, Z: np.where((np.abs(Z) < .07)[..., None], red(X, Y, Z), l(X, Y, Z)), 'leather', n=11, amp=.02, rag=.05, slit=.0, seed=5); G.p('pelvis').cap((.02, .03, r + .07), (.06, -.2, r + .11), .012, .02, c=blotch(C['wood'], 0x3a291c, 14), pat='wood', k=.004).box((.075, -.25, r + .115), (.05, .055, .006), e=.004, c=metalc(0x8a8a86, .5), pat='metal', k=.003)
+    bracers(B, C['leatherD'], parts=G)
+    # a wolf, worn from the hips down
+    G = new('wolfHide'); q = lambda X, Y, Z: rgb(0x6e5f4c) * (.62 + .5 * noise(X * 40, Y * 9, Z * 40) + .25 * noise(X * 9, Y * 5, Z * 9))[..., None]; trousers(B, 0, 'fur', .032, col=q, disp=lambda X, Y, Z: .009 * noise(X * 45, Y * 12, Z * 45), to=G); rs = np.random.RandomState(9)
+    for t, h, s in LEGS:
+        for P, L, r0 in ((G.p(t), sp['th'], .118), (G.p(h), sp['sh'] - .1, .092)):
+            for i in range(46): a = i * 2.4; y = -.03 - (L - .06) * ((i * .382) % 1); p = np.array([np.cos(a) * r0, y, np.sin(a) * r0]); P.cap(p, p + [np.cos(a) * .02, -.065, np.sin(a) * .02], .014, .002, c=mix(0x7a6a54, 0x2e261e, rs.rand() * .8), pat='fur', k=.004)
+    belt(G, C['leatherD'], .06, sp['pelvis'][2] + .04, False, False); P = G.p('pelvis'); fur(G, (-.19, -.1, .0), (.045, .16, .045), 0x4a3f33, 'pelvis', 90, 3, .07); P.ell((.19, .05, 0), (.045, .06, .058), c=0x5a4c3c, pat='fur', k=.01).cap((.21, .035, 0), (.265, .0, 0), .034, .017, c=0x4a3f33, pat='fur', k=.012); [P.cap((.185, .09, .04 * s), (.18, .135, .05 * s), .018, .003, c=0x3a3026, pat='fur', k=.006).ell((.232, .055, .024 * s), .007, c=0xd8a030, pat='wet', k=.002) for s in (1, -1)]
+    # plate from the belt to the ankle, and the Order's cross before it
+    G = new('templarCuisses'); m = metalc(0x9a9a96, .22); trousers(B, 0, 'mail', .024, col=metalc(0x5a5b5b, .3), disp=creases(.004, 18), to=G); greaves(B, 0xa2a29c, parts=G)
+    for t, h, s in LEGS:
+        P = G.p(t); plate(P, snapshot(B.p(t)), .042, m, above=-.36, below=-.03, clip=lambda X, Y, Z: -.05 - X); P.cap((.11, -.06, 0), (.095, -.34, 0), .009, c=metalc(0xb0b0aa, .1), pat='metal', k=.02); [P.tor((0, y, 0), .128 + .05 * (y + .2), .006, w=.007, c=C['leatherD'], pat='leather', k=.002) for y in (-.12, -.28)]
+        rivets(P, [(np.cos(a) * .137, -.055, np.sin(a) * .137) for a in np.arange(-1.2, 1.3, .4)], .008, C['gold'])
+    for i in range(3): G.p('pelvis').fn((-.35, -.3, -.35), (.35, .1, .35), lambda X, Y, Z, i=i: np.maximum(np.abs(np.hypot(X, Z * .93) - .2 - .014 * i - .16 * (.05 - .055 * i - Y)) - .006, np.abs(Y - .035 + .055 * i) - .034) * .85, c=metalc(0xa2a29c, .25, i), pat='metal', k=.002, soft=False)
+    wh, rd = clothc(0xb0a284, 3), clothc(0x7a2019, 2); panel(G, 'pelvis', .235, .04, -.4, .085, .1, lambda X, Y, Z: np.where(((np.abs(Z) < .018) | (np.abs(Y + .13) < .018))[..., None], rd(X, Y, Z), wh(X, Y, Z)), out=.03, rag=.04, seed=6)
+    # boots that have stood in it
+    G = shoe('butcherBoots', 0x40201a, .33, .026)
+    for _, n, s in LEGS:
+        P = G.p(n); y = -sp['sh']; P.cap((-.004, y + .32, 0), (-.004, y + .25, 0), .086, .092, c=blotch(0x5a2a20, 0x2a120e), pat='leather', k=.004, above=y + .245, below=y + .33, soft=False); P.ell((.125, y - .035, .004 * s), (.055, .045, .062), c=metalc(0x7a7a74, .6), pat='metal', k=.003, above=y - .07)
+        for i in range(9): a = i * 2.4; l = .05 + .02 * (i % 4); P.line([(np.cos(a) * .078, y + .2 - .012 * i, np.sin(a) * .078), (np.cos(a) * .082, y + .2 - .012 * i - l, np.sin(a) * .082)], [.007, .011], c=0x6a0f0c, pat='wet', k=.004)
+        for yy in (.06, .14): P.tor((-.004, y + yy, 0), .08, .007, w=.01, c=C['leatherD'], pat='leather', k=.003).box((.085, y + yy, 0), (.007, .015, .014), e=.003, c=brs, pat='gold', k=.002)
+    # ---- the charms: worn before the breast, clear of any plate
+    def charm(i, c=0x4a3828, r=.0095):
+        G = new(i); T = G.p('torso'); [T.line([(-.09, .52, .06 * s), (.03, .55, .1 * s), (.14, .5, .085 * s), (.245, .43, .045 * s), (.302, .365, .004 * s)], r, c=c, pat='leather', k=.003, disp=lambda X, Y, Z: .0015 * np.sin(Y * 420)) for s in (1, -1)]; return T
+    x = .308; T = charm('graveNail'); ru = blotch(0x7a4a30, 0x3a2a22, 40); T.cap((x, .355, 0), (x + .012, .19, .01), .017, .002, c=ru, pat='metal', k=.004, rough=(.003, 60)).cyl((x, .362, 0), .036, .009, e=.005, c=ru, pat='metal', k=.004, rough=(.003, 50)).tor((x, .335, 0), .02, .006, c=0x8f7f5c, pat='leather', k=.003)
+    G = new('hangedRope'); T = G.p('torso'); ro = lambda X, Y, Z: rgb(0x9a8860) * (.72 + .3 * np.sin(np.arctan2(Z, X) * 40 + Y * 260))[..., None]; tw = lambda X, Y, Z: .003 * np.sin(np.arctan2(Z, X) * 40 + Y * 260)
+    T.tor((.03, .5, 0), .125, .019, s=1.08, rot=(0, 0, -.42), c=ro, pat='leather', k=.004, disp=tw); [T.tor((.225, .42 - .021 * i, 0), .026, .012, c=ro, pat='leather', k=.004, disp=tw) for i in range(6)]; T.line([(.225, .43, 0), (.27, .3, .004), (.302, .2, .0), (.298, .1, .012)], .0175, c=ro, pat='leather', k=.004, disp=lambda X, Y, Z: .003 * np.sin(Y * 260 + Z * 200)); [T.cap((.298, .1, .012), (.298 + .012 * np.cos(a), .06, .012 + .014 * np.sin(a)), .006, .002, c=0xa8966c, pat='hair', k=.003) for a in np.arange(0, 6.2, 1.1)]
+    T = charm('blackCandle'); bk = lambda X, Y, Z: rgb(0x2a2226) * (.8 + .4 * noise(X * 30, Y * 20, Z * 30))[..., None]; T.cyl((x + .006, .232, 0), .034, .006, e=.004, c=brs, pat='gold', k=.004).tor((x, .345, 0), .017, .005, rot=(0, 0, 1.57), c=brs, pat='gold', k=.003).cyl((x + .006, .275, 0), .0245, .045, e=.006, c=bk, pat='wet', k=.006).ell((x + .006, .338, 0), (.0095, .024, .0095), c=0x7dff8a, k=.003)
+    for i in range(6): a = i * 1.05; T.line([(x + .006 + np.cos(a) * .023, .318, np.sin(a) * .023), (x + .006 + np.cos(a) * .029, .29 - .01 * (i % 3), np.sin(a) * .029)], [.006, .009], c=bk, pat='wet', k=.005)
+    T = charm('jarredLeech'); gl = lambda X, Y, Z: rgb(0x6f9468) * (.75 + .35 * smooth(.2, .32, Y))[..., None]; T.cap((x + .008, .285, 0), (x + .008, .225, 0), .038, .041, c=gl, pat='wet', k=.004).cyl((x + .008, .33, 0), .026, .012, e=.004, c=C['wood'], pat='wood', k=.003).tor((x + .008, .318, 0), .029, .005, c=0x8f7f5c, pat='leather', k=.002)
+    T.line([(x + .03, .205, .024), (x + .05, .235, .01), (x + .047, .265, -.014), (x + .04, .29, .004), (x + .036, .3, .02)], [.006, .013, .0145, .011, .005], c=blotch(0x2a1410, 0x120806, 40), pat='wet', k=.003)
+    T = charm('crackedBell'); br = blotch(C['bronze'], 0x46564a, 26); wd = lambda Y: np.interp(Y, [.2, .21, .235, .28, .315, .335, .345], [.066, .066, .052, .042, .035, .022, .004]); ck = lambda Y, Z: smooth(.005, .001, np.abs(Z - .012 * np.sin(Y * 130))) * (Y < .285)
+    T.fn((x - .07, .19, -.075), (x + .085, .36, .075), lambda X, Y, Z: np.maximum(np.maximum(np.hypot(X - x - .008, Z) - wd(Y) + .012 * ck(Y, Z) * (X > x), Y - .345), .2 - Y) * .8, c=lambda X, Y, Z: br(X, Y, Z) * (1 - .75 * ck(Y, Z) * (X > x))[..., None], pat='gold', k=.002, soft=False).tor((x + .008, .355, 0), .014, .005, rot=(1.57, 0, 0), c=br, pat='gold', k=.004).ell((x + .008, .188, 0), (.014, .018, .014), c=metalc(C['dark'], .3), pat='metal', k=.004)
 
 
 def straps(T, z): [T.line([(-.15, .46, z * s), (-.02, .53, z * s), (.12, .47, z * s), (.2, .4, z * s)], .013, c=C['leatherD'], pat='leather', k=.003, flat=(2, 1.7)) for s in (1, -1)]
@@ -134,10 +197,31 @@ def weapon(k):
         W.line([(-.05, .235, .03), (-.045, .31, .03), (0, .335, .03), (.045, .31, .03), (.05, .235, .03)], [.016, .014, .015, .014, .016], c=br, pat='gold', k=.008)
         W.cap((0, -.2, .05), (0, -.4, .055), .011, .014, c=dk, pat='metal', k=.003).ell((0, -.425, .055), (.036, .042, .036), c=dk, pat='metal', k=.006)
         zf = lambda x, y: np.sqrt(max(0, wd(y) ** 2 - x * x)) / 1.75; W.line([(0, .08, zf(0, .08) + .004), (0, -.19, zf(0, -.19) + .004)], .011, c=C['gold'], pat='gold', k=.004).line([(x, -.115, zf(x, -.115) + .004) for x in np.linspace(-.06, .06, 7)], .01, c=C['gold'], pat='gold', k=.004)  # the cross turned over
+    elif k == 'spade':  # it has dug more graves than anyone counted
+        haft(-.34, .86, .021); grip(-.08, .1, .025); W.cap((-.36, -.075, 0), (-.36, .075, 0), .019, c=wood, pat='wood', k=.008).cap((.72, 0, 0), (.92, 0, 0), .031, .024, c=dk, pat='metal', k=.006); rivets(W, [(.76, 0, .03 * s) for s in (1, -1)] + [(.84, 0, .028 * s) for s in (1, -1)], .009)
+        hw = lambda X: .128 * np.clip((1.33 - X) / .11, 0, 1) ** .55 * (X > .9) + .004 * noise(X * 40, 0, 2)
+        W.fn((.86, -.16, -.05), (1.36, .16, .05), lambda X, Y, Z: np.maximum(np.maximum(np.abs(Y) - hw(X), np.abs(Z - 1.6 * Y * Y + .014) - .0085), .9 - X) * .8, c=lambda X, Y, Z: np.clip(metalc(0x7a766c, .65)(X, Y, Z) * (1 + .5 * smooth(1.24, 1.32, X))[..., None], 0, 1), pat='metal', k=.003, soft=False).cap((.9, -.125, .012), (.9, .125, .012), .013, c=dk, pat='metal', k=.006)
+        for i in range(7): a = i * 2.1; W.ell((1.0 + .045 * i, .06 * np.sin(a), .012), (.034, .026, .012), c=C['mud'], pat='stone', k=.01, rough=(.006, 40))
+    elif k == 'knife':  # one of two: short, curved, its edge all nicks
+        grip(-.085, .06, .0185); W.ell((-.1, 0, 0), (.022, .026, .02), c=dk, pat='metal', k=.004).cap((.068, -.05, 0), (.068, .035, 0), .0115, c=dk, pat='metal', k=.004); L = .47; mid = lambda X: .075 * ((X - .07) / L) ** 2 * 1.2
+        W.fn((.05, -.08, -.02), (.09 + L, .14, .02), lambda X, Y, Z: (lambda t, y: np.maximum(np.abs(y) * .26 + np.abs(Z) - .26 * np.maximum(.036 * (1 - .2 * t) * np.sqrt(np.clip((1 - t) * 5, 0, 1)) - .004 * (noise(X * 60, 0, 1) > .45), .001), np.maximum(.07 - X, X - .07 - L)) * .9)(np.clip((X - .07) / L, 0, 1), Y - mid(X)), c=metalc(0xa4a39c, .15), pat='metal', k=.001, soft=False); W.line([(.1 + .05 * i, mid(.1 + .05 * i) + .004, .0095) for i in range(6)], .0035, c=0x6a1410, pat='wet', k=.002)
+    elif k == 'clapper':  # the iron tongue of a great bell, its eye still in it
+        br = blotch(C['bronze'], 0x46564a, 16); W.cap((-.2, 0, 0), (.78, 0, 0), .022, .034, c=metalc(C['iron'], .5), pat='metal', k=.004, rough=(.004, 20)); grip(-.12, .14, .029); W.tor((-.25, 0, 0), .05, .016, rot=(1.57, 0, 0), c=metalc(C['iron'], .5), pat='metal', k=.006)
+        W.ell((.92, 0, 0), (.185, .15, .15), c=br, pat='gold', k=.02).cap((1.06, 0, 0), (1.18, 0, 0), .055, .038, c=br, pat='gold', k=.02)
+        for x, r in ((.78, .084), (.92, .152), (1.05, .088)): W.tor((x, 0, 0), r, .013, rot=(0, 0, 1.57), c=C['gold'], pat='gold', k=.005)
+        for i in range(8): a = i * .785; W.ell((.985, .128 * np.cos(a), .128 * np.sin(a)), .018, c=C['gold'], pat='gold', k=.004)
+        W.line([(.2 + .04 * i, .034 * np.sin(i * 1.5), .034 * np.cos(i * 1.5)) for i in range(10)], .009, c=0x5a1614, pat='cloth', k=.004)
+    elif k == 'mirror':  # taken off a drowned lady's wall: weed on the frame, and the glass is still wet
+        el = lambda X, Y, a, b: (np.hypot(X / a, Y / b) - 1) * min(a, b); br = blotch(0x7a6236, 0x40584a, 14); a_ = lambda X, Y: np.arctan2(Y / .33, X / .225)
+        W.fn((-.24, -.35, -.05), (.24, .35, .06), lambda X, Y, Z: np.maximum(el(X, Y, .195, .3), np.abs(Z - .004) - .012) * .8, c=lambda X, Y, Z: rgb(0x8fc0b8) * (.55 + .4 * smooth(-.25, .3, Y + X * .7) + .5 * (np.abs(Y + X * .9 - .06) < .028) + .35 * (np.abs(Y + X * .9 - .14) < .01))[..., None], pat='wet', k=.002, soft=False)
+        W.fn((-.29, -.4, -.06), (.29, .4, .07), lambda X, Y, Z: (np.hypot(el(X, Y, .215, .32), Z * .8) - .027 - .007 * np.sin(a_(X, Y) * 18)) * .7, c=br, pat='gold', k=.003, soft=False)
+        for s in (1, -1): W.line([(0, .345 , .02), (.05 * s, .385, .022), (.1 * s, .37, .02), (.105 * s, .335, .02), (.075 * s, .33, .02)], [.022, .018, .014, .011, .008], c=br, pat='gold', k=.006).line([(0, -.345, .02), (.05 * s, -.38, .022), (.09 * s, -.365, .02)], [.02, .015, .008], c=br, pat='gold', k=.006)
+        W.ell((0, .372, .022), (.034, .036, .024), c=C['bone'], pat='bone', k=.005); [W.sub('ell', at=(.012 * s, .374, .044), r=(.008, .009, .01), c=0x120c08, k=.002) for s in (1, -1)]
+        for i in range(9): x = -.18 + .045 * i; y = -.30 * np.sqrt(max(0, 1 - (x / .215) ** 2)); W.line([(x, y, .03), (x + .012 * np.sin(i), y - .05 - .02 * (i % 3), .034), (x - .008, y - .1 - .035 * (i % 3), .028)], [.011, .009, .003], c=(0x3f5a3a, 0x2f4a34)[i % 2], pat='wet', k=.004)
     return W
 
 
-WEAPONS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield']
+WEAPONS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield', 'spade', 'knife', 'clapper', 'mirror']
 
 
 def keg():

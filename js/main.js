@@ -7,7 +7,7 @@ import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
 import { loadSet, setNow, LORD_EYE } from './world/set25.js';
 import { cryptHere, cryptComes } from './ui/crypt.js';
-import { SCENE, buildArena, placeOf, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
+import { SCENE, buildArena, placeOf, buildVoid, buildTown3D, growTown, townDisplay } from './world/scenes.js';
 import { FX, initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
 import { makeHostBody } from './battle/actors.js';
 import { Battle } from './battle/combat.js';
@@ -211,12 +211,14 @@ class App {
   // the hamlet as a 3D scene; the places to click follow its buildings (ui.town). Also when the body's own page closes (js/ui/bodyroom.js)
   townView() {
     const g = this.game;
-    buildTown3D(g.world);
+    buildTown3D(g.world); growTown(g.meta.sellers);
     setView('stage'); R.camZoom = TOWN_ZOOM; R.camY = TOWN_CAMY; R.camLook = TOWN_LOOK; R.shake = 0; R.punch = R.punchTarget = 0;
     updateCamera(1);
     const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeHostBody({ stats: { might: 13, vigor: 13, grace: 10 }, look: 1, weapon: 'sword', gear: { chest: 'templarPlate', shoulders: 'spikedPauldrons', legs: 'chausses', feet: 'sabatons' } }, g.world, null)); }; // the armourer's goods, on a dummy
     if (BAKED.ready) knight(); else BAKED.promise?.then(knight);
   }
+  // a seller has just been built up: it rises in the town once the shop's page is closed (UI.openTab)
+  townGrows(seller) { growTown(this.game.meta.sellers, seller + this.game.sellerLv(seller), () => !this.ui.panelOpen); this.ui.townMoved = true; }
   // things that used to crowd the results screen are told in town instead; the tutorial shows its rules as pictures
   showNews() {
     const news = this.news || [];
