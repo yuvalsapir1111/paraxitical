@@ -222,13 +222,13 @@ export class UIPanels {
     const ids = Object.keys(SKILL_TREE);
     // Grasp is made stronger along two paths, each bought on its own. They hang at its sides in the tree
     const PATHS = [
-      { id: 'throw', side: 0, icon: SPELL_ICON.throw, name: THROW.name, lv: () => r.throwLv || 0, cost: () => g.throwCost(), next: (t) => THROW.tiers[t], buy: () => g.upgradeThrow() },
-      { id: 'grip', side: 2, icon: SPELL_ICON.grasp, name: 'Grip', lv: () => (r.spells.grasp || 1) - 1, max: 2, cost: () => g.tierCost('grasp'), next: (t) => SPELLS.grasp.tiers[t + 1], buy: () => g.upgradeSpell('grasp') },
+      { id: 'throw', side: 0.1, icon: SPELL_ICON.throw, name: THROW.name, lv: () => r.throwLv || 0, cost: () => g.throwCost(), next: (t) => THROW.tiers[t], buy: () => g.upgradeThrow() },
+      { id: 'grip', side: 2.9, icon: SPELL_ICON.grasp, name: 'Grip', lv: () => (r.spells.grasp || 1) - 1, max: 2, cost: () => g.tierCost('grasp'), next: (t) => SPELLS.grasp.tiers[t + 1], buy: () => g.upgradeSpell('grasp') },
     ];
     const pips = (p) => '◆'.repeat(p.lv()) + '◇'.repeat((p.max || 3) - p.lv()), can = (c) => c != null && r.xp >= c;
     const first = r.tutorial && g.constructor.OPENING.gift; // the opening's last step: this one power and nothing else, with a hand on its price
     let pick = first || ids.find(s => g.skillState(s) === 'ready') || (PATHS.some(p => can(p.cost())) ? 'grasp' : ids.find(s => !['owned', 'later'].includes(g.skillState(s)))) || 'grasp';
-    const X = (c) => 16 + c * 34, Y = (rw) => 13 + rw * 25; // node centres in % of the tree box
+    const xp = (c) => `<i>${c}</i> XP`, X = (c) => 13 + c * 24.7, Y = (rw) => 13 + rw * 25; // node centres in % of the tree box
     const treeHtml = () => {
       const lines = ids.flatMap(s => SKILL_TREE[s].req.map(q => {
         const a = SKILL_TREE[q].pos, b = SKILL_TREE[s].pos, lit = r.spells[q] > 0 && r.spells[s] > 0, open = r.spells[q] > 0;
@@ -236,13 +236,13 @@ export class UIPanels {
       })).join('');
       const nodes = ids.map(s => {
         const n = SKILL_TREE[s], st = g.skillState(s), t = r.spells[s] || 0;
-        return `<div class="snode ${st} ${pick === s ? 'sel' : ''} ${n.pos[1] % 1 ? 'mid' : ''}" data-act="spick" data-arg="${s}" style="left:${X(n.pos[0])}%;top:${Y(n.pos[1])}%">
-          <div class="sic">${SPELL_ICON[s]}</div><div class="snm">${SPELLS[s].name}</div>
-          <div class="sco">${s === 'grasp' ? '' : st === 'owned' ? '◆'.repeat(t) + '◇'.repeat(3 - t) : st === 'later' ? GLYPH.boss : n.cost + ' XP'}</div></div>`;
+        return `<div class="snode ${st} ${pick === s ? 'sel' : ''} " data-act="spick" data-arg="${s}" style="left:${X(n.pos[0])}%;top:${Y(n.pos[1])}%">
+          <div class="sic">${SPELL_ICON[s]}</div><div class="snm">${SPELLS[s].short || SPELLS[s].name}</div>
+          <div class="sco">${s === 'grasp' ? '' : st === 'owned' ? '◆'.repeat(t) + '◇'.repeat(3 - t) : `${st === 'later' ? GLYPH.boss : ''}<b class="cost">${xp(n.cost)}</b>`}</div></div>`;
       }).join('');
       const at = SKILL_TREE.grasp.pos;
       const arms = PATHS.map(p => `<line x1="${X(at[0])}" y1="${Y(at[1])}" x2="${X(p.side)}" y2="${Y(at[1])}" class="${p.lv() ? 'lit' : 'open'}"/>`).join('');
-      const paths = PATHS.map(p => `<div class="spath ${p.lv() ? 'on' : ''} ${can(p.cost()) ? 'can' : ''}" data-act="spick" data-arg="grasp" style="left:${X(p.side)}%;top:${Y(at[1])}%">${p.icon}<div><b>${p.name}</b><span>${pips(p)}</span></div></div>`).join('');
+      const paths = PATHS.map(p => `<div class="spath ${p.lv() ? 'on' : ''} ${can(p.cost()) ? 'can' : ''}" data-act="spick" data-arg="grasp" style="left:${X(p.side)}%;top:${Y(at[1])}%">${p.icon}<div><b>${p.name}</b><span>${pips(p)}</span>${p.cost() == null ? '' : `<div class="cost">${xp(p.cost())}</div>`}</div></div>`).join('');
       return `<svg class="slines" viewBox="0 0 100 100" preserveAspectRatio="none">${arms}${lines}</svg>${paths}${nodes}`;
     };
     const pathsHtml = () => PATHS.map(p => { const c = p.cost(); return `<div class="gpath ${can(c) ? 'can' : ''}" data-path="${p.id}"><div class="gp-h">${p.icon}<b>${p.name}</b><span>${pips(p)}</span></div>
