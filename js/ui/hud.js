@@ -230,24 +230,25 @@ export class UIHud {
       el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine'); setTimeout(() => el.classList.remove('shine'), 3200); });
   }
   hurtFlash(k) { const el = $('#hurt'); el.style.transition = 'none'; el.style.opacity = k; requestAnimationFrame(() => { el.style.transition = 'opacity 0.6s'; el.style.opacity = 0; }); }
-  // too early: a draining clock under the cursor and a shaking icon say "wait" without words
+  // too early: how long is left, in words, where the gift was drawn ("3 more seconds"); its icon in the row shakes, so it is clear which one
   onCooldown(id, left) {
-    const b = this.app.battle, P = b?.pointer, frac = b ? b.cdFrac(id) : 0;
-    const el = document.createElement('div'); el.className = 'cdclock';
-    el.style.left = (P ? P.x : innerWidth / 2) + 'px'; el.style.top = (P ? P.y : innerHeight / 2) + 'px';
-    el.style.setProperty('--f', frac); el.style.setProperty('--t', left + 's');
-    el.innerHTML = `<div class="cdi">${SPELL_ICON[id] || ''}</div>`;
-    document.body.appendChild(el); setTimeout(() => el.remove(), 900);
+    const P = this.app.battle?.pointer, n = Math.max(1, Math.ceil(left));
+    const words = `<div class="cdw-n">${n}</div><div class="cdw-t">more second${n > 1 ? 's' : ''}</div>`;
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('shake'); void sp.offsetWidth; sp.classList.add('shake'); }
-    // the first time it ever happens in a fight, it is also said out loud, once (nothing recharges in the practice yards)
+    // the first time it ever happens in a fight, the world stops for it, once (nothing recharges in the practice yards)
     const m = this.game.meta, tips = m.seenTips = m.seenTips || {};
-    if (!tips.cooldown && !this.game.run?.tutorial) { tips.cooldown = true; this.game.saveMeta(); this.app.freezeT = Math.max(this.app.freezeT || 0, 1.6); this.cooldownLesson(id); }
+    if (!tips.cooldown && !this.game.run?.tutorial) { tips.cooldown = true; this.game.saveMeta(); this.app.freezeT = Math.max(this.app.freezeT || 0, 1.6); return this.cooldownLesson(id, words); }
+    document.querySelector('.cdwait')?.remove();
+    const el = document.createElement('div'); el.className = 'cdwait'; el.innerHTML = `<div class="cdw">${words}</div>`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+    // near an edge the words are pushed in, so they can always be read
+    const w = el.offsetWidth / 2 + 12, h = el.offsetHeight / 2 + 12, x = P ? P.x : innerWidth / 2, y = P ? P.y : innerHeight / 2;
+    el.style.left = Math.min(innerWidth - w, Math.max(w, x)) + 'px'; el.style.top = Math.min(innerHeight - h, Math.max(h, y)) + 'px';
   }
-  // the cooldown lesson: the world stops, the screen flashes red, the gift's icon burns: ON COOLDOWN
-  cooldownLesson(id) {
+  // the cooldown lesson: the world stops, the screen flashes red, and the same words stand large in the middle
+  cooldownLesson(id, words) {
     SFX.fizzle(); SFX.deny();
-    const el = document.createElement('div'); el.className = 'cd-lesson';
-    el.innerHTML = `<div class="cdl-ic">${SPELL_ICON[id] || ''}</div><div class="cdl-t">ON COOLDOWN</div>`;
+    const el = document.createElement('div'); el.className = 'cd-lesson'; el.innerHTML = `<div class="cdw">${words}</div>`;
     document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
     const sp = $('#sp-' + id); if (sp) { sp.classList.remove('cd-red'); void sp.offsetWidth; sp.classList.add('cd-red'); setTimeout(() => sp.classList.remove('cd-red'), 3200); }
   }

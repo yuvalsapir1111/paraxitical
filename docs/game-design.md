@@ -135,11 +135,12 @@ understand why a spell wouldn't cast again.
 
 **No recharge in the practice yards (December 24, Ofek).** The yards used to teach the cooldown by making the player wait. But a
 player who misses while learning a gift was only left waiting to try again, so nothing recharges there any more.
-Instead, the first time a player casts too early in a fight, the world stops for 1.6 s and the screen says ON COOLDOWN with
-the gift's icon. It shows once per profile (`meta.seenTips.cooldown`).
+Instead, the first time a player casts too early in a fight, the world stops for 1.6 s and the wait stands large in the middle
+("3 more seconds"). It shows once per profile (`meta.seenTips.cooldown`).
 
-**Current behaviour** - After that first time, casting too early shows a draining clock under the cursor and shakes the icon, with
-no words (`js/ui/hud.js` `onCooldown`). The README and tutorial never mention cooldowns.
+**Current behaviour** - After that first time, casting too early says how long is left where the gift was drawn, a big number over
+"more seconds", and shakes its icon in the row (`js/ui/hud.js` `onCooldown`). It replaced a draining clock with the gift's
+picture, which players did not read as time (December 30, Ofek). The README and tutorial never mention cooldowns.
 
 **Grasp and Rend each spend only themselves (December 24, Ofek; Hurl joined Grasp on December 27).** Both begin by lifting a foe,
 and each has its own 5 s recharge. Nothing is spent while the body is held. When it is let go, only what was done starts to recharge:
@@ -398,7 +399,7 @@ not strength, so it can appear before the player is ready.
 breaks up and hisses. Players can see that aimless dragging does nothing.
 
 **Built** - `trailFizzle` in `js/ui/ui.js`, checked after every stroke in `pointerUp` (`js/battle/combat.js`). A cast
-blocked by a cooldown keeps its own clock icon instead. Note: straight swipes (Ground, Leech, Sever) only count if drawn in under
+blocked by a cooldown says how many seconds are left instead. Note: straight swipes (Ground, Leech, Sever) only count if drawn in under
 0.52 s (`classifyStroke`). A slow swipe now fizzles visibly, which may show whether that limit is too strict for young players.
 
 ### The Cursed Reliquary (December 23, on its own branch, waiting for Omer's review)
@@ -682,7 +683,7 @@ wrong weapon and did not understand an old-age death. Fixed with as little new t
   stand in fixed slots, never move or hurt, and cannot die (hp topped up). Only the gift being practised (plus Grasp
   for Rend) is shown and usable; the others are hidden (`.tr-off`). "PRACTICE" flashes at the start.
 - **No recharge in the yard** (December 24): every try can follow the last one at once. "AGAIN!" shows after the first cast.
-  A second Ground on a foe still pinned (a stomp) counts too. The red ON COOLDOWN scene (`cooldownLesson` in
+  A second Ground on a foe still pinned (a stomp) counts too. The red cooldown scene (`cooldownLesson` in
   `js/ui/hud.js`) used to play here; it now plays once, in the first fight where a gift is cast too early.
 - **Old age**: the results screen shows a red line, "☠ {host} died of old age" (or the other cause), even on a win,
   and the Lord says "FIND A NEW BODY." in the tutorial.
