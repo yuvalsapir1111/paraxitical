@@ -20,9 +20,10 @@ import { SPEW } from './foes.js';
 import { Strand } from './turnfilm.js';
 
 // scale: how big the second body is. least, most: seconds it stays out of reach. foes: who comes meanwhile, in this order.
+// atOnce: how many of them may stand on the field together (9 if not said). hard: how much harder each of them strikes, so that fewer of them are no easier. mark: the player's own body is marked from here on (youMark, js/tutorial/coach.js)
 // hurt: how much of a plain blow, a gift or a thrown thing it feels. fast: how much quicker it moves and strikes
 export const SECOND = {
-  motherHooks: { kind: 'motherHooks2', scale: 2.1, least: 7, most: 15, foes: ['soldier', 'fast', 'soldier', 'shooter', 'soldier', 'fast', 'soldier', 'soldier', 'shooter', 'fast'], hurt: 0.42, fast: 1.25, says: 'THE SEA IS IN HER' },
+  motherHooks: { kind: 'motherHooks2', scale: 2.1, least: 7, most: 15, foes: ['soldier', 'fast', 'soldier', 'shooter', 'soldier', 'fast', 'soldier', 'soldier', 'shooter', 'fast'], atOnce: 5, hard: 1.4, mark: true, hurt: 0.42, fast: 1.25, says: 'THE SEA IS IN HER' },
   choirColossus: { kind: 'choirColossus2', scale: 2.15, least: 7, most: 15, foes: ['soldier', 'fast', 'soldier', 'soldier', 'shooter', 'fast', 'soldier'], hurt: 0.6, fast: 1.3, says: 'IT HAS WINGS', tip: '<b>GROUND</b> it, or throw something at it: it falls.' },
   bellAbbot: { kind: 'bellAbbot2', scale: 2.3, least: 5, most: 13, foes: ['soldier', 'fast', 'soldier', 'shooter', 'soldier', 'fast', 'soldier'], hurt: 0.5, fast: 1.45, says: 'I AM YOUR GOD NOW', tip: 'When he leaps, a red circle follows you. <b>BLINK</b> out of it.' },
 };
@@ -148,7 +149,7 @@ export class BattlePhase2 {
     const T = e.boss.turn; if (this.turning) return; T.t += dt; e.attackT = -1;
     if (this.host.dead || this.result) { this['siege_' + T.id](T, e, dt); return; }
     if (!T.told && T.t > 2) { T.told = true; this.game.ui.hint(`Nothing can hurt ${T.id === 'bellAbbot' ? 'him' : 'it'} now. Kill the others.`, 6); }
-    if ((T.wait -= dt) <= 0 && T.queue.length && this.enemies.filter(o => !o.dead && o !== e && !(o.ally > 0)).length < 9) { T.wait = T.sent < 4 ? 0.35 : 0.9; const f = T.queue.shift(); this.spawnQueue.push({ t: 0.05, type: f, side: T.sent++ % 2 ? -1 : 1, rise: Math.random() < 0.35 && !ENEMIES[f].flying }); }
+    if ((T.wait -= dt) <= 0 && T.queue.length && this.enemies.filter(o => !o.dead && o !== e && !(o.ally > 0)).length + this.spawnQueue.length < (T.S.atOnce || 9)) { T.wait = T.sent < 4 || T.S.atOnce ? 0.35 : 0.9; const f = T.queue.shift(); this.spawnQueue.push({ t: 0.05, type: f, hard: T.S.hard, side: T.sent++ % 2 ? -1 : 1, rise: Math.random() < 0.35 && !ENEMIES[f].flying }); }
     this['siege_' + T.id](T, e, dt);
     const left = this.enemies.some(o => !o.dead && o !== e && !(o.ally > 0) && !(o.boil > 0)) || T.queue.length || this.spawnQueue.length;
     if (T.t > T.S.most || T.t > T.S.least && !left) this['comes_' + T.id](T, e);
@@ -230,7 +231,7 @@ export class BattlePhase2 {
   lands(T, e, quick) {
     this.dry(T); if (e.body !== T.body) this.wear(e, T.body, T.S.scale); e.pos.set(T.x, 0, LANE); e.body.zOff = 0; e.away = false; at(e.pos.x); SFX.slam(); SFX.splatter(1); addShake(1.1); addImpact(0.6); groundShockFx(V(T.x, 0, LANE), 2.2); ring(V(T.x, 0.1, 0), GREEN, 7, 0.6); dustFx(V(T.x, 0, 0.3), 8, 1.8, 0x2a5a44);
     for (let i = 0; i < 26; i++) sprite('glow', V(T.x + r1() * 1.4, 0.3, r1()), { size: rnd(0.25, 0.6), color: i % 3 ? SEA : 0xa0ffcc, life: rnd(0.5, 0.9), vel: V(r1() * 6, rnd(3, 8), rnd(0, 2)), gravity: 15, opacity: 0.9, fadeIn: 0.02 });
-    for (const o of this.enemies) if (o !== e && !o.dead && !o.boss && Math.abs(o.pos.x - T.x) < 2.2) this.launch(o, V(Math.sign(o.pos.x - T.x || 1) * 9, 8, 0)); if (!quick) this.host.look(T.x - this.host.pos.x, 0);
+    for (const o of this.enemies) if (o !== e && !o.dead && !o.boss && !o.grabbed && Math.abs(o.pos.x - T.x) < 2.2) this.launch(o, V(Math.sign(o.pos.x - T.x || 1) * 9, 8, 0)); if (!quick) this.host.look(T.x - this.host.pos.x, 0);
   }
 
   // ====================================================================== the Flesh Colossus

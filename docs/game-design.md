@@ -128,6 +128,12 @@ pulsing and the world slowed to 40% (`js/ui/ui.js` `tutorialHint`, `js/battle/co
 - A heavy knocked down by a thrown heavy shows "HEAVY DOWN". Each throw counts once, and 2 complete the yard.
 - It can be replayed from the Cathedral: the Grasp and Ground pages show "Practice: Heavy into heavy".
 
+### The Rend yard: Ground, then Rend (December 30, asked by Ofek)
+
+- With Ground owned, the Rend yard holds three big foes and shows three steps on the foe itself: "SWIPE DOWN", "HOLD + SHAKE", "SHAKE!". Two big foes torn to pieces complete it.
+  In the hand they lose health as in a real fight: about three shakes each.
+- A worm that has Rend without Ground (a run saved before Rend came after Ground) gets the plain yard with small foes. (`TRAINING.rend.big` in `js/game/data.js`)
+
 ### Cooldowns
 
 **Design (agreed)** - The game must explain that spells go on cooldown. A playtester didn't
@@ -158,6 +164,16 @@ and each has its own 5 s recharge. Nothing is spent while the body is held. When
   (Vortex, Smite). Before, one under 35% health or briefly stunned (a keg, a bell toll, a saw stroke) could be lifted too, so hurling
   bodies into a Templar soon made it liftable with nothing to show why. Rule: `grabbable()` in `js/battle/parts.js`.
 - The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
+
+### Grasp only when it is meant (December 30, asked by Ofek)
+
+- **Holding still is Grasp, moving is drawing.** Once the worm has any drawn gift (or Boil), a foe is lifted after the button has stayed down on it for 0.16 s
+  with the mouse almost still (14 px). A mouse that runs off sooner is drawing, and never lifts the foe under it. With only Grasp and Rend the lift is at once, as before,
+  so the opening did not change. (`LIFT` in `js/battle/input.js`)
+- A straight drag off a foe that was too quick to be a grip, and is no shape, says "HOLD IT FIRST". "TOO HEAVY" no longer shows when a drawing starts on a heavy foe.
+- **A foe that dies in the hand stays in the hand** until the player lets go or the time is up, and can still be slammed or thrown. It used to fall out at once (after the
+  first slam, a blood line, a blow), which looked like a grip that lets go by itself. A body that goes to pieces is let go.
+- What still ends a hold early, on purpose: the player's own body dies, a great one's scene, and the Rival, who breaks or steals the grip.
 
 ### Grasp: one gift, two paths (December 27)
 
@@ -600,7 +616,10 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
     throws her own people about too. *The reaping:* all her hooks at once, in front of her and sometimes behind, and they pull the body in. *The hooks:* five of them drop out of the dark, one after another,
     each where a ring shows. *The haul:* her old hook on a chain, now seen in time.
     **Easier to read (December 30, Ofek):** where she is about to strike is red on the floor, because green is the player's own colour. While her children come, the strands and sparks round her are few, thin and dark
-    (the film keeps all of them). One line of text, "KILL HER CHILDREN": no names of new foes, no tip about Blink, no "THE TIDE". The number of foes and their strength did not change.
+    (the film keeps all of them). One line of text, "KILL HER CHILDREN": no names of new foes, no tip about Blink, no "THE TIDE".
+    **Fewer at once (December 30, Ofek):** at most 5 of her children stand on the field together (it was 9); still 10 in all, the next one comes as soon as there is room, and each strikes
+    40% harder. In simulated fights her children cost the body about as much health as before. From here to the end of the fight a small green arrow and a green edge mark the player's body.
+    (`atOnce`, `hard` and `mark` of `SECOND` in `js/battle/phase2.js`)
   - **The Flesh Colossus** closes into a cocoon that beats like a heart. It tears open and a larval butterfly comes out, with faces all over its wings. It hangs in the air, where the player's
     own weapon cannot reach it. **Ground brings it down; so do hard blows** (something thrown, Smite, Sever) that take 5.5% of its health within 3 seconds. It then lies on the floor for 4.6 seconds and takes half as much again. *The sweep:* from
     one end of the field to the other, sometimes there and back. *The dust:* three clouds off its wings that slow and choke. *The grubs:* they rain out of its belly (nobody eats these).
@@ -1470,7 +1489,7 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **"This may be the body's last job"**: the job's page says it when the body would die of old age at the end of the job, with a button to change body. The Tower says it before
   each floor too. (`lastJob` in `js/game/game.js`)
 - **The body fights by itself** is said once, the moment the first body stands: "THE BODY FIGHTS BY ITSELF / You can help it with the worm's spells".
-- **A click is not a hold.** For a worm that has Boil, Grasp lifts after the button has stayed down 0.16 s, or as soon as the mouse moves 14 px. Without Boil it lifts at once, as before.
+- **A click is not a hold.** For a worm that has Boil, Grasp lifts after the button has stayed down 0.16 s. (Since December 30 this holds for every worm with a drawn gift: see *Grasp only when it is meant*.)
 - **"Draw a ..." is drawn by the player.** The window after learning a drawn gift reads the shape as a fight does: green line, bell and YES! when it is right, a grey line and
   a dry hiss when it is not. Skip is always there. Grasp, Hurl, Rend and Boil are only shown, as before.
 - **A won run shows what is still to play**: the other Decrees and the sleeping parasites, each with what opens it.

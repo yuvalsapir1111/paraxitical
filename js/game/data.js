@@ -525,7 +525,9 @@ export const LORD = {
 export const TRAINING = {
   grasp:  { goal: 3, foes: ['fast', 'soldier', 'fast', 'soldier', 'tough'], say: 'HOLD ONE, THEN THROW IT INTO THE OTHERS. THE BIG ONE IS TOO HEAVY.' },
   ground: { goal: 3, foes: ['tough', 'soldier', 'big'], say: 'SMASH THEM DOWN. EVEN THE BIG ONES.' },
-  rend:   { goal: 3, foes: ['soldier', 'fast', 'soldier', 'fast'], say: 'HOLD ONE, THEN SHAKE IT APART.' },
+  // big: with that other gift owned too, the yard is about big foes and goes step by step: Ground, hold, shake (December 30, Ofek). goal: how many torn to pieces
+  rend:   { goal: 3, foes: ['soldier', 'fast', 'soldier', 'fast'], say: 'HOLD ONE, THEN SHAKE IT APART.',
+    big: { with: 'ground', steps: true, goal: 2, foes: ['big', 'tough', 'big'], say: 'SMASH A BIG ONE DOWN. THEN TEAR IT APART.' } },
   vortex: { goal: 3, foes: ['soldier', 'fast', 'fast', 'soldier', 'tough'], say: 'DRAW A CIRCLE WHERE THEY CROWD.' },
   leech:  { goal: 3, foes: ['soldier', 'fast', 'tough'], say: 'SWIPE UP THROUGH THEM. DRINK.' },
   sever:  { goal: 3, foes: ['soldier', 'fast', 'soldier', 'fast'], say: 'SLASH THROUGH A LINE OF THEM.' },
