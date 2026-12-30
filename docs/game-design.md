@@ -94,7 +94,14 @@ that they can repeat a gesture on purpose rather than land it once by luck.
 
 **Full screen** (December 18): a small button in the top-right corner of every screen, the F key, and a
 "Full screen" toggle in Settings all switch it (`toggleFullscreen` / `initFullscreen` in `js/ui/ui.js`). The HUD's
-top-right parts sit 60px in from the edge to leave the button room; a click on it never starts a cast.
+top-right parts sit 102px in from the edge to leave the buttons room; a click on it never starts a cast.
+
+**Main menu and pause** (December 30, Ofek; `js/ui/pause.js`): one more small button stands beside it. In town it is a
+house and goes to the main menu: the run is saved, and Continue comes back to the same town with the same jobs on the
+board. In a fight it is two bars (also Esc or P) and stops everything: the music's volume, Resume, and Forfeit, which asks
+once more. **A fight given up is a fight lost**: the body dies and the bet is gone, exactly as in a defeat, and Second Chance
+is not offered. No Forfeit in the tutorial and the practice yards, and no pause during films, entrances and endings.
+In the statistics a given-up fight is a lost one with `killed_by: forfeit`.
 
 ## Mechanics and progression
 
@@ -1471,7 +1478,7 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 ### A won bet (December 30)
 
 - **Until the reel lands the board doesn't say how the bet went** (the title is "Your bet"); the reel still shows ×0 among the rest.
-- Then the board is struck, "Bet Won" is stamped on it in gold, rays turn behind it, and coins leap from the reel into "Returned", which counts up from the stake; the profit stands over it.
+- Then the board is struck, "Bet Won" is stamped on it in gold, rays turn behind it, and glowing drops of essence leap from the reel into "Returned", which counts up from the stake; the profit stands over it.
 - Three strengths, by what the bet multiplies: ×1.5, ×2, ×2.5 and up. A click skips to the end; with reduced motion in the system nothing flies. A lost bet looks as it did (`js/ui/results.js`, `css/results.css`).
 
 ### Seven small fixes from the Backlog (December 27)
@@ -1598,6 +1605,11 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
   The choice shows one worm large with its power, the seven of them in a row below, and the goal (the Decree) when more than one is open.
 - **Each parasite has a body of its own** (`js/tutorial/wormskins.js`): a beating heart on its back, a clawed hand for a head, a crown, a
   spine of bone, a belly of eggs, a skin of eyes. It is seen wherever the player's worm already was: crawling, and leaving a dead body.
+
+## December 30: Dev Mode on the main menu
+A switch at the top right of the main menu (Ofek). It is **off** until somebody turns it on, and this computer remembers it. Only
+when it is on does the DEV TOOL button appear. Off also takes back every cheat and puts the sliders at their own values. The
+switch itself is there where the Dev Tool always was: on our own computers, and on the live site only with `?dev`.
 
 ## December 28: the Dev Tool's Arena
 

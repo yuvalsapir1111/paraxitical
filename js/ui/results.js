@@ -65,28 +65,28 @@ export class UIResults {
     const wrap = this.root.firstElementChild, el = wrap.querySelector('.payout'), reel = el.querySelector('.po-strip'), R = [...el.querySelectorAll('.pr')], T = [];
     const at = (ms, f) => T.push(setTimeout(f, ms)), stop = () => T.forEach(clearTimeout), landed = `translateY(${-(strip.length - 1)}em)`;
     this.act('cont', () => { stop(); cont(); });
-    const rain = (n, gold) => {
+    const rain = (n) => { // (drops of essence, the game's own money: December 30, Omer)
       const box = wrap.querySelector('.coinrain');
       for (let i = 0; i < n; i++) {
-        const c = document.createElement('i'); c.className = gold ? 'gold' : '';
+        const c = document.createElement('i');
         c.style.cssText = `left:${Math.random() * 100}%;--d:${(0.9 + Math.random() * 1.3).toFixed(2)}s;--dl:${(Math.random() * 0.9).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;--s:${(0.6 + Math.random() * 0.8).toFixed(2)}`;
         box.appendChild(c); setTimeout(() => c.remove(), 3400);
       }
     };
-    // the win pays out: coins leap from the reel in an arc and land in "Returned", which counts up from the stake with every one of them
+    // the win pays out: drops of essence leap from the reel in an arc and land in "Returned", which counts up from the stake with every one of them
     const pay0 = () => {
       const num = el.querySelector('.po-ret .po-num'), box = wrap.querySelector('.coinrain'), W = wrap.getBoundingClientRect(), z = W.width / wrap.offsetWidth || 1;
       const mid = (e) => { const q = e.getBoundingClientRect(); return [(q.left + q.width / 2 - W.left) / z, (q.top + q.height / 2 - W.top) / z]; }, [x0, y0] = mid(el.querySelector('.po-win')), [x1, y1] = mid(num), n = 8 + big * 5;
-      const fly = (c, frames, o) => { c.className = 'fly gold'; c.style.cssText = `left:${x0 - 11}px;top:${y0 - 11}px`; box.append(c); c.animate(frames, { fill: 'both', ...o }).onfinish = () => c.remove(); };
+      const fly = (c, frames, o) => { c.className = 'fly'; c.style.cssText = `left:${x0 - 17}px;top:${y0 - 21}px`; box.append(c); c.animate(frames, { fill: 'both', ...o }).onfinish = () => c.remove(); };
       num.textContent = stake; el.classList.add('paying');
       for (let i = 0; i < n; i++) {
         const dx = x1 - x0, dy = y1 - y0, up = -90 - Math.random() * 90, side = (Math.random() - 0.5) * 160, ms = 520 + Math.random() * 120, wait = i * (900 / n);
-        fly(document.createElement('i'), [{ transform: 'translate(0, 0) scale(0.5)', easing: 'ease-out' }, { transform: `translate(${dx * 0.4 + side}px, ${up}px) scale(1.25) rotate(200deg)`, easing: 'ease-in' }, { transform: `translate(${dx}px, ${dy}px) scale(0.7) rotate(420deg)` }], { duration: ms, delay: wait });
-        at(wait + ms, () => { countTo(num, +num.textContent, stake + (back - stake) * (i + 1) / n, 70); SFX.tick(0.9 + i / n); });
+        fly(document.createElement('i'), [{ transform: 'translate(0, 0) scale(0.5)', easing: 'ease-out' }, { transform: `translate(${dx * 0.4 + side}px, ${up}px) scale(1.25) rotate(-14deg)`, easing: 'ease-in' }, { transform: `translate(${dx}px, ${dy}px) scale(0.6) rotate(10deg)` }], { duration: ms, delay: wait });
+        at(wait + ms, () => { countTo(num, +num.textContent, stake + (back - stake) * (i + 1) / n, 70); SFX.soulIn(i / n); num.animate([{ transform: 'scale(1.18)' }, { transform: 'none' }], 90); });
       }
       // and a burst to all sides, larger for a larger win
-      for (let i = 0; i < big * 12; i++) { const a = Math.random() * Math.PI * 2, d = 260 + Math.random() * 420; fly(document.createElement('i'), [{ transform: 'translate(0, 0) scale(0.4)', opacity: 1, easing: 'cubic-bezier(.1, .7, .3, 1)' }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d * 0.7 - 120}px) scale(1.1) rotate(300deg)`, opacity: 1, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * d * 1.25}px, ${Math.sin(a) * d * 0.7 + 620}px) scale(0.9) rotate(700deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 500 }); }
-      at(1650, () => { num.textContent = back; el.classList.add('paid'); SFX.coin?.(); });
+      for (let i = 0; i < big * 12; i++) { const a = Math.random() * Math.PI * 2, d = 260 + Math.random() * 420, side = Math.cos(a) * -28; fly(document.createElement('i'), [{ transform: 'translate(0, 0) scale(0.4)', opacity: 1, easing: 'cubic-bezier(.1, .7, .3, 1)' }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d * 0.7 - 120}px) scale(1.35) rotate(${side}deg)`, opacity: 1, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * d * 1.25}px, ${Math.sin(a) * d * 0.7 + 620}px) scale(1) rotate(0deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 500 }); }
+      at(1650, () => { num.textContent = back; el.classList.add('paid'); SFX.soulIn(1, true); });
     };
     // what moves in a row once it stands there: the body a little older, the favour a little fuller
     const live = (q) => {
@@ -105,14 +105,14 @@ export class UIResults {
         const n = strip.length - 1; for (let i = 1; i <= n; i++) { const k = i / n; at(2100 * (1 - Math.pow(1 - k, 1 / 3.2)), () => SFX.tick(0.6 + k)); } // ticks that slow down with the strip
       });
       at(2550, () => { el.classList.remove('spinning'); el.classList.add('spun'); el.classList.remove('secret');
-        if (big) { wrap.classList.add('flash', 'burst'); SFX.slam(); SFX.jackpot(big); if (!calmer) { pay0(); at(500, () => rain(12 + big * 8, true)); } else el.classList.add('paying', 'paid'); }
-        else if (won && !broken) { SFX.jackpot(1); rain(18, false); wrap.classList.add('flash'); } });
+        if (big) { wrap.classList.add('flash', 'burst'); SFX.slam(); SFX.jackpot(big, false); if (!calmer) { pay0(); at(500, () => rain(16 + big * 10)); } else el.classList.add('paying', 'paid'); }
+        else if (won && !broken) { SFX.jackpot(1); rain(18); wrap.classList.add('flash'); } });
       t0 = big && !calmer ? 4500 : 3000;
     }
     if (!won || broken) at(stake ? 2550 : 350, () => { SFX.houseWins(); wrap.classList.add('shake'); });
     const land = (q, i) => {
       q.classList.add('in'); SFX.thunk(); if (i < 2 && won) SFX.coin?.();
-      if (q.matches('.age, .fav')) at(500, () => { live(q); if (q.matches('.fav') && full) { SFX.lord?.(); rain(12, true); } else SFX.tick(); });
+      if (q.matches('.age, .fav')) at(500, () => { live(q); if (q.matches('.fav') && full) { SFX.lord?.(); rain(12); } else SFX.tick(); });
     };
     const play = (from, t) => { R.slice(from).forEach((q, i) => at(t + i * 750, () => land(q, from + i))); at(t + (R.length - from) * 750 + 350, () => el.classList.add('counted')); };
     // a new player's first victory (Yuval, December 27): the board stops at the fire and at the XP and says what each of them is. A click goes on

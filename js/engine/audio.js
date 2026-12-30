@@ -422,7 +422,7 @@ const NEW = {
   pour(k = 1) { if (!gate('pour', 50, 2)) return; if (!play('coins', { vol: 0.25 * k, rate: 1.2, offset: 0.05 })) C.pour(k); },
   tick(k = 1) { if (!play('tick', { vol: 0.35 * k, vary: 0.05 })) C.tick(k); },
   thunk() { if (play('woodHeavy', { vol: 0.6, rate: 0.8 })) tone(70, 0.35, 'sine', 0.35, { slide: 40 }); else C.thunk(); },
-  jackpot(k = 1) { play('coins', { vol: 0.6 }); play('coins', { vol: 0.5, delay: 0.25, rate: 1.1 }); C.jackpot(k); },
+  jackpot(k = 1, coins = true) { if (coins) { play('coins', { vol: 0.6 }); play('coins', { vol: 0.5, delay: 0.25, rate: 1.1 }); } C.jackpot(k); }, // (coins: false where essence flies, not metal)
   vortex(dur) { C.vortex(dur); play('swish', { vol: 0.6, rate: 0.45 }); },
   puppet() { C.puppet(); play('slime', { vol: 0.3, rate: 0.6, delay: 0.05 }); },
   victory() { C.victory(); duck(0.6, 1.5, 2); },
