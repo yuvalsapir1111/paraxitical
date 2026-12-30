@@ -9,6 +9,9 @@ import { LOOK25 } from '../sculpt/flag.js';
 import { BOIL } from '../game/data.js';
 import { classifyStroke, distSeg } from './strokes.js';
 
+// when a press on a foe becomes a lift: ms the button has stayed down, and px the mouse may stir meanwhile
+const LIFT = { wait: 160, still: 14 };
+
 export class BattleInput {
   // ---------- input ----------
   pointerDown(sx, sy, button) {
@@ -27,11 +30,11 @@ export class BattleInput {
     P.stroke = [{ x: sx, y: sy, t: performance.now() }];
     if (this.bugs && P.world.y < 1) this.squash(P.world.x, 0.5); // the Colossus's vermin can be crushed by hand
     P.downT = performance.now();
-    P.rev = []; P.lastDirX = 0; P.extremeX = sx; P.graspDenied = false; P.sawE = null; P.sawed = false;
+    P.rev = []; P.lastDirX = 0; P.extremeX = sx; P.graspDenied = false; P.sawE = null; P.sawed = false; P.fromE = null;
     // grab hold of your own vortex and stir it
     const vx = this.vortexes.find(v => { const c = worldToScreen(v.pos), u = pxPerUnit(v.pos); return Math.hypot(sx - c.x, (sy - c.y) * (LOOK25 ? 1.8 : 1)) < v.radius * 0.8 * u; });
     if (vx) { const c = worldToScreen(vx.pos); P.mode = 'stir'; P.stirV = vx; P.stirA = Math.atan2(c.y - sy, sx - c.x); P.stirAcc = 0; this.hostCast = 0.6; this.castAt = vx.pos.clone(); return; }
-    const e = this.pickActor(sx, sy, (o) => !o.boss && !(o.ally > 100));
+    const e = this.pickActor(sx, sy, (o) => !o.boss && !o.dead && !(o.ally > 100)); // (the dead on the floor cannot be lifted: they must not hide the living from the hand)
     // pumping a body that is already boiling makes it burst sooner
     if (e && !e.dead && e.boil > 0) {
       e.boil = Math.max(0.05, e.boil - 0.3);
@@ -55,10 +58,11 @@ export class BattleInput {
     }
     P.downOn = e && !e.dead && !e.prop ? e : null;
     if (e && e.grabbable() && this.has('grasp')) {
-      // a worm with Boil clicks fast on a foe: a click is not a hold. The lift waits until the button has stayed down a moment or the mouse moves
-      if (this.has('boil') && !e.prop && this.canLift()) { P.mode = 'press'; P.pressE = e; P.pressN = 0; } else this.liftNow(e);
+      // the same button lifts a foe, draws every other gift and clicks for Boil. Holding still on a foe means Grasp; a mouse that runs off at once is
+      // drawing (December 30, Ofek: Grasp caught foes nobody meant to grab). With nothing to draw and nothing to click, the foe is lifted at once
+      if ((this.draws() || this.has('boil') && !e.prop) && this.canLift()) { P.mode = 'press'; P.pressE = e; P.pressN = 0; } else this.liftNow(e);
     } else if (e && !e.grabbable() && this.has('grasp') && !e.dead) {
-      P.heavyE = e; if (!this.has('boil')) this.sayHeavy(); // (with Boil a click may be the first of many: it is said once the button stays down)
+      P.heavyE = e; if (!this.has('boil') && !this.draws()) this.sayHeavy(); // (it may be the first click of many, or the start of a drawing: it is said once the button stays down, still)
       P.mode = 'stroke';
     } else P.mode = 'stroke';
   }
@@ -72,6 +76,8 @@ export class BattleInput {
     P.mode = 'none';
   }
 
+  // has this fight a gift that is drawn with the button down?
+  draws() { return ['ground', 'leech', 'sever', 'vortex', 'smite', 'puppet', 'blink'].some(id => this.has(id)); }
   liftNow(e) {
     const P = this.pointer;
     P.mode = !e.dead && !e.grabbed && e.grabbable() && this.startGrab(e) ? 'grab' : 'stroke';
@@ -81,7 +87,7 @@ export class BattleInput {
   updatePress() {
     const P = this.pointer;
     if (P.heavyE && P.down && performance.now() - P.downT > 160) this.sayHeavy();
-    if (P.mode === 'press' && P.down && ++P.pressN > 2 && performance.now() - P.downT > 160) this.liftNow(P.pressE);
+    if (P.mode === 'press' && P.down && ++P.pressN > 2 && performance.now() - P.downT > LIFT.wait) this.liftNow(P.pressE);
   }
   sayHeavy() {
     const P = this.pointer, e = P.heavyE; P.heavyE = null;
@@ -96,7 +102,12 @@ export class BattleInput {
     P.hist.push({ t: now, w: P.world.clone(), sx, sy });
     while (P.hist.length > 20 && now - P.hist[0].t > 300) P.hist.shift(); // (a fast mouse reports a thousand times a second)
     if (!P.down) return;
-    if (P.mode === 'press' && Math.hypot(sx - P.stroke[0].x, sy - P.stroke[0].y) > 14) this.liftNow(P.pressE);
+    if (P.heavyE && Math.hypot(sx - P.stroke[0].x, sy - P.stroke[0].y) > LIFT.still) P.heavyE = null;
+    if (P.mode === 'press') {
+      if (Math.hypot(sx - P.stroke[0].x, sy - P.stroke[0].y) <= LIFT.still) P.stroke.push({ x: sx, y: sy, t: now });
+      else if (this.draws()) { P.mode = 'stroke'; P.fromE = P.pressE; P.pressE = null; } // (whatever was drawn so far belongs to the shape)
+      else this.liftNow(P.pressE);
+    }
     if (P.mode === 'stroke') {
       P.stroke.push({ x: sx, y: sy, t: now });
       this.game.ui.trail(P.stroke);
@@ -142,7 +153,7 @@ export class BattleInput {
     P.heavyE = null;
     if (!P.down) return;
     P.down = false;
-    if (P.mode === 'press') { P.mode = 'none'; P.pressE = null; return; } // only a click
+    if (P.mode === 'press') { P.mode = 'none'; P.pressE = null; if (!this.has('boil')) this.game.ui.app?.teach?.noThrow(true); return; } // only a click
     if (P.mode === 'grab') { this.releaseGrab(false); P.mode = 'none'; return; }
     if (P.mode === 'stir') { P.mode = 'none'; P.stirV = null; return; }
     if (P.sawed) { P.sawed = false; this.game.ui.trailEnd(P.stroke); P.mode = 'none'; return; }
@@ -160,7 +171,8 @@ export class BattleInput {
     // dragging that does nothing must look like it did nothing (a cooldown already says how long is left), and say why when it can
     if ((ui.castN || 0) === castBefore && (this._fizzleT || 0) === fizzBefore) {
       ui.trailFizzle();
-      T?.fizzle(stroke, nearMiss(stroke, Object.keys(this.run.spells).filter(k => this.run.spells[k] > 0 && this.has(k)))); // only gifts allowed here
+      const why = nearMiss(stroke, Object.keys(this.run.spells).filter(k => this.run.spells[k] > 0 && this.has(k))); // only gifts allowed here
+      T?.fizzle(stroke, P.fromE && (!why || why === 'FASTER' || why === 'LONGER') ? 'HOLD IT FIRST' : why); // (dragged off a foe too soon, and no shape: most likely a throw that never was a grip)
     }
   }
   castStroke(stroke) {

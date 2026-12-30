@@ -254,7 +254,7 @@ export class Battle {
         if (s.t <= 0) {
           this.spawnQueue.splice(i, 1);
           if (s.boss) { this.bossEntrance(s.boss); return; }
-          else this.spawnEnemy(s.type, s.side, s.elite ? { elite: true, hpMul: CONTRACT_KINDS.elite.hpMul } : { rise: s.rise });
+          else { const a = this.spawnEnemy(s.type, s.side, s.elite ? { elite: true, hpMul: CONTRACT_KINDS.elite.hpMul } : { rise: s.rise }); if (s.hard && a) a.dmg *= s.hard; }
         }
       }
     }
@@ -695,7 +695,6 @@ export class Battle {
     e.dead = true; e.hp = 0;
     e.attackT = -1; this.foeDies(e, cause);
     if (e.ally > 0) e.body.setEyes(null);
-    if (this.grab && this.grab.actors.includes(e) && cause !== 'rend') { /* keep holding the corpse */ }
     const b = e.body;
     const goreRoll = Math.random() < 0.85 * Math.min(1, TUNE.gore + 0.3);
     const creative = ['impact', 'vortex', 'rend', 'sever', 'spikes', 'boil', 'crash', 'puppet', 'burn', 'leech', 'smite', 'blink'].includes(cause);
@@ -738,7 +737,9 @@ export class Battle {
     e.corpse = corpse && b.attached.torso;
     if (e.corpse && !e.def?.bloodless) setTimeout(() => { if (this.corpses.includes(e) && !e.airborne && !e.grabbed) bloodPool(e.pos.x, e.pos.z, 1.2 + (e.scale || 1) * 0.6); }, 700); // it bleeds out where it lies
     e.mode = 'dead';
-    e.grabbed = false;
+    // killed in the hand (a slam, a blood line, a blow): the hand keeps the body, until the player lets go or the time is up. It opened here by itself,
+    // and the foe slipped out of it (December 30, Ofek). A body in pieces is let go; Rend's is dropped where the shake was read (js/battle/input.js)
+    if (this.grab?.actors.includes(e)) { if (cause === 'rend') e.grabbed = false; else if (!e.corpse) { this.dropFromGrip(e); e.airborne = false; } } else e.grabbed = false;
     if (b.sculpted && !e.boss && b.root.parent) new Ragdoll(e, dir, clamp(1.6 + dmg * 0.03, 1.6, 4.2)); // it goes down by its own weight
     if (e.corpse) {
       this.corpses.push(e); e.corpseT = 0;
@@ -812,7 +813,7 @@ export class Battle {
     if (e.dead) {
       e.fall = Math.min(1, e.fall + dt * 3.5);
       e.mode = 'dead';
-      if (!e.airborne && e.pos.y > 0) { e.pos.y = Math.max(0, e.pos.y - dt * 8); }
+      if (!e.airborne && !e.grabbed && e.pos.y > 0) { e.pos.y = Math.max(0, e.pos.y - dt * 8); }
     }
   }
 
