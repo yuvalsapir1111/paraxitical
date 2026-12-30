@@ -1308,6 +1308,17 @@ more than the hardest job.
 - **A job is fought in its land.** The three jobs of a map go round the land's places, and their names and lines belong to it.
   A great one, and its shade, is always met in its own lair. The tutorial, the tower and jobs in old saves keep the world's arena.
 
+**The map is calm (December 30, Yuval's request).** The road, the great one and the jobs come first.
+- A land has only a few things of its own now, large and faint and low on the sheet: two wrecks and the arms on the shore, two mouths and
+  five hands in the abbey, three chapels and four crosses in the See. Nothing is sown beside the road or round the jobs. Its colour, its
+  landmark and its name still say whose it is. The compass is gone.
+- The lands the body is not in lie in shadow. The stretch of road up to the next great one is the strongest line on the sheet.
+- The face on the road says "You". A dead great one loses its name and keeps the red cross.
+- **A job's picture says what kind of job it is** (`posterPic` in `js/ui/icons.js`): a burning house (purge), a crowd (horde), a horned beast
+  (hunt), a shut gate (siege), a priest before a red moon (ritual), and a crowned stranger for the shade of a great one. The three
+  jobs of a map are always of three kinds. One drawing for each kind, in the ink and on the paper of its land; the same one is on the job's page.
+  Only a great one's own job shows its face.
+
 | Land | Places of its jobs | Lair |
 |---|---|---|
 | The Drowned Shore | the wreck beach (new), Vhal Marrow's bone marsh, Ysmere's drowned abbey | under the bow of the ship she was hung from, low in the water, a ring with a hook over it (new) |
