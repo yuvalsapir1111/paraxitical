@@ -18,10 +18,9 @@ const FILMS = {
     [12.6, 14.55, 'In his hunger for faith,'], [14.63, 17.4, 'he swallowed his entire monastery.'], [17.74, 19.72, 'Now he spits them out'], [19.8, 21.9, 'and sends them after you.']] },
   bellAbbot: { src: 'abbot', of: 'his', said: [[0.6, 2.7, 'My favourite child...'], [2.98, 4.45, 'He used to be.'], [4.9, 7.7, 'The Bell Abbot, he calls himself.', 1], [8.08, 10.2, 'He took the body of the Pope.'], [10.46, 11.75, 'But the influence,'],
     [11.8, 13.65, 'he wanted for himself.'], [13.95, 17.7, 'The filthy maggot named himself a new god.'], [18.08, 21, 'Now he sends his knights after you.']] },
-  // (no voice is recorded for it yet, so these times are the pictures' own: tools/film/js/film/win.js)
-  win: { src: 'win', soon: true, said: [[0.9, 1.9, 'Worm...'], [2.3, 3.3, 'My son.'], [3.7, 4.9, 'It is done.'], [5.6, 7.8, 'The Mother of Hooks is silent.'], [8.5, 10.4, 'The Flesh Colossus is meat.'], [11, 13.9, 'And the bell of the Abbot will never ring again.'],
-    [14.5, 15.5, 'Three hearts.'], [15.8, 17.5, 'Three tethers of my soul.'], [18.1, 20.6, 'I feel them... coming home.'], [21.05, 23.6, 'I AM WHOLE AGAIN!', 1], [24.8, 27, 'All their lives they prayed to the sky.'], [27.6, 29.9, 'They never asked what was looking back.'],
-    [30.3, 31.9, 'Now it opens.'], [32.6, 33.8, 'Let them kneel.'], [34.1, 35.4, 'Let them scream.'], [35.7, 37.5, 'Let them be hosts.'], [38.1, 40.4, 'You were the last of my servants.'], [40.95, 43.3, 'Rise as the first of my heralds.'], [44.1, 46.4, 'And show them their god.']] },
+  win: { src: 'win', said: [[0.45, 1.7, 'Worm...'], [1.9, 3.3, 'My son.'], [3.55, 5.1, 'It is done.'], [5.4, 7.95, 'The Mother of Hooks is silent.'], [8.2, 10.6, 'The Flesh Colossus is meat.'], [10.85, 14.2, 'And the bell of the Abbot will never ring again.'],
+    [14.6, 16.2, 'Three hearts.'], [16.45, 19.35, 'Three tethers of my soul.'], [19.6, 23, 'I feel them... coming home.'], [23.3, 25.65, 'I AM WHOLE AGAIN!', 1], [25.9, 29.5, 'All their lives they prayed to the sky.'], [29.7, 32.3, 'They never asked what was looking back.'],
+    [32.45, 34.15, 'Now it opens.'], [34.25, 35.5, 'Let them kneel.'], [35.58, 37.2, 'Let them scream.'], [37.28, 38.85, 'Let them be hosts.'], [38.93, 41.45, 'You were the last of my servants.'], [41.6, 44.7, 'Rise as the first of my heralds.'], [44.8, 47.3, 'And show them their god.']] },
 };
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
@@ -47,7 +46,7 @@ export function startBossFilm(app, m, { once = false, then = null } = {}) {
   return show(app, m.boss, (seen) => { if (seen && due(app, m)) { (app.game.meta.falls ||= []).push(m.boss); app.game.saveMeta(); } then?.(); });
 }
 // the end of the road of the three traitors. then(seen): seen = false when it would not play
-export const hasWinFilm = () => LOOK25 && !FILMS.win.soon && !lost.has('win'); // (soon: it is still being made)
+export const hasWinFilm = () => LOOK25 && !lost.has('win');
 export function preloadWinFilm() { if (hasWinFilm()) load('win'); }
 export const startWinFilm = (app, then) => (hasWinFilm() ? show(app, 'win', then) : null);
 

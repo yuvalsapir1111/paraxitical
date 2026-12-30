@@ -147,8 +147,9 @@ export async function setup(name) {
   return [Object.keys(S.stages), F.shots.map(s => [s.id, +s.a.toFixed(2), +s.b.toFixed(2)])];
 }
 const shotAt = (t) => F.shots.find(s => t < s.b) || F.shots.at(-1), _r = V(), _u = V(), _f = V();
-function place(t, i = 0, N = 1) {
-  const sh = shotAt(t), st = S.stages[sh.st], lt = t - sh.a, c0 = R.camera; for (const k in S.stages) S.stages[k].g.visible = S.stages[k] === st;
+const clock = (sh, at) => (sh.clock === undefined ? at : sh.clock + at - sh.a); // a shot with a clock of its own stays the same picture for picture when it moves in the film (by whole pictures): its frames need not be shot again
+function place(at, i = 0, N = 1) {
+  const sh = shotAt(at), st = S.stages[sh.st], lt = at - sh.a, t = clock(sh, at), c0 = R.camera; for (const k in S.stages) S.stages[k].g.visible = S.stages[k] === st;
   for (const f of R.animated) f(t + 40, 0); for (const f of st.ticks) f(t); st.all?.(t, lt, sh); sh.go(t, lt, st, lt / sh.len);
   const K = S.over?.cam || sh.cam, c = typeof K === 'function' ? K(lt, st) : lerpKeys(K, lt, K.dims ||= dimsOf(K)), shake = sh.shake ? sh.shake(lt) : 0, hand = sh.hand ?? 1;
   const sx = (noise(t * 1.1, 3) * 0.035 + noise(t * 2.7, 8) * 0.013) * hand + shake * Math.sin(t * 91) * 0.1, sy = (noise(t * 1.3, 13) * 0.035 + noise(t * 3.1, 18) * 0.013) * hand + shake * Math.sin(t * 77 + 1) * 0.1;

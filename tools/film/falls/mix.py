@@ -1,11 +1,11 @@
 # the sound of the three falls: python3 mix.py <mother|colossus|abbot|win> <the Lord's voice, a file> <out.wav>
-# ("-" for the voice: none, as in the win film until its words are recorded)
+# ("-" for the voice: none)
 # His voice as it was recorded, LEAD seconds into the film; under it the great one's own song from the game, low, and effects from the game's own bank
 import pathlib,subprocess,sys,numpy as np,soundfile as sf
 from functools import lru_cache
 from scipy import signal
-WHO,VOICE,OUT=sys.argv[1:4]; ROOT=pathlib.Path(__file__).resolve().parents[3]; BANK=ROOT/'assets'/'sfx'; LEAD=.6; R=48000
-DUR={'mother':21.6,'colossus':22.4,'abbot':21.7,'tower':18.35,'win':47.75}[WHO]; n=int(DUR*R); rng=np.random.default_rng(9); t=np.arange(n)/R; dry=np.zeros((2,n)); room=np.zeros(n)
+WHO,VOICE,OUT=sys.argv[1:4]; ROOT=pathlib.Path(__file__).resolve().parents[3]; BANK=ROOT/'assets'/'sfx'; LEAD=.5 if WHO=='win' else .6; R=48000
+DUR={'mother':21.6,'colossus':22.4,'abbot':21.7,'tower':18.35,'win':48.75}[WHO]; n=int(DUR*R); rng=np.random.default_rng(9); t=np.arange(n)/R; dry=np.zeros((2,n)); room=np.zeros(n)
 def ramp(a,b,x): x=np.clip((x-a)/(b-a),0,1); return x*x*(3-2*x)
 def bp(x,a,b,o=2): return signal.sosfilt(signal.butter(o,(a,b),'bandpass',fs=R,output='sos'),x)
 def load(f,ch=1): return np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-nostdin','-i',str(f),'-ar',str(R),'-ac',str(ch),'-f','f32le','-']),np.float32).astype(float)
@@ -84,9 +84,9 @@ elif WHO=='tower': # no voice; the film runs 1.15 times faster than its shots ar
     for i in range(46): q=np.arange(int(.3*R))/R; f=1900+4200*rng.random(); place(np.sin(2*np.pi*f*q)*np.exp(-q*(14+22*rng.random())),T(19.22)+rng.exponential(.07),.05+.08*rng.random(),rng.random()*1.2-.6,.5,(900,12000)) # glass
     fx('click_0',T(19.22),.5,.9,.2); fx('bodyfall_1',T(19.3),.5,.85,.3); fx('boom_1',T(19.25),.6,.7,0,.6,(26,1500)); fx('shade_3',T(19.4),.24,.6,.1,1.1,(110,3000)); fx('braam_0',T(19.35),.42,.62,0,.8); tone(T(19.3),1.4,[(41.2,1),(43.7,.7),(61.7,.6),(82.4,.6)],.32,.05,.8,(30,2600))
 elif WHO=='win': # the shots of tools/film/js/film/win.js, and the times they start at
-    H=[14.45,15.3,16.05]; G=[18.9,19.65,20.55] # (HIT and HOME there)
+    H=[14.45,15.3,16.05]; G=[21.1,21.85,22.75] # (HIT and HOME there)
     # done: the last worm in his raised hand, and the Eye wakes over him
-    air([(0,.7),(5.1,1),(5.2,.5),(14.2,.6),(14.3,1.1),(21,1.5),(22.7,1.3),(24.3,.8),(24.4,.3),(30.1,.35),(30.3,1.4),(37.8,1.2),(47.75,1.5)],50,420,.024,.8); tone(.1,5,[(41.2,1),(61.7,.6),(82.4,.6)],.2,1.6,.8,(30,1800),0,.2); heart(.5,5.0,.42,1.0)
+    air([(0,.7),(5.1,1),(5.2,.5),(14.2,.6),(14.3,1.1),(23.2,1.5),(24.9,1.3),(26.5,.8),(26.6,.3),(32.25,.35),(32.45,1.4),(39,1.2),(48.75,1.5)],50,420,.024,.8); tone(.1,5,[(41.2,1),(61.7,.6),(82.4,.6)],.2,1.6,.8,(30,1800),0,.2); heart(.5,5.0,.42,1.0)
     for a in (.6,1.3,1.9,2.7,3.4,4.2): fx('slime_%d'%int(a*10%9),a,.13,.8,.1,.35,(120,5000))
     fx('gooey_1',2.0,.14,.45,0,.5,(70,2400)); fx('shade_13',1.0,.09,.5,0,1.1,(110,1700),True)
     # the mother: her last breath, chains and water
@@ -100,26 +100,26 @@ elif WHO=='win': # the shots of tools/film/js/film/win.js, and the times they st
     for k in range(4): fx('creak_%d'%(k%3),11.7+.74*k,.15*.75**k,.5,.2,.6)
     fire(10.75,13.2,.016); fx('swish_9',13.15,.1,.8,-.3,.6)
     # three threads out of three lands
-    for i,a in enumerate(H): p=(-.5,.45,0)[i]; fx('boom_0',a,.5,.8+.06*i,p,.6,(28,1600)); fx('thunder_0',a,.22,.8,p,.7,(33,3000)); tone(a,3.4,[(110*(1,1.189,1.498)[i],1),(220*(1,1.189,1.498)[i],.4)],.13,.12,1.4,(80,4200),p*.6,.3); heart(a+.05,21.0,.2,.8)
+    for i,a in enumerate(H): p=(-.5,.45,0)[i]; fx('boom_0',a,.5,.8+.06*i,p,.6,(28,1600)); fx('thunder_0',a,.22,.8,p,.7,(33,3000)); tone(a,4.9,[(110*(1,1.189,1.498)[i],1),(220*(1,1.189,1.498)[i],.4)],.13,.12,1.8,(80,4200),p*.6,.3); heart(a+.05,23.2,.2,.8)
     # home: worms in the air, and each one is swallowed
-    fx('swish_6',17.8,.24,.4,0,.6,(39,7000),True)
+    fx('swish_6',19.42,.24,.4,0,.6,(39,7000),True)
     for i,a in enumerate(G): p=(-.35,.35,0)[i]; fx('gooey_%d'%(i%2),a-.1,.3,.6+.1*i,p,.6,(70,3600)); fx('boom_1',a,.55,.8,p*.5,.6,(26,1500)); fx('beast_%d'%(3+i),a-.35,.12,1.5,p,.9,(300,5000)); tone(a,1.4,[(220*(1,1.189,1.498)[i],1),(440*(1,1.189,1.498)[i],.5)],.16,.03,1.1,(150,5200),p*.5)
-    fx('swish_6',20.35,.42,.36,0,.6,(39,9000),True)
+    fx('swish_6',22.55,.42,.36,0,.6,(39,9000),True)
     # whole
-    fx('boom_0',21.02,1,.6,0,.7,(24,1700)); fx('boom_1',21.05,.8,.5,0,.7,(24,1500)); fx('braam_0',21.02,.75,.75,0,.7); fx('thunder_0',21.05,.55,.6,0,.8,(33,2600)); fx('giant_3',21.1,.4,.45,0,1,(40,4200)); fx('beast_12',21.1,.3,.4,0,1,(40,3800)); tone(21.02,3.3,[(41.2,1),(61.7,.8),(82.4,.9),(123.5,.6),(164.8,.5),(246.9,.3)],.42,.04,1.4,(28,4200)); fx('swish_6',22.65,.5,.36,0,.6,(30,5000)); fx('thunder_0',22.9,.4,.5,.2,.8,(30,1800)); fx('boom_1',22.75,.5,.6,0,.6,(25,1200))
+    fx('boom_0',23.23,1,.6,0,.7,(24,1700)); fx('boom_1',23.26,.8,.5,0,.7,(24,1500)); fx('braam_0',23.23,.75,.75,0,.7); fx('thunder_0',23.26,.55,.6,0,.8,(33,2600)); fx('giant_3',23.31,.4,.45,0,1,(40,4200)); fx('beast_12',23.31,.3,.4,0,1,(40,3800)); tone(23.23,3.3,[(41.2,1),(61.7,.8),(82.4,.9),(123.5,.6),(164.8,.5),(246.9,.3)],.42,.04,1.4,(28,4200)); fx('swish_6',24.86,.5,.36,0,.6,(30,5000)); fx('thunder_0',25.11,.4,.5,.2,.8,(30,1800)); fx('boom_1',24.96,.5,.6,0,.6,(25,1200))
     # they pray; behind them something looks back
-    voices(24.5,29.6,['shade_2','shade_6','shade_8'],.045,(.55,.8),.38); fire(24.4,27.2,.02); fx('bell_2',24.7,.09,.7,.4,1.2); fx('bell_2',26.9,.06,.7,.4,1.2); tone(27.2,3.05,[(55,1),(58.3,.8),(110,.4),(116.5,.3)],.28,2.6,.12,(30,2400),0,.3); fx('swish_6',29.5,.4,.3,0,.6,(39,9000),True); heart(27.4,30.1,.5,.7)
-    fx('gooey_0',30.25,.42,.4,0,.7,(60,2600)); fx('boom_0',30.26,.85,.62,0,.7,(25,1600)); fx('braam_0',30.3,.6,.7,0,.7); fx('thunder_0',30.35,.4,.6,-.2,.8,(33,2400)); tone(30.26,2.2,[(41.2,1),(43.7,.6),(82.4,.8),(123.5,.5),(164.8,.4)],.36,.06,.5,(28,3600))
+    voices(26.7,31.8,['shade_2','shade_6','shade_8'],.045,(.55,.8),.38); fire(26.6,29.4,.02); fx('bell_2',26.9,.09,.7,.4,1.2); fx('bell_2',29.1,.06,.7,.4,1.2); tone(29.4,3.05,[(55,1),(58.3,.8),(110,.4),(116.5,.3)],.28,2.6,.12,(30,2400),0,.3); fx('swish_6',31.7,.4,.3,0,.6,(39,9000),True); heart(29.6,32.3,.5,.7)
+    fx('gooey_0',32.45,.42,.4,0,.7,(60,2600)); fx('boom_0',32.46,.85,.62,0,.7,(25,1600)); fx('braam_0',32.5,.6,.7,0,.7); fx('thunder_0',32.55,.4,.6,-.2,.8,(33,2400)); tone(32.46,2.0,[(41.2,1),(43.7,.6),(82.4,.8),(123.5,.5),(164.8,.4)],.36,.06,.5,(28,3600))
     # kneel, scream, hosts
-    for i,a in enumerate((32.62,32.78,32.9,33.06,33.2)): p=(-.4,.3,0,.5,-.2)[i]; fx('plateHeavy_%d'%i,a,.3,.75,p,.6); fx('metalHeavy_%d'%i,a+.02,.16,.7,p,.6)
-    fx('boom_1',32.95,.4,.8,0,.5,(26,1200)); fx('unsheathe_1',33.1,.12,.7,.3,.7); fx('metal_2',33.4,.2,.7,.2,.7)
-    voices(34.0,35.5,['ogre_0','ogre_1','ogre_3','ogre_4','giant_3','giant_4','ogre_2'],.13,(1.2,1.9),.07); steps(34.0,35.5,.09,['stepStone_0','stepStone_1','stepStone_2','stepStone_3'],.12,1.05,.8); fx('bodyfall_2',34.95,.35,.9,.2,.5)
-    for i,a in enumerate((35.8,36.1,36.45,36.8,37.1)): p=(-.4,.35,0,.5,-.5)[i]; fx('gooey_%d'%(i%2),a,.2,.7,p,.5,(90,3200)); fx('bone_%d'%(i%4),a+.28,.2,.7,p,.6,(80,4500)); fx('squish_%d'%i,a+.12,.14,.6,p,.4)
-    fx('shade_3',36.3,.18,.45,0,1.1,(90,2200),True); tone(35.5,2.3,[(55,1),(58.3,.7),(82.4,.6)],.24,.8,.2,(30,2600),0,.3)
+    for i,a in enumerate((34.41,34.57,34.69,34.85,34.99)): p=(-.4,.3,0,.5,-.2)[i]; fx('plateHeavy_%d'%i,a,.3,.75,p,.6); fx('metalHeavy_%d'%i,a+.02,.16,.7,p,.6)
+    fx('boom_1',34.74,.4,.8,0,.5,(26,1200)); fx('unsheathe_1',34.89,.12,.7,.3,.7); fx('metal_2',35.15,.2,.7,.2,.7)
+    voices(35.5,37.2,['ogre_0','ogre_1','ogre_3','ogre_4','giant_3','giant_4','ogre_2'],.13,(1.2,1.9),.07); steps(35.5,37.2,.09,['stepStone_0','stepStone_1','stepStone_2','stepStone_3'],.12,1.05,.8); fx('bodyfall_2',36.45,.35,.9,.2,.5)
+    for i,a in enumerate((37.32,37.55,37.8,38.05,38.3)): p=(-.4,.35,0,.5,-.5)[i]; fx('gooey_%d'%(i%2),a,.2,.7,p,.5,(90,3200)); fx('bone_%d'%(i%4),a+.24,.2,.7,p,.6,(80,4500)); fx('squish_%d'%i,a+.1,.14,.6,p,.4)
+    fx('shade_3',37.75,.18,.45,0,1.1,(90,2200),True); tone(37.2,1.75,[(55,1),(58.3,.7),(82.4,.6)],.24,.6,.2,(30,2600),0,.3)
     # the last servant, the first herald
-    fx('boom_1',37.82,.4,.6,0,.7,(25,1100)); tone(37.8,3.0,[(82.4,1),(123.5,.8),(164.8,.6),(246.9,.35)],.17,1.2,.4,(50,3000)); heart(38.0,40.6,.4,.85)
-    fx('swish_6',41.35,.3,.4,0,.6,(39,8000),True); fx('gush_1',42.2,.3,.6,0,.6); fx('leather_1',42.05,.22,.5,-.3,.6); fx('leather_2',42.15,.22,.5,.3,.6); fx('boom_0',42.2,.6,.7,0,.6,(26,1600)); fx('swish_8',42.3,.3,.4,0,.6); heart(41.0,47.0,.45,.66)
-    fx('giant_1',44.7,.42,.5,0,.9,(40,4600)); fx('boom_0',44.7,.95,.58,0,.7,(24,1700)); fx('braam_0',44.7,.7,.68,0,.8); fx('thunder_0',44.75,.5,.55,0,.8,(33,2600)); tone(44.7,2.9,[(41.2,1),(61.7,.8),(82.4,.9),(123.5,.6),(164.8,.5),(246.9,.35),(329.6,.2)],.42,.05,1.2,(28,4600)); voices(45.0,46.9,['ogre_1','ogre_3','giant_3','giant_4'],.05,(.6,.9),.2)
+    fx('boom_1',38.92,.4,.6,0,.7,(25,1100)); tone(38.9,2.7,[(82.4,1),(123.5,.8),(164.8,.6),(246.9,.35)],.17,1.1,.4,(50,3000)); heart(39.1,41.4,.4,.85)
+    fx('swish_6',42.1,.3,.4,0,.6,(39,8000),True); fx('gush_1',42.95,.3,.6,0,.6); fx('leather_1',42.8,.22,.5,-.3,.6); fx('leather_2',42.9,.22,.5,.3,.6); fx('boom_0',42.95,.6,.7,0,.6,(26,1600)); fx('swish_8',43.05,.3,.4,0,.6); heart(41.75,48.1,.45,.66)
+    fx('giant_1',45.8,.42,.5,0,.9,(40,4600)); fx('boom_0',45.8,.95,.58,0,.7,(24,1700)); fx('braam_0',45.8,.7,.68,0,.8); fx('thunder_0',45.85,.5,.55,0,.8,(33,2600)); tone(45.8,2.9,[(41.2,1),(61.7,.8),(82.4,.9),(123.5,.6),(164.8,.5),(246.9,.35),(329.6,.2)],.42,.05,1.2,(28,4600)); voices(46.1,48.0,['ogre_1','ogre_3','giant_3','giant_4'],.05,(.6,.9),.2)
 else:
     air([(0,.8),(4.6,1.1),(4.75,.4),(12,.6),(17.8,.6),(17.9,1.1),(21.7,1)],50,420,.026,.8); tone(.1,2.9,[(110,1),(164.8,.7),(220,.5),(277.2,.35),(329.6,.2)],.16,.8,.5,(60,2600)); fx('gooey_1',.5,.12,.5,0,.4,(80,3000)); fx('shade_13',.4,.08,.6,0,1.1,(110,1800),True)
     for a in (.9,1.6,2.9,3.2,3.5,3.8,4.1): fx('slime_%d'%int(a*10%9),a,.09,.75,.15,.35,(120,5000))
@@ -137,13 +137,15 @@ else:
 m=int(3.0*R); q=np.arange(m)/R
 for c in (0,1): ir=bp(rng.normal(size=m),110,5200)*np.exp(-q*2.4)*ramp(.02,.09,q); ir/=np.sqrt((ir**2).sum()); dry[c]+=signal.fftconvolve(room,ir)[:n]*.55
 # the great one's own song: from the place where it grows the way the film does
-song=load(ROOT/'assets'/'music'/f'{dict(tower="menu",win="menu").get(WHO,WHO)}.mp3',2).reshape(-1,2).T; e=np.sqrt(signal.fftconvolve((song**2).mean(0),np.ones(R)/R,'valid')[::R]); L=int(np.ceil(DUR)); g,q0=(21,19) if WHO=='win' else (17,8); best=max(range(0,len(e)-L-2),key=lambda i:np.log(e[i+g:i+L].mean()+1e-4)-np.log(e[i:i+q0].mean()+1e-4)*.8+.5*np.log(e[i+g:i+L].mean()+1e-4)); s=song[:,best*R:best*R+n]; s=s/np.sqrt((s**2).mean()); lev=np.interp(t,[0,1.5,12,17,DUR],[0,.55,.75,1.1,1.1]); print('song from',best,'s')
+song=load(ROOT/'assets'/'music'/f'{dict(tower="menu",win="menu").get(WHO,WHO)}.mp3',2).reshape(-1,2).T; e=np.sqrt(signal.fftconvolve((song**2).mean(0),np.ones(R)/R,'valid')[::R]); L=int(np.ceil(DUR)); g,q0=(23,21) if WHO=='win' else (17,8); best=max(range(0,len(e)-L-2),key=lambda i:np.log(e[i+g:i+L].mean()+1e-4)-np.log(e[i:i+q0].mean()+1e-4)*.8+.5*np.log(e[i+g:i+L].mean()+1e-4)); s=song[:,best*R:best*R+n]; s=s/np.sqrt((s**2).mean()); lev=np.interp(t,[0,1.5,12,17,DUR],[0,.55,.75,1.1,1.1]); print('song from',best,'s')
 if WHO=='tower': lev=np.interp(t,[0,.8,15.5,16.5,DUR],[0,.6,.7,.35,.3]); dry*=np.interp(t,[0,13.5,15.5,DUR],[1.7,1.7,1,.85])
-if WHO=='win': lev=np.interp(t,[0,1.5,14,20.6,21.0,24.2,24.8,30.0,30.3,37.6,38.2,40.8,42.2,46.5,DUR],[0,.75,.8,.9,1.45,1.35,.6,.6,1.35,1.3,.85,.95,1.4,1.5,1.2]); print('the song from',best,'s')
+if WHO=='win': lev=np.interp(t,[0,1.5,14,22.8,23.2,26.4,27,32.2,32.5,38.7,39.3,41.55,43,47.5,DUR],[0,.75,.8,.9,1.45,1.35,.6,.6,1.35,1.3,.85,.95,1.4,1.5,1.2]); print('the song from',best,'s')
 if WHO=='mother': lev*=np.interp(t,[0,8.8,9.0,12.6,12.8,99],[1,1,.45,.45,1,1])
 # the voice on top; everything under it steps back while he speaks
 v=load(VOICE) if VOICE!='-' else np.zeros(R); v=v/np.sqrt((v[np.abs(v)>.02]**2).mean() if v.any() else 1)*.17; v=v[:n-int(LEAD*R)]; one=np.zeros(n); one[int(LEAD*R):int(LEAD*R)+len(v)]=v; vo=np.stack([one,one]); m2=int(2.2*R); q=np.arange(m2)/R
 for c in (0,1): ir=bp(rng.normal(size=m2),160,4200)*np.exp(-q*2.8)*ramp(.02,.07,q); ir/=np.sqrt((ir**2).sum()); vo[c]+=.13*signal.fftconvolve(one,ir)[:n]
 w=int(.12*R); key=np.clip(signal.fftconvolve((np.abs(one)>.012).astype(float),np.hanning(2*w)/np.hanning(2*w).sum(),'same')*3,0,1); w=int(.2*R); key=signal.fftconvolve(key,np.hanning(2*w)/np.hanning(2*w).sum(),'same')
-bed=np.tanh((dry+s*lev*.052)*1.1)*(1-.64*key); mix=bed*.85+vo; mix*=ramp(0,.35,t)*(1-ramp(DUR-.75,DUR-.03,t)); mix=np.tanh(mix*1.15)/np.tanh(1.15)*.92; sp=key>.9 if v.any() else key>=0; rms=lambda x:20*np.log10(np.sqrt((x**2).mean()))
+bed=np.tanh((dry+s*lev*.052)*1.1)*(1-.64*key);
+if WHO=='win': bed*=np.interp(t,[0,23.3,23.55,25.2,25.7,32.55,32.8,33.9,34.2,45.85,46.05,46.6,47.1,DUR],[1,1,.55,.55,1,1,.68,.68,1,1,.55,.55,1,1]) # his words stay clear in the three great hits
+mix=bed*.85+vo; mix*=ramp(0,.35,t)*(1-ramp(DUR-.75,DUR-.03,t)); mix=np.tanh(mix*1.15)/np.tanh(1.15)*.92; sp=key>.9 if v.any() else key>=0; rms=lambda x:20*np.log10(np.sqrt((x**2).mean()))
 print('peak',np.abs(mix).max().round(2),'voice over what is under it, dB',round(rms(vo[:,sp])-rms(bed[:,sp]*.85),1),'loudness',round(rms(mix),1)); sf.write(OUT,mix.T.astype(np.float32),R)
