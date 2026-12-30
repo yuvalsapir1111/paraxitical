@@ -70,18 +70,17 @@ export class UISetup {
   // The eye opens over the hamlet and deals three gifts, face up: the thing itself behind a window (js/ui/giftscenes.js), its name,
   // and what it changes, now and after. The worm must take one. Repeats while boons are pending.
   boonChoice(done) {
-    const g = this.game, r = g.run, h = g.host;
+    const g = this.game, r = g.run;
     if (!(r.boonsPending > 0)) { done && done(); return; }
     const offers = g.boonOffers();
     const NUM = { bellShard: ['100%', '115%'], hookChain: ['+0', '+3 s'], choirTongue: ['100%', '120%'], rivalEye: ['+0', '+8%'], ashHeart: ['100%', '115%'], saintBone: ['100%', '85%'], ferryCoin: ['100%', '115%'], mothWing: ['100%', '90%'], gallowsHand: ['100%', '120%'] }; // (as in RELICS, js/game/data.js)
     const card = (b, i) => {
-      const relic = b.kind === 'relic' && RELICS[b.relic], span = h?.lifespan || 60;
+      const relic = b.kind === 'relic' && RELICS[b.relic];
       const [name, icon] = relic ? [relic.name, relic.icon] : [BOONS[b.kind].name, BOONS[b.kind].icon];
-      const [a, z] = relic ? NUM[b.relic] : b.kind === 'essence' ? [Math.round(r.le), Math.round(r.le) + b.amount] : b.kind === 'youth' ? [h.age, Math.max(16, h.age - b.amount)] : [Math.round(r.xp), Math.round(r.xp) + b.amount];
-      const word = relic ? relic.desc.replace(/\.$/, '') : { essence: 'Life essence, now', youth: 'This body grows younger', xp: 'Worm XP, now' }[b.kind];
-      const bar = b.kind === 'youth' ? `<div class="gf-bar"><i style="width:${Math.min(100, a / span * 100)}%"></i><u style="left:${z / span * 100}%;width:${(a - z) / span * 100}%"></u></div>` : '';
+      const [a, z] = relic ? NUM[b.relic] : b.kind === 'essence' ? [Math.round(r.le), Math.round(r.le) + b.amount] : [Math.round(r.xp), Math.round(r.xp) + b.amount];
+      const word = relic ? relic.desc.replace(/\.$/, '') : { essence: 'Life essence, now', xp: 'Worm XP, now' }[b.kind];
       return `<div class="gift k-${b.kind}" data-act="boonTake" data-arg="${i}" style="--i:${i}"><div class="gf-win"><canvas></canvas>${b.relic === 'saintBone' ? '<div class="gf-two"><span>now</span><span>with it</span></div>' : ''}</div>
-        <div class="gf-name">${esc(name)}</div><div class="gf-num"><i>${GLYPH[icon] || GLYPH.relic}</i><s>${a}</s><em></em><b>${z}</b></div>${bar}<div class="gf-word">${esc(word)}</div><div class="gf-wax">✓</div></div>`;
+        <div class="gf-name">${esc(name)}</div><div class="gf-num"><i>${GLYPH[icon] || GLYPH.relic}</i><s>${a}</s><em></em><b>${z}</b></div><div class="gf-word">${esc(word)}</div><div class="gf-wax">✓</div></div>`;
     };
     SFX.lord(); SFX.tithe?.();
     this.over.innerHTML = `<div class="lord boon-wrap"><div class="lord-eye">${eyeSVG(1)}</div>

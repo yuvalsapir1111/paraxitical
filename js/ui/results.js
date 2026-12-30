@@ -5,7 +5,8 @@ import { eyeSVG, wormPic, SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { GLYPH } from './glyphs.js';
-import { esc, TAP, gearPic } from './common.js';
+import { esc, TAP, gearPic, countTo } from './common.js';
+import { suckDrops } from './drops.js';
 import { mealLine } from './passives.js';
 
 // what the first two rows of the board are, told once, under the row itself (results, below)
@@ -49,36 +50,43 @@ export class UIResults {
       aged ? row('age', GLYPH.hourglass, from, `<div class="pr-life"><i style="width:${from / h.lifespan * 100}%"></i></div>${GLYPH.skull}`) : '',
       st && !early ? row('fav', eyeSVG(1), sign(rep.satGain || 0), `<div class="pr-fav"><i class="new" style="width:${pct(favFrom)}"></i><i style="width:${pct(favFrom)}"></i></div>${ART.has('boss_' + st.boss) ? `<img src="${ART.get('boss_' + st.boss)}" alt="">` : ''}`) : '',
     ].filter(Boolean);
-    this.root.innerHTML = `<div class="panel-wrap payout-wrap ${won ? 'won' : 'lost'}"><div class="coinrain"></div>
-      <div class="results simple payout parchment plain ${won ? 'won' : 'lost'} tier-${tier ? rep.contract.kind : 'none'} ${stake || rows.length > 3 ? 'many' : ''}">
-      <div class="po-eye">${eyeSVG(1, won ? '#7fbf8a' : '#c43a3a')}</div><h1>${head}</h1>${sub ? `<div class="rs">${sub}</div>` : ''}
+    // a bet that was won comes in three strengths, by what it multiplies: 1, 2, 3. Until the reel lands nothing on the board says how it went
+    const back = rep.wagerReturn ?? stake, big = tier ? (tier.mult >= 2.5 ? 3 : tier.mult >= 2 ? 2 : 1) : 0, open = won && stake;
+    this.root.innerHTML = `<div class="panel-wrap payout-wrap ${won ? 'won' : 'lost'} ${big ? `bet-won big${big}` : ''}">${big ? '<div class="bw-rays"></div>' : ''}
+      <div class="results simple ${open ? 'secret' : ''} payout parchment plain ${won ? 'won' : 'lost'} tier-${tier ? rep.contract.kind : 'none'} ${stake || rows.length > 3 ? 'many' : ''}">
+      <div class="po-eye">${eyeSVG(1, won ? '#7fbf8a' : '#c43a3a')}</div><h1>${open ? `<span class="h-wait">Your bet</span><span class="h-end">${head}</span>` : head}</h1>${sub ? `<div class="rs">${sub}</div>` : ''}
       ${rep.hostDied ? `<div class="r-died">☠ ${esc(rep.hostName || 'Your host')} ${{ battle: 'fell in battle', age: 'died of old age', wither: 'withered away' }[rep.cause] || 'died'}</div>${mealLine(rep.meal)}` : ''}
       ${stake ? `<div class="po-table">
         <div class="po-stake"><div class="chips">${Array.from({ length: chips }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div class="po-lbl">Staked</div><div class="po-num">${stake}</div></div>
         <div class="po-reel"><div class="po-win"><div class="po-strip">${strip.map(s => `<div>${s}</div>`).join('')}</div></div><div class="po-lbl">The Lord's ${won ? 'favour' : 'judgement'}</div></div>
-        <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? (rep.wagerReturn ?? stake) : stake}</div></div>
+        <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? back : stake}</div>${big ? `<div class="po-plus">+${back - stake}</div>` : ''}</div>
       </div>` : ''}
       <div class="prs">${rows.join('')}</div>${(next || enough) && !early ? `<div class="pr-next">${[enough, enough && G.ready ? 'Find it on the map.' : next].filter(Boolean).join('<br>')}</div>` : ''}
       <div class="acts"><button class="btn big ${won ? 'green' : ''}" data-act="cont">${rep.runEnd ? 'The end' : rep.hostDied ? '✚ New body' : '⌂ Home'}</button></div></div></div>`;
     const wrap = this.root.firstElementChild, el = wrap.querySelector('.payout'), reel = el.querySelector('.po-strip'), R = [...el.querySelectorAll('.pr')], T = [];
     const at = (ms, f) => T.push(setTimeout(f, ms)), stop = () => T.forEach(clearTimeout), landed = `translateY(${-(strip.length - 1)}em)`;
     this.act('cont', () => { stop(); cont(); });
-    const rain = (n, gold) => {
-      const box = wrap.querySelector('.coinrain');
-      for (let i = 0; i < n; i++) {
-        const c = document.createElement('i'); c.className = gold ? 'gold' : '';
-        c.style.cssText = `left:${Math.random() * 100}%;--d:${(0.9 + Math.random() * 1.3).toFixed(2)}s;--dl:${(Math.random() * 0.9).toFixed(2)}s;--r:${Math.round(Math.random() * 720 - 360)}deg;--s:${(0.6 + Math.random() * 0.8).toFixed(2)}`;
-        box.appendChild(c); setTimeout(() => c.remove(), 3400);
-      }
+    // the win pays out (December 30, Omer): "Returned" counts up, drops of essence burst out of the reel over the whole screen, and every one of them is sucked into the essence sign of the first row,
+    // whose number grows from what the fight paid without the bet to all of it
+    const profit = back - stake, coin0 = Math.max(0, coin - profit); let hurry = null;
+    const pay0 = () => {
+      const num = el.querySelector('.po-ret .po-num'), row0 = R[0], sum = row0.querySelector('b'), sign0 = row0.querySelector('.flame');
+      num.textContent = stake; el.classList.add('paying'); countTo(num, stake, back, 900); at(950, () => el.classList.add('paid'));
+      sum.textContent = sign(coin0); at(250, () => land(row0, 0));
+      let pull = null;
+      hurry = suckDrops({ wrap, from: el.querySelector('.po-win'), to: sign0, n: 14 + big * 14, spread: 0.7 + big * 0.1,
+        onIn: (k) => { sum.textContent = sign(coin0 + (coin - coin0) * k); SFX.soulIn(k, k === 1); pull?.cancel(); pull = sign0.animate([{ transform: `scale(${1.3 + k * 0.3})` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); },
+        onAll: () => { row0.classList.add('fed'); } });
     };
     // what moves in a row once it stands there: the body a little older, the favour a little fuller
     const live = (q) => {
       if (q.matches('.age')) { q.querySelector('b').textContent = h.age; q.querySelector('.pr-life i').style.width = Math.min(100, h.age / h.lifespan * 100) + '%'; q.classList.add('tick'); }
       if (q.matches('.fav')) { q.querySelector('.new').style.width = pct(favTo); q.classList.toggle('full', full); if (full) el.classList.add('told'); }
     };
-    const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };
+    const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); el.classList.remove('secret'); if (big) { wrap.classList.add('burst'); el.classList.add('paying', 'paid'); const num = el.querySelector('.po-ret .po-num'); cancelAnimationFrame(num.countRaf); num.textContent = back; hurry?.(); } if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };
     wrap.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-act]')) this.settleResults(); });
     // ---- the sequence ----
+    const calmer = matchMedia('(prefers-reduced-motion: reduce)').matches;
     SFX.thunk(); let t0 = 500;
     if (stake) {
       at(250, () => el.classList.add('show-stake'));
@@ -86,13 +94,16 @@ export class UIResults {
         el.classList.add('spinning'); reel.style.transform = landed;
         const n = strip.length - 1; for (let i = 1; i <= n; i++) { const k = i / n; at(2100 * (1 - Math.pow(1 - k, 1 / 3.2)), () => SFX.tick(0.6 + k)); } // ticks that slow down with the strip
       });
-      at(2550, () => { el.classList.remove('spinning'); el.classList.add('spun'); if (won && !broken) { SFX.jackpot(!tier ? 1 : tier.mult >= 5 ? 3 : tier.mult >= 2.5 ? 2 : 1); rain(tier ? 30 + tier.mult * 14 : 18, !!tier); wrap.classList.add('flash'); } });
-      t0 = 3000;
+      at(2550, () => { el.classList.remove('spinning'); el.classList.add('spun'); el.classList.remove('secret');
+        if (big) { wrap.classList.add('flash', 'burst'); SFX.slam(); SFX.jackpot(big, false); if (!calmer) pay0(); else el.classList.add('paying', 'paid'); }
+        else if (won && !broken) { SFX.jackpot(1); wrap.classList.add('flash'); } });
+      t0 = big && !calmer ? 4650 : 3000; // (the first row stands since the reel landed: the others wait for the last drop)
     }
     if (!won || broken) at(stake ? 2550 : 350, () => { SFX.houseWins(); wrap.classList.add('shake'); });
     const land = (q, i) => {
+      if (q.classList.contains('in')) return;
       q.classList.add('in'); SFX.thunk(); if (i < 2 && won) SFX.coin?.();
-      if (q.matches('.age, .fav')) at(500, () => { live(q); if (q.matches('.fav') && full) { SFX.lord?.(); rain(12, true); } else SFX.tick(); });
+      if (q.matches('.age, .fav')) at(500, () => { live(q); if (q.matches('.fav') && full) { SFX.lord?.(); } else SFX.tick(); });
     };
     const play = (from, t) => { R.slice(from).forEach((q, i) => at(t + i * 750, () => land(q, from + i))); at(t + (R.length - from) * 750 + 350, () => el.classList.add('counted')); };
     // a new player's first victory (Yuval, December 27): the board stops at the fire and at the XP and says what each of them is. A click goes on

@@ -70,5 +70,5 @@ export function tile(icon, lv, { good = true, guess = false, num = '', tip = '',
 }
 
 // beard length from a lifespan: short beards die young
-export function lifeLevel(age) { return age < 52 ? -2 : age < 62 ? -1 : age < 72 ? 0 : age < 84 ? 1 : 2; }
+export function lifeLevel(age) { return age < 43 ? -2 : age < 51 ? -1 : age < 59 ? 0 : age < 69 ? 1 : 2; }
 export function beard(age) { return GLYPH.life(Math.max(0.2, (lifeLevel(age) + 2) / 2)); }

@@ -21,16 +21,16 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
 
 **Built** - The tithe is gone (`addSat`, `boonOffers`, `takeBoon` in `js/game/game.js`; `BOONS` in `js/game/data.js`; `boonChoice` in
 `js/ui/ui.js`).
-- Every 90 favour (`RULES.boonEvery`), a boon becomes pending and the payout lines say "The Lord is pleased".
+- The first at 90 favour (`RULES.boonFirst`), then every 130 (`RULES.boonEvery`; 90 until December 30), a boon becomes pending and the payout lines say "The Lord is pleased".
 - Back in town, before any lesson cards, the eye opens: "CHOOSE ONE GIFT." There are three cards and the
   player must take one. The screen repeats if more than one boon is pending.
-- Each card has a window with the gift itself in it, lit and moving (`js/ui/giftscenes.js`): an hourglass that turns back over, a bowl of
+- Each card has a window with the gift itself in it, lit and moving (`js/ui/giftscenes.js`): a bowl of
   green fire, a worm reading in a forbidden book, and one scene for each relic. Under it stands what it changes, now and after
-  (34 ➜ 26). The chosen card is sealed with wax and the other two fall to ash. (December 26)
+  (45 ➜ 70). The chosen card is sealed with wax and the other two fall to ash. (December 26)
 - The cards:
   - A relic the run doesn't have yet, if any are left.
-  - Two of these: Green Fire (90 + 30 per boon taken, plus a little per year of essence), Stolen Years (the host gets 8 years
-    younger the first time in a run, then 7, 6 and so on, never under 1; at most once in each land, December 30, Yuval), Forbidden Lore (25 + 15 per boon taken of worm XP).
+  - Green Fire (90 + 30 per boon taken, plus a little per year of essence).
+  - Forbidden Lore (25 + 15 per boon taken of worm XP).
 
 ### The story the game tells (December 27; it replaces the three bells of December 25)
 Yuval: "the story must be made precise". One thread from the first minute to the last, a few words at a time:
@@ -46,7 +46,7 @@ all of it is told at the start.)
 3. **KILL THE 3 TRAITORS** (`goalScene`, before December 28 BEAT ALL 3): the film's big picture, alive. The Eye fills the storm; the three step out of the dark one by one in
    front of it, each with a green light beating deep in the chest, where the worm is; the Eye turns to rage.
    "RIP MY SOUL OUT OF THEIR HEARTS." Then the first is lit: the one that broke the player's body. It waits for a click.
-4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "250 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
+4. **The Lord** (the Eye) speaks after three fights, about 7 seconds: "I AM FADING, MY SON." "270 YEARS TO KILL ALL 3." (`soulScene`; a click skips it).
 5. **Each of them that dies**: the player's body cuts its belly open, pulls the worm out and holds it up, and the Lord draws it into the Eye in a green
    beam (`js/battle/harvest.js`, see "A great one's death"). At home the worm then flies
    back into the Eye (`soulHome`): "TWO MORE.", "ONE MORE.", and after the last, just before the end screen, "I AM WHOLE AGAIN."
@@ -135,6 +135,12 @@ pulsing and the world slowed to 40% (`js/ui/ui.js` `tutorialHint`, `js/battle/co
 - A heavy knocked down by a thrown heavy shows "HEAVY DOWN". Each throw counts once, and 2 complete the yard.
 - It can be replayed from the Cathedral: the Grasp and Ground pages show "Practice: Heavy into heavy".
 
+### The Rend yard: Ground, then Rend (December 30, asked by Ofek)
+
+- With Ground owned, the Rend yard holds three big foes and shows three steps on the foe itself: "SWIPE DOWN", "HOLD + SHAKE", "SHAKE!". Two big foes torn to pieces complete it.
+  In the hand they lose health as in a real fight: about three shakes each.
+- A worm that has Rend without Ground (a run saved before Rend came after Ground) gets the plain yard with small foes. (`TRAINING.rend.big` in `js/game/data.js`)
+
 ### Cooldowns
 
 **Design (agreed)** - The game must explain that spells go on cooldown. A playtester didn't
@@ -165,6 +171,16 @@ and each has its own 5 s recharge. Nothing is spent while the body is held. When
   (Vortex, Smite). Before, one under 35% health or briefly stunned (a keg, a bell toll, a saw stroke) could be lifted too, so hurling
   bodies into a Templar soon made it liftable with nothing to show why. Rule: `grabbable()` in `js/battle/parts.js`.
 - The lengths are `cd` in `SPELLS` (`js/game/data.js`), the rule is in `js/battle/grab.js`.
+
+### Grasp only when it is meant (December 30, asked by Ofek)
+
+- **Holding still is Grasp, moving is drawing.** Once the worm has any drawn gift (or Boil), a foe is lifted after the button has stayed down on it for 0.16 s
+  with the mouse almost still (14 px). A mouse that runs off sooner is drawing, and never lifts the foe under it. With only Grasp and Rend the lift is at once, as before,
+  so the opening did not change. (`LIFT` in `js/battle/input.js`)
+- A straight drag off a foe that was too quick to be a grip, and is no shape, says "HOLD IT FIRST". "TOO HEAVY" no longer shows when a drawing starts on a heavy foe.
+- **A foe that dies in the hand stays in the hand** until the player lets go or the time is up, and can still be slammed or thrown. It used to fall out at once (after the
+  first slam, a blood line, a blow), which looked like a grip that lets go by itself. A body that goes to pieces is let go.
+- What still ends a hold early, on purpose: the player's own body dies, a great one's scene, and the Rival, who breaks or steals the grip.
 
 ### Grasp: one gift, two paths (December 27)
 
@@ -644,7 +660,10 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
     throws her own people about too. *The reaping:* all her hooks at once, in front of her and sometimes behind, and they pull the body in. *The hooks:* five of them drop out of the dark, one after another,
     each where a ring shows. *The haul:* her old hook on a chain, now seen in time.
     **Easier to read (December 30, Ofek):** where she is about to strike is red on the floor, because green is the player's own colour. While her children come, the strands and sparks round her are few, thin and dark
-    (the film keeps all of them). One line of text, "KILL HER CHILDREN": no names of new foes, no tip about Blink, no "THE TIDE". The number of foes and their strength did not change.
+    (the film keeps all of them). One line of text, "KILL HER CHILDREN": no names of new foes, no tip about Blink, no "THE TIDE".
+    **Fewer at once (December 30, Ofek):** at most 5 of her children stand on the field together (it was 9); still 10 in all, the next one comes as soon as there is room, and each strikes
+    40% harder. In simulated fights her children cost the body about as much health as before. From here to the end of the fight a small green arrow and a green edge mark the player's body.
+    (`atOnce`, `hard` and `mark` of `SECOND` in `js/battle/phase2.js`)
   - **The Flesh Colossus** closes into a cocoon that beats like a heart. It tears open and a larval butterfly comes out, with faces all over its wings. It hangs in the air, where the player's
     own weapon cannot reach it. **Ground brings it down; so do hard blows** (something thrown, Smite, Sever) that take 5.5% of its health within 3 seconds. It then lies on the floor for 4.6 seconds and takes half as much again. *The sweep:* from
     one end of the field to the other, sometimes there and back. *The dust:* three clouds off its wings that slow and choke. *The grubs:* they rain out of its belly (nobody eats these).
@@ -1494,17 +1513,30 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 
 ### The Tower's practice climb (December 30)
 
-- Three tries came before it, all by December 30: the tour in words ("all just text"), a film of 18 seconds ("it doesn't explain the actual buttons of the game and what each thing means"), and a
-  practice climb with a sentence or two at each step ("way too much text... but the idea to actually guide through clicking is really nice", Omer).
-- So the first time the door is opened the player **climbs once for practice, on the Tower's own pages** (`js/ui/towerlesson.js`): **10 clicks, at most five short words each**, under a minute, nothing to read through.
-  What a thing means is shown by what moves when it is pressed: floor 1, floor 5 (the prize counts up), the age bar (it fills floor by floor), Climb, the body's health (it drops), Climb again,
-  Climb and die (the prize is gone, the Tower shuts), then the same floor again and Leave (it is all kept).
+- Four tries came before it, all by December 30: the tour in words ("all just text"), a film of 18 seconds ("it doesn't explain the actual buttons"), a practice climb with a sentence or two at each step
+  ("way too much text... but the idea to actually guide through clicking is really nice", Omer), and one with 10 clicks and four clips of film ("very laggy, really long, and still doesn't explain the point", Ofek).
+- So the first time the door is opened the player **climbs once for practice, on the Tower's own pages** (`js/ui/towerlesson.js`): **5 clicks, at most four short words each**, about ten seconds. One point:
+  *climb for a bigger prize, or leave and keep what you have*. Climb (five floors light up, the prize counts up, the relic is won), the body's health falls, Climb badly hurt: died, all lost. Then the very
+  same moment again, and Leave: all of it is kept.
 - **Nothing is at stake**: the run is not touched, the pages get numbers of their own (`panelTower(true)`, the last argument of `towerBreak`). A click beside the lit thing only shakes it, so there is no wrong way.
-- After Climb and Leave a few seconds of film show what the button did (`assets/film/tower-win, up, die, leave.mp4`, from `tools/film/js/film/tower.js`). If they can't play, the pages follow each other without them.
-- Once per profile (`meta.seenTips.towerLesson`; whoever saw the old tour gets it once too), Skip or Esc ends it, **▶** beside the name plays it again.
-- **After every floor the choice is two pictures**: Leave (keep it all, how much) and Climb (what the next floor adds, what is lost by dying). It replaces "The pot", "Cash out" and the
-  row of floors. A body that would die of old age on the next floor is told so on the Climb picture. The door's two outcomes are the same two pictures, and every sign says what it is under the pointer.
-- No rule or number of the Tower changed.
+- **Smooth**: no film, the 3D town behind stands still while it plays (`App.still`), and only opacity and transforms move. (The old glow had the whole screen painted again on every frame.)
+- Once per profile (`meta.seenTips.towerLesson`), Skip or Esc ends it, **▶** beside the name plays it again.
+- **After every floor the choice is two pictures**: Leave (keep it all, how much) and Climb (what the next floor adds, what is lost by dying). A body that would die of old age on the next floor is told so on
+  the Climb picture. The door's two outcomes are the same two pictures, and every sign says what it is under the pointer.
+
+### A reason to climb the Tower (December 30)
+
+- **The next relic is known by name before the climb** (`towerGoal`): the Tower's door shows it large with what it does ("Bell-Shard: Spells deal +15% damage. Floor 5"), the town's sign says it, and after every floor the
+  Climb picture says how many floors are left to it. The order is drawn once per run (`run.towerOrder`); a relic the worm already has is passed over.
+- Leaving alive keeps the floor, so the relic comes nearer with every climb.
+- **When no relic is left, its floor pays double essence.** (Before, it paid no more than its neighbours.) No other number of the Tower changed.
+
+### A won bet (December 30)
+
+- **Until the reel lands the board doesn't say how the bet went** (the title is "Your bet"); the reel still shows ×0 among the rest.
+- Then the board is struck, "Bet Won" is stamped on it in gold, rays turn behind it, and "Returned" counts up from the stake; the profit stands over it. Drops of essence burst out of the reel over the whole screen
+  and **every one of them is sucked into the essence sign of the first row** (`js/ui/drops.js`), whose number grows with each. None fades or falls away.
+- Three strengths, by what the bet multiplies: ×1.5, ×2, ×2.5 and up. A click hurries it to the end (the drops still all go in); with reduced motion in the system nothing flies. A lost bet looks as it did (`js/ui/results.js`, `css/results.css`).
 
 ### Seven small fixes from the Backlog (December 27)
 
@@ -1514,7 +1546,7 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 - **"This may be the body's last job"**: the job's page says it when the body would die of old age at the end of the job, with a button to change body. The Tower says it before
   each floor too. (`lastJob` in `js/game/game.js`)
 - **The body fights by itself** is said once, the moment the first body stands: "THE BODY FIGHTS BY ITSELF / You can help it with the worm's spells".
-- **A click is not a hold.** For a worm that has Boil, Grasp lifts after the button has stayed down 0.16 s, or as soon as the mouse moves 14 px. Without Boil it lifts at once, as before.
+- **A click is not a hold.** For a worm that has Boil, Grasp lifts after the button has stayed down 0.16 s. (Since December 30 this holds for every worm with a drawn gift: see *Grasp only when it is meant*.)
 - **"Draw a ..." is drawn by the player.** The window after learning a drawn gift reads the shape as a fight does: green line, bell and YES! when it is right, a grey line and
   a dry hiss when it is not. Skip is always there. Grasp, Hurl, Rend and Boil are only shown, as before.
 - **A won run shows what is still to play**: the other Decrees and the sleeping parasites, each with what opens it.
@@ -1854,6 +1886,24 @@ Yuval's answers to ten small points of a playtest, and what was built:
   never makes it shake without an end. The shake setting also turns the jolt down.
 - **Not changed:** the Rend gesture, the numbers of the Bell Abbot (he got a second body instead, and so did the other two), and the second campaign, which is not finished. **The Tower** keeps no record of the best floor: it will unlock special
   loot in the city (necklaces, charms) once such things are in the game.
+
+## December 30: fewer gifts, shorter lives, and fights that grow with a strong body (cards by Ofek and Yuval)
+Whole runs were played on paper (the game's own rules, 120 to 200 runs of each kind of player), and jobs were played out in the real fight code by a scripted hand.
+- **Stolen Years is gone**, and gifts come less often: the first at 90 favour, so that one still comes before the first great one, then every 130. About 8 in a won run (it was 9 to 10).
+  When all nine relics are taken there are two cards instead of three. A run saved before loads as it was.
+- **Bodies live about a fifth shorter** (`life` in `WORLDS`): a body on offer has about 32 years left, it was 42. The opening's bodies die at 54 (64). Because the price follows
+  the years left, a body also costs about 45 essence less.
+- **A job takes more years:** easy 2 (1 or 2), medium 4 (3 or 4), hard 6 to 7 (5 to 7), a great one 8 to 9 with its extra year (7 to 9).
+- **A run has 270 years** (250), and the danger grows a little slower with the years (`RULES.yearStep`), so there are as many jobs in a run as before.
+  Runs that are won use at least 3 bodies about 95 times in 100 (it was 54 to 84), and are won about as often as before.
+- **Fights grow with a strong body** (`STRONG` in `js/game/data.js`, `Game.growFor`). Only after the first great one is dead, and never on an easy job. The game's own danger number
+  (`readiness`: body, gear and worm) says how strong the player is for this very job. What is over a fair fight is caught up with by 40%, in up to ten steps: up to two more foes in each
+  wave, then every foe 4% tougher and 5% harder a step. Each step pays 3% more essence and XP. A great one grows only for a body far above it.
+  - Played out, a strong body's lowest health on a medium job: land 2 from 75% to 58%, land 3 from 53% to 45%. It lost 1 or 2 of 15 to 18 such jobs, and none before.
+  - A weak body gets exactly the same jobs as before.
+- **An arrow shows that a move can be made stronger**, in a first run only (`Game.upgradeToShow`): first over Throw, as soon as there are 40 XP and no new gift to learn (nothing else on the
+  page answers until it is bought, but the page can be closed), later once over the first next level that can be paid for. Then one line: "Every move has levels. Come back with more XP".
+- *Playtest:* does a strong player notice the harder jobs as a challenge or as a punishment? Does changing bodies feel like a choice?
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
