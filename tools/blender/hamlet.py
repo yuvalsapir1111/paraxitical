@@ -107,3 +107,82 @@ def town(S):
     for i in range(26): S.put(rock(S.u(.12, .4), ST, i), (S.u(-19, 19), 0, S.u(3, 12)))
     for i in range(16): x = S.u(9, 21) * (1 if i % 2 else -1); reeds(S, x, S.u(1.5, 10), 9, .7, 0x7a6a40)
     for x, z in ((-7.6, 8.6), (7.4, 8.2), (12.6, 7.4)): candles(S, x, z, 6, 0, .4, 3)
+
+
+# ---- what a seller builds when you pay for it (js/game/data.js UPGRADE): two steps each, and the second stands on top of the first
+STEEL, DYE = 0xb4b0a4, dict(weaponsmith=(0x9a2a1e, 0xb59a68), armourer=(0x2c4c74, 0xb59a68), apothecary=(0x2f6a34, 0xb59a68))
+
+
+def awning(S, x0, x1, y, z, two, out=1.5, drop=.75):
+    """striped cloth over the counter, each stripe with its own hanging tongue, and a pole at both ends"""
+    n = int((x1 - x0) / .46); w = (x1 - x0) / n; a = math.atan2(drop, out); L = math.hypot(out, drop); M = []
+    for i in range(n):
+        x = x0 + w * (i + .5); M.append(slab((w * 1.02, .05, L), two[i % 2], 'cloth', (x, y - drop / 2, z + out / 2), (a, 0, 0), .2, .05, .1))
+        t = slab((w * .98, .42, .04), two[i % 2], 'cloth', (0, -.2, 0), res=.12, wob=.02, wear=.1); t['v'][:, 0] *= np.interp(t['v'][:, 1], [-.42, -.2, 0], [.15, .85, 1]); t['v'] += np.float32((x, y - drop, z + out)); M.append(t)
+    M += [tube([(x0 - .1, y - drop, z + out), (x1 + .1, y - drop, z + out)], .05, W, 'wood', 7)] + [tube([(x, 0, z + out), (x, y - drop, z + out)], .065, W, 'wood', 7) for x in (x0, x1)]; S.put(M)
+
+
+def lantern(S, x, y, z, s=1., col=0xffb24a, light=1.6):
+    """an iron cage with a lit pane on every side"""
+    M = [tube([(0, .62, 0), (0, .3, 0)], .02, COL['iron'], 'metal', 5, 0), lathe([(.24, .2), (.13, .34), (.03, .4)], COL['iron'], 'metal', 4), slab((.3, .05, .3), COL['iron'], 'metal', (0, -.2, 0), res=.2, wob=0)] + [slab((.035, .4, .035), COL['iron'], 'metal', (a * .13, 0, b * .13), res=.4, wob=0) for a in (-1, 1) for b in (-1, 1)]
+    S.put(M, (x, y, z), s=s); g = slab((.22 * s, .36 * s, .22 * s), 0xffffff, 'none', (x, y, z), res=.4, wob=0, wear=0); g['c'][:] = rgb(col); S.glass.append(g)
+    if light: S.lights.append(((x, y - .15, z + .5), light, tuple(np.clip(rgb(col) * 1.2, 0, 1)), .3))
+
+
+def turned(prof, c, at, rot=(0, 0, 0), s=1., pat='gold', n=20): m = lathe(prof, c, pat, n); return {**m, 'v': ((m['v'] * s) @ rotm(rot).T + at).astype(np.float32)}
+
+
+def smith1(S):
+    x, z = 5.6, -1.8; awning(S, x - 2.75, x + 2.75, 4.55, z + 2.3, DYE['weaponsmith'])
+    for q in (-2.1, 2.1): lantern(S, x + q, 3.05, z + 3.3)
+    M = [beam((q, 0, 0), (q * .9, 1.5, -.35), .12, W) for q in (-1.15, 1.15)] + [beam((-1.2, h, .02 - h * .22), (1.2, h, .02 - h * .22), .1, W) for h in (.35, 1.25)]  # a rack of long blades before the door
+    for i in range(6): L = 1.5 + .35 * (i % 3); q = -.95 + i * .38; M += [slab((.13, L, .03), STEEL, 'metal', (q, .25 + L / 2, -.02), (-.2, 0, S.u(-.05, .05)), .3, .004), slab((.42, .08, .09), COL['gold'], 'gold', (q, .3 + L, -.33 * (L / 2)), res=.1), slab((.06, .32, .06), 0x5e2a1c, 'leather', (q, .5 + L, -.36 * (L / 2)), res=.1)]
+    S.put(M, (x + 1.65, 0, z + 4.4)); S.lights.append(((x + 1.6, 1.8, z + 5.6), 5, (1, .6, .3), .4))
+
+
+def smith2(S):
+    x, z = 5.6, -1.8; k = 1.0  # a sword as tall as the house, driven into the roof
+    M = [slab((.62, 3.5, .14), STEEL, 'metal', (0, 1.75, 0), res=.2, wob=.01, taper=-.06), slab((.12, 3.2, .2), 0x6a6862, 'metal', (0, 1.7, 0), res=.2, wob=0), slab((2.1, .3, .34), COL['gold'], 'gold', (0, 3.6, 0), res=.1), slab((.24, 1.05, .24), 0x6a2418, 'leather', (0, 4.25, 0), res=.1)] + [turned([(.01, -.3), (.2, -.22), (.3, 0), (.2, .22), (.01, .3)], COL['gold'], (0, 4.98, 0))] + [turned([(.01, -.2), (.16, -.12), (.19, 0), (.16, .12), (.01, .2)], COL['gold'], (s * 1.08, 3.6, 0)) for s in (-1, 1)]
+    g = turned([(.01, -.14), (.13, -.06), (.13, .06), (.01, .14)], 0xffffff, (x + 2.15, 8.05 + .03, z + .3 + .2), (1.57, 0, 0), 1.3, 'none', 10); g['c'][:] = rgb(0xd0301c); S.glass.append(g)
+    S.put(M, (x + 2.15, 4.45, z + .3), (0, 0, -.07)); S.lights += [((x + 1.4, 6.6, z + 3.2), 13, (1, .62, .3), .5), ((x + 3.2, 8.6, z + 2.4), 6, (1, .7, .4), .5)]
+    for q in (-3.05, 3.6): brazier(S, x + q, z + 4.6, 1.5, 9)
+    S.put([tube([(-3.2, 4.72, 2.5), (3.2, 4.72, 2.5)], .09, COL['gold'], 'gold', 8, .05)] + [turned([(.01, 0), (.15, .1), (.06, .22), (.12, .34), (.01, .62)], COL['gold'], (q, 4.75, 2.5)) for q in (-3.2, 0, 3.2)], (x, 0, z))
+
+
+def arms1(S):
+    x, z = 11.2, -3.2; awning(S, x - 2.9, x + 2.9, 4.4, z + 2.0, DYE['armourer'], 1.35, .6)
+    for q in (-2.4, 2.4): lantern(S, x + q, 3.1, z + 2.95)
+    for q, c, s in ((-3.55, 0x2c4c74, 0), (3.65, 0x7a2018, 1)):  # tall painted shields at the corners
+        M = [beam((0, 0, -.12), (0, 1.9, -.12), .1, W)]; P = kit.Sculpt(); P.fn((-.6, .5, -.12), (.6, 2.3, .2), lambda X, Y, Z: np.maximum(np.maximum(np.abs(X) - .5 * np.clip((Y - .6) / .8, 0, 1) ** .55, Y - 2.15), np.abs(Z - .06 + .25 * X * X) - .035) * .8, c=lambda X, Y, Z: np.where(((np.abs(X) < .09) | (np.abs(Y - 1.62) < .09))[..., None], rgb(0xc0aa78), rgb(c)) * (.8 + .3 * noise(X * 7, Y * 7, Z))[..., None], pat='wood', k=.01, soft=False)
+        P.tor((0, 1.62, .1), .14, .04, rot=(1.57, 0, 0), c=COL['gold'], pat='gold', k=.01); S.put(M + [P.mesh(.045)], (x + q, 0, z + 3.3), s=1.1); S.lights.append(((x + q, 1.8, z + 4.7), 3.5, (1, .62, .32), .3))
+
+
+def arms2(S):
+    x, z = 11.2, -3.2; P = kit.Sculpt()  # a great helm on the ridge, gilt, with a plume
+    st = lambda X, Y, Z: rgb(STEEL) * (.8 + .3 * noise(X * 5, Y * 5, Z * 5))[..., None]; r = lambda Y: np.interp(Y, [0, .3, 1.3, 1.75, 1.95], [.86, .8, .78, .6, .2])
+    P.fn((-1, -.1, -1), (1, 2.1, 1.1), lambda X, Y, Z: np.maximum(np.maximum(np.hypot(X, Z * .92) - r(Y), -Y), Y - 1.95) * .7, c=st, pat='metal', k=.03, soft=False).box((0, 1.12, .84), (.62, .07, .3), e=.02, c=0x0c0a08, sub=True, k=.02)
+    [P.cyl((sx * (.2 + .16 * i), .45 + .2 * (j % 3), .8), .05, .3, rot=(1.57, 0, 0), c=0x0c0a08, sub=True, k=.01) for sx in (-1, 1) for i in range(2) for j in range(3)]
+    S.put([P.mesh(.05), slab((.17, 1.75, .1), COL['gold'], 'gold', (0, .82, .86), (-.02, 0, 0), .15, .01), slab((1.36, .15, .1), COL['gold'], 'gold', (0, 1.32, .84), res=.15, wob=.01), slab((1.36, .1, .1), COL['gold'], 'gold', (0, .92, .85), res=.15, wob=.01), turned([(.84, 0), (.93, .02), (.93, .16), (.84, .18)], COL['gold'], (0, 0, 0), n=28)]
+          + [tube([(0, 1.85, 0), (S.u(-.1, .1), 2.45, -.1 - i * .02), (-.35 - i * .1, 2.9 - i * .07, -.2), (-.85 - i * .1, 2.75 - i * .16, -.2), (-1.15 - i * .07, 2.2 - i * .2, -.2)], [.07, .15, .17, .13, .02], mix(0x9a2018, 0x5e1410, i / 6), 'cloth', 8, .3) for i in range(6)], (x, 7.0, z + 1.1))
+    S.lights += [((x + .4, 8.4, z + 4), 17, (1, .64, .34), .5), ((x - 1.6, 9.6, z + 3), 8, (1, .7, .4), .5)]
+    for s in (-1, 1): q = cloth(1.0, 2.6, 0x2c4c74, .08, .3, 3 + s); q['v'] += np.float32((s * 2.2, 6.1 - .3, 2.25)); S.put([q, tube([(s * 2.2 - .62, 5.8, 2.25), (s * 2.2 + .62, 5.8, 2.25)], .05, COL['gold'], 'gold', 7, 0)], (x, 0, z)); brazier(S, x + s * 2.6, z + 4.7, 1.4, 8)
+
+
+def pots1(S):
+    x, z = -6.6, -3.2; awning(S, x - 2.6, x + 2.2, 3.35, z + 3.2, DYE['apothecary'], 1.25, .55)
+    for q in (-2.2, 1.8): lantern(S, x + q, 2.35, z + 4.35, 1., 0x7dff8a if q < 0 else 0xffb24a)
+    M = [slab((2.1, .1, .75), W, 'wood', (0, .75, 0)), slab((2.1, .1, .6), W, 'wood', (0, 1.35, -.3))] + [beam((s * .95, 0, 0), (s * .95, 1.35, -.2), .11, O) for s in (-1, 1)]  # a stand of coloured jars before the door
+    for i in range(9): cc = (0xff5a3a, 0x59d8ff, 0xffc94a, 0xb46aff, 0x7dff8a)[i % 5]; h = 1.4 if i > 4 else .8; q = -.84 + (i % 5) * .42 + (.2 if i > 4 else 0); g = turned([(.01, 0), (.15, .02), (.17, .22), (.07, .34), (.06, .4), (.01, .4)], 0xffffff, (x - 3.2 + q, h, z + 5.2 - (.3 if i > 4 else 0)), pat='none', n=9); g['c'][:] = rgb(cc) * .55; S.glass.append(g)
+    S.put(M, (x - 3.2, 0, z + 5.2)); S.lights.append(((x - 3.2, 1.6, z + 6.3), 4, (.9, .8, .6), .4))
+
+
+def pots2(S):
+    x, z = -6.6, -3.2; X, Y, Z = x + 3.35, 6.35, z + 2.3  # a glass as big as a man, and what boils in it lights the lane
+    P = [(.01, 0), (.6, .03), (.98, .35), (1.05, .75), (.86, 1.2), (.4, 1.6), (.27, 1.85)]; g = turned(P, 0xffffff, (X, Y, Z), pat='none', n=22); h = g['v'][:, 1] - Y; g['c'][:] = rgb(0x46d85a) * (.32 + .42 * smooth(1.3, .1, h) + .2 * noise(*(g['v'] * 3).T))[:, None]; S.glass.append(g)
+    M = [turned([(.29, 1.8), (.31, 2.35), (.42, 2.42), (.42, 2.55), (.3, 2.56)], COL['gold'], (0, 0, 0)), turned([(.27, 2.5), (.3, 2.85), (.02, 2.9)], W, (0, 0, 0), pat='wood'), turned([(.5, -.18), (.72, -.12), (.72, .02), (.5, .06)], COL['gold'], (0, 0, 0))] + [tube([(r * math.cos(a), y, r * math.sin(a)) for r, y in ((.7, 0), (1.1, .4), (1.13, .8), (.92, 1.25), (.36, 1.75))], .055, COL['gold'], 'gold', 6, 0) for a in np.arange(.5, 6.6, 1.57)]
+    S.put(M + [tube([(0, -6.35, 0), (.05, -3, 0), (0, -.15, 0)], [.2, .16, .16], COL['iron'], 'metal', 9)] + [tube([(0, -1.3, 0), (s * .5, -.7, 0), (s * .62, -.12, 0)], .06, COL['iron'], 'metal', 6, 0) for s in (-1, 1)], (X, Y, Z)); S.lights += [((X, Y + .9, Z + 1.9), 12, (.35, 1, .45), .6), ((X - 1.6, Y + .4, Z + .6), 8, (.35, 1, .45), .6), ((X, 2.4, Z + 1.8), 6, (.35, 1, .45), .6)]
+    for q in (-3.3, 2.5): brazier(S, x + q, z + 4.5 + (.9 if q > 0 else -.6), 1.3, 7)
+    S.put([tube([(s * 3.35, 5.85, 2.95), (0, 9.62, 2.95)], .09, COL['gold'], 'gold', 8, .05) for s in (-1, 1)] + [turned([(.01, 0), (.2, .12), (.08, .3), (.16, .45), (.01, .95)], COL['gold'], (0, 9.55, 2.95))], (x, 0, z))
+
+
+GROWN = dict(weaponsmith=(smith1, smith2), armourer=(arms1, arms2), apothecary=(pots1, pots2))

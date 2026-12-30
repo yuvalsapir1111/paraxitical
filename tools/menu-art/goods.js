@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { partMesh } from '../../js/sculpt/look.js';
 import { weaponGeo, loadBaked, BAKED } from '../../js/sculpt/dress25.js';
-import { WEAPON_OF, SHIELD_OF } from '../../js/sculpt/gear25.js';
+import { WEAPON_OF, SHIELD_OF, PAIR } from '../../js/sculpt/gear25.js';
 import { makeHostBody } from '../../js/battle/actors.js';
 import { GEAR } from '../../js/game/data.js';
 
@@ -19,6 +19,7 @@ export const ready = async () => { await loadBaked(); await BAKED.promise; await
 // a weapon, hanging point down
 export function weapon(id) {
   const s = lit(new THREE.Scene(), 6, 3), m = partMesh(weaponGeo(WEAPON_OF[id])), g = new THREE.Group(), b = new THREE.Box3().setFromObject(m), c = b.getCenter(V()), z = b.getSize(V()); m.position.sub(c); g.add(m);
+  if (PAIR[id]) { const two = new THREE.Group(), n = m.clone(); g.remove(m); for (const [q, s] of [[m, 1], [n, -1]]) { const h = new THREE.Group(); h.add(q); h.position.y = s * 0.05; h.rotation.set(s < 0 ? Math.PI : 0, 0, s * 0.09); two.add(h); } g.add(two); } // (a pair hangs crossed)
   const ax = z.x > z.y && z.x > z.z ? 'x' : z.z > z.y ? 'z' : 'y', L = Math.max(z.x, z.y, z.z); if (ax === 'x') g.rotation.z = Math.PI / 2; if (ax === 'z') g.rotation.x = Math.PI / 2;
   const o = new THREE.Group(); o.add(g); if (GEAR[id].kind === 'sword') g.rotation.z += Math.PI; o.rotation.y = 0.5; if (ax === 'z' ? z.x < z.y : z.x < z.z) o.rotation.y += Math.PI / 2; s.add(o);
   const H = L * 1.06, W = H * 0.42, cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.01, 50); cam.position.set(0, 0, 10); return still(252, 600, s, cam);
@@ -31,7 +32,7 @@ export function shield(id) {
 }
 
 // a piece of armour: the shells of a body that wears nothing else, in the pose of an empty suit
-const SHOW = { head: [0.5, 0.06, 1.25], shoulders: [0.42, 0.18, 1.1], chest: [0.42, 0.05, 1.08], legs: [0.5, 0.04, 1.1], feet: [0.75, 0.32, 1.16] }; // turned, seen from above, room round it
+const SHOW = { head: [0.5, 0.06, 1.25], shoulders: [0.42, 0.18, 1.1], chest: [0.42, 0.05, 1.08], legs: [0.5, 0.04, 1.1], feet: [0.75, 0.32, 1.16], charm: [0.35, 0.05, 1.06] }; // turned, seen from above, room round it
 export function armour(id) {
   const it = GEAR[id], host = { archetype: 'none', weapon: 'sword', age: 25, lifespan: 60, stats: { might: 10, vigor: 10 }, traits: [], upgrades: {}, name: 'x', look: 1, gear: { [it.slot]: id }, bulk: 1 };
   const b = makeHostBody(host, { palette: {} }, null), s = lit(new THREE.Scene(), 5.4, 3), g = new THREE.Group(), turn = new THREE.Matrix4().makeRotationY(-Math.PI / 2);
@@ -47,7 +48,8 @@ export function armour(id) {
 
 // a bottle: blown glass, what is in it, and wax over the cork
 const BOTTLE = { blackDraught: [[0, 0], [0.34, 0], [0.4, 0.05], [0.4, 0.6], [0.32, 0.76], [0.13, 0.86], [0.12, 1.12], [0.17, 1.15], [0.17, 1.21]], ironTincture: [[0, 0], [0.42, 0], [0.45, 0.04], [0.3, 0.55], [0.14, 0.8], [0.12, 1.16], [0.17, 1.19], [0.17, 1.24]], bloodCup: [[0, 0], [0.2, 0], [0.4, 0.14], [0.47, 0.36], [0.38, 0.62], [0.14, 0.78], [0.12, 1.02], [0.17, 1.05], [0.17, 1.11]], leechTonic: [[0, 0], [0.26, 0], [0.29, 0.04], [0.29, 0.88], [0.24, 0.98], [0.13, 1.04], [0.12, 1.26], [0.17, 1.29], [0.17, 1.35]] };
-const LIQ = { blackDraught: 0x141018, ironTincture: 0x5a646e, bloodCup: 0x5e0708, leechTonic: 0x3d6a2a };
+const LIQ = { blackDraught: 0x141018, ironTincture: 0x5a646e, bloodCup: 0x5e0708, leechTonic: 0x3d6a2a, wormwood: 0x3f7a2c, quicksilver: 0xb4bcc4 };
+BOTTLE.wormwood = BOTTLE.leechTonic; BOTTLE.quicksilver = [[0, 0], [0.3, 0], [0.36, 0.05], [0.24, 0.3], [0.36, 0.58], [0.24, 0.8], [0.12, 0.9], [0.12, 1.14], [0.17, 1.17], [0.17, 1.23]];
 export function bottle(id) {
   const s = lit(new THREE.Scene(), 3.2, 3), P = BOTTLE[id] || BOTTLE.bloodCup, col = LIQ[id] ?? new THREE.Color(GEAR[id].look.c), g = new THREE.Group(), top = P[P.length - 1][1], body = P.filter(p => p[1] < top - 0.36);
   g.add(new THREE.Mesh(lathe([...body.map(([x, y]) => [Math.max(0, x - 0.035), y * 0.94 + 0.03]), [0, body[body.length - 1][1] * 0.94 + 0.03]]), new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05, emissive: col, emissiveIntensity: 0.1 })));

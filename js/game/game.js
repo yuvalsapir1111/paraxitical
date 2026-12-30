@@ -1,7 +1,7 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { stat } from '../engine/stats.js';
 import { MISSION_TIERS, SHADE, STRONG, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
-  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS, CROWD } from './data.js';
+  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, RELIC, GEAR, SELLERS, UPGRADE, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
@@ -241,10 +241,12 @@ export class Game {
       thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'),
       dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: Math.max(1, 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave')),
       sunder: gs('sunder') > 0, gift: gs('gift'), drag: gs('drag'), shield: GEAR[this.gearOf(h).shield] || null,
-      dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')),
+      dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')) * (1 - Math.min(0.5, gs('quick'))) * (this.hasRelic('mothWing') ? 1 - RELIC.mothWing : 1),
+      ...Object.fromEntries(['down', 'nail', 'feed', 'haste', 'peal'].map(k => [k, gs(k)])), hurl: (1 + gs('hurl')) * (this.hasRelic('gallowsHand') ? 1 + RELIC.gallowsHand : 1),
     };
   }
 
+  hasRelic(k) { return !!this.run.relics?.includes(k); }
   upkeepPerYear() {
     const h = this.host;
     let u = TUNE.upkeep * (h.first ? 0.8 : 1) * (this.parasiteMods().upkeep || 1); // (the bodies of the opening cost less to keep, as they always did)
@@ -254,7 +256,7 @@ export class Game {
   agingMul() {
     let k = TUNE.aging * (this.parasiteMods().aging || 1);
     if (this.run.relics?.includes('saintBone')) k *= 0.85;
-    return k;
+    return k * (1 + this.gearStat('ages')); // (the Black Candle)
   }
 
   // ---------- missions ----------
@@ -291,7 +293,7 @@ export class Game {
   wormForce(e = this.hostEffective()) {
     const r = this.run, own = [...Object.entries(r.spells), ['throw', r.throwLv || 0]].filter(([, t]) => t > 0);
     const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1) * (1 + (e.gift || 0));
-    const force = own.reduce((a, [g, t]) => a + (Game.GIFT_DPS[g] || 4) * (1 + (t - 1) * 0.3), 0);
+    const force = own.reduce((a, [g, t]) => a + (Game.GIFT_DPS[g] || 4) * (1 + (t - 1) * 0.3) * (g === 'grasp' || g === 'throw' ? e.hurl : g === 'ground' ? 1 + e.nail / 2 : 1), 0) * (e.haste ? 1.15 : 1); // (a death every five or six seconds takes about a seventh off the waits)
     return { dps: force * mul / e.cdMul, through: 1 / (1 + 0.072 * force) };
   }
   // how many foes strike at a time (CROWD): fewer in the opening and in the first jobs of a run
@@ -308,19 +310,19 @@ export class Game {
     const waves = m.waves.map(w => w.map(foe)), sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
     if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * CONTRACT_KINDS.elite.hpMul, blow: f.blow * CONTRACT_KINDS.elite.dmgMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
     const dodge = this.host.archetype === 'hunter' ? 0.75 : 1;
-    const taken = 1.13 * TUNE.blows / 0.75 * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
+    const taken = 1.13 * TUNE.blows / 0.75 * e.dmgTaken * (1 - Math.min(0.5, (e.lifesteal + e.feed) * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
     // wounds carry over between waves, so the whole mission adds up; on a job of attrition the worm's kills close some
     const mend = m.attrition ? ATTRITION.mend * 0.19 * worm.dps / dps : 0;
     let lost = 0, peak = 0; const S3 = this.strikers(), crowd = S3 > 2 ? 2.7 : this.foesTricky() ? 2.35 : 2;
     // a shield takes whole blows away: one when the wave begins, and one more each time it is up again (js/battle/shield.js)
-    const S = e.shield, stopped = (blow, hp, k = 1) => (S ? (1 + (S.every ? hp / Math.max(0.1, dps) / S.every : 0)) * blow * k * TUNE.blows * e.dmgTaken * worm.through / e.hpMax : 0);
+    const S = e.shield?.stats.block ? e.shield : null, shots = e.shield?.stats.mirror ? 0.4 : 1, stopped = (blow, hp, k = 1) => (S ? (1 + (S.every ? hp / Math.max(0.1, dps) / S.every : 0)) * blow * k * TUNE.blows * e.dmgTaken * worm.through / e.hpMax : 0);
     const fight = (incoming, hp, kills, blow, k) => { const raw = incoming * hp * taken; lost = Math.max(0, lost + Math.max(raw * 0.55, raw - stopped(blow, hp, k)) - mend * kills); peak = Math.max(peak, lost); };
     for (const w of waves) {
       if (!w.length) continue;
       // two or three foes strike at a time (CROWD) while the others wait, and some throw (in played-out fights the third counts for 0.7, and a second row that throws for a third of a foe); bows and flyers keep shooting over them
       const near = w.filter(f => !f.far), n = near.length;
       const blows = n ? 0.34 * CROWD.blows / 1.15 * sum(near, f => f.dps) / n * (n > 2 ? crowd : n) * Math.pow(Math.max(1, n / S3), 0.27) : 0;
-      fight(blows + 0.05 * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length, sum(w, f => f.blow) / w.length);
+      fight(blows + 0.05 * shots * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length, sum(w, f => f.blow) / w.length);
     }
     if (m.boss && BOSSES[m.boss]) { // a great one shrugs off most gifts and never waits its turn: its health counts many times over
       const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08), bk = m.bossK || 1;
@@ -479,7 +481,7 @@ export class Game {
   yearsOf(m) { return Math.max(1, Math.round(m.years * this.agingMul())); }
   lastJob(m) { return this.host.age + (m.tower ? m.years : this.yearsOf(m)) >= this.host.lifespan; }
   // which relic waits on which floor is known from the start, so there is something to climb for (December 30): one order for the whole run, without what the worm already has
-  towerRelics() { const r = this.run, order = r.towerOrder = r.towerOrder || shuffle(Object.keys(RELICS)); return order.filter(k => !(r.relics || []).includes(k) && !(r.tower?.relics || []).includes(k)); }
+  towerRelics() { const r = this.run, all = shuffle(Object.keys(RELICS)), old = r.towerOrder || [], order = r.towerOrder = [...old, ...all.filter(k => !old.includes(k))]; return order.filter(k => !(r.relics || []).includes(k) && !(r.tower?.relics || []).includes(k)); }
   // the pot each floor pays into, for a climb that stands on the floor `from`. relic: which one. When none is left, its floor pays double essence
   towerPrize(n, from = this.run.tower?.floor ?? this.towerFrom()) {
     const E = TOWER.relicEvery, at = n % E === 0, relic = at && this.towerRelics()[n / E - Math.floor(from / E) - 1] || null;
@@ -513,6 +515,7 @@ export class Game {
     r.le += t.le; r.xp += t.xp; r.xpTotal += t.xp;
     r.relics = [...(r.relics || []), ...t.relics];
     r.towerAt = t.floor >= TOWER.floors ? 0 : Math.max(this.towerFrom(), t.floor);
+    t.opened = this.towerCharms(t.floor);
     r.tower = null;
     this.saveRun();
     return t;
@@ -595,7 +598,7 @@ export class Game {
       } else if (contract) {
         rep.lines.push(['Bet lost', `-${stake} LE`]); rep.leDelta -= stake; rep.broken = true;
       }
-      const coin = Math.round(mission.reward ?? mission.plunder * 1.5); r.le += coin; rep.leDelta += coin;
+      const coin = Math.round((mission.reward ?? mission.plunder * 1.5) * (this.hasRelic('ferryCoin') ? 1 + RELIC.ferryCoin : 1)); r.le += coin; rep.leDelta += coin;
       if (mission.xpBonus) { r.xp += mission.xpBonus; r.xpTotal += mission.xpBonus; rep.xp = (rep.xp || 0) + mission.xpBonus; }
       rep.lines.push(['Mission reward', '+' + coin + ' LE']);
       rep.reward = coin;
@@ -891,13 +894,37 @@ export class Game {
   // the strong weapons wait for the great ones, or the first purse buys the best of them at once and nothing is left to want
   // (December 27 playtest). How many great ones it takes, or 0 when it is for sale
   gearLocked(id) { const n = GEAR[id]?.after || 0; return n > this.run.decreeStep ? n : 0; }
+  // why a piece is not for sale, or null when it is: { boss: how many must die }, { lv: how far its seller must be built up } or { tower: the
+  // floor to come down from alive }. The last two are kept in the profile, so they stay open in every later run
+  gearShut(id) {
+    const it = GEAR[id], boss = this.gearLocked(id); if (!it) return null;
+    if (it.lv > this.sellerLv(this.sellerOf(it.slot))) return { lv: it.lv };
+    if (it.tower && !this.meta.charms?.includes(id) && !(this.run.towerAt >= it.tower)) return { tower: it.tower };
+    return boss ? { boss } : null;
+  }
+  // the special charms: whoever comes down alive from high enough finds them at the Apothecary from then on (December 30, Yuval). Returns the new ones
+  towerCharms(floor) {
+    const own = this.meta.charms = this.meta.charms || [], out = Object.keys(GEAR).filter(id => GEAR[id].tower && GEAR[id].tower <= floor && !own.includes(id));
+    if (out.length) { own.push(...out); this.saveMeta(); } return out;
+  }
+  // ---------- the sellers, built up with life essence. It is kept in the profile, not in the run ----------
+  sellerOf(slot) { return Object.keys(SELLERS).find(k => SELLERS[k].slots.includes(slot)); }
+  sellerLv(s) { return this.meta.sellers?.[s] || 0; }
+  gearCost(id) { const it = GEAR[id], n = this.sellerLv(this.sellerOf(it.slot)); return Math.round(it.cost * (1 - (n ? UPGRADE[n - 1].off : 0))); }
+  // the next step of a seller, or null when it is finished: { lv, cost, off, shut: a great one must die first }. Not offered while the first run is still teaching
+  sellerNext(s) { const n = this.sellerLv(s), U = UPGRADE[n]; return !U || this.run.tutorial || this.run.slow ? null : { lv: n + 1, cost: U.cost, off: U.off, shut: !!U.deed && !(this.beatOne() || this.run.decreeStep > 0) }; }
+  buildSeller(s) {
+    const U = this.sellerNext(s); if (!U || U.shut || this.run.le < U.cost) return false;
+    this.run.le -= U.cost; (this.meta.sellers = this.meta.sellers || {})[s] = U.lv; this.count('build_seller', { seller: s, level: U.lv, cost: U.cost, purse_left: this.run.le });
+    this.saveMeta(); this.saveRun(); return true;
+  }
   // less than this after buying: hardly the price of another body, so the shop asks first. The purse in town turns red under it too
   static THIN_PURSE = 200; // (100 until December 28, Omer)
   thinPurse(cost) { const left = this.run.le - cost; return this.run.le >= Game.THIN_PURSE && left < Game.THIN_PURSE; }
   // buy and put on at once; the piece it replaces is thrown away. Potions wait for the next mission.
   buyGear(id) {
-    const it = GEAR[id], h = this.host;
-    if (!it || !h || this.run.le < it.cost || this.gearLocked(id)) return false;
+    const it = GEAR[id], h = this.host, cost = it && this.gearCost(id);
+    if (!it || !h || this.run.le < cost || this.gearShut(id)) return false;
     const g = this.gearOf(h);
     if (it.slot === 'potion') {
       if (h.potion === id) return false; h.potion = id;
@@ -907,7 +934,7 @@ export class Game {
       if (it.kind) h.weapon = it.kind;
       this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
     }
-    this.run.le -= it.cost; this.count({ weapon: 'buy_weapon', shield: 'buy_shield', potion: 'buy_potion' }[it.slot] || 'buy_armour', { id, slot: it.slot, cost: it.cost, purse_left: this.run.le, opening: !!this.run.tutorial });
+    this.run.le -= cost; this.count({ weapon: 'buy_weapon', shield: 'buy_shield', charm: 'buy_charm', potion: 'buy_potion' }[it.slot] || 'buy_armour', { id, slot: it.slot, cost, purse_left: this.run.le, opening: !!this.run.tutorial });
     this.saveRun(); return true;
   }
 

@@ -4,9 +4,9 @@ import { SPELLS, TRAINING } from '../game/data.js';
 import { SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { towerLesson } from './towerlesson.js';
-import { TOWER, RELICS } from '../game/data.js';
+import { TOWER, RELICS, GEAR } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
-import { esc, TAP, gestureSVG, countTo } from './common.js';
+import { esc, TAP, gestureSVG, countTo, gearPic } from './common.js';
 import { mealLine } from './passives.js';
 import { drawnRight } from '../battle/strokes.js';
 
@@ -78,6 +78,7 @@ export class UITower {
     this.over.innerHTML = `<div class="lord tcard-wrap" data-act="tEnd"><div class="tcard">
       <div class="tc-t">${won ? 'YOU CARRY IT DOWN' : 'THE TOWER KEEPS IT ALL'}</div>
       <div class="tc-row ${won ? '' : 'lost'}"><div class="tc-i">${GLYPH.tower}<b>${t.floor}</b><span>floors</span></div><div class="tc-i ess">${GLYPH.essence}<b>${won ? '+' : '✕ '}${t.le}</b><span>essence</span></div><div class="tc-i">${GLYPH.xp}<b>${won ? '+' : '✕ '}${t.xp}</b><span>XP</span></div>${t.relics.map(k => `<div class="tc-i fav">${GLYPH[RELICS[k].icon] || GLYPH.relic}<b>${won ? '' : '✕ '}${esc(RELICS[k].name)}</b><span>${esc(RELICS[k].desc)}</span></div>`).join('')}</div>
+      ${t.opened?.length ? `<div class="tc-row charms">${t.opened.map(id => `<div class="tc-i">${gearPic(id)}<b>${esc(GEAR[id].name)}</b><span>now at the Apothecary</span></div>`).join('')}</div>` : ''}
     ${won ? '' : `<div class="tw-shut">${GLYPH.lock}${GLYPH.tower}<b>5</b>${GLYPH.hourglass}</div>${mealLine(t.meal)}`}</div><div class="lord-hint">${TAP}</div></div>`;
     this.act('tEnd', () => { this.over.innerHTML = ''; done(); });
   }

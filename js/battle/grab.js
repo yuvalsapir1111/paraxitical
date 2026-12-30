@@ -157,7 +157,7 @@ export class BattleGrab {
     const g = this.grab;
     const k = clamp(speed / 30, 0.4, 1.6);
     const n = (g.slams = (g.slams || 0) + 1);
-    const dmg = (10 + 18 * k) * (1 + Math.min(4, n - 1) * 0.12) * THROW.slam[this.throwTier()] * this.spellMul();
+    const dmg = (10 + 18 * k) * (1 + Math.min(4, n - 1) * 0.12) * THROW.slam[this.throwTier()] * this.eff.hurl * this.spellMul();
     const at = V(a.pos.x, 0.1, a.pos.z);
     const dir = V((Math.random() - 0.5) * 0.6, 1, 0);
     if (a.dead) {

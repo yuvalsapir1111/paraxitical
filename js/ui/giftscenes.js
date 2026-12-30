@@ -102,7 +102,42 @@ function ashHeart(g, L) { // more health: burned to ash, and it will not stop
   g.position.y = -0.14; g.scale.setScalar(0.92); L.color.set(0xff8040);
   return (t) => { const c = t * 1.15 % 1, b = Math.exp(-c * 11) + 0.65 * Math.exp(-Math.max(0, c - 0.24) * 13) * (c > 0.24); beat.scale.set(1 + 0.07 * b, 1 - 0.03 * b, 1 + 0.07 * b); ash.emissiveIntensity = 0.5 + 2.6 * b; L.intensity = 2.5 + 7 * b; g.rotation.y = -0.25 + Math.sin(t * 0.5) * 0.3; };
 }
-const MAKE = { essence: fireBowl, xp: loreBook, saintBone: candles, bellShard, hookChain, choirTongue, rivalEye, ashHeart };
+function ferryCoin(g, L) { // more essence: the coin for the ferryman, spun and never paid
+  const rim = std(0xa8782c, 0.32, 0.9), old = std(0x6a4a20, 0.55, 0.8), c = new THREE.Group(); g.add(c);
+  add(c, lathe([[0, -0.05], [0.56, -0.05], [0.6, -0.075], [0.66, -0.07], [0.68, 0], [0.66, 0.07], [0.6, 0.075], [0.56, 0.05], [0, 0.05]], 60).rotateX(Math.PI / 2), rim);
+  for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; for (const s of [1, -1]) add(c, new THREE.SphereGeometry(0.018, 8, 6), old, Math.cos(a) * 0.55, Math.sin(a) * 0.55, s * 0.055); }
+  for (const s of [1, -1]) { // a skull on both faces, so nobody can win the toss
+    const f = new THREE.Group(); f.position.z = s * 0.05; if (s < 0) f.rotation.y = Math.PI; c.add(f);
+    add(f, new THREE.SphereGeometry(0.27, 30, 20).scale(1, 0.95, 0.24), rim, 0, 0.1); add(f, new THREE.BoxGeometry(0.27, 0.2, 0.08), rim, 0, -0.17, 0.01);
+    for (const e of [1, -1]) add(f, new THREE.SphereGeometry(0.075, 16, 12).scale(1, 1.1, 0.5), std(0x140c06, 1), e * 0.11, 0.07, 0.05); add(f, new THREE.ConeGeometry(0.035, 0.08, 3).scale(1, 1, 0.5), std(0x140c06, 1), 0, -0.05, 0.05);
+    for (let i = -2; i < 3; i++) add(f, new THREE.BoxGeometry(0.012, 0.15, 0.02), std(0x140c06, 1), i * 0.05, -0.2, 0.05);
+  }
+  const water = add(g, new THREE.CylinderGeometry(1.15, 1.15, 0.04, 50), wetSkin(0x0c2a24, { roughness: 0.12 }), 0, -0.77); water.scale.z = 0.9; L.color.set(0x8dffb0); L.position.set(0.3, 0.2, 1.5);
+  return (t) => { const k = cycle(t, 3.4), up = k < 0.7 ? k / 0.7 : 1, h = Math.sin(up * Math.PI) * 0.42; c.position.y = 0.02 + h; c.rotation.set(0, t * 1.3, 0); c.rotation.x = up < 1 ? up * Math.PI * 4 : 0; L.intensity = 5 + Math.sin(t * 11) * 0.4; };
+}
+function mothWing(g, L) { // gifts come back sooner: a moth that never rests
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#4e3c28'; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 900; i++) { x.strokeStyle = `rgba(${i % 2 ? '40,26,16' : '170,140,96'},0.16)`; const a = i * 0.618 * 6.283; x.beginPath(); x.moveTo(20, 256); x.lineTo(20 + Math.cos(a) * 560, 256 + Math.sin(a) * 560); x.stroke(); }
+  for (const [px, py, r] of [[300, 330, 74], [250, 130, 50]]) for (const [k, f] of [[1, '#2a1a10'], [0.78, '#a8742c'], [0.55, '#2a1008'], [0.28, '#9dffb0']]) { x.fillStyle = f; x.beginPath(); x.arc(px, py, r * k, 0, 7); x.fill(); } x.fillStyle = 'rgba(30,18,10,.75)'; x.fillRect(452, 0, 60, 512);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.8, side: THREE.DoubleSide, emissive: 0x3a2a14, emissiveIntensity: 0.5 });
+  const wing = (P) => { const s = new THREE.Shape(); s.moveTo(0, 0); for (const q of P) s.bezierCurveTo(...q); const geo = new THREE.ShapeGeometry(s, 20), p = geo.attributes.position, u = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i); u.setXY(i, X / 1.05, (Y + 0.65) / 1.5); p.setZ(i, 0.1 * Math.sin(X * 3) - 0.05 * Y * Y); } geo.computeVertexNormals(); return geo; };
+  const fore = wing([[0.1, 0.5, 0.6, 0.86, 1.02, 0.78], [0.98, 0.5, 0.86, 0.26, 0.72, 0.06], [0.5, -0.04, 0.2, -0.06, 0, 0]]), hind = wing([[0.3, 0.02, 0.66, 0.05, 0.72, -0.16], [0.74, -0.5, 0.42, -0.72, 0.26, -0.6], [0.12, -0.44, 0.04, -0.2, 0, 0]]);
+  const m = new THREE.Group(); g.add(m); m.rotation.x = -0.35; const W = [1, -1].map(s => { const w = new THREE.Group(); w.scale.x = s; m.add(w); add(w, hind, mat, 0.03, -0.02, -0.02); add(w, fore, mat, 0.03, 0.05); return w; });
+  const fur = std(0x5a452c, 1); add(m, new THREE.SphereGeometry(0.13, 20, 16).scale(1, 1.3, 1), fur, 0, 0.12, 0.03); for (let i = 0; i < 6; i++) add(m, new THREE.SphereGeometry(0.105 - i * 0.011, 16, 12), std(i % 2 ? 0x7a6038 : 0x3a2a1a, 1), 0, -0.04 - i * 0.085, 0.02); add(m, new THREE.SphereGeometry(0.08, 16, 12), fur, 0, 0.31, 0.05);
+  for (const s of [1, -1]) { add(m, new THREE.SphereGeometry(0.03, 10, 8), wetSkin(0x100806), s * 0.055, 0.33, 0.1); add(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(s * 0.03, 0.37, 0.06), V(s * 0.14, 0.52, 0.1), V(s * 0.3, 0.6, 0.08)]), 14, 0.012, 6), fur); }
+  L.color.set(0x9dffb0); L.position.set(0, 0.7, 1.5);
+  return (t) => { const b = t % 4 < 2.6 ? Math.sin(t * 15) * 0.55 + 0.25 : 0.12 + Math.sin(t * 2) * 0.1; W.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * b; }); m.position.set(Math.sin(t * 1.1) * 0.1, 0.05 + Math.sin(t * 2.3) * 0.07, 0); m.rotation.z = Math.sin(t * 0.9) * 0.12; };
+}
+function gallowsHand(g, L) { // thrown foes are hurt more: a hanged man's hand that still wants to grip
+  const dead = wetSkin(0x54573f, { roughness: 0.6, clearcoat: 0.35 }), nail = std(0x1c140c, 0.4), arm = new THREE.Group(); g.add(arm); arm.position.y = -0.5;
+  add(arm, lathe([[0.17, -0.3], [0.15, 0], [0.17, 0.2], [0.2, 0.32], [0.1, 0.42], [0, 0.44]], 26).scale(1, 1, 0.72), dead); add(arm, new THREE.SphereGeometry(0.27, 28, 20).scale(1.02, 1.12, 0.42), dead, 0, 0.5); for (let i = 0; i < 4; i++) add(arm, new THREE.CapsuleGeometry(0.03, 0.24, 4, 8), dead, -0.14 + i * 0.09, 0.56, 0.085).rotation.z = 0.14 - i * 0.1;
+  for (let i = 0; i < 4; i++) add(arm, new THREE.TorusGeometry(0.185, 0.032, 10, 30).rotateX(Math.PI / 2).scale(1, 1, 0.8), std(0x9a8252, 0.95), 0, -0.02 + i * 0.058); const tail = limb(16, 8, () => 0.03, 1, (k) => k.set(0x9a8252), std(0xffffff, 0.95)); arm.add(tail);
+  const F = [[-0.2, 0.68, 0.2, 0.17], [-0.07, 0.74, 0.24, 0.05], [0.07, 0.73, 0.23, -0.05], [0.19, 0.66, 0.18, -0.18]].map(([x, y, l, tilt]) => { const J = []; let at = new THREE.Group(); at.position.set(x, y, 0); at.rotation.z = tilt; arm.add(at); for (let j = 0; j < 3; j++) { const n = new THREE.Group(); if (j) n.position.y = l * (1.05 - j * 0.12); at.add(n); const q = l * (1 - j * 0.14); add(n, new THREE.CapsuleGeometry(0.055 - j * 0.009, q * 0.95, 6, 12), dead, 0, q / 2); add(n, new THREE.SphereGeometry(0.068 - j * 0.008, 12, 10), dead); if (j === 2) add(n, new THREE.SphereGeometry(0.036, 10, 8).scale(1, 1.6, 0.5), nail, 0, q * 0.95, -0.045); J.push(n); at = n; } return J; });
+  const th = new THREE.Group(); th.position.set(0.22, 0.42, 0.05); arm.add(th); th.rotation.z = -0.85; add(th, new THREE.CapsuleGeometry(0.07, 0.2, 6, 12), dead, 0, 0.13); const t2 = new THREE.Group(); t2.position.y = 0.28; th.add(t2); add(t2, new THREE.CapsuleGeometry(0.058, 0.15, 6, 12), dead, 0, 0.09);
+  g.rotation.y = -0.25; L.color.set(0xffb070);
+  return (t) => { const c = cycle(t, 3.2), k = c < 0.45 ? 0.15 + 0.05 * Math.sin(t * 5) : c < 0.55 ? (c - 0.45) * 10 : c < 0.85 ? 1 : 1 - (c - 0.85) / 0.15 * 0.85; F.forEach((J, i) => J.forEach((n, j) => { n.rotation.x = k * (j ? 1.35 : 1.05) + Math.sin(t * 3 + i) * 0.03; })); th.rotation.y = -k * 0.9; t2.rotation.z = k * 0.8; arm.rotation.z = Math.sin(t * 1.2) * 0.07; arm.position.x = c > 0.55 && c < 0.85 ? Math.sin(t * 60) * 0.012 : 0;
+    tail.bend((s, p) => p.set(-0.16 - 0.16 * s, 0.05 - s * 0.36, 0.1 + 0.05 * Math.sin(s * 5 + t * 2))); };
+}
+const MAKE = { ferryCoin, mothWing, gallowsHand, essence: fireBowl, xp: loreBook, saintBone: candles, bellShard, hookChain, choirTongue, rivalEye, ashHeart };
 
 // ---------- the windows ----------
 let GL = null; const SEEN = new Map();

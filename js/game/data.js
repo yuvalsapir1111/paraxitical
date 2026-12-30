@@ -159,7 +159,12 @@ export const RELICS = {
   rivalEye:    { name: "Rival's Eye",  icon: 'wits',      desc: '+8% critical chance for every host.' },
   ashHeart:    { name: 'Ash-Heart',    icon: 'vigor',     desc: 'Every host has +15% health.' },
   saintBone:   { name: 'Saint-Bone',   icon: 'hourglass', desc: 'Hosts age 15% slower.' },
+  // (December 30, Omer: more things that last the whole run. The numbers are in RELIC, below)
+  ferryCoin:   { name: "Ferryman's Coin", icon: 'essence', desc: '+15% essence from missions.' },
+  mothWing:    { name: 'Moth-Wing',    icon: 'speed',     desc: 'Spells recharge 10% faster.' },
+  gallowsHand: { name: 'Gallows-Hand', icon: 'might',     desc: 'Thrown foes are hurt 20% more.' },
 };
+export const RELIC = { ferryCoin: 0.15, mothWing: 0.1, gallowsHand: 0.2 };
 // ---------- Enemies ----------
 // Three great ones, three peoples (December 29, voted by the team). A foe is only ever met in the land of its own great one (`zone`), or at the
 // Rival's, who steals from all three. The sculpts are in tools/foes, what each does besides its plain blow in js/battle/foes.js.
@@ -557,15 +562,20 @@ export const trainName = (id) => TRAINING[id]?.name || SPELLS[id]?.name || id;
 // thorns returns damage, lifesteal heals from hits, cleave adds foes per swing, crit adds crit chance, reach adds range,
 // ageSlow eases the decline of old age, sunder strikes through armour and shells, gift makes the worm's gifts hit harder, drag pulls the
 // farthest light foe in with every drag-th blow, block stops whole blows (BLOCK, js/battle/shield.js), toll: the block rings and stuns.
+// down hurts foes on the ground more, nail makes Ground hold longer, hurl makes thrown foes hurt more, ages makes the body older faster,
+// feed heals a share of the health for each foe a gift kills, haste takes seconds off every gift for each foe a gift kills, quick makes the
+// gifts recharge faster, mirror sends shots back, peal: every so many blows ring out and stun (js/battle/shield.js).
+// weight: heavy armour slows the body and light armour quickens it (WEIGHT, below). lv: how far its seller must be built up before it is
+// sold (UPGRADE). tower: the floor of the Tower that must have been carried down alive once, in any run (Game.towerCharms).
 // look: how the piece is drawn on the host.
 export const GEAR_SLOTS = [
-  ['weapon', 'Weapons'], ['head', 'Helmets'], ['shoulders', 'Pauldrons'], ['chest', 'Chestplates'], ['legs', 'Leggings'], ['feet', 'Footwear'], ['shield', 'Shields'], ['potion', 'Potions'],
+  ['weapon', 'Weapons'], ['head', 'Helmets'], ['shoulders', 'Pauldrons'], ['chest', 'Chestplates'], ['legs', 'Leggings'], ['feet', 'Footwear'], ['shield', 'Shields'], ['charm', 'Charms'], ['potion', 'Potions'],
 ];
 // the town has three sellers; each one keeps some of the slots above as tabs inside its shop
 export const SELLERS = {
   weaponsmith: { name: 'The Weaponsmith', short: 'Weapons', icon: '⚔', verb: 'Arm the host', sub: 'Steel for', slots: ['weapon'] },
   armourer:    { name: 'The Armourer', short: 'Armour', icon: '⛨', verb: 'Armour the host', sub: 'Iron and leather for', slots: ['head', 'shoulders', 'chest', 'legs', 'feet', 'shield'] },
-  apothecary:  { name: 'The Apothecary', short: 'Potions', icon: '⚗', verb: 'Drink for one mission', sub: 'Draughts for', slots: ['potion'] },
+  apothecary:  { name: 'The Apothecary', short: 'Potions', icon: '⚗', verb: 'Drink for one mission', sub: 'Draughts for', slots: ['potion', 'charm'] },
 };
 export const GEAR = {
   // weapons: kind is what the host swings in battle; after: how many great ones must be dead before it is sold (Game.gearLocked)
@@ -580,44 +590,76 @@ export const GEAR = {
   bloodDrinker: { slot: 'weapon', kind: 'sword', name: 'The Blood-Drinker', cost: 730, after: 1, desc: 'Every cut it makes feeds the one who holds it.', stats: { dmg: 0.2, lifesteal: 0.06 }, look: { blade: '#5a0d10', hilt: '#2a1a14', veins: '#c43a3a' } },
   maul:       { slot: 'weapon', kind: 'maul', name: 'Gravel Maul', cost: 870, after: 2, desc: 'Slow. Hits everyone standing near.', stats: { dmg: 0.45, atk: -0.15, cleave: 1 }, look: { blade: '#5e5a52', hilt: '#4b3520' } },
   drownedHook: { slot: 'weapon', kind: 'hook', name: 'Drowned Hook', cost: 950, after: 1, desc: 'Every third blow fetches whoever stands farthest.', stats: { dmg: 0.35, drag: 3, cleave: -9 }, look: { blade: '#5d6a6a', hilt: '#4b3520' } },
+  spade:      { slot: 'weapon', kind: 'maul', name: 'Gravedigger\'s Spade', cost: 300, desc: 'Whoever lies down is as good as buried.', stats: { dmg: 0.05, down: 1 }, look: { blade: '#5e5a52', hilt: '#4b3520' } },
+  twinKnives: { slot: 'weapon', kind: 'sword', name: 'Twin Knives', cost: 450, lv: 1, desc: 'Two short blades that never rest.', stats: { atk: 0.3, crit: 0.12, dmg: -0.05, reach: -0.25 }, look: { blade: '#b8b4aa', hilt: '#3e2a1c' } },
+  clapper:    { slot: 'weapon', kind: 'maul', name: 'Abbey Clapper', cost: 1300, lv: 2, desc: 'The tongue of a great bell. Every fourth blow is heard by all.', stats: { dmg: 0.5, atk: -0.1, peal: 4 }, look: { blade: '#6a5a38', hilt: '#4b3520' } },
   // helmets
   leatherCap: { slot: 'head', name: 'Leather Cap', cost: 100, desc: 'Better than nothing. Barely.', stats: { guard: 0.05 }, look: { kind: 'cap', c: '#6b4a2a', c2: '#4a3020' } },
   sallet:     { slot: 'head', name: 'Sallet', cost: 230, desc: 'A swept steel helm with a narrow eye-slit.', stats: { guard: 0.1 }, look: { kind: 'sallet', c: '#8f969c', c2: '#5d6368' } },
   greatHelm:  { slot: 'head', name: 'Great Helm', cost: 585, desc: 'A bucket of iron. Blows ring off it; so does sight.', stats: { guard: 0.15, move: -0.05 }, look: { kind: 'great', c: '#7d848a', c2: '#b89a52' } },
   thornCrown: { slot: 'head', name: 'Crown of Thorns', cost: 495, desc: 'Whoever strikes the wearer bleeds too.', stats: { guard: 0.05, thorns: 0.15 }, look: { kind: 'thorns', c: '#3a2a1a', c2: '#7a1e1e' } },
+  candleCrown: { slot: 'head', name: 'Candle Crown', cost: 420, desc: 'The worm likes the warmth. The wax runs into the eyes.', stats: { gift: 0.12 }, look: { kind: 'cap', c: '#d8c79c', c2: '#4a3020' } },
+  crowMask:   { slot: 'head', name: 'Crow Mask', cost: 450, lv: 1, desc: 'A plague doctor\'s beak. It sees where to cut.', stats: { guard: 0.03, crit: 0.12 }, look: { kind: 'cap', c: '#2a2420', c2: '#4a3020' } },
   // pauldrons
   paddedPauldrons: { slot: 'shoulders', name: 'Padded Pauldrons', cost: 110, desc: 'Quilted wool. Soaks a little.', stats: { hp: 0.08 }, look: { kind: 'padded', c: '#7a6a52', c2: '#5a4a38' } },
   ironPauldrons:   { slot: 'shoulders', name: 'Iron Pauldrons', cost: 270, desc: 'Layered plates over each shoulder.', stats: { hp: 0.1, guard: 0.05 }, look: { kind: 'plates', c: '#8a9198', c2: '#5d6368' } },
   spikedPauldrons: { slot: 'shoulders', name: 'Spiked Pauldrons', cost: 320, desc: 'Grab this body and regret it.', stats: { thorns: 0.25 }, look: { kind: 'spiked', c: '#4e5358', c2: '#c9c4b8' } },
   bannerPauldron:  { slot: 'shoulders', name: 'War-Banner Pauldron', cost: 545, desc: 'A rag of a banner on a pole. The swing carries further.', stats: { cleave: 1 }, look: { kind: 'banner', c: '#7d848a', c2: '#7a1e1e' } },
+  ravenMantle: { slot: 'shoulders', name: 'Raven Mantle', cost: 380, desc: 'A hundred feathers. It weighs nothing.', stats: { atk: 0.08, move: 0.08 }, look: { kind: 'padded', c: '#1c1a1e', c2: '#2c2a30' } },
   // chestplates
   gambeson:   { slot: 'chest', name: 'Gambeson', cost: 120, desc: 'Thick quilted coat.', stats: { hp: 0.12 }, look: { kind: 'quilt', c: '#8a7a5e', c2: '#6a5a42' } },
   hauberk:    { slot: 'chest', name: 'Chain Hauberk', cost: 320, desc: 'Rings of iron to the thigh.', stats: { hp: 0.25 }, look: { kind: 'chain', c: '#8a9198', c2: '#4e5358' } },
   barbedMail: { slot: 'chest', name: 'Barbed Mail', cost: 625, desc: 'Chain woven with hooks. Attackers tear themselves.', stats: { hp: 0.15, thorns: 0.25 }, look: { kind: 'barbed', c: '#6e757b', c2: '#7a1e1e' } },
   templarPlate: { slot: 'chest', name: 'Templar Plate', cost: 790, desc: 'A breastplate with a red cross. Heavy; the arms tire.', stats: { hp: 0.35, guard: 0.1, atk: -0.1 }, look: { kind: 'plate', c: '#b4b9bd', c2: '#8e1b1b' } },
+  harness:    { slot: 'chest', name: 'Executioner\'s Harness', cost: 900, lv: 2, desc: 'Straps over bare skin. It stops nothing.', stats: { dmg: 0.35, atk: 0.12 }, look: { kind: 'barbed', c: '#33241b', c2: '#6e1f1a' } },
   // leggings
   breeches:   { slot: 'legs', name: 'Wool Breeches', cost: 100, desc: 'Warm, at least.', stats: { hp: 0.05 }, look: { kind: 'cloth', c: '#4a4f4c', c2: '#343a37' } },
   chausses:   { slot: 'legs', name: 'Chain Chausses', cost: 250, desc: 'Mail for the legs.', stats: { hp: 0.1, guard: 0.05 }, look: { kind: 'chain', c: '#8a9198', c2: '#4e5358' } },
   splintGreaves: { slot: 'legs', name: 'Bone-Splint Greaves', cost: 290, desc: 'Splints of bone hold up old knees. Age weighs less.', stats: { ageSlow: 0.5 }, look: { kind: 'splint', c: '#d8cdb4', c2: '#4a3020' } },
+  wolfHide:   { slot: 'legs', name: 'Wolf-Hide Leggings', cost: 200, desc: 'The legs remember how to hunt.', stats: { move: 0.1, atk: 0.06 }, look: { kind: 'cloth', c: '#6a5c4a', c2: '#3a3026' } },
+  templarCuisses: { slot: 'legs', name: 'Templar Cuisses', cost: 650, lv: 1, desc: 'Plate from the belt to the knee.', stats: { hp: 0.2, guard: 0.1 }, look: { kind: 'chain', c: '#b4b9bd', c2: '#8e1b1b' } },
   // footwear
   sandals:    { slot: 'feet', name: 'Gladiator Sandals', cost: 100, desc: 'Light on the feet.', stats: { move: 0.1 }, look: { kind: 'sandals', c: '#7a5232', c2: '#4a3020' } },
   hobnails:   { slot: 'feet', name: 'Hobnail Boots', cost: 130, desc: 'Sure footing.', stats: { move: 0.05, hp: 0.05 }, look: { kind: 'boots', c: '#4a3020', c2: '#2a1a10' } },
   runners:    { slot: 'feet', name: 'Courier\'s Boots', cost: 320, desc: 'Soft soles. The whole body moves quicker.', stats: { move: 0.15, atk: 0.1 }, look: { kind: 'tall', c: '#5a3a22', c2: '#b89a52' } },
   sabatons:   { slot: 'feet', name: 'Iron Sabatons', cost: 255, desc: 'Plated feet. Planted, and slow.', stats: { guard: 0.08, move: -0.05 }, look: { kind: 'sabatons', c: '#8a9198', c2: '#5d6368' } },
+  butcherBoots: { slot: 'feet', name: 'Butcher\'s Boots', cost: 380, desc: 'They have stood in blood for years, and got to like it.', stats: { lifesteal: 0.03, hp: 0.05 }, look: { kind: 'tall', c: '#3a1a16', c2: '#6e1f1a' } },
   // shields, on the left arm beside any weapon: they stop whole blows. every: seconds until it can stop the next (none: once a wave)
   barrelLid:     { slot: 'shield', name: 'Barrel Lid', cost: 120, desc: 'It smells of herring. It stops the first blow of every wave.', stats: { block: 1 }, look: { kind: 'lid', c: '#6b4a2a', c2: '#6a5240' } },
   templarShield: { slot: 'shield', name: 'Templar Shield', cost: 400, every: 8, desc: 'Stops a blow, and is up again after eight breaths.', stats: { block: 1 }, look: { kind: 'heater', c: '#65201a', c2: '#b0a284' } },
   bellShield:    { slot: 'shield', name: 'Bell Shield', cost: 1200, after: 1, every: 6, desc: 'Half a church bell. Whoever strikes it hears it.', stats: { block: 1, toll: 1 }, look: { kind: 'bell', c: '#8a6a38', c2: '#46564a' } },
+  drownedMirror: { slot: 'shield', name: 'Drowned Mirror', cost: 600, lv: 2, every: 3, desc: 'It gives back whatever flies at it.', stats: { mirror: 1 }, look: { kind: 'heater', c: '#5d6a6a', c2: '#46564a' } },
+  // charms: small cursed things on a cord round the neck. They do what no armour does, and rot with the body that wears them
+  graveNail:  { slot: 'charm', name: 'Grave Nail', cost: 250, desc: 'What it pins stays pinned.', stats: { nail: 0.6 }, look: { c: '#6b3e24' } },
+  hangedRope: { slot: 'charm', name: 'Hanged Man\'s Rope', cost: 300, desc: 'It knows how a body falls.', stats: { hurl: 0.3 }, look: { c: '#8f7f5c' } },
+  blackCandle: { slot: 'charm', name: 'Black Candle', cost: 500, tower: 5, desc: 'The gifts burn hotter, and so does the body.', stats: { gift: 0.25, ages: 0.2 }, look: { c: '#1a1618' } },
+  jarredLeech: { slot: 'charm', name: 'Jarred Leech', cost: 700, tower: 10, desc: 'It drinks when the worm kills, and shares.', stats: { feed: 0.03 }, look: { c: '#3d5a34' } },
+  crackedBell: { slot: 'charm', name: 'Cracked Bell', cost: 1500, tower: 15, desc: 'Each death rings it, and the worm wakes a little sooner.', stats: { haste: 1 }, look: { c: '#77592f' } },
   // potions: drunk before the next mission, used up by it
   blackDraught: { slot: 'potion', name: 'Black Draught', cost: 35, desc: 'The body swings faster for one mission.', stats: { atk: 0.2 }, look: { c: '#1a1a1a' } },
   ironTincture: { slot: 'potion', name: 'Tincture of Iron', cost: 35, desc: 'The skin hardens for one mission.', stats: { guard: 0.15 }, look: { c: '#5d6368' } },
   bloodCup:     { slot: 'potion', name: 'Blood Cup', cost: 40, desc: 'Hits heal the body, for one mission.', stats: { lifesteal: 0.08 }, look: { c: '#8e1b1b' } },
+  wormwood:     { slot: 'potion', name: 'Wormwood', cost: 40, lv: 1, desc: 'The worm wakes hungry: its gifts hit harder for one mission.', stats: { gift: 0.25 }, look: { c: '#3d6a2a' } },
+  quicksilver:  { slot: 'potion', name: 'Quicksilver', cost: 40, lv: 2, desc: 'The gifts come round faster for one mission.', stats: { quick: 0.2 }, look: { c: '#a8b0b8' } },
 };
+// Heavy and light armour (December 30, Omer): each piece slows or quickens the blows and the steps a little, so a whole suit is felt.
+// A piece that says its own number for one of the two keeps it.
+export const WEIGHT = { heavy: { atk: -0.03, move: -0.03 }, light: { atk: 0.03, move: 0.03 } };
+for (const [w, ids] of Object.entries({
+  heavy: ['greatHelm', 'ironPauldrons', 'bannerPauldron', 'hauberk', 'barbedMail', 'templarPlate', 'templarCuisses', 'sabatons', 'bellShield'],
+  light: ['leatherCap', 'crowMask', 'paddedPauldrons', 'ravenMantle', 'gambeson', 'harness', 'breeches', 'wolfHide', 'sandals', 'runners'],
+})) for (const id of ids) { const it = GEAR[id]; it.weight = w; it.stats = { ...WEIGHT[w], ...it.stats }; }
+// The sellers can be built up, two steps each, and stay so in every later run (December 30: Omer, with Yuval's "you upgrade the buildings
+// you like"). cost: life essence. off: what everything there costs less from then on. deed: a great one must have died first, in any run.
+// Each step opens the goods marked with its number (lv) and is seen on the building (tools/blender/hamlet.py, grown)
+export const UPGRADE = [{ cost: 300, off: 0.05 }, { cost: 800, off: 0.1, deed: true }];
 // what a stall calls each thing a piece does. The first four are the numbers of the body's page (Game.gearGives), the rest are special
-export const GEAR_WORDS = { dmg: 'Power', hp: 'Health', atk: 'Attack Speed', guard: 'Armour', move: 'Walk Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well', sunder: 'Ignores armour', gift: 'Stronger gifts', drag: 'Drags foes', block: 'Blocks blows', toll: 'Stuns foes' };
+export const GEAR_WORDS = { dmg: 'Power', hp: 'Health', atk: 'Attack Speed', guard: 'Armour', move: 'Walk Speed', thorns: 'Hurts attackers', lifesteal: 'Heals on hit', cleave: 'Hits more foes', crit: 'Critical hits', reach: 'Reach', ageSlow: 'Ages well', sunder: 'Ignores armour', gift: 'Stronger gifts', drag: 'Drags foes', block: 'Blocks blows', toll: 'Stuns foes', down: 'Double on the fallen', nail: 'Ground holds longer', hurl: 'Throws hurt more', ages: 'Ages faster', feed: 'Heals on gift kill', haste: 'Gift kills recharge', quick: 'Faster recharge', mirror: 'Sends shots back', peal: 'Every 4th blow stuns' };
 // a shield that stops a blow (js/battle/shield.js): the share of a Great One's blow that still comes through, how far the Bell Shield is heard and how long it stuns
 export const BLOCK = { boss: 0.5, tollR: 4.5, tollStun: 1.2 };
 // the Drowned Hook's pull: how near a foe is left alone, how far the hook reaches, how fast it draws, how long the foe is dazed
+// the Drowned Mirror: how much harder a shot goes back than it came. The Abbey Clapper: how far it is heard and how long it stuns
+export const MIRROR = 2.5, PEAL = { r: 4.5, stun: 1.2 };
 export const DRAG = { from: 2.6, to: 13, speed: 15, stun: 0.6 };
 export const STARTER_WEAPON = { sword: 'rustSword', axe: 'woodAxe', spear: 'oldSpear' };
 

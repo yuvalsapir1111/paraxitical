@@ -19,6 +19,9 @@ const PLACES = {
 };
 const spr = (o, add = true) => new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), transparent: true, depthWrite: false, fog: false, ...(add ? { blending: THREE.AdditiveBlending } : {}), ...o }));
 
+// a shop built up twice stands taller, and its name makes room: [to the side, up]
+const TALLER = { armourer: [0, 2.6], weaponsmith: [-1.5, 0] };
+export const raiseLabel = (places, levels) => { for (const [id, [dx, dy]] of Object.entries(TALLER)) if (places?.[id]) places[id].label = levels?.[id] > 1 ? [PLACES[id][3][0] + dx, PLACES[id][3][1] + dy, PLACES[id][3][2]] : PLACES[id][3]; };
 export function hamletPlaces() {
   const W = R.world, places = {};
   for (const [id, [x, z, hit, label]] of Object.entries(PLACES)) { const g = new THREE.Group(); g.position.set(x, 0, z); W.add(g); places[id] = { g, hit, label, on: 0 }; }

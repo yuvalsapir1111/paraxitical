@@ -73,7 +73,7 @@ export class UISetup {
     const g = this.game, r = g.run;
     if (!(r.boonsPending > 0)) { done && done(); return; }
     const offers = g.boonOffers();
-    const NUM = { bellShard: ['100%', '115%'], hookChain: ['+0', '+3 s'], choirTongue: ['100%', '120%'], rivalEye: ['+0', '+8%'], ashHeart: ['100%', '115%'], saintBone: ['100%', '85%'] }; // (as in RELICS, js/game/data.js)
+    const NUM = { bellShard: ['100%', '115%'], hookChain: ['+0', '+3 s'], choirTongue: ['100%', '120%'], rivalEye: ['+0', '+8%'], ashHeart: ['100%', '115%'], saintBone: ['100%', '85%'], ferryCoin: ['100%', '115%'], mothWing: ['100%', '90%'], gallowsHand: ['100%', '120%'] }; // (as in RELICS, js/game/data.js)
     const card = (b, i) => {
       const relic = b.kind === 'relic' && RELICS[b.relic];
       const [name, icon] = relic ? [relic.name, relic.icon] : [BOONS[b.kind].name, BOONS[b.kind].icon];

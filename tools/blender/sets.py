@@ -437,10 +437,12 @@ def light(S, name, B):
     for at, e, col, r in S.lights: lamp('POINT', at, (0, 0, 0), col, e * 22, r)
 
 
-def bake(name, S, B, samples=192):
+def bake(name, S, B, samples=192, round=None):
     """combined light into the vertex colours"""
     import bpy
-    M = join(S.m); o = B.obj(name, M); o.matrix_world = B.TURN; g = B.obj(name + '_glass', join(S.glass)) if S.glass else None
+    M = join(S.m); o = B.obj(name, M); o.matrix_world = B.TURN
+    if round is not None: B.obj('round', round).matrix_world = B.TURN  # what already stands there: it throws its shadow and its light, and is not painted again
+    g = B.obj(name + '_glass', join(S.glass)) if S.glass else None
     if g:
         g.matrix_world = B.TURN; m = bpy.data.materials.new('glass'); m.use_nodes = True; n = m.node_tree.nodes; e = n.new('ShaderNodeEmission'); a = n.new('ShaderNodeAttribute'); a.attribute_name = 'Col'; m.node_tree.links.new(a.outputs['Color'], e.inputs[0]); e.inputs[1].default_value = 1.6; m.node_tree.links.new(e.outputs[0], n['Material Output'].inputs[0]); g.data.materials.clear(); g.data.materials.append(m)
     b = B.material().node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .85
@@ -458,7 +460,19 @@ if __name__ == '__main__':
     if not want or 'town' in want:
         import hamlet; SETS['town'] = (hamlet.town, 77)
     if not want or set(want) - set(SETS): import lairs; SETS.update(lairs.LAIRS); AIR.update(lairs.LAIR_AIR)
-    for n in want or SETS:
+    if 'townup' in want:  # what the sellers build (hamlet.py GROWN): all in one file, a part for each step, in the town's own light
+        want.remove('townup'); AIR['townup'] = AIR['town']; import hamlet; t = time.time(); base = Set(77); hamlet.town(base); parts, meta, seed = {}, {}, 5
+        for who, steps in hamlet.GROWN.items():
+            B.fresh(); U = [Set(seed + i) for i in range(len(steps))]; seed += 9
+            for f, u in zip(steps, U): f(u)
+            for i, u in enumerate(U):  # (the first step is seen without the second)
+                B.fresh(); L = Set(1); L.m, L.glass = u.m, u.glass; L.lights = base.lights + sum((v.lights for v in U[:i + 1]), []); M = bake('townup', L, B, 32 if '--quick' in sys.argv else 128, join(base.m + sum((v.m for v in U[:i]), [])))
+                parts[who + str(i + 1)] = M
+                if u.glass: g = join(u.glass); g['c'] = np.clip(g['c'] * .9, 0, 1); parts[who + str(i + 1) + ':glass'] = g
+                meta[who + str(i + 1)] = [[round(q, 3) for q in f] for f in u.flames]
+                print(who, i + 1, 'verts', len(M['v']), 'time %.0f' % (time.time() - t), flush=True)
+        B.dump('set_townup', parts, dict(flames=meta)); want = want or [None]
+    for n in [w for w in want if w] if want else SETS:
         t = time.time(); B.fresh(); f, seed = SETS[n]; S = Set(seed); f(S)
         if n != 'town': reliquary(S)
         M = bake(n, S, B, 48 if '--quick' in sys.argv else 192); parts = dict(set=M)

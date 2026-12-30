@@ -187,9 +187,11 @@ export const GEAR_PIECES = {
 };
 export const GEAR_IDS = Object.keys(GEAR_PIECES);
 // game weapon id (GEAR) -> sculpted weapon
-export const WEAPON_OF = { rustSword: 'rustSword', woodAxe: 'axe', oldSpear: 'spear', cleaver: 'cleaver', pike: 'pike', longsword: 'longsword', bloodDrinker: 'bloodDrinker', maul: 'maul', flail: 'flail', hollowStaff: 'staff', drownedHook: 'hook' };
-export const SHIELD_OF = { barrelLid: 'lid', templarShield: 'shield', bellShield: 'bellShield' };
+export const WEAPON_OF = { rustSword: 'rustSword', woodAxe: 'axe', oldSpear: 'spear', cleaver: 'cleaver', pike: 'pike', longsword: 'longsword', bloodDrinker: 'bloodDrinker', maul: 'maul', flail: 'flail', hollowStaff: 'staff', drownedHook: 'hook', spade: 'spade', twinKnives: 'knife', clapper: 'clapper' };
+// held in the other hand too, when no shield is on that arm
+export const PAIR = { twinKnives: 'knife' };
+export const SHIELD_OF = { barrelLid: 'lid', templarShield: 'shield', bellShield: 'bellShield', drownedMirror: 'mirror' };
 
 // sculpt one piece against the base host's dressed part sculpts (S, sp from models.js anatomy + CAST.hostBase)
-export function sculptPiece(id, S, sp) { return GEAR_PIECES[id].call(GEAR_PIECES, S, sp); }
+export function sculptPiece(id, S, sp) { return GEAR_PIECES[id]?.call(GEAR_PIECES, S, sp) || {}; } // (what came after December 30 exists only as baked models)
 export { lerpC, vnoise };

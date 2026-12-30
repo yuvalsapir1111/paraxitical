@@ -102,3 +102,5 @@ body:has(> .tg) .tcard { translate: 0 -7vh; } body:has(> .tg) .lord-hint { visib
 .tg.tg-press .tg-hole > .hand { width: clamp(80px, 13vh, 130px); height: clamp(80px, 13vh, 130px); }
 @media (min-height: 900px) and (min-width: 1200px) { .tg-top > b { font-size: 27px; } .tg-dots i { width: 13px; height: 13px; } .tg-skip { font-size: 21px; } }
 .tb-way em { font-size: 34px; } .tb-way em svg { width: 34px; height: 34px; } .tb-way.no em.win { color: #a6ffb8; } .tb-way em.lose s { display: inline-flex; align-items: center; gap: 6px; text-decoration: line-through 4px #d8412f; }
+/* charms the Apothecary sells from now on, because this worm came down from high enough */
+.tc-row.charms .gear-pic { height: 130px; width: auto; filter: drop-shadow(0 6px 8px #000); } .tc-row.charms .tc-i span { color: var(--glow); }
