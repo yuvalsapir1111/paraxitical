@@ -1478,8 +1478,9 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 ### A won bet (December 30)
 
 - **Until the reel lands the board doesn't say how the bet went** (the title is "Your bet"); the reel still shows ×0 among the rest.
-- Then the board is struck, "Bet Won" is stamped on it in gold, rays turn behind it, and glowing drops of essence leap from the reel into "Returned", which counts up from the stake; the profit stands over it.
-- Three strengths, by what the bet multiplies: ×1.5, ×2, ×2.5 and up. A click skips to the end; with reduced motion in the system nothing flies. A lost bet looks as it did (`js/ui/results.js`, `css/results.css`).
+- Then the board is struck, "Bet Won" is stamped on it in gold, rays turn behind it, and "Returned" counts up from the stake; the profit stands over it. Drops of essence burst out of the reel over the whole screen
+  and **every one of them is sucked into the essence sign of the first row** (`js/ui/drops.js`), whose number grows with each. None fades or falls away.
+- Three strengths, by what the bet multiplies: ×1.5, ×2, ×2.5 and up. A click hurries it to the end (the drops still all go in); with reduced motion in the system nothing flies. A lost bet looks as it did (`js/ui/results.js`, `css/results.css`).
 
 ### Seven small fixes from the Backlog (December 27)
 
