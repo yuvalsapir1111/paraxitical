@@ -35,6 +35,7 @@ import { AppOpening } from './tutorial/opening.js';
 import { preloadFilm } from './tutorial/film.js';
 import { preloadTraitors } from './ui/story.js';
 import { preloadBossFilm, landFilm } from './ui/bossfilm.js';
+import { preloadTowerFilm } from './ui/towerfilm.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -198,6 +199,7 @@ class App {
     this.setMusic('town');
     this.ui.town();
     if (g.host && !g.run.tutorial) preloadBossFilm(this, landFilm(g)); // a land has opened: its great one's film plays when the map is opened next
+    if (g.host && g.isOpen('tower') && !g.towerWait()) preloadTowerFilm(this);
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
   }

@@ -19,14 +19,17 @@ const FILMS = {
 };
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 
+// a <video> of a film, on its way; null where it cannot play
+export function filmVideo(src) {
+  const v = document.createElement('video'); if (!v.canPlayType?.('video/mp4; codecs="avc1.64001f, mp4a.40.2"')) return null;
+  v.preload = 'auto'; v.playsInline = true; v.disablePictureInPicture = true; v.src = `assets/film/${src}.mp4`; v.load(); return v;
+}
 const ready = {}; // the films on their way, by great one
 // only the great one himself has one, not the shades of him that hard jobs and the tower send
 export const hasFilm = (m) => LOOK25 && !!m?.decree && !!FILMS[m.boss];
 function load(m) {
   if (ready[m.boss]) return ready[m.boss];
-  const v = document.createElement('video'); if (!v.canPlayType?.('video/mp4; codecs="avc1.64001f, mp4a.40.2"')) return null;
-  v.preload = 'auto'; v.playsInline = true; v.disablePictureInPicture = true; v.src = `assets/film/${FILMS[m.boss].src}.mp4`; v.load();
-  return ready[m.boss] = v;
+  const v = filmVideo(FILMS[m.boss].src); if (v) ready[m.boss] = v; return v;
 }
 const lost = new Set(); // the films that would not play: not tried again until the page is loaded again
 const due = (app, m) => hasFilm(m) && !lost.has(m.boss) && !app.game.meta.falls?.includes(m.boss);
@@ -35,20 +38,25 @@ export const landFilm = (g) => { const S = g.decree.steps; return { decree: true
 export function preloadBossFilm(app, m) { if (due(app, m)) load(m); }
 export const filmName = (m) => `Watch ${FILMS[m.boss].of} story`;
 
-// app.film while it is on (js/main.js asks it every frame, before the game). once: not if it has been seen. then: when it is over, before it clears
+// once: not if it has been seen. then: when it is over, before it clears
 export function startBossFilm(app, m, { once = false, then = null } = {}) {
   if (!hasFilm(m) || app.film || (once && !due(app, m))) return null;
   const v = load(m); if (!v) return null; delete ready[m.boss];
-  const said = FILMS[m.boss].said, meta = app.game.meta, el = document.createElement('div'); el.className = 'film'; el.append(v);
+  const meta = app.game.meta;
+  return runFilm(app, v, { said: FILMS[m.boss].said, then: (played) => { if (!played) lost.add(m.boss); else if (due(app, m)) { (meta.falls ||= []).push(m.boss); app.game.saveMeta(); } then?.(); } });
+}
+// one film over the whole screen: app.film while it is on (js/main.js asks it every frame, before the game). said: the words, as above (the fourth: 1 = big, or a class of its own).
+// each(t): called with the film's time. then(played): when it is over, before it clears; played is false when it would not start (the Tower's: js/ui/towerfilm.js)
+export function runFilm(app, v, { said, each = null, then = null }) {
+  const el = document.createElement('div'); el.className = 'film'; el.append(v);
   el.insertAdjacentHTML('beforeend', '<div class="film-say"></div><button class="film-skip">Skip ▸▸</button>');
   const say = el.querySelector('.film-say'), skip = el.querySelector('.film-skip'); let still = 0, last = -1, warm = 0, k = 0, line = null, bus = null;
   const away = () => { if (!F.over) document.hidden ? v.pause() : v.play().catch(() => {}); };
-  const words = (t) => { const s = said.find(([a, z]) => t >= a && t < z) || null; if (s === line) return; line = s; say.textContent = s ? s[2] : ''; say.className = 'film-say' + (s ? ' in' : '') + (s?.[3] ? ' big' : ''); };
+  const words = (t) => { const s = said.find(([a, z]) => t >= a && t < z) || null; if (s === line) return; line = s; say.textContent = s ? s[2] : ''; say.className = 'film-say' + (s ? ' in' : '') + (s?.[3] ? ` big ${s[3] === 1 ? '' : s[3]}` : ''); };
   const over = () => {
     if (F.over) return; F.over = true; el.style.pointerEvents = 'none'; skip.remove(); say.remove(); window.removeEventListener('keydown', keys, true); document.removeEventListener('visibilitychange', away);
     if (bus) bus.gain.setTargetAtTime(0, AUDIO.ctx.currentTime, 0.12); if (app.audioOn) playMusic(app.music);
-    if (v.currentTime <= 0.5) lost.add(m.boss); else if (due(app, m)) { (meta.falls ||= []).push(m.boss); app.game.saveMeta(); }
-    then?.();
+    then?.(v.currentTime > 0.5);
   };
   // (no key reaches what is behind it, and the Enter that opened the map, still held, does not skip it)
   const keys = (e) => { e.stopImmediatePropagation(); if (!e.repeat && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if (v.currentTime > 0.8 || v.error) over(); } };
@@ -57,7 +65,7 @@ export function startBossFilm(app, m, { once = false, then = null } = {}) {
     tick(dt) { // true while there is no need to draw the game
       if (F.over) { k += dt; const u = k / MELT; v.style.opacity = 1 - ease(u * 1.5); el.style.backgroundColor = `rgba(0,0,0,${1 - ease(u)})`; if (u >= 1) F.end(); return false; }
       const t = v.currentTime; still = t === last && !document.hidden ? still + dt : 0; last = t; if (v.error || v.ended || still > PATIENCE) { over(); return false; }
-      if (t > 0.8) skip.classList.add('in'); words(t); return ++warm > WARM;
+      if (t > 0.8) skip.classList.add('in'); words(t); each?.(t, el); return ++warm > WARM;
     },
     end() { over(); if (app.film === F) app.film = null; el.remove(); v.pause(); v.removeAttribute('src'); v.load(); bus?.disconnect(); },
   };

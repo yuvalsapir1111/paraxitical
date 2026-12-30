@@ -13,7 +13,7 @@ import { ENEMIES } from '../game/data.js';
 import { clamp, mix, smooth, noise, fbm, NOISE, rng, TAU, paint, mesh, PAT } from './props.js';
 export { R, THREE, V, S, ENEMIES, lerpKeys, dimsOf };
 
-const FILMS = { mother: './fall_mother.js', colossus: './fall_colossus.js', abbot: './fall_abbot.js' };
+const FILMS = { mother: './fall_mother.js', colossus: './fall_colossus.js', abbot: './fall_abbot.js', tower: './tower.js' };
 let F = null; // the film: { need: [kinds], sets(), shots: [{ id, a, b, st, cam: keys, go(t, lt, k), light, lens, shake(lt), samples }], fade(t) }
 
 // ---------- bodies ----------

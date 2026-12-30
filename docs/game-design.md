@@ -1379,13 +1379,17 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
   what was written. They are counted once now, and the text says the real number: 50 rends (was "100") and 20 puppets (was "40"; since December 29 it is 30 thralls, ten casts).
 - **New Game offers the tutorial** again to whoever has played it.
 
-### The Tower explains itself (December 29)
+### The Tower explains itself, in a film (December 30)
 
-- **The first visit is a tour of the Tower's own door** (`doorTour` in `js/ui/tower.js`): the page goes dark but for one thing at a time, with one line each: the floors, the prize
-  that grows up to the next relic, the year a floor costs, what is kept by leaving alive, what is lost when the body dies, the Climb button. A click goes on, Skip ends it, and
-  the **?** beside the name plays it again. It replaces the small card "climb, cash out". Players who saw that card see the tour once too.
-- **After the first floor won** a second, shorter one (`breakTour`): the prize so far is not yours yet, wounds stay, and what Cash out and the next floor each mean.
-- Each once per profile (`meta.seenTips.towerDoor`, `towerBreak`). No rule or number of the Tower changed.
+- Omer on the tour in words of December 29: "all just text", hard to follow even for him; "more showing than text", for somebody who is not a gamer. So the tour is gone, and **the first
+  time the door is opened a film plays, 18 seconds** (`js/ui/towerfilm.js`, `assets/film/tower.mp4`, made with the game's own models in `tools/film/js/film/tower.js`). The Tower stands
+  cut open: a man wins a floor and green fire fills his jar; he goes up, wins again, it is full; two ways light up; he leaves and has it all; or he climbs, dies, and the jar breaks.
+  At most six words under a picture, no voice, and above it the prize in the game's own numbers (what floors 1 and 2 pay, `towerPrize`).
+- Once per profile (`meta.seenTips.towerFilm`: whoever saw the tour sees the film once too), with a Skip; **How it works** beside the name plays it again. No film (no network, an old
+  browser): the pages below say the same.
+- **After every floor the choice is two pictures**: Leave (keep it all, how much) and Climb (what the next floor adds, what is lost by dying). It replaces "The pot", "Cash out" and the
+  row of floors. A body that would die of old age on the next floor is told so on the Climb picture.
+- The door's two outcomes are the same two pictures. No rule or number of the Tower changed.
 
 ### Seven small fixes from the Backlog (December 27)
 

@@ -16,3 +16,9 @@ repository, ask Yuval for them). Each shows what the voice says: the child in it
 5. `ffmpeg -framerate 24 -i frames/%04d.jpg -i mother.wav -c:v libx264 -preset veryslow -crf 25 -profile:v high -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -shortest mother.mp4`
 
 The words under the picture are written by the game (`FILMS` in `js/ui/bossfilm.js`). When a recording changes, change their times, and the shots' (`shots` in each film), with it.
+
+## The Tower's film (`assets/film/tower.mp4`, December 30)
+
+Filmed the same way (`../js/film/tower.js`, played by `js/ui/towerfilm.js`), with people the game already has, so step 2 is not needed. It has no voice, and runs 1.15 times faster than its shots are written:
+`SPEED=1.15 W=1280 node shoot.js run tower frames 0 440 3 0 auto` (offsets 0, 1, 2), `python mix.py tower - tower.wav`, then the same ffmpeg line. The two pictures `assets/ui/tower-leave.webp`
+and `tower-die.webp` are the stills at 15.2 and 18.25. The times of the words, the prize and the two ways are in `js/ui/towerfilm.js`.
