@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { R, worldToScreen, screenToWorld, pxPerUnit, addShake, toon, inked } from '../engine/render.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { cage } from '../engine/spellfx/grasp.js';
+import { rendHooks } from '../engine/spellfx/rend.js';
 import { propMesh, rockKinds } from '../sculpt/dress25.js';
 import { blood, decal, ring, floatText, hitFx, dustFx, graspFx, graspStartFx, graspHoldFx, hurlReleaseFx, rendFx } from '../engine/fx.js';
 import { TUNE, THROW } from '../game/data.js';
@@ -60,6 +62,7 @@ export class BattleGrab {
     const offsets = actors.map(a => V(a.pos.x - e.pos.x, 0, a.pos.z - e.pos.z).multiplyScalar(0.6));
     for (const a of actors) { a.grabbed = true; a.weakToss = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
     const tendrils = actors.map(() => [new Ribbon(22, 0.07), new Ribbon(22, 0.04), new Ribbon(22, 0.03)]).flat();
+    if (LOOK25) for (const a of actors) cage(a);
     this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z, did: new Set() };
     this.replane();
     this.spawnRocks(e.center);
@@ -109,6 +112,7 @@ export class BattleGrab {
     let ti = 0;
     for (const a of g.actors) {
       const end = a.center;
+      if (LOOK25 && this.has('rend') && a.grabbed && this.pointer.rev?.length && this.ready('rend', true)) rendHooks(a, false); // the first shake: the hooks bite
       for (let k = 0; k < 3; k++) {
         const rb = g.tendrils[ti++];
         if (!rb) continue;
@@ -306,7 +310,7 @@ export class BattleGrab {
     SFX.rip();
     addShake(0.3);
     this.hitstop = 0.05;
-    rendFx(e.center.clone().setZ(e.pos.z + 0.9));
+    if (LOOK25) rendHooks(e, true); else rendFx(e.center.clone().setZ(e.pos.z + 0.9));
     blood(e.center, 30, dir, 9, 1.4);
     if (tier >= 2) for (const o of this.enemies) if (o !== e && !o.dead && !o.grabbed && o.center.distanceTo(e.center) < 2.5) this.damage(o, 15 * this.spellMul(), { cause: 'rend', dir: V(Math.sign(o.pos.x - e.pos.x), 0.5, 0), source: 'spell' });
     this.game.ui.tutorialDone('rend');

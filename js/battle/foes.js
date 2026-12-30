@@ -234,7 +234,8 @@ export class BattleFoes {
   // Reliquary Beetle: head down, and straight through its own
   run_ram(e, A, to, dt) {
     if (A.t < A.K.hit) { if (Math.random() < dt * 14) dustFx(V(e.pos.x - to.x * 0.8, 0, LANE), 1, 1.2); return; }
-    if (A.over) return; A.way ??= to.x; e.go(A.way, 0, e.speed * 5.5 * dt); // (straight on: whoever has blinked away behind it is missed) if (Math.random() < dt * 20) dustFx(e.pos, 1, 1.4);
+    if (A.over) return; A.way ??= to.x; e.go(A.way, 0, e.speed * 5.5 * dt); // (straight on: whoever has blinked away behind it is missed)
+    if (Math.random() < dt * 20) dustFx(e.pos, 1, 1.4);
     if (to.d < 1.7) { A.over = true; A.t = Math.max(A.t, A.K.t - 0.7); this.hurtHost(this.actDmg(e), e); this.knockHost(e, 1.8); addShake(0.4); SFX.crunch(0.9); SFX.thud(1); }
     else if (Math.abs(e.pos.x) > ARENA - 0.9 || A.way * to.x < 0 && to.d > 3) { A.over = true; this.endAct(e); e.stun = 1.3; floatText(e.center.add(V(0, 1.6, 0)), 'DAZED', 'green'); }
   }

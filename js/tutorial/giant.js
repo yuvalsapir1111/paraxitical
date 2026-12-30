@@ -7,7 +7,7 @@
 //   3 worm    the worm crawls out of it, away from the giant. The swarm shrinks back from the green light, then closes in on it
 //   4 mage    before they reach it, a mage comes down in a beam of light and throws them back
 //   5 purge   USE MY POWER: three of the highest gifts, one after the other, each made by the player's own hand and each the end of a
-//             whole crowd: Boil, the green whirl, and the cut that goes through everybody (show.js; December 28, Ofek). The giant runs
+//             whole crowd: the Eye's lightning, the green whirl, and the cut that goes through everybody (show.js; December 28, Ofek). The giant runs
 //             off to the left before the last one. Whoever does nothing watches the mage do it himself
 //   6 dead    THAT BODY IS DEAD: it burns to ash. TAKE A NEW ONE: three fall out of the light, each under a tag that says what it is
 //             good at. A click picks one, the worm crawls in by itself (crawl.js) and it gets up (December 27, Ofek; Omer agreed)
@@ -173,7 +173,7 @@ function tell(S, app, b, h, go, dt) {
       ring(V(m.pos.x, 0.1, 0), 0x9dffb0, 8, 0.7); ring(m.center, 0x9dffb0, 4, 0.5, false); magicFx(m.center.clone().setZ(0.8), 0x9dffb0, 2.4); dustFx(m.pos, 8, 2); addShake(1); b.hitstop = 0.08; SFX.slam?.(1.2);
       for (const o of swarm(S, b)) { o.hp = o.hpMax = 60; o.rise = 0; o.pos.y = Math.max(0, o.pos.y); const d = o.pos.x - m.pos.x, k = Math.max(0.35, 1 - Math.abs(d) / 9); b.launch(o, V((Math.sign(d) || 1) * 9 * k, 6 * k, 0)); }
       b.noTips = true; // (no tips over a storm that is not the player's; not `staged`, which is for the body's own death and stops drawing it)
-      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ boil: 1 }[id] || 3); // all the gifts there are (each one boils and bursts by itself: nobody is caught by a neighbour)
+      b.has = () => true; b.ready = () => true; b.startCd = () => {}; b.spellTier = (id) => ({ smite: 2 }[id] || 3); // all the gifts there are (one Eye, wide enough for the crowd)
       b.castFlourish = () => {}; // (the sign of the player's own worm: this is not its power)
       go('purge');
     }

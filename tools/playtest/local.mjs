@@ -12,7 +12,7 @@ const store = { // speaks like Cloudflare's bucket and database
   db: { prepare: (sql) => { const s = lite.prepare(sql), on = (...v) => ({ async first() { return s.get(...v) ?? null; }, async all() { return { results: s.all(...v) }; }, async run() { return s.run(...v); } }); return { bind: on, ...on() }; } },
 };
 const headers = Object.fromEntries(String(await file('./site/_headers')).split(/\r?\n/).slice(1).filter(Boolean).map(l => l.trim().split(/: (.*)/).slice(0, 2)));
-const KINDS = { '/': ['index.html', 'text/html'], '/watch.js': ['watch.js', 'text/javascript'], '/watch.css': ['watch.css', 'text/css'] };
+const KINDS = { '/': ['index.html', 'text/html'], '/watch.js': ['watch.js', 'text/javascript'], '/mend.js': ['mend.js', 'text/javascript'], '/watch.css': ['watch.css', 'text/css'] };
 createServer(async (q, s) => {
   const url = new URL(q.url, `http://127.0.0.1:${PORT}`), door = url.pathname === '/api/rec' ? (r) => record(r, store, GAME) : url.pathname === '/api/watch' ? (r) => watch(r, store, key) : null;
   try {

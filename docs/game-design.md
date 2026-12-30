@@ -615,7 +615,7 @@ tutorial played only until the first run was won or reached 6 missions, and coul
 - **Loading screens**: the boot screen has a turning double ring around the Eye, the green-lettered name, a thin
   moving bar and lines that change while it loads ("Flesh is cheap.", "The Eye opens."). The same ring shows as a
   short veil while enemies or 3D models are still loading before a fight (`ui.loading`).
-- **The gifts, in the 3D look** (`js/engine/fx.js`, a new spell atlas `assets/vfx/kenney-spells.webp` from Kenney's Particle
+- **The gifts, in the 3D look** (replaced on December 29, see [the new looks](#december-29-the-gifts-new-looks-ofek-and-yuval)) (`js/engine/fx.js`, a new spell atlas `assets/vfx/kenney-spells.webp` from Kenney's Particle
   Pack, CC0; the other links checked earlier are paid or video libraries): every cast shows a turning sigil where it
   takes hold; Grasp snaps a ring shut and lays a seven-point circle under the body, with crackles while held; Hurl
   throws a crescent of force and lands with a shock band; Rend tears red crescents; Ground drops a column of light and
@@ -711,7 +711,7 @@ The Vortex lifts foes and holds them helpless, spinning and stunned, so the host
 - On release, foes drop out stunned for 1.4 s (2 s at tier 2).
 - Tier 3's burst deals 20 damage and stuns everyone near for 2.5 s.
 - Its contract now asks to *catch* foes in the Vortex instead of killing them with it.
-- **It catches only whom the rings touch** (December 30, Yuval; `VORTEX` in `js/game/data.js`): 1.1 × its radius (3.6, then 5). It was 1.6 ×, far outside
+- **It catches only whom the whirl touches** (December 30, Yuval; `VORTEX` in `js/game/data.js`): 1.1 × its radius (3.6, then 5). It was 1.6 ×, far outside
   what was drawn. Tier 3's burst reaches 1.25 × (it was 1.8 ×), and its ring is drawn at that size.
 
 ### Lord's boons: at most one per win
@@ -1078,7 +1078,7 @@ it ends when the player has bought the first one, Ground, with XP that is just e
 | The tear | Nothing. The film's Eye hangs in the sky over the field and weeps, while its voice says the last words: the tear grows at its lower lid with the worm curled up in it, under the YOU arrow, falls and bursts, and the worm lies there (December 28, Ofek). After a skip the same happens with the game's own Eye: "GO, WORM! AND FIND YOUR HOST." If there is no film, the Eye tells the story first in four short lines, and a click goes on to the next (`js/tutorial/tear.js`) |
 | Crawl | The worm follows the mouse to the body on the floor and waits beside it: only a click sends it in, and a ghost of a pointer shows that (December 27, Ofek). An arrow over it, from here to the end of the opening, but not while its body lies dead and the mage has not come yet (December 28, Ofek) | YOU |
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
-| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them three of the highest powers, one after the other, and throws them three new bodies: a click takes one. A little over a minute, see [below the table](#the-opening-for-everyone-dec-25) | THE MOTHER OF HOOKS. USE MY POWER. CLICK FAST! BOIL. DRAW A CIRCLE! VORTEX. SLASH! SEVER. THAT BODY IS DEAD. TAKE A NEW ONE. WHO ARE YOU? THE EYE SENT ME. ONE DAY, YOU WILL BE AS STRONG AS ME. BUT NOW... GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. |
+| The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them three of the highest powers, one after the other, and throws them three new bodies: a click takes one. A little over a minute, see [below the table](#the-opening-for-everyone-dec-25) | THE MOTHER OF HOOKS. USE MY POWER. DRAW A Z! SMITE. DRAW A CIRCLE! VORTEX. SLASH! SEVER. THAT BODY IS DEAD. TAKE A NEW ONE. WHO ARE YOU? THE EYE SENT ME. ONE DAY, YOU WILL BE AS STRONG AS ME. BUT NOW... GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
 | Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
 | The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`; no lightning in them and no threads to the Eye). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
@@ -1091,11 +1091,12 @@ it ends when the player has bought the first one, Ground, with XP that is just e
   (3) The worm crawls out, away from the giant; the swarm shrinks back from its light, then closes in. (4) Before they reach it a mage comes
   down in a beam and throws them back. USE MY POWER: a taste of what the worm may become one day (December 28, Ofek; it replaces
   the random storm of clicks of December 27; `js/tutorial/show.js`). Three of the highest gifts, one after the other, each made with the hand exactly as later in the
-  game, and each the end of a whole crowd: **Boil** (CLICK FAST: six clicks, six foes redden together and burst one after the other), **Vortex**
+  game, and each the end of a whole crowd: **Smite** (DRAW A Z: the Eye opens over seven or more,
+  looks down, and its lightning takes them all at once; December 29, Ofek: it was Boil before), **Vortex**
   (DRAW A CIRCLE: the green whirl lifts eight or more and tears them up in the air) and **Sever** (SLASH: a line of light across the whole picture;
   half a second nobody moves, then everybody falls apart). A crowd gathers, a mouse is drawn on it that shows what the hand does, and the name
-  lands with the blow. Nothing of it is kept and it pays nothing: the three wait in the Cathedral at their usual price. Still no lightning
-  anywhere in the tutorial (`FX.noBolts`). A wrong shape fizzles and is shown again; only the shape that was asked for counts
+  lands with the blow. Nothing of it is kept and it pays nothing: the three wait in the Cathedral at their usual price. This Smite is the only
+  lightning in the tutorial (`FX.noBolts`, `storm` in show.js lets it through). A wrong shape fizzles and is shown again; only the shape that was asked for counts
   (`drawnRight` in `js/battle/strokes.js`, also in the try-it window of a new gift; December 30, Yuval). After two wrong tries the way is shown bigger and slower. Whoever does nothing, or only
   clicks, or has missed four times, sees the mage do it himself after seven seconds. The giant
   runs off to the left. (5) "That body is dead": the first body burns to ash, a wave of his light sweeps
@@ -1600,6 +1601,32 @@ light right above it, which draws the move over and over, with its words under i
 - Gold, because the player's own drawing is green. A lesson's dotted shape on a foe hides while the light is on.
 - The playtest log counts it (`move_light`, with the gift): the gifts looked up most are the ones players forget.
 - Code: `js/tutorial/movelight.js`; the moves are the same `GESTURE` list the lessons use (`js/tutorial/teach.js`).
+
+## December 29: the gifts' new looks (Ofek and Yuval)
+
+Only the pictures changed: damage, timing, reach, recharge and prices are what they were. Every look was voted on by the group. Green is
+force, red is blood and fire, and a gift must be easy to see in a full fight at the battle's own zoom. No worm arms or tentacles.
+
+| Gift | What the player sees |
+| --- | --- |
+| Grasp | Hoops of runes close round the body and the beam from the hand holds it; a throw leaves a trail and lands in a ring |
+| Ground | A ghost church bell falls, stops on the foe's head and fades; its circle and the bone spikes are on the floor |
+| Rend | Four red circles open in the air, their hooked chains catch the body and pull it to pieces |
+| Vortex | The worm's own mouth opens in the ground: turning teeth and a waving tongue. Level 3 ends in a wider wave |
+| Leech | A chalice over the body fills with the blood that runs along the lines, then the body drinks it |
+| Sever | The picture itself cracks along the cut and slides like broken glass. At level 3 the cut hangs in the air while it goes on cutting |
+| Smite | An eye opens high above, looks down, then strikes with lightning inside its green beam |
+| Boil | A skull over the foe's head fills with fire at every click, drops on it, and one great skull of fire goes up |
+| Blink | Two gothic doors: the body goes in at one and out at the other, and a shadow is left behind |
+
+Summon Thrall was not touched. Every cast turns a rune ring at the hand.
+- **Where:** one file per gift in `js/engine/spellfx/`, with what they share in `kit.js`. `?look=classic` keeps the old effects.
+- **Every effect must clean up:** `live` and `play` (`kit.js`) throw it away when it ends, when its foe is taken off the field and when
+  the fight is cleared. A new material needs a sample in the `parts` of its file (`ready.js` hands them to `warm.js`).
+- **Bright arenas:** the chalice and the eye have a soft dark patch behind them (`shade` in `kit.js`), or candles and gold swallow them. Try a
+  new look in the brightest arena (`belfry`) and in a dark one.
+- **Low graphics** has no picture pass to crack, so Sever draws its cracks along the cut instead.
+- The films in the Cathedral were made again (`tools/clips/capture.js`).
 
 ## Implementation gaps
 

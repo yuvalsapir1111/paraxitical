@@ -8,6 +8,13 @@ import { SFX, sfxAt as at } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { kill } from '../engine/spellfx/kit.js';
+import { bellDrop } from '../engine/spellfx/ground.js';
+import { mouth, vortexEnd } from '../engine/spellfx/vortex.js';
+import { chalice, chaliceAt, cupSip, bloodSeal } from '../engine/spellfx/leech.js';
+import { split, burning } from '../engine/spellfx/sever.js';
+import { eyeOpen, eyeStrike, eyeStorm } from '../engine/spellfx/smite.js';
+import { fireSkull } from '../engine/spellfx/boil.js';
 import { GFX } from '../engine/gfx.js';
 import { segIntersect } from './strokes.js';
 
@@ -42,7 +49,7 @@ export class BattleSpells {
         this.damage(e, 18 * this.spellMul(), { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
         if (!e.dead) { e.pinT = 2.6; e.stomps = 0; e.stun = e.weight === 'heavy' ? 2.6 : 1.8; e.down = e.light ? 2.6 : 0; if (e.down) e.fall = 1; e.attackT = -1; if (!this.noTips) floatText(e.center.add(V(0, 1.2, 0)), 'PINNED: STOMP AGAIN', 'green'); }
       }
-      ring(V(e.pos.x, 0.1, e.pos.z), 0x9dffb0, 3.5, 0.45);
+      if (LOOK25) bellDrop(e, 0); else ring(V(e.pos.x, 0.1, e.pos.z), 0x9dffb0, 3.5, 0.45);
       dustFx(e.pos, 7, 2); groundFx(e.pos); this.squash(e.pos.x, 2.4);
       decal(e.pos.x, e.pos.z, 1.2);
       blood(V(e.pos.x, 0.2, e.pos.z), 14, V(0, 1, 0), 5, 1.4);
@@ -69,7 +76,7 @@ export class BattleSpells {
       e.down = Math.max(e.down, e.light ? Math.min(e.pinT, 1.2) : 0); e.stun = Math.max(e.stun, Math.min(e.pinT, 1.2)); e.attackT = -1;
       if (n >= 3 && Math.random() < 0.5 * TUNE.gore) { const l = e.body.nextLimb(); if (l) e.body.sever(l, V((Math.random() - 0.5) * 8, 6, 1), 14); }
     } else floatText(e.center.add(V(0, 1.2, 0)), `STOMPED ×${n}`, 'green big');
-    ring(V(e.pos.x, 0.1, e.pos.z), 0x9dffb0, 2 + n * 0.3, 0.35);
+    if (LOOK25) bellDrop(e, n); else ring(V(e.pos.x, 0.1, e.pos.z), 0x9dffb0, 2 + n * 0.3, 0.35);
     stompFx(e.pos, n);
     dustFx(e.pos, 3 + n, 1.4 + n * 0.15);
     decal(e.pos.x, e.pos.z, 0.9 + n * 0.15);
@@ -90,18 +97,18 @@ export class BattleSpells {
     const tier = this.spellTier('vortex') || 1;
     const pos = V(clamp(at.x, -ARENA + 2, ARENA - 2), LOOK25 ? 1.7 : clamp(at.y, 1.2, 6), LANE);
     const radius = VORTEX.radius[tier - 1], dur = tier >= 2 ? 4.4 : 3;
-    const g = new THREE.Group();
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x020403, transparent: true, opacity: 0.85, depthWrite: false }));
-    g.add(disc);
-    const ringsArr = [];
-    for (let i = 0; i < 4; i++) {
-      const r = new THREE.Mesh(new THREE.TorusGeometry(1 + i * 0.35, 0.03 + i * 0.01, 4, 48, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9dffb0 : 0x3a8a4a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
-      g.add(r); ringsArr.push(r);
+    const g = new THREE.Group(), ringsArr = [], halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    let look = null; g.position.copy(pos);
+    if (LOOK25) { look = mouth(g); g.position.y = 0.06; g.rotation.x = -Math.PI / 2; } // a worm's mouth, open in the floor
+    else {
+      g.add(new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x020403, transparent: true, opacity: 0.85, depthWrite: false })));
+      for (let i = 0; i < 4; i++) {
+        const r = new THREE.Mesh(new THREE.TorusGeometry(1 + i * 0.35, 0.03 + i * 0.01, 4, 48, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x9dffb0 : 0x3a8a4a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+        g.add(r); ringsArr.push(r);
+      }
+      g.add(halo); g.position.z = 0.8;
     }
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
-    g.add(halo);
-    g.position.copy(pos); if (LOOK25) g.rotation.x = -1.2; else g.position.z = 0.8; // a whirlpool lying over the floor
-    const v = { pos, radius, dur, baseDur: dur, t: 0, tier, g, rings: ringsArr, halo, shredT: 0, stir: 0, spinDir: 1 };
+    const v = { pos, radius, dur, baseDur: dur, t: 0, tier, g, look, rings: ringsArr, halo, shredT: 0, stir: 0, spinDir: 1 };
     this.vortexes.push(v);
     R.fx.add(g);
     this.castFlourish(pos);
@@ -119,7 +126,7 @@ export class BattleSpells {
       v.g.scale.setScalar(v.radius * 0.55 * grow);
       v.stir = Math.max(0, v.stir - dt * 0.7);
       if (this.pointer.mode === 'stir' && this.pointer.stirV === v) { const w = this.pointer.world; v.pos.x = clamp(v.pos.x + (w.x - v.pos.x) * dt * 1.2, -ARENA + 2, ARENA - 2); if (!LOOK25) v.pos.y = clamp(v.pos.y + (w.y - v.pos.y) * dt * 1.2, 1.2, 6); }
-      v.g.position.x = v.pos.x; v.g.position.y = v.pos.y;
+      v.g.position.x = v.pos.x; if (v.look) v.look(dt, 1 + v.stir, grow, v.spinDir); else v.g.position.y = v.pos.y;
       const fury = 1 + v.stir;
       v.rings.forEach((r, k) => { r.rotation.z += dt * (6 + k * 3) * (k % 2 ? -1 : 1) * fury * v.spinDir; });
       v.halo.scale.setScalar(4 * grow);
@@ -172,7 +179,7 @@ export class BattleSpells {
       if (Math.random() < 0.5) blood(v.pos.clone().add(V((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0)), 3, V((Math.random() - 0.5) * 2, 1, 0), 9, 1.5);
       if (v.t >= v.dur) {
         if (v.tier >= 3) {
-          ring(v.pos, 0x9dffb0, v.radius * VORTEX.burst, 0.6, false);
+          if (!LOOK25) ring(v.pos, 0x9dffb0, v.radius * VORTEX.burst, 0.6, false);
           for (const e of this.enemies) if (!e.dead && e !== this.host && !e.champion && e.center.distanceTo(v.pos) < v.radius * VORTEX.burst) {
             if (e.weight !== 'colossal') { this.launch(e, e.center.sub(v.pos).normalize().multiplyScalar(26)); }
             this.damage(e, 20 * dmgK, { cause: 'vortex', dir: V(0, 1, 0), source: 'spell' });
@@ -186,7 +193,8 @@ export class BattleSpells {
           // let go: dizzy foes drop out of it and stay stunned a while
           for (const e of this.enemies) if (e.airborne && this.t - (e.whirlT ?? -9) < 0.3) { e.vel.add(e.center.sub(v.pos).normalize().multiplyScalar(10)); if (!e.dead) e.stun = Math.max(e.stun || 0, v.tier >= 2 ? 2 : 1.4); }
         }
-        v.g.parent?.remove(v.g);
+        if (LOOK25) vortexEnd(v.pos, v.radius * (v.tier >= 3 ? VORTEX.burst / 1.1 : 1)); // level 3 throws them out: a wider wave along the ground
+        kill(v.g);
         this.vortexes.splice(i, 1);
       }
     }
@@ -207,7 +215,7 @@ export class BattleSpells {
     // a new swipe lets go of the foes it did not take: never more than LEECH.foes lines
     for (const L of this.tethers) if (!take.includes(L.e)) L.t = 0;
     for (const e of take) this.hookLine(e, LEECH.time[k]);
-    floatText(h.center.add(V(0, 1.6, 0)), 'BLOOD LINE', 'red');
+    floatText(h.center.add(V(0, LOOK25 ? 3.1 : 1.6, 0)), 'BLOOD LINE', 'red'); // (above the chalice, and the numbers beside it)
     SFX.squelch(1.1); addShake(0.12);
     this.castFlourish(hit[0].center);
     this.game.ui.tutorialDone('leech');
@@ -218,6 +226,7 @@ export class BattleSpells {
     e.body.setFlash(0.8, 0xff3030);
     leechMarkFx(e.center.clone().setZ(e.pos.z + 0.9));
     blood(e.center, 10, V(Math.sign(h.pos.x - e.pos.x), 1, 0), 5, 0.7);
+    if (LOOK25) { chalice(this, () => this.tethers.length || this.flights?.length); bloodSeal(e, () => this.tethers.some(t => t.e === e)); }
     this.tethers.push({ e, t: dur, dur, acc: 0, tick: 0, healAcc: 0, rb: new Ribbon(20, 0.15, 0x8a0c14, false), core: new Ribbon(20, 0.05, 0xff3a3a, true), ph: Math.random() * 6 });
   }
   // a foe died on a blood line: the first ones of each swipe (LEECH.bursts) give the body a burst of health
@@ -228,9 +237,9 @@ export class BattleSpells {
       // two deaths at once are one number
       if (this.t - (this.burstT ?? -9) > 0.25) this.burstSum = 0;
       this.burstT = this.t; this.burstSum += n;
-      if (n >= 1) floatText(h.center.add(V(0, 1.9, 0)), '+' + Math.round(this.burstSum), 'green big');
-      const c = h.center.clone().setZ(h.pos.z + 0.45); leechDrinkFx(c); leechSipFx(c);
-      ring(h.center, 0xff3a3a, 1.5, 0.35, false); h.body.setFlash(0.7, 0xff3030);
+      if (n >= 1) floatText(h.center.add(LOOK25 ? V(-1.15, 2.1, 0) : V(0, 1.9, 0)), '+' + Math.round(this.burstSum), 'green big');
+      const c = h.center.clone().setZ(h.pos.z + 0.45); if (LOOK25) cupSip(this, false); else { leechDrinkFx(c); leechSipFx(c); ring(h.center, 0xff3a3a, 1.5, 0.35, false); }
+      h.body.setFlash(0.7, 0xff3030);
       SFX.gulp();
       this.bloodFlight(L.e.center.setZ(L.e.pos.z + 0.6));
     }
@@ -246,17 +255,17 @@ export class BattleSpells {
     const n = Math.round(22 * GFX.fxMul);
     for (let i = 0; i < n; i++) {
       const p = from.clone().add(V((Math.random() - 0.5) * 0.7, (Math.random() - 0.4) * 1.1, 0)), sp = leechDropFx(p); if (!sp) break;
-      const s = 1.2 + Math.random() * 0.9; sp.w *= s; sp.h *= s; sp.obj.material.color.set(i % 3 ? 0x8e0d12 : 0xc0181c);
+      const s = (1.2 + Math.random() * 0.9) * (LOOK25 ? 0.55 : 1); sp.w *= s; sp.h *= s; if (!LOOK25) sp.obj.material.color.set(i % 3 ? 0x8e0d12 : 0xc0181c);
       this.flights.push({ sp, p, up: 0.9 + Math.random() * 1.5, t: -i * 0.018, dur: 0.5 + Math.random() * 0.12, last: i === n - 1 });
     }
   }
   updateFlights(dt) {
     const h = this.host;
     for (let i = (this.flights?.length || 0) - 1; i >= 0; i--) {
-      const F = this.flights[i]; F.t += dt; const u = clamp(F.t / F.dur, 0, 1), k = u * u, to = h.center.setZ(h.pos.z + 0.45);
+      const F = this.flights[i]; F.t += dt; const u = clamp(F.t / F.dur, 0, 1), k = u * u, to = LOOK25 ? chaliceAt(this).add(V(0, 0.4, 0)) : h.center.setZ(h.pos.z + 0.45);
       if (u >= 1 || h.dead) {
         F.sp.t = F.sp.life; this.flights.splice(i, 1);
-        if (!h.dead) { if (F.last || Math.random() < 0.35) leechSipFx(to); if (F.last) { leechDrinkFx(to); h.body.setFlash(0.8, 0xff3030); } }
+        if (!h.dead) { if (F.last || Math.random() < 0.35) leechSipFx(to); if (F.last) { if (LOOK25) cupSip(this, true); leechDrinkFx(to); h.body.setFlash(0.8, 0xff3030); } }
         continue;
       }
       // drawn out of the body first (up), then pulled across
@@ -289,21 +298,21 @@ export class BattleSpells {
         blood(e.center, 3, V(Math.sign(h.pos.x - e.pos.x), 0.6, 0), 3, 0.4);
       }
       // the line: sags between them, with pulses of blood running toward the host
-      const a = e.center, b = h.center, pts = [], fade = Math.min(1, L.t / 0.6, (L.dur - L.t) / 0.25);
+      const a = e.center, b = LOOK25 ? chaliceAt(this).add(V(0.05, 0.5, 0)) : h.center, pts = [], fade = Math.min(1, L.t / 0.6, (L.dur - L.t) / 0.25);
       for (let k = 0; k < 20; k++) {
         const u = k / 19, p = a.clone().lerp(b, u);
-        p.y += -Math.sin(u * Math.PI) * 0.5 + Math.sin(u * 9 + this.t * 5 + L.ph) * 0.06;
+        p.y += LOOK25 ? Math.sin(u * Math.PI) * (0.7 + 0.12 * Math.abs(a.x - b.x)) : -Math.sin(u * Math.PI) * 0.5 + Math.sin(u * 9 + this.t * 5 + L.ph) * 0.06; // (up to the chalice, or sagging to the body)
         if (!LOOK25) p.z = 0.8; pts.push(p);
       }
-      L.rb.set(pts, (u) => (0.55 + 0.6 * Math.max(0, Math.sin((u - this.t * 1.6) * Math.PI * 4)) ** 4) * fade);
+      L.rb.set(pts, (u) => LOOK25 ? 0.2 * fade * (0.6 + 0.4 * Math.sin(u * Math.PI)) : (0.55 + 0.6 * Math.max(0, Math.sin((u - this.t * 1.6) * Math.PI * 4)) ** 4) * fade);
       L.rb.mesh.material.opacity = 0.9 * fade;
-      L.core.set(pts.map(p => p.clone().setZ(p.z + 0.02)), (u) => (0.4 + 1.4 * Math.max(0, Math.sin((u - this.t * 1.6) * Math.PI * 4)) ** 6) * fade);
+      L.core.set(pts.map(p => p.clone().setZ(p.z + 0.02)), (u) => LOOK25 ? 0.3 * fade : (0.4 + 1.4 * Math.max(0, Math.sin((u - this.t * 1.6) * Math.PI * 4)) ** 6) * fade);
       // drops of blood carried down the line into the host
       L.drops = L.drops || [];
       if ((L.dropT = (L.dropT || 0) - dt) <= 0 && fade > 0.5) { L.dropT = 0.22 + Math.random() * 0.12; const d = leechDropFx(pts[0].clone().setZ(pts[0].z + 0.05)); if (d) L.drops.push({ u: 0, sp: d }); }
       for (let j = L.drops.length - 1; j >= 0; j--) {
         const D = L.drops[j]; D.u += dt * 1.1;
-        if (D.u >= 1) { D.sp.t = D.sp.life; leechSipFx(b.clone().setZ(b.z + 0.4)); if (Math.random() < 0.3) leechDrinkFx(b.clone().setZ(b.z + 0.45)); L.drops.splice(j, 1); continue; }
+        if (D.u >= 1) { D.sp.t = D.sp.life; if (LOOK25) cupSip(this, false); else { leechSipFx(b.clone().setZ(b.z + 0.4)); if (Math.random() < 0.3) leechDrinkFx(b.clone().setZ(b.z + 0.45)); } L.drops.splice(j, 1); continue; }
         const f = D.u * 19, k0 = Math.floor(f), q = pts[k0].clone().lerp(pts[Math.min(19, k0 + 1)], f - k0);
         D.sp.obj.position.set(q.x, q.y, q.z + 0.06);
       }
@@ -313,7 +322,7 @@ export class BattleSpells {
       h.hp = Math.min(h.hpMax, h.hp + healed);
       this.leechShown = (this.leechShown || 0) + healed;
       if (this.t - (this.leechShownT || 0) > 1) {
-        floatText(h.center.add(V(0, 1.6, 0)), '+' + Math.round(this.leechShown), 'green');
+        floatText(h.center.add(LOOK25 ? V(-1.15, 1.5, 0) : V(0, 1.6, 0)), '+' + Math.round(this.leechShown), 'green');
         this.leechShown = 0; this.leechShownT = this.t;
       }
     }
@@ -338,18 +347,18 @@ export class BattleSpells {
     const strike = (x) => {
       if (this.result && !this.result.win) return;
       // 1. the warning: the Eye looks down, a column of light narrows on the spot
-      ring(V(x, 0.1, z), 0x9dffb0, R * 0.6, 0.38); smiteMarkFx(x, R, z);
-      line(V(x, 18, z), V(x, 0.1, z), 0x9dffb0, 0.06, 0.38);
+      const look = LOOK25 ? eyeOpen(x, R, z) : null;
+      if (!LOOK25) { ring(V(x, 0.1, z), 0x9dffb0, R * 0.6, 0.38); smiteMarkFx(x, R, z); line(V(x, 18, z), V(x, 0.1, z), 0x9dffb0, 0.06, 0.38); }
       R_.spellLight.position.set(x, 8, z + 3); R_.spellLight.intensity = 25;
       SFX.vortex?.(0.4);
       setTimeout(() => {
         if (this.result && !this.result.win) return;
         // 2. the strike
         const top = V(x, 18, z), foot = V(x, 0.1, z);
-        line(top, foot, 0xffffff, 0.5, 0.25); line(top, foot, 0x9dffb0, 1.5, 0.45); line(top, foot, 0x2f8a46, 3, 0.3);
+        if (LOOK25) { look(); eyeStrike(x, R, z); eyeStorm(x, R, z); }
+        else { line(top, foot, 0xffffff, 0.5, 0.25); line(top, foot, 0x9dffb0, 1.5, 0.45); line(top, foot, 0x2f8a46, 3, 0.3); ring(foot, 0xe8ffe8, R * 2.2, 0.55); ring(foot, 0x9dffb0, R * 1.4, 0.4); ring(V(x, 1.4, z), 0x9dffb0, R * 1.2, 0.35, false); }
         boltFx(x, z); smiteStrikeFx(x, R, z); this.squash(x, R);
-        for (let f = 0; f < 4; f++) setTimeout(() => { bolt(x, 0.16, f % 2 ? 0xe8ffe8 : 0x9dffb0, 0.12); R_.spellLight.intensity = 90 - f * 15; }, f * 70);
-        ring(foot, 0xe8ffe8, R * 2.2, 0.55); ring(foot, 0x9dffb0, R * 1.4, 0.4); ring(V(x, 1.4, z), 0x9dffb0, R * 1.2, 0.35, false);
+        for (let f = 0; f < 4; f++) setTimeout(() => { if (!LOOK25) bolt(x, 0.16, f % 2 ? 0xe8ffe8 : 0x9dffb0, 0.12); R_.spellLight.intensity = 90 - f * 15; }, f * 70);
         decal(x, z, 2.2); decal(x - 1, z + 0.4, 1.2); decal(x + 1, z - 0.3, 1.2);
         R_.spellLight.position.set(x, 4, z + 3); R_.spellLight.intensity = 110;
         addShake(1.1); this.hitstop = Math.max(this.hitstop || 0, 0.13);
@@ -372,7 +381,7 @@ export class BattleSpells {
         for (const p of this.props || []) if (p.prop === 'keg' && flat(p.pos, foot) < R) this.kegBlast(p);
         // 3. green fire licks the ground for a moment
         timed(null, 0.9, (ev) => {
-          if (Math.random() < 0.7) { const fx = x + (Math.random() - 0.5) * R * 1.8, h = (1 - ev.t / 0.9) * (1 + Math.random() * 2); line(V(fx, 0.1, z + 0.4), V(fx + (Math.random() - 0.5) * 0.4, 0.1 + h, z + 0.4), Math.random() < 0.5 ? 0x9dffb0 : 0x4adf6a, 0.12, 0.18); }
+          if (!LOOK25 && Math.random() < 0.7) { const fx = x + (Math.random() - 0.5) * R * 1.8, h = (1 - ev.t / 0.9) * (1 + Math.random() * 2); line(V(fx, 0.1, z + 0.4), V(fx + (Math.random() - 0.5) * 0.4, 0.1 + h, z + 0.4), Math.random() < 0.5 ? 0x9dffb0 : 0x4adf6a, 0.12, 0.18); }
         });
       }, 380);
     };
@@ -399,8 +408,7 @@ export class BattleSpells {
     // extend the line across the arena
     const dir = b.clone().sub(a).normalize();
     const A = a.clone().addScaledVector(dir, -30), B = a.clone().addScaledVector(dir, 30);
-    line(A, B, 0xe8ffe8, 0.22, 0.4);
-    line(A, B, 0x8e1b1b, 0.5, 0.6);
+    if (LOOK25) split(a, b); else { line(A, B, 0xe8ffe8, 0.22, 0.4); line(A, B, 0x8e1b1b, 0.5, 0.6); }
     severFx(a.clone().addScaledVector(dir, -8), a.clone().addScaledVector(dir, 8)); this.squash((a.x + b.x) / 2, Math.abs(a.x - b.x) / 2 + 0.6);
     SFX.sever();
     addShake(0.35);
@@ -421,7 +429,7 @@ export class BattleSpells {
       if (segIntersect(A, B, p1, p2)) { c.alive = false; floatText(p1.clone().lerp(p2, 0.5), 'CHAIN SEVERED', 'green big'); SFX.clink(); ring(p1.clone().lerp(p2, 0.5), 0x9dffb0, 3, 0.4, false); }
     }
     if (tier >= 2 && !free) setTimeout(() => { if (!this.result) this.castSever(a.clone().add(V(0, -0.5, 0)), b.clone().add(V(0, -0.5, 0)), true); }, 220);
-    if (tier >= 3 && !free) this.burnLines.push({ A, B, a: a.clone(), b: b.clone(), dir, t: 1.4, hit: new Set() });
+    if (tier >= 3 && !free) { this.burnLines.push({ A, B, a: a.clone(), b: b.clone(), dir, t: 1.4, hit: new Set() }); if (LOOK25) burning(a, b, 1.4); }
     this.hitstop = 0.08;
     this.game.ui.tutorialDone('sever');
   }
@@ -494,7 +502,7 @@ export class BattleSpells {
     for (let i = this.burnLines.length - 1; i >= 0; i--) {
       const l = this.burnLines[i];
       l.t -= dt;
-      if (Math.random() < 0.6) line(l.A, l.B, 0x9dffb0, 0.08, 0.12);
+      if (!LOOK25 && Math.random() < 0.6) line(l.A, l.B, 0x9dffb0, 0.08, 0.12);
       for (const e of this.enemies) {
         if (e.dead || e.grabbed || l.hit.has(e.id)) continue;
         const h = this.cutHeight(e, l.a, l.b);
@@ -518,7 +526,8 @@ export class BattleSpells {
     e.heat = h; e.body.setHeat(h);
     if (e.dead) return;
     e.body.swell = h * h * 0.8;
-    boilFx(e.center, h, dt, e.scale || 1);
+    if (!e.cook && !(e.boil > 0) && h < 0.05) e.cookLit = 0; // cold again
+    if (LOOK25) { if (h > 0.02 && (e.cookLit || e.boil > 0)) fireSkull(e); } else boilFx(e.center, h, dt, e.scale || 1);
     if (h > 0.15 && (e.simT = (e.simT || 0) - dt) <= 0) { e.simT = 0.34 - h * 0.2; at(e.pos.x); SFX.simmer(h); }
   }
   castBoil(e) {

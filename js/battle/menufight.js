@@ -191,7 +191,7 @@ export class MenuFight {
         if (S.clicks >= 5) { b.castBoil(S.e); return done(); }
         S.clicks++;
         const c = this.sc(S.e.center); b.pointer.x = c.x; b.pointer.y = c.y;
-        S.e.cook = 0.6 * S.clicks / 5; S.e.cookT = b.t;
+        S.e.cook = 0.6 * S.clicks / 5; S.e.cookN = 5; S.e.cookLit = S.clicks; S.e.cookT = b.t;
       }
       return;
     }
