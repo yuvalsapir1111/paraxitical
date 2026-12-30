@@ -93,7 +93,7 @@ export class Game {
     this.run = {
       parasite, decreeId, decreeStep: 0,
       year: 0, le: first ? Game.OPENING.le : TUNE.startLE, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0,
-      xp: first ? 0 : 15, xpTotal: 0, // a returning worm remembers enough for its first gift
+      xp: first ? 0 : this.beatOne() ? 160 : 15, xpTotal: 0, // whoever has killed a great one before starts with a real first gift: Ground, Leech or Rend (December 30, Yuval)
       throwLv: 0, // Grasp's Throw path (THROW in data.js)
       spells: { grasp: 1 }, // the worm wakes able to grab; every other gift is learned in the Cathedral with XP
       passives: {},
@@ -576,7 +576,7 @@ export class Game {
       if (st.bossKilled) r.stats.bosses++;
       // tome
       if (R() < mission.tomeChance) {
-        const locked = TOME_SPELLS.filter(s => !r.spells[s]);
+        const locked = TOME_SPELLS.filter(s => !r.spells[s] && !this.giftWaits(s));
         if (locked.length) {
           const s = pick(locked);
           r.spells[s] = 1; r.tomesFound++;
@@ -585,7 +585,7 @@ export class Game {
         }
       }
       if (mission.decree) {
-        this.openAchievements(); r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
+        rep.giftsOpen = Object.keys(SKILL_TREE).some(s => this.giftWaits(s)); this.openAchievements(); r.decreeStep++; r.favBase = r.sat; r.jobsSinceBoss = 0;
         this.log(`An enemy of the Lord is dead: ${mission.title}.`);
         if (r.decreeStep >= this.decree.steps.length) rep.runWon = true;
       }
@@ -763,10 +763,13 @@ export class Game {
   }
 
   // ---------- worm progression ----------
-  // skill tree: can this gift be learned now? 'owned' | 'ready' | 'poor' (needs XP) | 'locked' (needs a gift above it)
+  // Until the first great one is dead, a first run has five gifts to learn and the other five wait (December 30, Meirav: too many attacks at once)
+  giftWaits(s) { return !!SKILL_TREE[s].late && !this.meta.runs && !this.achOpen(); }
+  // skill tree: can this gift be learned now? 'owned' | 'ready' | 'poor' (needs XP) | 'locked' (needs a gift above it) | 'later' (giftWaits)
   skillState(s) {
     const r = this.run, n = SKILL_TREE[s];
     if (r.spells[s] > 0) return 'owned';
+    if (this.giftWaits(s)) return 'later';
     if (!n.req.every(q => r.spells[q] > 0)) return 'locked';
     return r.xp >= n.cost ? 'ready' : 'poor';
   }
@@ -885,7 +888,9 @@ export class Game {
   // ---------- unlocks ----------
   // The other parasites and their tasks are for whoever stays: until the first traitor of a profile is dead they don't exist, no screen
   // speaks of them and nothing counts (December 28, Ofek). (A profile that had won one before that rule keeps it.)
-  achOpen() { const m = this.meta; return !!(m.achievements || m.wins > 0 || m.parasites.length > 1 || this.run?.decreeStep > 0); }
+  achOpen() { return this.beatOne() || this.run?.decreeStep > 0; }
+  // a great one was killed in this profile, in this run or in one before it
+  beatOne() { const m = this.meta; return !!(m.achievements || m.wins > 0 || m.parasites.length > 1); }
   openAchievements() {
     if (this.achOpen()) return;
     const s = this.run.stats; this.meta.achievements = true; this.saveMeta();
@@ -914,7 +919,7 @@ export class Game {
     const r = this.run, s = r.stats, m = this.meta;
     this.checkUnlocks();
     const unlocks = r.unlocked || []; // everything this run has unlocked, also what was already told on the way
-    m.runs++;
+    m.runs++; if (r.decreeStep > 0) m.achievements = true; // (a run saved before the tasks were hidden)
     if (result.win) m.wins++;
     // dying early does not skip the lessons: the next run opens the hamlet one place at a time again,
     // until a first run has got far enough to have seen every building (or won)

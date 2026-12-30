@@ -1704,6 +1704,22 @@ project OYO-studios. Nothing in the game changes.
 - **Code:** `js/engine/stats.js` (the game), `tools/playtest/stats.mjs` (our door on Cloudflare, which holds the token). A new event has to be added to the
   list in both.
 
+## After Meirav's review (December 30)
+Yuval's answers to ten small points of a playtest, and what was built:
+- **The worm of the opening:** with one body on the floor, a click anywhere on the screen sends the worm into it. With several, it goes to the nearest,
+  which is lit before the click (`crawlClick`, `js/tutorial/crawl.js`).
+- **A new run starts with 160 XP for whoever has ever killed a great one** (`Game.beatOne`): enough for Ground, Leech or Rend. Everybody else starts with 15, as before.
+- **Fewer gifts in a first run.** Grasp, Ground, Leech, Rend and Vortex can be learned from the start. Smite, Sever, Boil, Summon Thrall and Blink wait until the
+  first great one is dead (`late` in `SKILL_TREE`, `Game.giftWaits`); no tome gives them earlier either. From the second run on, everything is open.
+- **The arena shakes and stones fall** (`js/battle/quake.js`, numbers in `QUAKE`). Only while a great one lives and fewer than three stones and kegs are left: dust and
+  a ring on the floor show for 1.25 seconds where each stone will come down, never on the player's body or on the great one. They are loose masonry: a hard throw breaks them, so the next
+  quake has something to bring.
+- **Practice again.** A finished yard asks: Practice again, or Done (Next, when another gift waits). On the Learn page the button says Practice again too.
+- **The worm feels its hits** (`wormHit`, `js/ui/trail.js`): the cursor jolts and flares when a gift hurts somebody, more for a big hit, with a ring for a kill. Many hits at once tire it, so a crowd
+  never makes it shake without an end. The shake setting also turns the jolt down.
+- **Not changed:** the Rend gesture, the numbers of the Bell Abbot (he gets a second phase instead), and the second campaign, which is not finished. **The Tower** keeps no record of the best floor: it will unlock special
+  loot in the city (necklaces, charms) once such things are in the game.
+
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
 

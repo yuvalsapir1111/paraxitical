@@ -125,7 +125,7 @@
 .snode .sic svg { width: 28px; height: 28px; }
 .snode .snm { font-family: var(--f-head); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px; }
 .snode .sco { font-size: 12px; color: var(--dim); margin-top: 2px; }
-.snode.locked { opacity: 0.38; filter: grayscale(1); }
+.snode:is(.locked, .later) { opacity: 0.38; filter: grayscale(1); } .snode.later .sco svg { width: 15px; height: 15px; vertical-align: middle; }
 .snode.poor .sco { color: #c08a6a; }
 .snode.owned { border-color: var(--glow); box-shadow: 0 0 14px rgba(157, 255, 176, 0.3); }
 .snode.owned .sic, .snode.owned .sco { color: var(--glow); }

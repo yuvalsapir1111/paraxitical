@@ -82,7 +82,7 @@ export class BattleHarvest {
     for (const d of S.doom) if (!d.o.dead && t >= d.at) this.kill(d.o, 'melee', V(Math.sign(d.o.pos.x - e.pos.x) || 1, 0.3, 0), 20);
     for (const o of this.enemies) { if (o === e) continue; if (o.dead) this.updateEnemy(o, dt); else { o.mode = 'idle'; o.attackT = -1; if (!(o.rise > 0)) o.pos.y = Math.max(0, o.pos.y - 8 * dt); } this.animateActor(o, dt); }
     for (const p of S.hops) { p.t = Math.min(1, p.t + dt / 0.5); p.p.pos.x = mix(p.a, p.b, p.t); p.p.pos.y = Math.sin(p.t * Math.PI) * 0.9; } // boulders and kegs jump out from under it
-    this.propCueT = 4; this.updateCorpses(dt); this.updateProps(dt); this.updateChains(dt); this.updateRocks(dt); this.updateFlights(dt);
+    this.propCueT = 4; this.updateCorpses(dt); this.updateProps(dt); if (this.quake) this.updateQuake(dt); this.updateChains(dt); this.updateRocks(dt); this.updateFlights(dt);
     if (S.real > S.asked + 3) this.game.ui.bossStageAsk(false);
     this.harvestCam(S, e, h, t, dt); this.game.ui.hud(this);
   }

@@ -280,6 +280,17 @@ export class UIHud {
       else no && no();
     });
   }
+  // a yard is done: the same gift once more, or on
+  askAgain(spell, next, again, on) {
+    document.querySelector('.practice-ask')?.remove();
+    const name = (s) => TRAINING[s]?.name || SPELLS[s]?.name;
+    const el = document.createElement('div'); el.className = 'tut-skip-ask practice-ask';
+    el.innerHTML = `<div class="tsa frame"><div class="pa-ics"><div class="pa-ic">${SPELL_ICON[TRAINING[spell]?.icon || spell] || ''}</div></div>
+      <div class="tsa-t">${esc(name(spell))}: learned</div>
+      <div class="tc-btns"><button class="btn" data-k="a">↻ Practice again</button><button class="btn green" data-k="o">${next ? `Next: ${esc(name(next))}` : 'Done'} ▸</button></div></div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (!k) return; el.remove(); (k === 'a' ? again : on)(); });
+  }
   // the body fell and Second Chance can bring it back: Yes and what it costs, or No. The first half second takes no click,
   // or one that was meant for a foe would answer
   chanceAsk(cost, done) {

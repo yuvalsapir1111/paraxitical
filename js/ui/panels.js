@@ -221,7 +221,7 @@ export class UIPanels {
     ];
     const pips = (p) => '◆'.repeat(p.lv()) + '◇'.repeat((p.max || 3) - p.lv()), can = (c) => c != null && r.xp >= c;
     const first = r.tutorial && g.constructor.OPENING.gift; // the opening's last step: this one power and nothing else, with a hand on its price
-    let pick = first || ids.find(s => g.skillState(s) === 'ready') || (PATHS.some(p => can(p.cost())) ? 'grasp' : ids.find(s => g.skillState(s) !== 'owned')) || 'grasp';
+    let pick = first || ids.find(s => g.skillState(s) === 'ready') || (PATHS.some(p => can(p.cost())) ? 'grasp' : ids.find(s => !['owned', 'later'].includes(g.skillState(s)))) || 'grasp';
     const X = (c) => 16 + c * 34, Y = (rw) => 13 + rw * 25; // node centres in % of the tree box
     const treeHtml = () => {
       const lines = ids.flatMap(s => SKILL_TREE[s].req.map(q => {
@@ -232,7 +232,7 @@ export class UIPanels {
         const n = SKILL_TREE[s], st = g.skillState(s), t = r.spells[s] || 0;
         return `<div class="snode ${st} ${pick === s ? 'sel' : ''} ${n.pos[1] % 1 ? 'mid' : ''}" data-act="spick" data-arg="${s}" style="left:${X(n.pos[0])}%;top:${Y(n.pos[1])}%">
           <div class="sic">${SPELL_ICON[s]}</div><div class="snm">${SPELLS[s].name}</div>
-          <div class="sco">${s === 'grasp' ? '' : st === 'owned' ? '◆'.repeat(t) + '◇'.repeat(3 - t) : n.cost + ' XP'}</div></div>`;
+          <div class="sco">${s === 'grasp' ? '' : st === 'owned' ? '◆'.repeat(t) + '◇'.repeat(3 - t) : st === 'later' ? GLYPH.boss : n.cost + ' XP'}</div></div>`;
       }).join('');
       const at = SKILL_TREE.grasp.pos;
       const arms = PATHS.map(p => `<line x1="${X(at[0])}" y1="${Y(at[1])}" x2="${X(p.side)}" y2="${Y(at[1])}" class="${p.lv() ? 'lit' : 'open'}"/>`).join('');
@@ -247,6 +247,7 @@ export class UIPanels {
       let act = '';
       if (st === "ready") act = `<button class="btn green big" data-act="learn" data-arg="${s}">${first ? 'Buy' : 'Learn'} · ${n.cost} XP${first ? `<div class="hand">${TAP}</div>` : ''}</button>`;
       else if (st === 'poor') act = `<div class="sneed">Needs ${n.cost} XP · you have ${r.xp}</div>`;
+      else if (st === 'later') act = `<div class="sneed">Opens when the first of the three is dead</div>`;
       else if (st === 'locked') act = `<div class="sneed">First learn ${need.join(' and ')}</div>`;
       else if (s === 'grasp') act = pathsHtml();
       else if (cost != null) act = `<button class="btn" data-act="tier" data-arg="${s}" ${r.xp < cost ? 'disabled' : ''}>Deepen to tier ${t + 1} · ${cost} XP</button>`;
@@ -255,8 +256,8 @@ export class UIPanels {
       return `<div class="sdh">${SPELL_ICON[s]} ${S.name}</div><div class="sd-scene" title="${esc(S.desc)}">${spellClip(s)}</div><div class="sdg">${S.gesture}</div>${s === 'ground' && st !== 'owned' ? this.groundRow() : ''}
         ${t > 0 && t < 3 && s !== 'grasp' ? `<div class="sdt"><div>◇ ${S.tiers[t]}</div></div>` : ''}
         ${act}
-        ${st === 'owned' && TRAINING[s] && g.host ? `<button class="btn" data-act="practice" data-arg="${s}">${g.meta.trained?.[s] ? 'Practice' : 'Practice ✦'}</button>` : ''}
-        ${st === 'owned' && g.host ? Object.keys(TRAINING).filter(k => TRAINING[k].needs?.includes(s) && TRAINING[k].needs.every(q => r.spells[q] > 0)).map(k => `<button class="btn" data-act="practice" data-arg="${k}">Practice: ${esc(TRAINING[k].name)}${g.meta.trained?.[k] ? '' : ' ✦'}</button>`).join('') : ''}`;
+        ${st === 'owned' && TRAINING[s] && g.host ? `<button class="btn" data-act="practice" data-arg="${s}">▶ ${g.meta.trained?.[s] ? 'Practice again' : 'Practice ✦'}</button>` : ''}
+        ${st === 'owned' && g.host ? Object.keys(TRAINING).filter(k => TRAINING[k].needs?.includes(s) && TRAINING[k].needs.every(q => r.spells[q] > 0)).map(k => `<button class="btn" data-act="practice" data-arg="${k}">▶ Practice${g.meta.trained?.[k] ? ' again' : ''}: ${esc(TRAINING[k].name)}${g.meta.trained?.[k] ? '' : ' ✦'}</button>`).join('') : ''}`;
     };
     // the XP is enough for a passive and for nothing in the tree: the whole column says so
     const onlyPas = () => Object.keys(PASSIVES).some(p => { const c = g.passiveCost(p); return c != null && r.xp >= c; }) && !can(g.throwCost()) && !ids.some(s => g.skillState(s) === 'ready' || (r.spells[s] > 0 && g.tierCost(s) != null && r.xp >= g.tierCost(s)));

@@ -127,15 +127,15 @@ function beside(a, from, to) { const E = [headOf(a).x, a.pos.x + (a.facing > 0 ?
 export function crawlClick(app, sx, sy) {
   const C = app.crawl; if (C?.phase === 'born') C.hurry = C.t > 0.6;
   if (!C || C.phase !== 'free') return;
-  const b = bodyUnder(C, sx, sy) || (C.by ? C.bodies[0] : null); if (b) choose(C, b); // (one body, and the worm is beside it: any click means it)
+  const b = C.pick ? bodyUnder(C, sx, sy) : C.bodies[0]; if (b) choose(C, b); // (one body: any click means it. December 30, Meirav)
 }
 // on one line, the way to a body can lead over another one
 const climb = (C, x) => Math.max(0, ...[...C.bodies, ...(C.shed && !C.worm.eaten ? [{ a: C.shed }] : [])].filter(b => !b.falling && b !== C.target).map(b => 0.55 * clamp(2.2 - Math.abs(x - b.a.pos.x + 0.9 * b.a.facing), 0, 1)));
 export function crawlTo(app, i) { const C = app.crawl; if (C?.phase === 'free' && C.bodies[i]) choose(C, C.bodies[i]); }
-function bodyUnder(C, sx, sy) {
+function bodyUnder(C, sx, sy) { // (between more than one: the nearest, however far. It is lit before the click)
   let best = null, bd = 1e9; const s = { x: 0, y: 0 };
   for (const b of C.bodies) for (const p of [chest(b.a), b.a.pos]) { worldToScreen(p, s); const d = Math.hypot((sx - s.x) * 0.7, sy - s.y); if (d < bd) { bd = d; best = b; } } // (the chest and the feet)
-  return bd < Math.min(innerWidth, 1600) * 0.075 ? best : null;
+  return C.pick || bd < Math.min(innerWidth, 1600) * 0.075 ? best : null;
 }
 
 export function updateCrawl(app, dt) {
