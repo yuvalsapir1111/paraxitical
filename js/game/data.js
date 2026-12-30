@@ -370,18 +370,18 @@ export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech'
 export const TIER_COST = [0, 120, 260]; // (old flat prices; see tierPrice)
 // deepening a gift costs far more than learning it: tier 2 = 250 + 2× its cost, tier 3 = 600 + 4× its cost
 export const tierPrice = (learnCost, tier) => tier === 1 ? 250 + 2 * learnCost : 600 + 4 * learnCost;
-// every gift is learned with worm XP in the Cathedral; each needs the ones above it
+// every gift is learned with worm XP in the Cathedral; each needs the ones above it. late: in a first run only once a great one is dead (giftWaits in game.js)
 export const SKILL_TREE = {
   grasp:  { cost: 15,  req: [],                pos: [1, 0] },
   ground: { cost: 90,  req: ["grasp"],         pos: [2, 1] },
   rend:   { cost: 160, req: ["grasp"],         pos: [0, 1] },
   vortex: { cost: 220, req: ["ground"],        pos: [2, 2] },
   leech:  { cost: 140, req: ["grasp"],         pos: [1, 1] },
-  smite:  { cost: 320, req: ["leech"],         pos: [1, 2] },
-  sever:  { cost: 280, req: ["rend"],          pos: [0, 2] },
-  boil:   { cost: 300, req: ["vortex"],        pos: [2, 3] },
-  puppet: { cost: 450, req: ["sever", "boil"], pos: [1, 3] },
-  blink:  { cost: 260, req: ["leech", "ground"], pos: [1.5, 1.5] }, // between the columns: the rest of the tree is as it was
+  smite:  { cost: 320, req: ["leech"],         pos: [1, 2], late: true },
+  sever:  { cost: 280, req: ["rend"],          pos: [0, 2], late: true },
+  boil:   { cost: 300, req: ["vortex"],        pos: [2, 3], late: true },
+  puppet: { cost: 450, req: ["sever", "boil"], pos: [1, 3], late: true },
+  blink:  { cost: 260, req: ["leech", "ground"], pos: [1.5, 1.5], late: true }, // between the columns: the rest of the tree is as it was
 };
 
 // The powers that are always on: bought with XP beside the tree, they work with no gesture and stay with the worm for the whole run.

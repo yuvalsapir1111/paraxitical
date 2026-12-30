@@ -262,6 +262,8 @@ export const SFX = {
     noise(1.5, 'bandpass', 300, 3, 0.2, { attack: 0.2, verb: true });
   },
   tithe() { bellTone(523, 0.12, 2.5); tone(1046, 0.6, 'sine', 0.05, { delay: 0.1, verb: true }); },
+  // the arena shakes, and stones come down (js/battle/quake.js)
+  quake() { noise(2.1, 'lowpass', 150, 1, 0.9, { attack: 0.35 }); noise(1.6, 'bandpass', 420, 1, 0.16, { attack: 0.5 }); tone(33, 2.1, 'sine', 0.6, { slide: 25, attack: 0.3 }); for (let i = 0; i < 9; i++) noise(0.05, 'bandpass', rnd(900, 2600), 5, 0.12, { delay: 0.3 + i * rnd(0.09, 0.17) }); },
   // The end of a won fight: the hand calls the souls of the dead (dur: until the last is in), each leaves its body with a breath, each that goes in
   // is a note, higher than the last (k: 0 the first .. 1 the last), and then the hand closes (js/battle/gather.js)
   soulsCall(dur = 4) {
@@ -428,6 +430,7 @@ const NEW = {
   abbot(line) { play('abbot_' + line, { vol: ABBOT[line], vary: 0, pan: 0 }); if (line === 'silence') duck(0.7, 4, 0.35); },
   // the mage of the opening says his own words, low and cold (assets/sfx/mage_*.ogg, words and times in js/tutorial/giant.js)
   mage(line) { if (play('mage_' + line, { vol: 1.4, vary: 0, pan: 0 })) duck(0.6, line === 'strong' || line === 'go' ? 3.6 : 1.8, 0.8); },
+  quake() { for (let i = 0; i < 4; i++) play('rock', { vol: 0.28 + i * 0.08, rate: 0.5 + Math.random() * 0.25, delay: i * 0.3 }); C.quake(); duck(0.25, 1.2, 0.8); },
   soulsCall(dur) { duck(0.45, dur || 4, 1.2); C.soulsCall(dur); },
   soulsShut() { play('softHeavy', { vol: 0.7, rate: 0.8 }); C.soulsShut(); },
   // that was right: the same little sound every time

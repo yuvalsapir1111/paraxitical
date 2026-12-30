@@ -356,6 +356,7 @@ class App {
     const news = this.news = this.news || [];
     for (const u of rep.unlocks) news.push({ lord: LORD.teach[u] || `I TEACH YOU ${SPELLS[u].name.toUpperCase()}.` }, { toast: `${SPELLS[u].name}: ${SPELLS[u].gesture}` });
     if (rep.tome) news.push({ lord: `${LORD.teach.tome} ${SPELLS[rep.tome].name.toUpperCase()}.` }, { toast: `${SPELLS[rep.tome].name}: ${SPELLS[rep.tome].gesture}` });
+    if (rep.giftsOpen && !rep.runEnd) news.push({ toast: 'The other five gifts are open in the Cathedral', ms: 7000 });
     if (rep.cause === 'age' && canWither(b)) return startWither(this, b, () => { this.afterBattle(b, rep, before, fell, hostName); });
     this.afterBattle(b, rep, before, fell, hostName);
   }

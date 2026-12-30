@@ -26,6 +26,7 @@ import { BattleVermin } from './vermin.js';
 import { BattleEntrance } from './entrance.js';
 import { BattleHarvest } from './harvest.js';
 import { BattleGather } from './gather.js';
+import { BattleQuake } from './quake.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -279,7 +280,7 @@ export class Battle {
     this.separate();
     this.updateCorpses(dt);
     this.updateRocks(dt);
-    this.updateProps(dt);
+    this.updateProps(dt); this.updateQuake(dt);
     if (LOOK25) { this.holdLine(); this.pairUp(dt); }
 
     // combo decay
@@ -649,6 +650,7 @@ export class Battle {
     dmg = this.turnBlow(e, dmg, o); // its shield, its shell, its stone (js/battle/foes.js)
     at(e.pos.x);
     e.hp -= dmg;
+    if (o.source === 'spell' || o.cause === 'impact') this.game.ui.wormHit?.(dmg, false, Math.sign(o.dir?.x || 0)); // the worm feels what its gifts do
     e.body.setFlash(o.crit ? 1 : 0.7, o.source === 'spell' || o.cause === 'impact' ? 0xc8ffd0 : 0xffffff);
     const dir = o.dir || V(0, 1, 0);
     if (!e.def?.bloodless) blood(e.center, Math.min(40, 4 + dmg * 0.25), dir, 4 + Math.min(8, dmg * 0.05), 0.8);
@@ -683,6 +685,7 @@ export class Battle {
     const b = e.body;
     const goreRoll = Math.random() < 0.85 * Math.min(1, TUNE.gore + 0.3);
     const creative = ['impact', 'vortex', 'rend', 'sever', 'spikes', 'boil', 'crash', 'puppet', 'burn', 'leech', 'smite', 'blink'].includes(cause);
+    if (creative && e.team === 'enemy') this.game.ui.wormHit?.(dmg, true, Math.sign(dir.x));
     let corpse = true;
     if (e.boss) {
       this.bossDeath(e);
@@ -945,6 +948,7 @@ export class Battle {
           } else if (reLaunch) { o.knockN = (o.knockN || 0) + 1; this.launch(o, V(e.vel.x * 0.6, 4, e.vel.z * 0.6)); }
           this.damage(e, sp * 1.2 * hurt * this.spellMul(), { cause: 'crash', dir: dir.clone().negate(), source: 'spell' });
           if (e.prop === 'keg') { this.kegBlast(e); break; }
+          if (e.loose) { this.crumble(e); this.hitstop = 0.05; addShake(0.25); break; }
           // a hurled body bowls on through light foes, losing a little speed each time
           e.vel.multiplyScalar(stop ? 0.3 : 0.8);
           SFX.crunch(Math.min(1, sp / 30));
@@ -1199,4 +1203,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleQuake, BattleInput);

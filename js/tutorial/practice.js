@@ -110,7 +110,9 @@ export class AppPractice {
       this.ui.clearHint();
       this.ui.waveText('LEARNED');
       SFX.victory();
-      setTimeout(() => this.endTraining(true), 2200);
+      // once more, or on (December 30, Yuval: "just let people retry the practice")
+      setTimeout(() => { if (this.training !== tr) return; const set = this.trainSet, next = set?.list[set.i + 1];
+        this.ui.askAgain(tr.spell, next, () => { Object.assign(tr, { n: 0, t: 0, quietT: 0, ended: false, step: null }); this.ui.trainingBar(tr.spell, 0, tr.T.goal, true, this.setPos()); }, () => this.endTraining(true)); }, 1500);
     } else if (tr.n === 1) {
       setTimeout(() => { if (this.training === tr && !tr.ended) this.ui.waveText('AGAIN!'); }, 700);
     }
