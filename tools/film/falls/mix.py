@@ -4,7 +4,7 @@ import pathlib,subprocess,sys,numpy as np,soundfile as sf
 from functools import lru_cache
 from scipy import signal
 WHO,VOICE,OUT=sys.argv[1:4]; ROOT=pathlib.Path(__file__).resolve().parents[3]; BANK=ROOT/'assets'/'sfx'; LEAD=.6; R=48000
-DUR={'mother':21.6,'colossus':22.4,'abbot':21.7}[WHO]; n=int(DUR*R); rng=np.random.default_rng(9); t=np.arange(n)/R; dry=np.zeros((2,n)); room=np.zeros(n)
+DUR={'mother':21.6,'colossus':22.4,'abbot':21.7,'tower':18.35}[WHO]; n=int(DUR*R); rng=np.random.default_rng(9); t=np.arange(n)/R; dry=np.zeros((2,n)); room=np.zeros(n)
 def ramp(a,b,x): x=np.clip((x-a)/(b-a),0,1); return x*x*(3-2*x)
 def bp(x,a,b,o=2): return signal.sosfilt(signal.butter(o,(a,b),'bandpass',fs=R,output='sos'),x)
 def load(f,ch=1): return np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-nostdin','-i',str(f),'-ar',str(R),'-ac',str(ch),'-f','f32le','-']),np.float32).astype(float)
@@ -69,6 +69,19 @@ elif WHO=='colossus':
     for a in 18.0+np.cumsum(rng.exponential(.018,230)): fx('tick_%d'%rng.integers(3),min(a,22.2),.03+.05*rng.random(),1.3+1.6*rng.random(),rng.random()*1.8-.9,.15,(900,11000))
     steps(19.0,22.0,.19,['step_0','step_2','stepStone_1','stepStone_4','mud_2'],.12,.75); voices(18.6,21.6,['beast_0','beast_2','beast_5','ogre_1','beast_11'],.11,(.6,.95),.36); tone(17.7,4.5,[(41.2,1),(43.7,.5),(82.4,.8),(98,.5),(123.5,.4)],.25,.6,.3,(30,3000),0,.25)
     fx('swish_6',21.1,.26,.4,0,.5,(39,8000),True); fx('beast_8',21.35,.5,.75,0,.6,(60,6000)); fx('boom_0',21.95,.6,.7,0,.6,(26,1600)); fx('bite_1',21.95,.35,.6)
+elif WHO=='tower': # no voice; the film runs 1.15 times faster than its shots are written
+    T=lambda x:x/1.15
+    air([(0,1),(T(2.7),.5),(T(12.8),.5),(T(12.9),1),(T(15.8),1),(T(15.9),.6),(DUR,1.1)],70,480,.02,.8); fire(.1,T(12.8),.014); fire(T(15.9),DUR-.2,.02)
+    steps(.1,T(2.7),.30,['stepStone_0','stepStone_1','stepStone_2'],.1,.95); fx('horn_0',.15,.13,.6,.2,.9)
+    def kill(a,big): fx('swing_0',T(a-.16),.3,.9,.1); fx('slice_0',T(a),.5*big,.9,-.1); fx('splat_%d'%(int(a)%8),T(a)+.02,.3*big,.9,-.1); fx('beast_%d'%(int(a)%8),T(a)+.04,.26*big,1.0,-.2,.6); fx('bodyfall_0',T(a+.6),.4*big,.9,-.3); fx('boom_1',T(a+.6),.2*big,1.1,-.2,.4,(30,1200))
+    def fill(a,big): fx('shade_13',T(a-.8),.12*big,1.3,-.2,.9,(300,6000),True); tone(T(a),1.3,[(440,1),(554.4,.7),(659.3,.7),(880,.5*big)],.15*big,.03,1.2,(200,6500)); fx('coins_0',T(a),.16*big,1.1,0,.6)
+    kill(3.65,1); fill(4.9,.8); steps(T(5.8),T(7.8),.16,['stepStone_1','stepStone_3','stepStone_0','stepStone_4'],.16,1.05); kill(8.25,1.15); fill(9.2,1.25)
+    tone(T(10.6),1.2,[(220,1),(277.2,.8),(329.6,.8),(440,.4)],.17,.15,.8,(120,4500),.4); tone(T(11.6),1.2,[(55,1),(58.3,.8),(82.4,.6),(110,.5)],.3,.2,.6,(35,2500),-.3,.3); fx('braam_0',T(11.65),.24,.8,-.2,.7); heart(T(11.0),T(12.9),.35,.62)
+    steps(T(12.9),T(15.8),.33,['stepStone_0','stepStone_2','step_0','step_2'],.13,1); tone(T(14.4),1.35,[(220,1),(277.2,.8),(329.6,.8),(440,.7),(659.3,.4)],.24,.12,.9,(120,6000)); fx('coins_0',T(14.4),.2,1); fx('bell_0',T(14.4),.16,1.2,.2,.9)
+    steps(T(15.9),T(17.8),.17,['stepStone_1','stepStone_3','stepStone_0'],.16,.95); heart(T(16.9),T(18.6),.5,.5); tone(T(16.9),1.5,[(41.2,1),(43.7,.8),(82.4,.6)],.26,1.2,.1,(30,2200),0,.3); fx('metalHeavy_1',T(17.9),.3,.7,-.4,.7); fx('giant_1',T(18.1),.36,.7,-.4,.8)
+    fx('swish_6',T(18.35),.36,.6,-.2,.5); fx('slice_0',T(18.65),.6,.75); fx('splat_2',T(18.67),.5,.7); fx('boom_0',T(18.65),.65,.8,0,.6,(27,1800)); fx('ogre_1',T(18.75),.24,1.25,.2,.7)
+    for i in range(46): q=np.arange(int(.3*R))/R; f=1900+4200*rng.random(); place(np.sin(2*np.pi*f*q)*np.exp(-q*(14+22*rng.random())),T(19.22)+rng.exponential(.07),.05+.08*rng.random(),rng.random()*1.2-.6,.5,(900,12000)) # glass
+    fx('click_0',T(19.22),.5,.9,.2); fx('bodyfall_1',T(19.3),.5,.85,.3); fx('boom_1',T(19.25),.6,.7,0,.6,(26,1500)); fx('shade_3',T(19.4),.24,.6,.1,1.1,(110,3000)); fx('braam_0',T(19.35),.42,.62,0,.8); tone(T(19.3),1.4,[(41.2,1),(43.7,.7),(61.7,.6),(82.4,.6)],.32,.05,.8,(30,2600))
 else:
     air([(0,.8),(4.6,1.1),(4.75,.4),(12,.6),(17.8,.6),(17.9,1.1),(21.7,1)],50,420,.026,.8); tone(.1,2.9,[(110,1),(164.8,.7),(220,.5),(277.2,.35),(329.6,.2)],.16,.8,.5,(60,2600)); fx('gooey_1',.5,.12,.5,0,.4,(80,3000)); fx('shade_13',.4,.08,.6,0,1.1,(110,1800),True)
     for a in (.9,1.6,2.9,3.2,3.5,3.8,4.1): fx('slime_%d'%int(a*10%9),a,.09,.75,.15,.35,(120,5000))
@@ -86,11 +99,12 @@ else:
 m=int(3.0*R); q=np.arange(m)/R
 for c in (0,1): ir=bp(rng.normal(size=m),110,5200)*np.exp(-q*2.4)*ramp(.02,.09,q); ir/=np.sqrt((ir**2).sum()); dry[c]+=signal.fftconvolve(room,ir)[:n]*.55
 # the great one's own song: from the place where it grows the way the film does
-song=load(ROOT/'assets'/'music'/f'{WHO}.mp3',2).reshape(-1,2).T; e=np.sqrt(signal.fftconvolve((song**2).mean(0),np.ones(R)/R,'valid')[::R]); L=int(np.ceil(DUR)); best=max(range(0,len(e)-L-2),key=lambda i:np.log(e[i+17:i+L].mean()+1e-4)-np.log(e[i:i+8].mean()+1e-4)*.8+.5*np.log(e[i+17:i+L].mean()+1e-4)); s=song[:,best*R:best*R+n]; s=s/np.sqrt((s**2).mean()); lev=np.interp(t,[0,1.5,12,17,DUR],[0,.55,.75,1.1,1.1]); print('song from',best,'s')
+song=load(ROOT/'assets'/'music'/f'{dict(tower="menu").get(WHO,WHO)}.mp3',2).reshape(-1,2).T; e=np.sqrt(signal.fftconvolve((song**2).mean(0),np.ones(R)/R,'valid')[::R]); L=int(np.ceil(DUR)); best=max(range(0,len(e)-L-2),key=lambda i:np.log(e[i+17:i+L].mean()+1e-4)-np.log(e[i:i+8].mean()+1e-4)*.8+.5*np.log(e[i+17:i+L].mean()+1e-4)); s=song[:,best*R:best*R+n]; s=s/np.sqrt((s**2).mean()); lev=np.interp(t,[0,1.5,12,17,DUR],[0,.55,.75,1.1,1.1]); print('song from',best,'s')
+if WHO=='tower': lev=np.interp(t,[0,.8,15.5,16.5,DUR],[0,.6,.7,.35,.3]); dry*=np.interp(t,[0,13.5,15.5,DUR],[1.7,1.7,1,.85])
 if WHO=='mother': lev*=np.interp(t,[0,8.8,9.0,12.6,12.8,99],[1,1,.45,.45,1,1])
 # the voice on top; everything under it steps back while he speaks
-v=load(VOICE); v=v/np.sqrt((v[np.abs(v)>.02]**2).mean())*.17; v=v[:n-int(LEAD*R)]; one=np.zeros(n); one[int(LEAD*R):int(LEAD*R)+len(v)]=v; vo=np.stack([one,one]); m2=int(2.2*R); q=np.arange(m2)/R
+v=load(VOICE) if VOICE!='-' else np.zeros(R); v=v/np.sqrt((v[np.abs(v)>.02]**2).mean() if v.any() else 1)*.17; v=v[:n-int(LEAD*R)]; one=np.zeros(n); one[int(LEAD*R):int(LEAD*R)+len(v)]=v; vo=np.stack([one,one]); m2=int(2.2*R); q=np.arange(m2)/R
 for c in (0,1): ir=bp(rng.normal(size=m2),160,4200)*np.exp(-q*2.8)*ramp(.02,.07,q); ir/=np.sqrt((ir**2).sum()); vo[c]+=.13*signal.fftconvolve(one,ir)[:n]
 w=int(.12*R); key=np.clip(signal.fftconvolve((np.abs(one)>.012).astype(float),np.hanning(2*w)/np.hanning(2*w).sum(),'same')*3,0,1); w=int(.2*R); key=signal.fftconvolve(key,np.hanning(2*w)/np.hanning(2*w).sum(),'same')
-bed=np.tanh((dry+s*lev*.052)*1.1)*(1-.64*key); mix=bed*.85+vo; mix*=ramp(0,.35,t)*(1-ramp(DUR-.75,DUR-.03,t)); mix=np.tanh(mix*1.15)/np.tanh(1.15)*.92; sp=key>.9; rms=lambda x:20*np.log10(np.sqrt((x**2).mean()))
+bed=np.tanh((dry+s*lev*.052)*1.1)*(1-.64*key); mix=bed*.85+vo; mix*=ramp(0,.35,t)*(1-ramp(DUR-.75,DUR-.03,t)); mix=np.tanh(mix*1.15)/np.tanh(1.15)*.92; sp=key>.9 if v.any() else key>=0; rms=lambda x:20*np.log10(np.sqrt((x**2).mean()))
 print('peak',np.abs(mix).max().round(2),'voice over what is under it, dB',round(rms(vo[:,sp])-rms(bed[:,sp]*.85),1),'loudness',round(rms(mix),1)); sf.write(OUT,mix.T.astype(np.float32),R)
