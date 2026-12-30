@@ -18,13 +18,13 @@ export class UITower {
   panelTower(practice = false) {
     const g = this.game, h = g.host, N = TOWER.floors, E = TOWER.relicEvery, span = h.lifespan, SHUT = g.constructor.TOWER_SHUT, base = practice ? 0 : g.towerFrom(); // base: the floors already climbed, which pay nothing now
     const pot = [{ le: 0, xp: 0, rel: 0 }]; for (let n = 1; n <= N; n++) { const p = n > base ? g.towerPrize(n) : { le: 0, xp: 0 }, q = pot[n - 1]; pot.push({ le: q.le + p.le, xp: q.xp + p.xp, rel: q.rel + (p.relic ? 1 : 0) }); }
-    this.panel(`<h2 class="tr-h">The Tower<button class="btn tr-how" data-act="towerHelp">▶ How it works</button></h2>
+    this.panel(`<h2 class="tr-h">The Tower<button class="btn tr-how" data-act="towerHelp" data-tip="Practice" aria-label="Practice">▶</button></h2>
       <div class="tr-tower"><i class="tr-roof"></i>${Array.from({ length: N }, (_, i) => N - i).map(n => `<div class="tr-f ${n % E ? '' : 'rel'}" data-n="${n}"><i></i>${n % E ? '' : `<b>${GLYPH.relic}</b>`}</div>`).join('')}<i class="tr-door"></i><div class="tr-me">${GLYPH.up}<b></b></div></div>
       <div class="tr-side">
         <div class="tr-pot"><span class="tr-l">Your prize</span><div data-tip="Essence: your life and your money"><i class="e">${GLYPH.essence}</i><b class="p-le">0</b><small>essence</small></div><div data-tip="XP: for learning new gifts, your powers"><i class="x">${GLYPH.xp}</i><b class="p-xp">0</b><small>XP</small></div><div class="p-rel" data-tip="Relic: a power that stays until this run ends"></div></div>
-        <div class="tr-age" data-tip="At the skull the body dies of old age"><span class="tr-l">${GLYPH.hourglass} Age <small>one year a floor</small></span><div class="tr-bar"><i></i><u></u><em>${GLYPH.skull}</em></div><b class="a-n"></b></div>
-        <div class="tr-out"><div class="ok"><b>Leave</b><span>keep it all ${GLYPH.essence}<b class="p-le">0</b></span></div>
-          <div class="no"><b>Die</b><span>lose it all <span class="t-lost">${GLYPH.essence}<b class="p-le">0</b></span></span><span class="shut">${GLYPH.lock} closed for ${SHUT} years</span></div></div>
+        <div class="tr-age" data-tip="At the skull the body dies of old age"><span class="tr-l">${GLYPH.hourglass} Age</span><div class="tr-bar"><i></i><u></u><em>${GLYPH.skull}</em></div><b class="a-n"></b></div>
+        <div class="tr-out"><div class="ok"><b>Leave</b><span>${GLYPH.essence}<b class="p-le">0</b> ✓</span></div>
+          <div class="no"><b>Die</b><span><span class="t-lost">${GLYPH.essence}<b class="p-le">0</b></span></span><span class="shut" data-tip="The Tower closes for ${SHUT} years">${GLYPH.lock} ${SHUT} ${GLYPH.hourglass}</span></div></div>
         <button class="btn red big" data-act="tower">${GLYPH.up} ${base ? `Climb from floor ${base + 1}` : 'Climb'}</button>${base ? '<button class="btn tr-fresh" data-act="towerFresh">Start from floor 1</button>' : ''}
       </div>`);
     const el = this.over.firstChild, $t = (s) => el.querySelector(s), age = Math.min(100, h.age / span * 100); el.classList.add('towerp');
@@ -64,10 +64,10 @@ export class UITower {
       <h2>${GLYPH.tower} Floor ${t.floor} won</h2>
       <div class="tb-prize"><span>Your prize</span><div class="tp-i ess" data-tip="Essence: your life and your money">${GLYPH.essence}<b>${t.le}</b><small>essence</small></div><div class="tp-i xp" data-tip="XP: for learning new gifts, your powers">${GLYPH.xp}<b>${t.xp}</b><small>XP</small></div>${t.relics.map(k => this.relicChip(k)).join('')}</div>
       <div class="tb-ways">
-        <button class="tb-way ok" data-act="tCash"><i class="tb-pic"></i><strong>Leave</strong><span>Keep it all</span><em>${GLYPH.essence}${t.le} ✓</em></button>
-        <button class="tb-way no" data-act="tClimb"><i class="tb-pic"></i><strong>Climb to floor ${next}${boss ? `<b class="t-boss">${GLYPH.boss}${boss}</b>` : ''}</strong>${old ? `<span class="tb-old">${GLYPH.hourglass} This body is too old: it will die</span>` : `<span>Win: ${GLYPH.essence}<b>+${p.le}</b>${p.relic ? ` and a relic ${GLYPH.relic}` : ''}</span>`}<em>${GLYPH.skull} ${old ? 'Lose' : 'Die: lose'} all ${t.le}</em></button>
+        <button class="tb-way ok" data-act="tCash"><i class="tb-pic"></i><strong>Leave</strong><em>${GLYPH.essence}${t.le} ✓</em></button>
+        <button class="tb-way no" data-act="tClimb"><i class="tb-pic"></i><strong>Climb${boss ? `<b class="t-boss">${GLYPH.boss}${boss}</b>` : ''}</strong>${old ? `<span class="tb-old">${GLYPH.hourglass} Too old: it will die</span>` : `<em class="win">${GLYPH.essence}+${p.le}${p.relic ? ` ${GLYPH.relic}` : ''}</em>`}<em class="lose">${GLYPH.skull} <s>${GLYPH.essence}${t.le}</s></em></button>
       </div>
-      <div class="tb-body"><div class="t-hp" data-tip="Wounds stay. Only a little heals between floors"><span>${GLYPH.vigor}</span><small>Health</small><div class="bar"><i style="width:${Math.round(t.hpFrac * 100)}%"></i></div></div><div class="t-hp"><span>${GLYPH.hourglass}</span><small>Age</small><b>${age}</b><small>of ~${h.lifespan} · each floor +1</small></div></div>
+      <div class="tb-body"><div class="t-hp" data-tip="Wounds stay. Only a little heals between floors"><span>${GLYPH.vigor}</span><div class="bar"><i style="width:${Math.round(t.hpFrac * 100)}%"></i></div></div><div class="t-hp"><span>${GLYPH.hourglass}</span><small>Age</small><b>${age}</b><small>of ~${h.lifespan}</small></div></div>
     </div></div>`;
     this.act('tClimb', () => { this.over.innerHTML = ''; onClimb(); });
     this.act('tCash', () => { this.over.innerHTML = ''; onCash(); });

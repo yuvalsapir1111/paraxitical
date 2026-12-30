@@ -1382,13 +1382,14 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 
 ### The Tower's practice climb (December 30)
 
-- Two tries came before it. The tour in words of December 29: "all just text" (Omer). A film of 18 seconds, never live: "it doesn't explain the actual buttons of the game and what each thing means" (the team).
-- So the first time the door is opened the player **climbs once for practice, on the Tower's own pages** (`js/ui/towerlesson.js`): 14 short steps, one thing lit at a time, a minute or so. Where there is a
-  button, it is the button that is pressed: floor 1 and floor 5 (the prize grows), Climb, Climb again, Climb once more and die (the prize is gone, the Tower shuts), then the same floor again and Leave
-  (it is all kept). Between them what is only looked at: essence, XP, the relic, the age bar, health.
+- Three tries came before it, all by December 30: the tour in words ("all just text"), a film of 18 seconds ("it doesn't explain the actual buttons of the game and what each thing means"), and a
+  practice climb with a sentence or two at each step ("way too much text... but the idea to actually guide through clicking is really nice", Omer).
+- So the first time the door is opened the player **climbs once for practice, on the Tower's own pages** (`js/ui/towerlesson.js`): **10 clicks, at most five short words each**, under a minute, nothing to read through.
+  What a thing means is shown by what moves when it is pressed: floor 1, floor 5 (the prize counts up), the age bar (it fills floor by floor), Climb, the body's health (it drops), Climb again,
+  Climb and die (the prize is gone, the Tower shuts), then the same floor again and Leave (it is all kept).
 - **Nothing is at stake**: the run is not touched, the pages get numbers of their own (`panelTower(true)`, the last argument of `towerBreak`). A click beside the lit thing only shakes it, so there is no wrong way.
 - After Climb and Leave a few seconds of film show what the button did (`assets/film/tower-win, up, die, leave.mp4`, from `tools/film/js/film/tower.js`). If they can't play, the pages follow each other without them.
-- Once per profile (`meta.seenTips.towerLesson`; whoever saw the old tour gets it once too), Skip or Esc ends it, **How it works** beside the name plays it again.
+- Once per profile (`meta.seenTips.towerLesson`; whoever saw the old tour gets it once too), Skip or Esc ends it, **▶** beside the name plays it again.
 - **After every floor the choice is two pictures**: Leave (keep it all, how much) and Climb (what the next floor adds, what is lost by dying). It replaces "The pot", "Cash out" and the
   row of floors. A body that would die of old age on the next floor is told so on the Climb picture. The door's two outcomes are the same two pictures, and every sign says what it is under the pointer.
 - No rule or number of the Tower changed.
