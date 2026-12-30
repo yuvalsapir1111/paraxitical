@@ -1450,17 +1450,29 @@ Ofek picked 11 of 12 proposals, each shown as a before/after film. The rules, da
 
 ### The Tower's practice climb (December 30)
 
-- Three tries came before it, all by December 30: the tour in words ("all just text"), a film of 18 seconds ("it doesn't explain the actual buttons of the game and what each thing means"), and a
-  practice climb with a sentence or two at each step ("way too much text... but the idea to actually guide through clicking is really nice", Omer).
-- So the first time the door is opened the player **climbs once for practice, on the Tower's own pages** (`js/ui/towerlesson.js`): **10 clicks, at most five short words each**, under a minute, nothing to read through.
-  What a thing means is shown by what moves when it is pressed: floor 1, floor 5 (the prize counts up), the age bar (it fills floor by floor), Climb, the body's health (it drops), Climb again,
-  Climb and die (the prize is gone, the Tower shuts), then the same floor again and Leave (it is all kept).
+- Four tries came before it, all by December 30: the tour in words ("all just text"), a film of 18 seconds ("it doesn't explain the actual buttons"), a practice climb with a sentence or two at each step
+  ("way too much text... but the idea to actually guide through clicking is really nice", Omer), and one with 10 clicks and four clips of film ("very laggy, really long, and still doesn't explain the point", Ofek).
+- So the first time the door is opened the player **climbs once for practice, on the Tower's own pages** (`js/ui/towerlesson.js`): **5 clicks, at most four short words each**, about ten seconds. One point:
+  *climb for a bigger prize, or leave and keep what you have*. Climb (five floors light up, the prize counts up, the relic is won), the body's health falls, Climb badly hurt: died, all lost. Then the very
+  same moment again, and Leave: all of it is kept.
 - **Nothing is at stake**: the run is not touched, the pages get numbers of their own (`panelTower(true)`, the last argument of `towerBreak`). A click beside the lit thing only shakes it, so there is no wrong way.
-- After Climb and Leave a few seconds of film show what the button did (`assets/film/tower-win, up, die, leave.mp4`, from `tools/film/js/film/tower.js`). If they can't play, the pages follow each other without them.
-- Once per profile (`meta.seenTips.towerLesson`; whoever saw the old tour gets it once too), Skip or Esc ends it, **▶** beside the name plays it again.
-- **After every floor the choice is two pictures**: Leave (keep it all, how much) and Climb (what the next floor adds, what is lost by dying). It replaces "The pot", "Cash out" and the
-  row of floors. A body that would die of old age on the next floor is told so on the Climb picture. The door's two outcomes are the same two pictures, and every sign says what it is under the pointer.
-- No rule or number of the Tower changed.
+- **Smooth**: no film, the 3D town behind stands still while it plays (`App.still`), and only opacity and transforms move. (The old glow had the whole screen painted again on every frame.)
+- Once per profile (`meta.seenTips.towerLesson`), Skip or Esc ends it, **▶** beside the name plays it again.
+- **After every floor the choice is two pictures**: Leave (keep it all, how much) and Climb (what the next floor adds, what is lost by dying). A body that would die of old age on the next floor is told so on
+  the Climb picture. The door's two outcomes are the same two pictures, and every sign says what it is under the pointer.
+
+### A reason to climb the Tower (December 30)
+
+- **The next relic is known by name before the climb** (`towerGoal`): the Tower's door shows it large with what it does ("Bell-Shard: Spells deal +15% damage. Floor 5"), the town's sign says it, and after every floor the
+  Climb picture says how many floors are left to it. The order is drawn once per run (`run.towerOrder`); a relic the worm already has is passed over.
+- Leaving alive keeps the floor, so the relic comes nearer with every climb.
+- **When no relic is left, its floor pays double essence.** (Before, it paid no more than its neighbours.) No other number of the Tower changed.
+
+### A won bet (December 30)
+
+- **Until the reel lands the board doesn't say how the bet went** (the title is "Your bet"); the reel still shows ×0 among the rest.
+- Then the board is struck, "Bet Won" is stamped on it in gold, rays turn behind it, and coins leap from the reel into "Returned", which counts up from the stake; the profit stands over it.
+- Three strengths, by what the bet multiplies: ×1.5, ×2, ×2.5 and up. A click skips to the end; with reduced motion in the system nothing flies. A lost bet looks as it did (`js/ui/results.js`, `css/results.css`).
 
 ### Seven small fixes from the Backlog (December 27)
 

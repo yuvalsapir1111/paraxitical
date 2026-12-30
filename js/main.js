@@ -37,7 +37,6 @@ import { preloadFilm } from './tutorial/film.js';
 import { preloadTraitors } from './ui/story.js';
 import { winner, stageWinner } from './ui/victory.js';
 import { preloadBossFilm, landFilm, startWinFilm, preloadWinFilm } from './ui/bossfilm.js';
-import { preloadTowerLesson } from './ui/towerlesson.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -204,7 +203,6 @@ class App {
     this.setMusic('town');
     this.ui.town();
     if (g.host && !g.run.tutorial) preloadBossFilm(this, landFilm(g)); // a land has opened: its great one's film plays when the map is opened next
-    if (g.host && g.isOpen('tower') && !g.towerWait()) preloadTowerLesson(g);
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
   }
@@ -436,6 +434,7 @@ class App {
   frame(dt) {
     this.t += dt;
     if (this.film?.tick(dt)) return; // the film before the opening plays, and the field behind it is ready
+    if (this.still) { const at = innerWidth + 'x' + innerHeight; if (this.still === at) return; this.still = at; } // a page covers the scene and wants the whole machine (js/ui/towerlesson.js): one picture of it is enough, and another when the window changes
     if (this.menuFight?.alive && this.state !== 'title') { this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
     if (this.state !== 'battle') this.clearMarks();
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm

@@ -5,7 +5,7 @@ import { eyeSVG, wormPic, SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { GLYPH } from './glyphs.js';
-import { esc, TAP, gearPic } from './common.js';
+import { esc, TAP, gearPic, countTo } from './common.js';
 import { mealLine } from './passives.js';
 
 // what the first two rows of the board are, told once, under the row itself (results, below)
@@ -49,14 +49,16 @@ export class UIResults {
       aged ? row('age', GLYPH.hourglass, from, `<div class="pr-life"><i style="width:${from / h.lifespan * 100}%"></i></div>${GLYPH.skull}`) : '',
       st && !early ? row('fav', eyeSVG(1), sign(rep.satGain || 0), `<div class="pr-fav"><i class="new" style="width:${pct(favFrom)}"></i><i style="width:${pct(favFrom)}"></i></div>${ART.has('boss_' + st.boss) ? `<img src="${ART.get('boss_' + st.boss)}" alt="">` : ''}`) : '',
     ].filter(Boolean);
-    this.root.innerHTML = `<div class="panel-wrap payout-wrap ${won ? 'won' : 'lost'}"><div class="coinrain"></div>
-      <div class="results simple payout parchment plain ${won ? 'won' : 'lost'} tier-${tier ? rep.contract.kind : 'none'} ${stake || rows.length > 3 ? 'many' : ''}">
-      <div class="po-eye">${eyeSVG(1, won ? '#7fbf8a' : '#c43a3a')}</div><h1>${head}</h1>${sub ? `<div class="rs">${sub}</div>` : ''}
+    // a bet that was won comes in three strengths, by what it multiplies: 1, 2, 3. Until the reel lands nothing on the board says how it went
+    const back = rep.wagerReturn ?? stake, big = tier ? (tier.mult >= 2.5 ? 3 : tier.mult >= 2 ? 2 : 1) : 0, open = won && stake;
+    this.root.innerHTML = `<div class="panel-wrap payout-wrap ${won ? 'won' : 'lost'} ${big ? `bet-won big${big}` : ''}">${big ? '<div class="bw-rays"></div>' : ''}<div class="coinrain"></div>
+      <div class="results simple ${open ? 'secret' : ''} payout parchment plain ${won ? 'won' : 'lost'} tier-${tier ? rep.contract.kind : 'none'} ${stake || rows.length > 3 ? 'many' : ''}">
+      <div class="po-eye">${eyeSVG(1, won ? '#7fbf8a' : '#c43a3a')}</div><h1>${open ? `<span class="h-wait">Your bet</span><span class="h-end">${head}</span>` : head}</h1>${sub ? `<div class="rs">${sub}</div>` : ''}
       ${rep.hostDied ? `<div class="r-died">☠ ${esc(rep.hostName || 'Your host')} ${{ battle: 'fell in battle', age: 'died of old age', wither: 'withered away' }[rep.cause] || 'died'}</div>${mealLine(rep.meal)}` : ''}
       ${stake ? `<div class="po-table">
         <div class="po-stake"><div class="chips">${Array.from({ length: chips }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div><div class="po-lbl">Staked</div><div class="po-num">${stake}</div></div>
         <div class="po-reel"><div class="po-win"><div class="po-strip">${strip.map(s => `<div>${s}</div>`).join('')}</div></div><div class="po-lbl">The Lord's ${won ? 'favour' : 'judgement'}</div></div>
-        <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? (rep.wagerReturn ?? stake) : stake}</div></div>
+        <div class="po-ret"><div class="po-lbl">${won && !broken ? 'Returned' : 'Lost'}</div><div class="po-num">${won && !broken ? back : stake}</div>${big ? `<div class="po-plus">+${back - stake}</div>` : ''}</div>
       </div>` : ''}
       <div class="prs">${rows.join('')}</div>${(next || enough) && !early ? `<div class="pr-next">${[enough, enough && G.ready ? 'Find it on the map.' : next].filter(Boolean).join('<br>')}</div>` : ''}
       <div class="acts"><button class="btn big ${won ? 'green' : ''}" data-act="cont">${rep.runEnd ? 'The end' : rep.hostDied ? '✚ New body' : '⌂ Home'}</button></div></div></div>`;
@@ -71,14 +73,30 @@ export class UIResults {
         box.appendChild(c); setTimeout(() => c.remove(), 3400);
       }
     };
+    // the win pays out: coins leap from the reel in an arc and land in "Returned", which counts up from the stake with every one of them
+    const pay0 = () => {
+      const num = el.querySelector('.po-ret .po-num'), box = wrap.querySelector('.coinrain'), W = wrap.getBoundingClientRect(), z = W.width / wrap.offsetWidth || 1;
+      const mid = (e) => { const q = e.getBoundingClientRect(); return [(q.left + q.width / 2 - W.left) / z, (q.top + q.height / 2 - W.top) / z]; }, [x0, y0] = mid(el.querySelector('.po-win')), [x1, y1] = mid(num), n = 8 + big * 5;
+      const fly = (c, frames, o) => { c.className = 'fly gold'; c.style.cssText = `left:${x0 - 11}px;top:${y0 - 11}px`; box.append(c); c.animate(frames, { fill: 'both', ...o }).onfinish = () => c.remove(); };
+      num.textContent = stake; el.classList.add('paying');
+      for (let i = 0; i < n; i++) {
+        const dx = x1 - x0, dy = y1 - y0, up = -90 - Math.random() * 90, side = (Math.random() - 0.5) * 160, ms = 520 + Math.random() * 120, wait = i * (900 / n);
+        fly(document.createElement('i'), [{ transform: 'translate(0, 0) scale(0.5)', easing: 'ease-out' }, { transform: `translate(${dx * 0.4 + side}px, ${up}px) scale(1.25) rotate(200deg)`, easing: 'ease-in' }, { transform: `translate(${dx}px, ${dy}px) scale(0.7) rotate(420deg)` }], { duration: ms, delay: wait });
+        at(wait + ms, () => { countTo(num, +num.textContent, stake + (back - stake) * (i + 1) / n, 70); SFX.tick(0.9 + i / n); });
+      }
+      // and a burst to all sides, larger for a larger win
+      for (let i = 0; i < big * 12; i++) { const a = Math.random() * Math.PI * 2, d = 260 + Math.random() * 420; fly(document.createElement('i'), [{ transform: 'translate(0, 0) scale(0.4)', opacity: 1, easing: 'cubic-bezier(.1, .7, .3, 1)' }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d * 0.7 - 120}px) scale(1.1) rotate(300deg)`, opacity: 1, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * d * 1.25}px, ${Math.sin(a) * d * 0.7 + 620}px) scale(0.9) rotate(700deg)`, opacity: 0 }], { duration: 1500 + Math.random() * 500 }); }
+      at(1650, () => { num.textContent = back; el.classList.add('paid'); SFX.coin?.(); });
+    };
     // what moves in a row once it stands there: the body a little older, the favour a little fuller
     const live = (q) => {
       if (q.matches('.age')) { q.querySelector('b').textContent = h.age; q.querySelector('.pr-life i').style.width = Math.min(100, h.age / h.lifespan * 100) + '%'; q.classList.add('tick'); }
       if (q.matches('.fav')) { q.querySelector('.new').style.width = pct(favTo); q.classList.toggle('full', full); if (full) el.classList.add('told'); }
     };
-    const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };
+    const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); el.classList.remove('secret'); if (big) { wrap.classList.add('burst'); el.classList.add('paying', 'paid'); const num = el.querySelector('.po-ret .po-num'); cancelAnimationFrame(num.countRaf); num.textContent = back; wrap.querySelectorAll('.coinrain .fly').forEach(c => c.remove()); } if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };
     wrap.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-act]')) this.settleResults(); });
     // ---- the sequence ----
+    const calmer = matchMedia('(prefers-reduced-motion: reduce)').matches;
     SFX.thunk(); let t0 = 500;
     if (stake) {
       at(250, () => el.classList.add('show-stake'));
@@ -86,8 +104,10 @@ export class UIResults {
         el.classList.add('spinning'); reel.style.transform = landed;
         const n = strip.length - 1; for (let i = 1; i <= n; i++) { const k = i / n; at(2100 * (1 - Math.pow(1 - k, 1 / 3.2)), () => SFX.tick(0.6 + k)); } // ticks that slow down with the strip
       });
-      at(2550, () => { el.classList.remove('spinning'); el.classList.add('spun'); if (won && !broken) { SFX.jackpot(!tier ? 1 : tier.mult >= 5 ? 3 : tier.mult >= 2.5 ? 2 : 1); rain(tier ? 30 + tier.mult * 14 : 18, !!tier); wrap.classList.add('flash'); } });
-      t0 = 3000;
+      at(2550, () => { el.classList.remove('spinning'); el.classList.add('spun'); el.classList.remove('secret');
+        if (big) { wrap.classList.add('flash', 'burst'); SFX.slam(); SFX.jackpot(big); if (!calmer) { pay0(); at(500, () => rain(12 + big * 8, true)); } else el.classList.add('paying', 'paid'); }
+        else if (won && !broken) { SFX.jackpot(1); rain(18, false); wrap.classList.add('flash'); } });
+      t0 = big && !calmer ? 4500 : 3000;
     }
     if (!won || broken) at(stake ? 2550 : 350, () => { SFX.houseWins(); wrap.classList.add('shake'); });
     const land = (q, i) => {
