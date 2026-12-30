@@ -118,12 +118,15 @@ export class Actor {
     this.lastHit = 0;
     this.slide = 0; this.slideV = 0; // a blow shoves the picture of the body, never its place: it slides back
     this.rendCount = 0;
-    R.actors.add(body.root);
-    R.actors.add(body.shadow);
-    claimGlows(body.root);
-    if (body.shadow.geometry.parameters?.radius) claimDisc(body.shadow, body.shadow.geometry.parameters.radius);
+    this.enter();
+  }
+  enter() { // the body comes onto the stage
+    const b = this.body; R.actors.add(b.root); R.actors.add(b.shadow); claimGlows(b.root);
+    if (b.shadow.geometry.parameters?.radius) claimDisc(b.shadow, b.shadow.geometry.parameters.radius);
     this.sync();
   }
+  // the same foe in another body (js/battle/phase2.js)
+  wear(body) { const old = this.body; dropStreak(old); old.root.removeFromParent(); old.shadow.removeFromParent(); this.body = body; this.scale = body.scale; body.inBattle = true; this.enter(); }
   get facing() { return this._f; }
   set facing(v) { this._f = v; if (v && Math.sign(this.hx) !== v) { this.hx = v; this.hz = 0; } }
   // turn to look along a direction on the floor

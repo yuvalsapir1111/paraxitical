@@ -573,6 +573,26 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
     Tower, the tutorial's giant and the classic look keep the quick burst.
   - The wound, the worm (a rope with weight) and the beam are in `js/battle/harvestparts.js`. The cut follows the shape of whatever
     body has fallen, so a new boss needs nothing of its own; `BELLY` in `harvest.js` moves the cut if it lands badly.
+- **What a great one turns into (December 30, Yuval's designs, `js/battle/phase2.js`):** at half its health a boss of a Decree changes its body
+  and its whole way of fighting. No blow is so hard that it skips this: the health stops at half. Three steps:
+  1. **A scene of 2.5 to 6 seconds.** The fight holds its breath. The first click only shows "CLICK AGAIN TO SKIP", the second skips. A little quicker for a great one met before.
+  2. **Out of reach.** Nothing can hurt it ("UNTOUCHABLE") while 7 to 10 of its people come. It is over when they are dead, after 5 to 7 seconds at the
+     soonest and 13 to 15 at the latest.
+  3. **The second body**, a sculpt of its own (`tools/bosses/second.py`), quicker, with new attacks. Every one is drawn on the floor before it lands.
+  - **The Mother of Hooks** leaps on her chains onto the ship behind the fight and drinks the sea: green strands run from the water into her while her children come.
+    Then her hair rises, her eyes and veins light up green, and she leaps back. *The tide:* a wave runs along the whole field and drags the body with it; Blink goes through it, and it
+    throws her own people about too. *The reaping:* all her hooks at once, in front of her and sometimes behind, and they pull the body in. *The hooks:* five of them drop out of the dark, one after another,
+    each where a ring shows. *The haul:* her old hook on a chain, now seen in time.
+  - **The Flesh Colossus** closes into a cocoon that beats like a heart. It tears open and a larval butterfly comes out, with faces all over its wings. It hangs in the air, where the player's
+    own weapon cannot reach it. **Ground brings it down; so do hard blows** (something thrown, Smite, Sever) that take 5.5% of its health within 3 seconds. It then lies on the floor for 4.6 seconds and takes half as much again. *The sweep:* from
+    one end of the field to the other, sometimes there and back. *The dust:* three clouds off its wings that slow and choke. *The grubs:* they rain out of its belly (nobody eats these).
+  - **The Bell Abbot** breaks the bell on his head on the words of his song, drives his cross into his breast, twists it, and at the slam he is a black and red demon prince. He circles over the
+    fight spitting fire, and comes down. *The leap:* up out of sight; a red circle follows the body, stands still for 0.6 seconds, and there he lands. **Blink out of it** and he is stuck for 1.9 seconds, open to
+    blows. Ground catches him on the way up. *The claws:* three strokes, each a step further. *The breath:* fire along the ground, with coals after it. *The spitting:* four balls of fire.
+    The rule of his bell (only thrown things hurt him) ends with the bell; thrown things still hurt him the most.
+  - **Tougher against strong players:** the second bodies feel 42 to 60% of a blow, and whatever a single blow takes above 3.5% of their health counts only a third. In fights played by a
+    bot the second half lasts about 30 seconds, against 10 to 16 before.
+  - **Not for** the weaker great ones of Hard jobs and the Tower, the tutorial's, the classic look, and the Rival Parasite (his campaigns are not finished): there the old rage stays (`bossPhase2`).
 - **The souls of the dead (December 27, `js/battle/gather.js`):** a won fight ends with the body raising its free hand. A blue-green
   soul with a hollow face peels out of every corpse, hangs over it, drifts across the field and is drawn into the palm. Each one adds
   what that foe was worth to a life essence counter over the hand, on a note higher than the last, and they come quicker and quicker.
@@ -1354,6 +1374,7 @@ The drone, choir and war drums that the code used to play are gone. Six finished
   The Abbot speaks into his: "SILENCE!" at once, "I AM YOUR GOD NOW" after two seconds (both also as words over him), his bell
   strikes with the slam, and he laughs over it (`abbotSpeaks` in `js/battle/bosses.js`). He stops if he dies first, and the Lord,
   who speaks at every other great one's half health, keeps quiet here.
+  What he does meanwhile follows the same clock (`scene_bellAbbot` in `js/battle/phase2.js`).
 - **The great ones' songs are about 3 dB louder (December 30, Yuval):** 1.1 in place of 0.78. All three are equally loud. The song is still held low while the great one walks in.
 - **Files:** `assets/music` (mp3, about 4 MB a song, fetched only when needed), made from the finished songs by `tools/music/build_music.py`,
   which also holds the loop points. `js/engine/music.js` plays them a few seconds at a time; `MUSIC` in `js/engine/audio.js` says which song goes where
@@ -1720,7 +1741,7 @@ Yuval's answers to ten small points of a playtest, and what was built:
 - **Practice again.** A finished yard asks: Practice again, or Done (Next, when another gift waits). On the Learn page the button says Practice again too.
 - **The worm feels its hits** (`wormHit`, `js/ui/trail.js`): the cursor jolts and flares when a gift hurts somebody, more for a big hit, with a ring for a kill. Many hits at once tire it, so a crowd
   never makes it shake without an end. The shake setting also turns the jolt down.
-- **Not changed:** the Rend gesture, the numbers of the Bell Abbot (he gets a second phase instead), and the second campaign, which is not finished. **The Tower** keeps no record of the best floor: it will unlock special
+- **Not changed:** the Rend gesture, the numbers of the Bell Abbot (he got a second body instead, and so did the other two), and the second campaign, which is not finished. **The Tower** keeps no record of the best floor: it will unlock special
   loot in the city (necklaces, charms) once such things are in the game.
 
 ## Open questions and playtests

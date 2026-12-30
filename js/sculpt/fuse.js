@@ -135,6 +135,9 @@ export class FusedBody extends THREE.Mesh {
     S.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;
   }
 
+  // the parts that hang on this joint are gone, and leave nothing behind (the Abbot breaks his bell: js/battle/phase2.js)
+  hide(joint) { this.bones.forEach((b, i) => { if (b.joint === joint) { b.cut = true; this.uB.value.fill(0, i * 12, i * 12 + 12); } }); }
+
   // `piece` (an Object3D below which some of the joints hang) is about to leave the body: its parts go with it,
   // as a fused mesh of their own. Returns that mesh, or null when none of the parts here belong to it.
   release(piece) {

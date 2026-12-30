@@ -193,6 +193,7 @@ def place(B):
     for u, f, s in ARMS: j(u, 'torso', (-.01, .4, s * sp['sw']), (-.16 * s, 0, .05)); j(f, u, (0, -sp['ua'], 0), (0, 0, .35))
     for t, h, s in LEGS: j(t, 'pelvis', (0, -.03, s * sp['hw']), (-.04 * s, 0, 0)); j(h, t, (0, -sp['th'], 0), (0, 0, -.08))
     for k, (a, at) in B.opts.get('attach', {}).items(): j(k, a, at)
+    for i, k in enumerate(B.opts.get('loose', [])): J[k] = np.eye(4); J[k][:3, 3] = (3 + 1.6 * (i // 3), 1.2, (i % 3 - 1) * 1.6)  # not on the body: each in a light of its own
     return J
 
 

@@ -18,7 +18,7 @@ await MS.ready; await ME.ready;
 const [raw = '/tmp/w/art/raw', ...want] = process.argv.slice(2);
 const BUDGET = { body: +(process.env.BODY || 15000), boss: +(process.env.BOSS || 30000), gear: 1500, weapons: 1300, props: 1500, set: 60000 }; // vertices: a whole body, a whole set, or one piece
 const out = process.env.OUT || path.join(root, 'assets/models'), idxPath = path.join(out, 'index.json'), idx = JSON.parse(readFileSync(idxPath, 'utf8'));
-const BOSS = ['bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite'];
+const BOSS = ['bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite', 'bellAbbot2', 'motherHooks2', 'choirColossus2']; // (2: what they turn into, tools/bosses/second.py)
 for (const f of readdirSync(raw).filter(f => f.endsWith('.json'))) {
   const name = f.slice(0, -5); if (want.length && !want.includes(name)) continue;
   const head = JSON.parse(readFileSync(path.join(raw, f))), b = readFileSync(path.join(raw, name + '.bin')), buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);

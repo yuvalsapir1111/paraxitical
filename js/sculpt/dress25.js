@@ -15,6 +15,7 @@ import { getBytes, gunzip } from '../engine/load.js';
 import { GEAR_IDS, WEAPON_OF, SHIELD_OF, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
 import { addShape } from './crypt.js';
+import { stirSecond } from './second.js';
 import './cast2.js'; // the rest of the cast
 import './hosts.js'; // one host body per class (butcher, monk, witch...)
 
@@ -173,6 +174,8 @@ function eyeMat(glows, color) {
 
 // Dress `body` as `kind`. Returns false when there is no sculpt for it (the caller falls back to the puppet).
 // opts: weapon (game weapon type), shield, boss; for the host also gear (host.gear: slot -> GEAR id), skin (hex), bulk
+// one sculpt of a baked body by its name: what is no part of the body itself (B.opts['loose'], tools/bosses/second.py)
+export const bakedPart = (kind, name) => partsFor(kind).geo[name];
 export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } = {}) {
   if (!has25(kind)) return false;
   const { sp, opts } = partsFor(kind);
@@ -269,7 +272,8 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
     const p = new THREE.Group(); p.position.copy(B(...at)); on.add(p);
     holder(p, geo[k], k, 0.006); pivots[k] = p;
   }
-  if (opts.wings === 'soar') soar(body, pivots, opts.beat);
+  if (['demon', 'larva', 'tide'].includes(opts.wings)) stirSecond(body, pivots, opts.wings); // a great one that has changed
+  else if (opts.wings === 'soar') soar(body, pivots, opts.beat);
   else if (opts.wings) flapWings(body, [pivots.wingN, pivots.wingF].filter(Boolean), opts.wings);
   // the great ones (tools/bosses): a staff tilted in the hand, parts that are light and not surface, soft glows on any joint, parts that live
   for (const [k, z] of Object.entries(opts.tilt || {})) if (pivots[k]) pivots[k].rotation.x = -z;

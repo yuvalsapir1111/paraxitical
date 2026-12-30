@@ -12,9 +12,13 @@ def ghook(P, a, d, bend, R, r, c=None, shank=1.2, turn=3.7, barb=True):
     return pts
 
 
-def motherHooks():
-    """the Mother of Hooks: a drowned saint. Gaffs for a halo, four more arms like a spider's, a skirt that is a net full of the drowned"""
-    skin = 0x98a4a6; B = Body(skin=skin, scale=1.45, eyes=0xd8e4ff, eyeGlow=True, chest=[.12, .17, .155], belly=[.085, .13, .1], pelvis=[.1, .1, .125], sw=.2, arm=[.046, .035, .038, .027], ua=.36, fa=.34, neck=.04, hand=1.5, head=1.1)
+def motherHooks2(): return motherHooks(True)
+
+
+def motherHooks(rage=False):
+    """the Mother of Hooks: a drowned saint. Gaffs for a halo, four more arms like a spider's, a skirt that is a net full of the drowned.
+    rage: full of the sea's own life (js/battle/phase2.js): green eyes, green light in her veins, and hair that floats as if she were under water"""
+    skin = 0x86a294 if rage else 0x98a4a6; B = Body(skin=skin, scale=1.45, eyes=0x3dff7a if rage else 0xd8e4ff, eyeGlow=True, chest=[.12, .17, .155], belly=[.085, .13, .1], pelvis=[.1, .1, .125], sw=.2, arm=[.046, .035, .038, .027], ua=.36, fa=.34, neck=.04, hand=1.5, head=1.1)
     sk = skinc(skin, 2); torso(B); pelvis(B); arms2(B, gaunt=True, curl=.45, spread=1.1, long=1.35, nl=2.1, nail=0x1c1614); T, P = B.p('torso'), B.p('pelvis'); K = dict(c=sk, pat='skin')
     # ---- starved: ribs, breastbone, the knots of the spine
     for i in range(6):
@@ -33,7 +37,8 @@ def motherHooks():
         H.sub('cap', a=(.122, .035, .022 * s), b=(.078, .066, .069 * s), r1=.0125, r2=.004, c=0x3a0f0d, k=.005); [H.cap((.119 - .0105 * i, .049 + .004 * i, (.03 + .0085 * i) * s), (.12 - .0105 * i, .036 + .005 * i, (.031 + .0085 * i) * s), .0032, .0018, c=0xa99c80, pat='bone', k=.001) for i in range(4)]
         ghook(H, (.066, .112, .098 * s), (.12, -1, -.1 * s), (.6, 0, -.8 * s), .017, .0042, shank=1.7); H.line([(.066, .112, .098 * s), (.0, .2, .135 * s), (-.075, .3, .13 * s)], .0021, c=0x8d8672, pat='metal', k=.001)
         H.tint((.115, .122, .042 * s), (.035, .034, .036), 0x1d1a22, .85)
-        for i in range(3): H.line([(.121 - .003 * i, .112, (.034 + .012 * i) * s), (.12 - .003 * i, .07 - .02 * i, (.038 + .012 * i) * s), (.1, .0, (.046 + .009 * i) * s)], [.003, .0026, .0008], c=0x1b181c, pat='wet', k=.004)  # black tears
+        Q = light(B, 'tears', 'head', 1.35) if rage else H
+        for i in range(3): Q.line([(.121 - .003 * i + .003 * rage, .112, (.034 + .012 * i) * s), (.12 - .003 * i, .07 - .02 * i, (.038 + .012 * i) * s), (.1, .0, (.046 + .009 * i) * s)], [.003, .0026, .0008], c=0x38ff7a if rage else 0x1b181c, pat='wet', k=.004)  # black tears
     # long black hair, wet, over the shoulders to the waist
     rs = np.random.RandomState(3); L = []
     H.fn((-.16, .04, -.13), (.13, .3, .13), lambda X, Y, Z: people._hell(X, Y, Z) - .004, k=.004, c=0x12100f, pat='hair', disp=lambda X, Y, Z: .004 * np.sin(np.arctan2(Z, X + .02) * 40 + 7 * noise(X * 14, Y * 14, Z * 14)), clip=lambda X, Y, Z: (.128 + .95 * np.maximum(X + .01, 0) - np.where(X < -.02, .06, 0)) - Y)
@@ -41,7 +46,9 @@ def motherHooks():
         an = np.radians(48 + 264 * (i + .5 * rs.rand()) / 62); d = V3(np.cos(an), 0, np.sin(an)); fr = max(0, np.cos(an)); l = (.5 + .34 * rs.rand()) * (1 - .15 * fr); o = V3(-.012, .147, 0); w = .02 * rs.randn()
         L.append([o + [d[0] * .055, .1, d[2] * .05], o + [d[0] * .112, .035, d[2] * .102], o + [d[0] * .122, -.08, d[2] * .118], o + [d[0] * .128 + .01 * fr, -.2, d[2] * .152 + w], o + [d[0] * .165 + .05 * fr, -.2 - l * .38, d[2] * .165 + w * 1.6], o + [d[0] * .17 + .055 * fr, -.2 - l * .72, d[2] * .15 + w * .6]])
     for z, w in ((.012, .03), (-.02, -.028), (.03, .055), (.0, .008)): L.append([(.05, .262, z * .5), (.112, .222, z), (.1385, .16, w), (.149 - abs(w) * .4, .08, w * 1.15), (.125, -.02, w * 1.25), (.12, -.14, w * 1.5)])
+    if rage: L = L[-4:]
     locks(H, L, 0x15120f, .0115, .0035, 3)
+    if rage: risen(B)
     # ---- the halo: a barrel hoop and eleven gaffs
     m = metalc(IRON, .5, 3); c0 = V3(-.115, .2, 0); n = unit((1, -.12, 0)); up = unit((.12, 1, 0)); sd = V3(0, 0, 1); hb = B.p('halo')
     hb.line([c0 + (up * np.cos(a) + sd * np.sin(a)) * .195 for a in np.linspace(0, 2 * np.pi, 49)], .0095, c=m, pat='metal', k=.003).line([c0 - n * .012 + (up * np.cos(a) + sd * np.sin(a)) * .165 for a in np.linspace(0, 2 * np.pi, 41)], .0042, c=m, pat='metal', k=.003)
@@ -93,4 +100,31 @@ def motherHooks():
     W.cap((.55, 0, 0), (.7, 0, 0), .024, .019, c=m, pat='metal', k=.003); ghook(W, (.68, 0, 0), (1, 0, 0), (0, -1, 0), .125, .0215, metalc(IRON, .35, 8), shank=.55, turn=3.6); W.cap((.72, 0, 0), (.8, .1, 0), .013, .001, c=m, pat='metal', k=.004); chain(W, [(.5, -.02, .02), (.38, -.09, .03), (.25, -.06, .025), (.1, -.13, .03)], .018)
     chain(B.p('faN'), [(.02, -.3, .03), (.03, -.36, .045), (.02, -.52, .05), (.03, -.66, .045)], .019); ghook(B.p('faN'), (.03, -.67, .045), (0, -1, 0), (1, 0, .1), .055, .012, m)
     at['staff'] = ['faF', [.012, -B.sp['fa'] - .055 * B.sp['hand'], 0]]; at['halo'] = ['head', [0, 0, 0]]
-    B.res = dict(pelvis=.0066, xaN=.0068, xaF=.0068, xbN=.0068, xbF=.0068, halo=.0064); B.opts = dict(face=.5, attach=at, tilt=dict(staff=.35), glow=[]); B.weapon = 'none'; return B
+    B.res = dict(pelvis=.0066, xaN=.0068, xaF=.0068, xbN=.0068, xbF=.0068, halo=.0064)
+    if rage:
+        sap(B, prof); at.update(B.opts['attach']); B.opts.update(face=.5, attach=at, tilt=dict(staff=.35), wings='tide'); B.res.update(tears=.0036, sap=.0036, eyes=.004, **{k: .0085 for k in at if k.startswith('hair')})
+    else: B.opts = dict(face=.5, attach=at, tilt=dict(staff=.35), glow=[])
+    B.weapon = 'none'; return B
+
+
+def light(B, name, joint, gain): B.opts.setdefault('lit', {})[name] = [joint, [0, 0, 0], gain]; return B.p(name)
+def risen(B):
+    """her hair, let go by its own weight: five bundles, each on a pivot at the back of the skull"""
+    rs = np.random.RandomState(8); at = B.opts.setdefault('attach', {})
+    for j, nm in enumerate(('hairA', 'hairB', 'hairC', 'hairD', 'hairE')):
+        a = np.radians(-88 + 44 * j); o = V3(-.05, .17, 0) + V3(-.01, np.cos(a) * .05, np.sin(a) * .06); at[nm] = ['head', [float(v) for v in o]]; H = B.p(nm); L = []
+        for i in range(11):
+            b = a + np.radians(-22 + 4.4 * i) + .05 * rs.randn(); back = -.12 - .55 * ((i * 5) % 11) / 11; d = unit((back, np.cos(b) + .1, np.sin(b))); sd = unit(np.cross(d, (1, 0, 0))); l = (.72 + .5 * rs.rand()) * (1 - .1 * abs(j - 2)); ph = (0 if i % 2 else np.pi) + .7 * rs.randn(); am = .085 + .06 * rs.rand(); r0 = V3(-.02 + .05 * rs.randn(), np.cos(b) * .04, np.sin(b) * .045); r = .021 + .009 * rs.rand()
+            q = [r0 + d * l * t + sd * am * (np.sin(ph + t * 6.6) - np.sin(ph)) * t ** .8 + V3(1, 0, 0) * am * .7 * np.cos(ph + t * 5) * t for t in np.linspace(0, 1, 22)]; c = rgb(0x121713) * (.8 + .9 * rs.rand()); H.line(q, [r * (1 - (k / 21) ** 2.2) + .0035 for k in range(22)], c=lambda X, Y, Z, c=c: np.clip(c * (1 + .4 * np.sin((X + Y * .7 + Z) * 210)[..., None]), 0, 1), pat='hair', k=.008)
+
+
+def sap(B, prof):
+    """the sea in her: a green light under the skin of the breast and neck, and in the mouths of what she has caught"""
+    T = light(B, 'sap', 'torso', 1.25); rs = np.random.RandomState(4); G = B.opts.setdefault('glow', [])
+    for i in range(8):
+        s = 1 if i % 2 else -1; y, z, p = .545, .02 * s + .01 * rs.randn(), []; dz = (.012 + .022 * rs.rand()) * s
+        for j in range(8): q = np.sqrt(max(.1, 1 - ((y - .3) / .2) ** 2 - (z / .16) ** 2)); p.append((max(.045 if y > .46 else 0, .122 * q) + .009, y, z)); y -= .042; z += dz + .011 * rs.randn()
+        T.line(p, [.0052 - .0005 * k for k in range(8)], c=0x34e870, k=.001)
+    G.append(['torso', .1, .36, 0, 0x1fae48, .3]); E = light(B, 'eyes', 'head', 1.5)
+    for s in (1, -1): E.ell((.1215, .124, .042 * s), .0165, c=0x5cff94, k=.001); G.append(['head', .137, .124, .042 * s, 0x2be35c, .075])
+    for i in range(15): a = .55 + i * 2.4; y = -.2 - .62 * ((i * 7) % 15) / 15; r = prof(y) + .02; G.append(['pelvis', float(np.cos(a) * r), float(y), float(np.sin(a) * r * 1.1), 0x1c9440, .1 + .03 * (i % 3)])

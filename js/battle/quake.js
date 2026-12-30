@@ -15,7 +15,7 @@ export class BattleQuake {
   updateQuake(dt) {
     const e = this.bossActor, Q = this.quake;
     if (Q) return this.shaking(Q, dt);
-    if (!e || e.dead || e.boss.quiet || this.result || this.host.dead || this.gather) return;
+    if (!e || e.dead || e.boss.quiet || e.boss.turn && e.away || this.result || this.host.dead || this.gather) return;
     if (this.props.filter(p => !p.gone).length >= QUAKE.few) return;
     if ((this.quakeT = (this.quakeT ?? QUAKE.first) - dt) <= 0) this.startQuake();
   }

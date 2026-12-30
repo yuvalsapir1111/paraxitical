@@ -84,7 +84,7 @@ export class BattleThralls {
   // whom an ally goes for: the nearest foe within reach of a blade, rather one no other thrall has taken. The Mother of Hooks can't be hurt while her brood lives: the brood first
   preyOf(a) {
     const s = this.steerTarget; if (s && !s.dead && !s.grabbed) return s;
-    const safe = (e) => e.boss?.id === 'motherHooks' && this.chains.some(c => c.alive);
+    const safe = (e) => e.away || e.boss?.turn || e.boss?.id === 'motherHooks' && this.chains.some(c => c.alive);
     let best = 1e9, prey = null;
     for (const e of this.enemies) {
       if (e === a || e.dead || e.ally > 0 || e.grabbed || e.rise > 0 || e.pos.y > 2.4) continue;

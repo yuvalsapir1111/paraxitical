@@ -6,8 +6,18 @@
    "lazy": true
   },
   {
+   "file": "bellAbbot2.bin",
+   "kind": "bellAbbot2",
+   "lazy": true
+  },
+  {
    "file": "choirColossus.bin",
    "kind": "choirColossus",
+   "lazy": true
+  },
+  {
+   "file": "choirColossus2.bin",
+   "kind": "choirColossus2",
    "lazy": true
   },
   {
@@ -164,6 +174,11 @@
    "lazy": true
   },
   {
+   "file": "motherHooks2.bin",
+   "kind": "motherHooks2",
+   "lazy": true
+  },
+  {
    "file": "props.bin",
    "kind": "props"
   },
@@ -298,6 +313,9 @@
   "sea_jelly.bin": "d5d97aa800",
   "sea_netted.bin": "b6ff3a1ab5",
   "sea_octopus.bin": "21e0d4108f",
-  "sea_shackled.bin": "590048ffa7"
+  "sea_shackled.bin": "590048ffa7",
+  "bellAbbot2.bin": "f7c4ff3595",
+  "choirColossus2.bin": "f708b44209",
+  "motherHooks2.bin": "2957ffee17"
  }
 }

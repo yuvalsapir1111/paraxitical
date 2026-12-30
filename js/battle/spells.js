@@ -38,6 +38,8 @@ export class BattleSpells {
           e.bossBusy = false; e.boss.castT = 0; e.stun = 3; e.boss.vulnerable = 3;
           this.damage(e, 120 * this.spellMul(), { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
           floatText(e.center.add(V(0, 2.5, 0)), 'INTERRUPTED', 'green big');
+        } else if (!e.boss.turn && this.bringDown(e)) { // out of the air (js/battle/phase2.js)
+          this.damage(e, 45 * this.spellMul(), { cause: 'ground', dir: V(0, -1, 0), source: 'spell' });
         } else {
           this.damage(e, 30 * this.spellMul(), { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
           e.stun = Math.max(e.stun, 0.6);

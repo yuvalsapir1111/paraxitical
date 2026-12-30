@@ -94,7 +94,7 @@ export class BattleMoves {
 
   // ---------- room for everybody ----------
   separateLine() {
-    const L = [...this.enemies, ...this.thralls], h = this.host, up = (a) => !a.dead && !(a.sink > 0) && !a.airborne && !a.grabbed && !(a.rise > 0);
+    const L = [...this.enemies, ...this.thralls], h = this.host, up = (a) => !a.dead && !a.away && !a.fly && !(a.sink > 0) && !a.airborne && !a.grabbed && !(a.rise > 0);
     const part = (a, b, r, ka, kb) => {
       const dx = b.pos.x - a.pos.x, d = Math.abs(dx); if (d >= r) return;
       const p = (r - d) * (Math.sign(dx) || (a.id < b.id ? 1 : -1));
@@ -123,6 +123,7 @@ export class BattleMoves {
     const h = this.host.pos, side = (e) => (e.pos.x < h.x ? -1 : 1), files = (e) => !e.dead && !e.boss && !e.champion && !(e.ally > 0) && !e.def?.flying && !e.dummy && e.weight !== 'colossal';
     const count = (s, l, not) => this.enemies.filter(o => o !== not && files(o) && o.lane === l && !o.round && side(o) === s).length;
     for (const e of this.enemies) {
+      if (e.away) continue; // (on the ship, up in the air: js/battle/phase2.js says where)
       if (e.dead) { if (!e.airborne && !e.grabbed) continue; } else if (!files(e)) e.lane = 0;
       else if (!e.round && !e.grabbed && !e.airborne && e.attackT < 0) {
         const s = side(e), mine = e.lane ? count(s, e.lane, e) : 0, other = e.lane ? count(s, -e.lane, e) : 0;
@@ -151,6 +152,7 @@ export class BattleMoves {
     for (const e of this.enemies) if (!e.dead && !(e.ally > 0) && !(e.entering > 0)) { const d = Math.abs(e.pos.x - x); if (d < 12) far = Math.max(far, d + 0.6 + (e.boss ? 2 : 0)); }
     R.camTargetX = x; R.camTargetZ = LANE; const giant = this.enemies.some(e => e.boss && !e.dead && e.scale > 1.6);
     R.spread = clamp(Math.max(far, Math.abs(h.x - x) + 2) / 9, giant ? 1.2 : up ? 1.17 : 1, 1.32); // close while the fight is close, back for a spread one, a giant or a throw
-    R.lift = up ? 2.1 : giant ? 1.7 : 0.75; // room above for whoever is held up or flying
+    const high = this.enemies.some(e => e.boss && !e.dead && (e.away || e.fly)); if (high) R.spread = Math.max(R.spread, 1.3); // a great one on its ship, or on its wings
+    R.lift = high ? 2.6 : up ? 2.1 : giant ? 1.7 : 0.75; // room above for whoever is held up or flying
   }
 }
