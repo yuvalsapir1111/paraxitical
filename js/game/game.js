@@ -93,7 +93,7 @@ export class Game {
     this.run = {
       parasite, decreeId, decreeStep: 0,
       year: 0, le: first ? Game.OPENING.le : TUNE.startLE, sat: 0, satPeak: 0, titheMark: 0, boonMark: 0, boonsPending: 0, boonsTaken: 0,
-      xp: first ? 0 : this.beatOne() ? 160 : 15, xpTotal: 0, // whoever has killed a great one before starts with a real first gift: Ground, Leech or Rend (December 30, Yuval)
+      xp: first ? 0 : this.beatOne() ? 160 : 15, xpTotal: 0, // whoever has killed a great one before starts with a real first gift: Ground or Blink (December 30, Yuval)
       throwLv: 0, // Grasp's Throw path (THROW in data.js)
       spells: { grasp: 1 }, // the worm wakes able to grab; every other gift is learned in the Cathedral with XP
       passives: {},
@@ -286,7 +286,7 @@ export class Game {
   // when one is ready, one blow in four dodged; the dodge is gone since, and TUNE.blows takes the same quarter off every blow). Enemy numbers mirror Battle.enemyStats / spawnBoss.
   // ratio = 1 / the share of max health lost at the worst point: under 1 the host should die.
   // what each gift is worth in those fights: Vortex and Sever, which take a whole crowd at once, carry a strong worm
-  static GIFT_DPS = { grasp: 9.5, throw: 4, ground: 2.2, leech: 5.5, rend: 2, vortex: 24, smite: 5.5, sever: 15.5, boil: 4, puppet: 5, blink: 1 }; // (Blink hardly hurts anybody)
+  static GIFT_DPS = { grasp: 9.5, throw: 4, ground: 2.2, leech: 5.5, rend: 2, vortex: 24, smite: 7, sever: 15.5, boil: 5.5, puppet: 7, blink: 1 }; // (Blink hardly hurts anybody)
   // what the worm itself brings to a fight: damage a second, and the share of blows its grip lets through
   wormForce(e = this.hostEffective()) {
     const r = this.run, own = [...Object.entries(r.spells), ['throw', r.throwLv || 0]].filter(([, t]) => t > 0);
@@ -769,7 +769,7 @@ export class Game {
   }
 
   // ---------- worm progression ----------
-  // Until the first great one is dead, a first run has five gifts to learn and the other five wait (December 30, Meirav: too many attacks at once)
+  // Until the first great one is dead, a first run has six gifts to learn and the other four wait (December 30, Meirav: too many attacks at once)
   giftWaits(s) { return !!SKILL_TREE[s].late && !this.meta.runs && !this.achOpen(); }
   // skill tree: can this gift be learned now? 'owned' | 'ready' | 'poor' (needs XP) | 'locked' (needs a gift above it) | 'later' (giftWaits)
   skillState(s) {

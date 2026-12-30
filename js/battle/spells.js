@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';
 import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilFx, boilBurstFx } from '../engine/fx.js';
-import { TUNE, LEECH, BOIL, VORTEX, PASSIVES } from '../game/data.js';
+import { TUNE, LEECH, BOIL, SMITE, VORTEX, PASSIVES } from '../game/data.js';
 import { SFX, sfxAt as at } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
@@ -335,7 +335,7 @@ export class BattleSpells {
     if (!this.has('smite') || !this.ready('smite')) return;
     this.startCd('smite');
     const tier = this.spellTier('smite') || 1;
-    const R = tier >= 2 ? 3.8 : 2.8;
+    const R = SMITE.radius[tier - 1];
     // a jagged bolt from the sky to the ground, redrawn each flicker
     const z = LANE;
     const bolt = (x, w, color, dur) => {
@@ -370,7 +370,7 @@ export class BattleSpells {
         for (const o of this.enemies) {
           if (o.dead || o.grabbed || o.ally > 0 || flat(o.pos, foot) > R * (o.boss ? 1.4 : 1)) continue;
           const side = Math.sign(o.pos.x - x) || 1, near = 1 - Math.min(1, flat(o.pos, foot) / R), oz = toward(foot, o.pos).z;
-          this.damage(o, (o.boss ? 40 : 55 + 30 * near) * this.spellMul(), { cause: 'smite', dir: V(side * 0.4, 1, 0), source: 'spell' });
+          this.damage(o, (o.boss ? SMITE.boss : SMITE.dmg + SMITE.near * near) * this.spellMul(), { cause: 'smite', dir: V(side * 0.4, 1, 0), source: 'spell' });
           if (o.dead || o.boss) { if (!o.dead) { o.stun = Math.max(o.stun || 0, 0.8); o.body.setFlash(1, 0x9dffb0); } continue; }
           // the survivors are thrown into the air, burning, and lose a piece of themselves
           o.body.setFlash(1, 0x9dffb0);

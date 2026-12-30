@@ -347,9 +347,9 @@ export const SPELLS = {
   rend:   { name: 'Rend',   gesture: 'Hold + shake',        cd: 5,  icon: '⚔', desc: 'Tear a held foe apart.',     tiers: ['Tear', 'Blood spray', 'One shake splits'] },
   leech:  { name: 'Leech',  gesture: 'Swipe up',            cd: 10, icon: '⤒', desc: 'Blood lines drain a whole group and feed your body. The first two that die on a line give you a burst of health.', tiers: ['4 foes, 7s. The first 2 deaths: +10 health each', '9s, the lines heal more', 'A death gives fire, and its line leaps on'] },
   sever:  { name: 'Sever',  gesture: 'Slash',               cd: 9,  icon: '⟋', desc: 'Cut every foe on a line.',       tiers: ['Cut', 'Double cut', 'Burning cut'] },
-  boil:   { name: 'Boil',   gesture: 'Click fast',          cd: 10, icon: '✺', desc: 'Click a foe until it pops. The healthier it is, the more clicks.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
-  smite:  { name: 'Smite',  gesture: 'Draw a zigzag',       cd: 14, icon: 'ϟ', desc: 'The Eye\'s green lightning blasts foes apart and throws the rest into the air.', tiers: ['Strike', 'Wider strike, longer stun', 'Three strikes'] },
-  puppet: { name: 'Summon Thrall', short: 'Thrall', gesture: 'Draw a spiral', cd: 20, icon: '꩜', desc: 'Your old bodies rise and fight beside you. Draw it anywhere. You can\'t hurt them.', tiers: ['3 thralls for 10s', '12s, they hit harder', '14s, they burst at the end'] },
+  boil:   { name: 'Boil',   gesture: 'Click fast',          cd: 7,  icon: '✺', desc: 'Click a foe until it pops. The healthier it is, the more clicks.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
+  smite:  { name: 'Smite',  gesture: 'Draw a zigzag',       cd: 12, icon: 'ϟ', desc: 'The Eye\'s green lightning blasts foes apart and throws the rest into the air.', tiers: ['Strike', 'Wider strike, longer stun', 'Three strikes'] },
+  puppet: { name: 'Summon Thrall', short: 'Thrall', gesture: 'Draw a spiral', cd: 17, icon: '꩜', desc: 'Your old bodies rise and fight beside you. Draw it anywhere. You can\'t hurt them.', tiers: ['3 thralls for 10s', '12s, they hit harder', '14s, they burst at the end'] },
   blink:  { name: 'Blink',  gesture: 'Draw a V',            cd: 15, icon: 'V', desc: 'Stand somewhere else at once: at the tip of the V. Your shadow stays behind, and the foes nearer to it than to you strike it instead.', tiers: ['A shadow for 2s', 'The shadow stays 2.5s', 'The shadow bursts'] },
 };
 // Grasp's Throw path, once a gift of its own (Hurl, until December 27). run.throwLv 0..3; 0 = the throw every worm has.
@@ -362,6 +362,8 @@ export const THROW = { name: 'Throw', cost: 40, speed: [0.65, 1, 1, 1], least: [
 export const LEECH = { foes: 4, time: [7, 9, 9], sip: [0.01, 0.014, 0.014], burst: 10, bursts: 2, reach: 5, leap: 7, essence: 5 };
 // Vortex, by tier: how big the whirl is (m). reach: whom it takes, burst: how far the third tier's end reaches (both times that size)
 export const VORTEX = { radius: [3.6, 5, 5], reach: 1.1, burst: 1.25 };
+// Smite, by tier: how wide the strike is (m). dmg: what it does at its edge, near: how much more in its middle; boss: to a great one
+export const SMITE = { radius: [3.2, 3.8, 3.8], dmg: 75, near: 35, boss: 40 };
 // Boil: one click for every `per` health, between min and max clicks, each within `gap` seconds of the last (js/battle/input.js)
 // `clicked`: how hot (0..1) the last click leaves the body; the rest of the way to bursting it goes by itself
 export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
@@ -370,24 +372,25 @@ export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
 export const BLINK = { secs: [2, 2.5, 2.5], burst: 20, reach: 2.6, least: 1.5 };
 // Summon Thrall (js/battle/thralls.js; its id is still `puppet`, so that saved runs keep it). n: how many rise. By tier: how long they stay (s)
 // and how hard they hit. hp and dmg are shares of what a common foe of the same fight has. burst, reach: the third tier's burst, each (m)
-export const THRALL = { n: 3, secs: [10, 12, 14], dmg: [1, 1.25, 1.25], hp: 1.3, speed: 3.6, burst: 25, reach: 2.6, glow: 0.28 };
+export const THRALL = { n: 3, secs: [10, 12, 14], dmg: [1.6, 2, 2], hp: 1.3, speed: 3.6, burst: 25, reach: 2.6, glow: 0.28 };
 export const SPELL_ORDER = ['grasp', 'ground', 'vortex', 'rend', 'leech', 'sever', 'boil', 'smite', 'puppet', 'blink'];
 export const TOME_SPELLS = ['vortex', 'rend', 'boil', 'sever', 'puppet', 'leech', 'smite']; // (Blink is only bought: a tome gives what it always gave)
 export const TIER_COST = [0, 120, 260]; // (old flat prices; see tierPrice)
 // deepening a gift costs far more than learning it: tier 2 = 250 + 2× its cost, tier 3 = 600 + 4× its cost
 export const tierPrice = (learnCost, tier) => tier === 1 ? 250 + 2 * learnCost : 600 + 4 * learnCost;
 // every gift is learned with worm XP in the Cathedral; each needs the ones above it. late: in a first run only once a great one is dead (giftWaits in game.js)
+// Along each branch, the deeper a gift, the more it costs (their strength was measured, December 30: docs/game-design.md). All ten together cost what they did, 2235 XP
 export const SKILL_TREE = {
-  grasp:  { cost: 15,  req: [],                pos: [1, 0] },
-  ground: { cost: 90,  req: ["grasp"],         pos: [2, 1] },
-  rend:   { cost: 160, req: ["grasp"],         pos: [0, 1] },
-  vortex: { cost: 220, req: ["ground"],        pos: [2, 2] },
-  leech:  { cost: 140, req: ["grasp"],         pos: [1, 1] },
-  smite:  { cost: 320, req: ["leech"],         pos: [1, 2], late: true },
-  sever:  { cost: 280, req: ["rend"],          pos: [0, 2], late: true },
-  boil:   { cost: 300, req: ["vortex"],        pos: [2, 3], late: true },
-  puppet: { cost: 450, req: ["sever", "boil"], pos: [1, 3], late: true },
-  blink:  { cost: 260, req: ["leech", "ground"], pos: [1.5, 1.5], late: true }, // between the columns: the rest of the tree is as it was
+  grasp:  { cost: 15,  req: [],                pos: [1.5, 0] },
+  ground: { cost: 90,  req: ["grasp"],         pos: [2.5, 1] },
+  rend:   { cost: 160, req: ["ground"],        pos: [3, 2] },
+  vortex: { cost: 240, req: ["ground"],        pos: [2, 2] },
+  leech:  { cost: 140, req: ["blink"],         pos: [0, 2] },
+  smite:  { cost: 280, req: ["leech"],         pos: [0, 3], late: true },
+  sever:  { cost: 320, req: ["rend"],          pos: [3, 3], late: true },
+  boil:   { cost: 340, req: ["vortex"],        pos: [2, 3], late: true },
+  puppet: { cost: 530, req: ["sever", "boil"], pos: [1, 3], late: true },
+  blink:  { cost: 120, req: ["grasp"],         pos: [0, 1] }, // among the first ones, before the first great one (December 30, Ofek; it was 260 after Leech and Ground)
 };
 
 // The powers that are always on: bought with XP beside the tree, they work with no gesture and stay with the worm for the whole run.

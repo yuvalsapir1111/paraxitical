@@ -171,7 +171,7 @@ stronger along two paths. They are bought apart, in any order, and both can be m
 
 - Measured on one same flick into a foe: 33 damage with no Throw level, then 48, 72 and 112.
 - In the Cathedral the two paths hang at Grasp's sides, and its page has a price for each. **Throw is the first thing a new worm
-  can pay for** (40 XP). Rend, Leech and Ground all come straight after Grasp now.
+  can pay for** (40 XP). Ground and Blink come straight after Grasp (since December 30).
 - The numbers are `THROW` in `js/game/data.js`; the level bought is `run.throwLv` (0 to 3). For the worm's level, the jobs' danger and
   their strength it counts exactly as Hurl did, so nothing got harder or easier.
 - A run saved before keeps every Hurl level it had, as Throw levels.
@@ -1484,7 +1484,7 @@ Two players' notes: too much at once, the strongest weapon bought at the start, 
 - **A purchase that leaves less than 200 essence asks first** (`Game.THIN_PURSE`): essence is the worm's life, and what buys the next body.
 - **The opening taught drawing** for one day: after the keg the worm got Ground for free and drew it over two foes. Since December 28 (Ofek) it is not given but
   bought, as the last step: the opening pays the 90 XP that Ground costs (`Game.payForGift`) and the player spends them. What a run starts with is the same as with the free one.
-  Whoever skips after the second fight gets the 90 XP and may spend them on anything. Smite costs 320 XP after Leech, as always.
+  Whoever skips after the second fight gets the 90 XP and may spend them on anything. Smite comes after Leech, as always.
 - **The first run's choice of a body is simple** (`Game.simplePick`, `vesselSimple` in `js/ui/chart.js`): no world to pick, the same three tombs
   as always, without the way back to the worlds. The bodies come from the cheapest world that can be paid for. One line says why the player is here. From the second run on: the worlds first.
 - **A movement key shows a mouse:** PLAY WITH THE MOUSE, "The body walks and fights by itself". Three times at most (`movesByKey` in `js/main.js`).
@@ -1597,12 +1597,35 @@ can be bought and what a purchase counts for in the difficulty (`power()`, 0.12)
   back to, strike the body as always. A Great One is never fooled, but its blow can be left behind.
 - **The body goes on fighting by itself** (decided by Ofek): after the jump it walks back to the nearest foe, also while the shadow still stands.
 - **15 s to recharge.** The shadow stands 2 s; at the second tier 2.5 s; at the third it also bursts at the end, 20 damage within 2.6 m.
-- **260 XP, after Leech and Ground.** It hangs between the rows in the middle of the tree, and nothing else in the tree moved. Beside the
-  passives the tree is narrow, so there Blink is one low line instead of a card.
+- **120 XP, straight after Grasp** (it was 260 after Leech and Ground until December 30; see *The order of the gifts* below).
 - It is only bought: tomes give the gifts they always gave. The recharge gets shorter with Quick Spells, like every gift.
 - Checked in the real fight code (six foes that never die, 45 s, four runs each): the body loses 8.0 health a second without Blink, and 7.7, 7.5
   and 7.1 with its three tiers. About five of the six stand near the shadow while it lasts.
 - Numbers: `BLINK` in `js/game/data.js`. Code: `js/battle/blink.js`; the V is read in `js/battle/strokes.js`.
+
+## The order of the gifts: price and strength go together (December 30, Ofek)
+Blink moved up to the first row, and the rest was set to match: along each branch, the deeper a gift hangs, the more it costs.
+Each gift was measured alone at its first level, in the real fight code: the same five foes, always filled up, 46 seconds, cast whenever it was ready, two or three fights each.
+The number is the health the body lost for every 100 health the foes lost, so lower is better; with no gift at all it is 30.
+
+| Gift | Price before | Price now | Before | Now | What changed |
+|---|---|---|---|---|---|
+| Ground | 90 | 90 | 16 | 16 | |
+| Blink | 260 | 120 | 28 | 28 | Its place and price. It was the weakest, so it was not weakened; what it is for is leaving a great one's blow behind, which this doesn't count |
+| Leech | 140 | 140 | 15 | 15 | |
+| Rend | 160 | 160 | 23 | 23 | |
+| Vortex | 220 | 240 | 19 | 19 | |
+| Smite | 320 | 280 | 22 | 20 | 75 to 110 damage (was 55 to 85), 3.2 m wide at level 1 (2.8), back in 12 s (14) |
+| Sever | 280 | 320 | 9 | 9 | The strongest one, and it cost less than Smite |
+| Boil | 300 | 340 | 23 | 15 | Back in 7 s (10) |
+| Summon Thrall | 450 | 530 | 15 | 12 | They hit 60% harder at every level, back in 17 s (20) |
+
+- **Rend comes only after Ground** (Ofek): a heavy foe has to be grounded before it can be lifted and torn. Sever follows Rend, so it is one step deeper too.
+- **The other branch is Blink, then Leech, then Smite** (Ofek). So the tree has two ways out of Grasp: Ground, which opens Rend and Vortex, and Blink. A saved run keeps what it already has.
+- **All ten together still cost 2235 XP**, so a worm that learns everything gets there as fast as before. The price of a level follows the gift's own price (`tierPrice`), as always.
+- The danger shown on a job counts Smite, Boil and Summon Thrall for a little more (`Game.GIFT_DPS`).
+- **A price is written in plain upright figures**, green when there is XP for it, and stays readable on a gift that is still closed. Throw and Grip show theirs too.
+- *Playtest:* does anybody buy Blink before the first great one, and do they use it against the great one's big blows?
 
 ## A body is three numbers, and the crypt (December 29, Ofek)
 
@@ -1769,8 +1792,8 @@ project PARAXITICAL (US). Nothing in the game changes.
 Yuval's answers to ten small points of a playtest, and what was built:
 - **The worm of the opening:** with one body on the floor, a click anywhere on the screen sends the worm into it. With several, it goes to the nearest,
   which is lit before the click (`crawlClick`, `js/tutorial/crawl.js`).
-- **A new run starts with 160 XP for whoever has ever killed a great one** (`Game.beatOne`): enough for Ground, Leech or Rend. Everybody else starts with 15, as before.
-- **Fewer gifts in a first run.** Grasp, Ground, Leech, Rend and Vortex can be learned from the start. Smite, Sever, Boil, Summon Thrall and Blink wait until the
+- **A new run starts with 160 XP for whoever has ever killed a great one** (`Game.beatOne`): enough for Ground or Blink. Everybody else starts with 15, as before.
+- **Fewer gifts in a first run.** Grasp, Ground, Blink, Leech, Rend and Vortex can be learned from the start. Smite, Sever, Boil and Summon Thrall wait until the
   first great one is dead (`late` in `SKILL_TREE`, `Game.giftWaits`); no tome gives them earlier either. From the second run on, everything is open.
 - **The arena shakes and stones fall** (`js/battle/quake.js`, numbers in `QUAKE`). Only while a great one lives and fewer than three stones and kegs are left: dust and
   a ring on the floor show for 1.25 seconds where each stone will come down, never on the player's body or on the great one. They are loose masonry: a hard throw breaks them, so the next
