@@ -217,6 +217,7 @@
 .tower-label .tw-wait { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 3px 10px; background: rgba(6, 8, 7, 0.88); border: 1px solid var(--line); color: var(--bone); font-family: var(--f-head); font-size: 20px; }
 .tower-label .tw-wait .gl { width: 20px; height: 20px; }
 .tower-label.shake { animation: spShake 0.4s; }
+.hamlet .tower-label .hv { opacity: 1; color: #dcb6ff; font-size: 16px; } /* the relic that waits up there is always said */
 .panel h2 .gl { width: 1.1em; height: 1.1em; vertical-align: -0.15em; margin-right: 6px; color: var(--glow); }
 /* ---------- the shops: an armourer's wall (js/ui/panels.js, panelMarket) ---------- */
 .armoury .panel { zoom: 0.84; width: 1620px; height: 880px; max-height: none; overflow: visible; padding: 0; border: 0; box-shadow: 0 0 0 3px #0a0705, 0 0 0 20px #17110c, 0 0 0 22px #4a3a28, 0 40px 90px #000, inset 0 0 90px rgba(0, 0, 0, 0.8);
