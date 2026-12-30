@@ -106,7 +106,14 @@ body .hlabel .hn.plaque { font-size: inherit; } #ui .hspot ~ .hlabel .hn { font-
 #fs-btn:hover, #fs-btn:focus-visible { opacity: 1; color: var(--gold2); border-color: var(--gold); }
 #fs-btn svg { width: 100%; height: 100%; }
 body.menu-fight #fs-btn, #boot:not(.gone) ~ #fs-btn { opacity: 0.4; }
-.topbar, .hud-sat { right: 60px; }
+/* beside it: the main menu in town, pause in a fight (js/ui/pause.js) */
+#menu-btn { position: fixed; top: 12px; right: 54px; z-index: 65; width: 34px; height: 34px; padding: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--bone); background: rgba(10, 12, 10, 0.75); border: 1px solid rgba(184, 154, 82, 0.6); border-radius: 4px; opacity: 0.9; transition: opacity 0.2s, color 0.2s, border-color 0.2s; }
+#menu-btn[hidden] { display: none; } #menu-btn:hover, #menu-btn:focus-visible { opacity: 1; color: var(--gold2); border-color: var(--gold); } #menu-btn svg { width: 100%; height: 100%; }
+.topbar, .hud-sat { right: calc(102px / var(--z, 1)); } .hud-sat .segbar { width: min(300px, 402px - 102px / var(--z, 1)); } /* (the page is zoomed on a small screen, the two buttons are not) */
+body.paused #ui *, body.paused #labels * { animation-play-state: paused !important; }
+.pause-page .tsa { display: flex; flex-direction: column; align-items: stretch; gap: 16px; width: min(400px, 92vw); padding: 26px 40px 30px; } .pause-page .tsa-t { margin: 0; font-size: 32px; letter-spacing: 0.06em; }
+.pp-music { display: flex; align-items: center; gap: 16px; margin: 4px 0 8px; color: #cdb98f; } .pp-music i { flex: none; width: 30px; height: 30px; } .pp-music svg { width: 100%; height: 100%; } .pp-music input { flex: 1; min-width: 0; }
+.pp-cost { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 22px; color: #ff9a88; } .pp-cost i { width: 34px; height: 34px; flex: none; } .pp-cost svg { width: 100%; height: 100%; }
 .fs-row { display: flex; align-items: center; gap: 8px; color: var(--dim); font-style: italic; cursor: pointer; }
 .fs-row input { width: 18px; height: 18px; accent-color: #4a9a5c; }
 /* Low graphics (Settings, or chosen by itself on a slow computer): no blur filters or film grain */
