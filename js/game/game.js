@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { stat } from '../engine/stats.js';
-import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
@@ -124,7 +124,12 @@ export class Game {
   }
 
   // ---------- worlds ----------
-  offerWorlds() { return shuffle(WORLDS).slice(0, 3).map(w => ({ id: w.id, cost: [0, 100, 200, 300][w.tier] + randi(-20, 40) })); }
+  offerWorlds() { return shuffle(WORLDS).slice(0, 3).map(w => ({ id: w.id, cost: this.roughPrice(w) })); }
+  // what a body of this world costs on average (17: the three numbers of an average body together, before what the world is better or worse at)
+  roughPrice(w) {
+    const life = (w.life[0] + w.life[1]) / 2, age = (16 + Math.min(40, life * 0.55)) / 2;
+    return Math.round(bodyPrice(17 + Object.values(w.like).reduce((a, n) => a + n, 0) / 2, life - age) / 10) * 10;
+  }
 
   // ---------- host candidates ----------
   makeCandidates(offer) {
@@ -138,7 +143,7 @@ export class Game {
       for (const k of STAT_KEYS) stats[k] = clamp(randi(7, 14) + (tend[k] || 0) + (w.like[k] ? w.like[k] + randi(-1, 1) : 0), 3, 20);
       const lifespan = randi(w.life[0], w.life[1]);
       const age = randi(16, Math.min(40, Math.floor(lifespan * 0.55)));
-      const cost = Math.max(60, offer.cost + randi(-40, 60) + (age < 24 ? 30 : 0) + Math.round((stats.might + stats.vigor - 22) * 4));
+      const cost = bodyPrice(STAT_KEYS.reduce((a, k) => a + mark(stats[k]), 0), lifespan - age);
       const types = Object.keys(MISSION_TYPES);
       const best = pick(types); let worst = pick(types); while (worst === best) worst = pick(types);
 

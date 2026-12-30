@@ -1609,6 +1609,10 @@ A new player should look at three bodies and say within seconds which one they w
   Luck and Will are gone. So are the special traits, the plague and its Tonic, and what was left of the advisors.
 - **As hard as before, on average.** What Luck, Will and the traits did on average went into the other numbers: over thousands of rolled bodies damage, toughness,
   price and the number of jobs in a body are the same within about 2%. Extreme bodies, very weak or very strong, are rarer. A year costs 10 essence, whatever the body.
+- **The price is what is written on the body (December 30, Ofek):** 20 essence for every point of its three numbers, 5 for every year it has left, less 325, and never
+  under 60 (`BODY_PRICE`, `bodyPrice` in `js/game/data.js`). A body that is better never costs less. Before, the world set most of it, a dice roll moved it by up to 100, and
+  Attack Speed and the years hardly counted: a body at least as good in everything was the cheaper one 27 times in 100. The average (241) and the spread stayed. The world's
+  gate shows what its bodies cost on average (`roughPrice`). What the Eye Swarm and Long Life add to a body stays free.
 - What each class can do (`CLASSES`: the Hunter dodges, the Butcher rages) still works in fights. No page says so.
 - **The crypt** (`js/ui/crypt.js`): the two choices and the body's own page are one dark 3D room, seen from three sides. Its stones are sculpted once and baked
   (`js/sculpt/crypt.js`, `assets/models/crypt.bin`, `node bake.mjs crypt`). The worm on its floor is the parasite that is played.

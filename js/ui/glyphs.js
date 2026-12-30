@@ -61,8 +61,7 @@ export const STAT_WORD = {
   grace: ['Attack Speed', 'Swings and moves faster'],
   life: ['Lifespan', 'How long this body lives'],
 };
-// a stat as the player reads it, from 1 to 10 (in the game it goes to 20)
-export const mark = (v) => Math.max(1, Math.min(10, Math.round(v / 2)));
+export { mark } from '../game/data.js';
 // one picture-tile: icon, arrows, a word below, a short tip on hover
 export function tile(icon, lv, { good = true, guess = false, num = '', tip = '', cls = '', key = '' } = {}) {
   const w = STAT_WORD[key];
