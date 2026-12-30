@@ -846,6 +846,17 @@ export class Game {
   // equipped pieces plus the potion waiting for the next mission
   gearItems(h = this.host) { const g = this.gearOf(h); return [...Object.values(g), h?.potion].filter(id => id && GEAR[id]).map(id => GEAR[id]); }
   gearStat(k, h = this.host) { return this.gearItems(h).reduce((a, it) => a + (it.stats[k] || 0), 0); }
+  // what a piece adds to the four numbers of the body's page, or takes from them, on this very body: with it and with nothing in its place.
+  // The same rounding as on that page, so what the shop says is what the page shows (December 30, Ofek)
+  gearGives(id) {
+    const h = this.host, it = GEAR[id], gear = this.gearOf(h), out = {};
+    const page = (on) => {
+      this.host = it.slot === 'potion' ? { ...h, potion: on } : { ...h, gear: { ...gear, [it.slot]: on } };
+      const e = this.hostEffective(); return { dmg: Math.round(e.dmg), hp: e.hpMax, atk: Math.round(e.atkSpeed.toFixed(2) * 100), guard: Math.round((1 - e.dmgTaken) * 100) };
+    };
+    try { const a = page(null), b = page(id); for (const k in a) if (b[k] !== a[k]) out[k] = b[k] - a[k]; } finally { this.host = h; }
+    return out;
+  }
   // the strong weapons wait for the great ones, or the first purse buys the best of them at once and nothing is left to want
   // (December 27 playtest). How many great ones it takes, or 0 when it is for sale
   gearLocked(id) { const n = GEAR[id]?.after || 0; return n > this.run.decreeStep ? n : 0; }
