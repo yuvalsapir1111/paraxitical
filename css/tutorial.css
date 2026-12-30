@@ -76,10 +76,13 @@
 .wpips i.boss { width: 30px; height: 30px; border-color: var(--red2); color: var(--red2); }
 .wpips i .gl { width: 20px; height: 20px; }
 @property --f { syntax: '<number>'; inherits: true; initial-value: 0; }
-.cdclock { position: fixed; z-index: 60; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(181, 42, 42, 0.85) calc(var(--f) * 360deg), rgba(20, 20, 20, 0.55) 0); border: 3px solid #e06a5a; display: flex; align-items: center; justify-content: center; animation: cdIn 0.9s ease-out forwards; }
-.cdclock .cdi { width: 54px; height: 54px; color: #fff; opacity: 0.85; }
-.cdclock .cdi svg { width: 100%; height: 100%; }
-@keyframes cdIn { 0% { transform: scale(0.5); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 75% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.cdwait { position: fixed; z-index: 60; transform: translate(-50%, -50%); pointer-events: none; }
+.cdwait .cdw { animation: cdIn 1.3s ease-out both; }
+.cdw { --u: min(100vw / 1280, 100vh / 720); text-align: center; white-space: nowrap; font-family: var(--f-head); font-weight: 900; color: #fff0ea;
+  text-shadow: 0 0 calc(3 * var(--u)) #000, 0 0 calc(12 * var(--u)) #000, 0 0 calc(26 * var(--u)) #c0281c, 0 calc(3 * var(--u)) 0 #400; }
+.cdw-n { font-size: calc(104 * var(--u)); line-height: 0.95; color: #ff7a68; }
+.cdw-t { font-size: max(15px, calc(26 * var(--u))); letter-spacing: 0.1em; text-transform: uppercase; }
+@keyframes cdIn { 0% { opacity: 0; transform: scale(1.35); } 10% { opacity: 1; transform: translateX(-6px); } 18% { transform: translateX(6px); } 26% { transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 .spell.shake { animation: spShake 0.4s; }
 @keyframes spShake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 4px 0; } }
 .btn.nudge { overflow: visible; }
@@ -133,9 +136,7 @@ body.mage-storm #ftexts { display: none; }
 body.practice [id^="sp-"].tr-off { display: none !important; }
 .cd-lesson { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   background: radial-gradient(ellipse at center, rgba(180, 20, 20, 0.25), rgba(150, 0, 0, 0.75)); animation: cdlFlash 1.7s ease-out both; }
-.cd-lesson .cdl-ic { width: 110px; height: 110px; color: #ff6a5a; filter: drop-shadow(0 0 18px #ff2a1a); animation: spShake 0.4s 2; }
-.cd-lesson .cdl-ic svg { width: 100%; height: 100%; }
-.cd-lesson .cdl-t { font-family: var(--f-head); font-size: 64px; letter-spacing: 0.12em; color: #fff0ea; text-shadow: 0 0 18px #ff2a1a, 0 3px 0 #400; }
+.cd-lesson .cdw { --u: min(100vw / 720, 100vh / 405); animation: spShake 0.4s 2; }
 @keyframes cdlFlash { 0% { opacity: 0; } 6% { opacity: 1; } 14% { opacity: 0.55; } 22% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 [id^="sp-"].cd-red { animation: cdRed 0.4s ease-in-out 8 alternate; }
 @keyframes cdRed { from { filter: none; } to { filter: drop-shadow(0 0 14px #ff2a1a) brightness(1.4) sepia(1) hue-rotate(-40deg) saturate(4); } }
