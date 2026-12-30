@@ -7,7 +7,7 @@ import { TOWER, RELICS } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP, gestureSVG, countTo } from './common.js';
 import { mealLine } from './passives.js';
-import { classifyStroke } from '../battle/strokes.js';
+import { drawnRight } from '../battle/strokes.js';
 
 export class UITower {
   // ---------- the Tower ----------
@@ -150,12 +150,13 @@ export class UITower {
       <div class="sd-btns">${yard ? '<button class="btn green big" data-act="sdNext" data-arg="yard">▶ Practice</button>' : ''}<button class="btn big" data-act="sdNext">${yard ? 'Not now' : 'Go on'}</button></div></div>`;
     SFX.lord();
     this.act('sdNext', (go) => { this.actions.sdNext = null; this.over.innerHTML = ''; done && done(go === 'yard'); });
-    if (want) this.drawPad(want, Object.keys(SHAPE).filter(k => this.game.run.spells[k]).map(k => SHAPE[k]), WORD[s]);
+    if (want) this.drawPad(want, WORD[s]);
   }
-  // the whole screen is the paper: the line follows the mouse, green when it is the shape, grey when it is not
-  drawPad(want, known, word) {
+  // the whole screen is the paper: the line follows the mouse, green when it is the shape, grey when it is not. After two misses the shape is
+  // shown bigger and slower
+  drawPad(want, word) {
     const box = this.over.firstChild, pad = box.querySelector('.sd-pad'), line = pad.firstChild, w = box.querySelector('.sd-word');
-    let pts = null, right = false, t = 0;
+    let pts = null, right = false, t = 0, miss = 0;
     const add = (e) => { pts.push({ x: e.clientX, y: e.clientY, t: performance.now() }); const r = pad.getBoundingClientRect(); pad.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); /* (the screen may be drawn scaled) */ line.setAttribute('points', pts.map(p => `${(p.x - r.left).toFixed(1)},${(p.y - r.top).toFixed(1)}`).join(' ')); };
     const say = (cls, text) => { clearTimeout(t); box.classList.remove('yes', 'no'); void box.offsetWidth; box.classList.add(cls); w.textContent = text; };
     pad.addEventListener('pointerdown', (e) => { if (right) return; e.preventDefault(); pad.setPointerCapture?.(e.pointerId); box.classList.remove('no'); box.classList.add('drawing'); pts = []; add(e); });
@@ -165,8 +166,8 @@ export class UITower {
       add(e); const p = pts; pts = null; box.classList.remove('drawing');
       const far = Math.max(...p.map(q => Math.hypot(q.x - p[0].x, q.y - p[0].y)));
       if (far < 34) return line.setAttribute('points', ''); // a click is no try
-      if (classifyStroke(p, (k) => k === want || known.includes(k))?.type === want) { right = true; say('yes', 'YES!'); SFX.good(); return; } // (and the two buttons wait)
-      say('no', 'NOT YET'); SFX.fizzle(); t = setTimeout(() => { box.classList.remove('no'); w.textContent = word; line.setAttribute('points', ''); }, 1100);
+      if (drawnRight(p, want)) { right = true; say('yes', 'YES!'); SFX.good(); return; } // (and the two buttons wait)
+      say('no', 'NOT YET'); SFX.fizzle(); if (++miss === 2) { const g = box.querySelector('.sd-ghost'); g.innerHTML = g.innerHTML.replace(/dur="([\d.]+)s"/g, (_, d) => `dur="${d * 1.7}s"`); box.classList.add('easy'); } t = setTimeout(() => { box.classList.remove('no'); w.textContent = word; line.setAttribute('points', ''); }, 1100);
     };
     pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', () => { pts = null; box.classList.remove('drawing'); line.setAttribute('points', ''); });
   }

@@ -28,7 +28,8 @@ export class UIPanels {
     const ms = this.missions;
     let sel = -1, pick = -1; // the job, and which of its contract cards (−1 = none)
     const offers = ms.map(m => g.makeContracts(m)); // fixed per mission while the map is up
-    const skulls = (m) => { const top = Math.max(...ms.filter(x => !x.decree).map(x => Math.round(x.difficulty))), n = Math.max(1, m.decree ? top + 1 : 0, Math.round(m.difficulty)); /* the great one is the hardest thing on the map */ return Array.from({ length: Math.max(6, n) }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
+    // the danger in skulls: easy 1, medium 2, hard 3, a great one 4 (December 30, Yuval; before, one for each point of difficulty, up to 10, and they stuck out of the card)
+    const skulls = (m) => { const n = m.decree ? 4 : { easy: 1, medium: 2, hard: 3 }[m.tier] || 2; return Array.from({ length: 4 }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
     const fit = (m) => g.host.affinity.best === m.type ? '<span class="chip good" title="This body is made for this kind of job: +10% favour">▲</span>' : '';
     // danger for THIS host: green / amber / red, recomputed when an elite contract adds a foe
     const RD = { safe: ['You\'ll manage', 'rd-safe'], fight: ['A real fight', 'rd-fight'], deadly: ['Likely death', 'rd-deadly'] };

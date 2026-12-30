@@ -625,8 +625,8 @@ export class Game {
     const free = Object.keys(RELICS).filter(k => !(r.relics || []).includes(k));
     const out = [];
     if (free.length) out.push({ kind: 'relic', relic: pick(free) });
-    const rest = ['essence', 'youth', 'xp'].filter(k => k !== 'youth' || (h && h.age > 20)).sort(() => R() - 0.5);
-    for (const k of rest) if (out.length < 3) out.push({ kind: k, amount: BOONS[k].amount(n, r.year) });
+    const rest = ['essence', 'youth', 'xp'].filter(k => k !== 'youth' || (h && h.age > 20 && r.youthLand !== r.decreeStep)).sort(() => R() - 0.5);
+    for (const k of rest) if (out.length < 3) out.push({ kind: k, amount: BOONS[k].amount(n, r.year, r.youths || 0) });
     return out;
   }
   takeBoon(b) {
@@ -637,7 +637,7 @@ export class Game {
     if (b.kind === 'relic') r.relics = [...(r.relics || []), b.relic];
     else if (b.kind === 'essence') r.le += b.amount;
     else if (b.kind === 'xp') { r.xp += b.amount; r.xpTotal += b.amount; }
-    else if (b.kind === 'youth' && h) h.age = Math.max(16, h.age - b.amount);
+    else if (b.kind === 'youth' && h) { h.age = Math.max(16, h.age - b.amount); r.youths = (r.youths || 0) + 1; r.youthLand = r.decreeStep; } // (not again until the next land, and then a year less)
     this.log(`The Lord granted a boon: ${b.kind === 'relic' ? RELICS[b.relic].name : BOONS[b.kind].name}.`);
     this.saveRun();
     return true;

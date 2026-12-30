@@ -30,7 +30,7 @@ age or wounds, find a new one. See the [README](../README.md) for controls and h
 - The cards:
   - A relic the run doesn't have yet, if any are left.
   - Two of these: Green Fire (90 + 30 per boon taken, plus a little per year of essence), Stolen Years (the host gets 8 years
-    younger), Forbidden Lore (25 + 15 per boon taken of worm XP).
+    younger the first time in a run, then 7, 6 and so on, never under 1; at most once in each land, December 30, Yuval), Forbidden Lore (25 + 15 per boon taken of worm XP).
 
 ### The story the game tells (December 27; it replaces the three bells of December 25)
 Yuval: "the story must be made precise". One thread from the first minute to the last, a few words at a time:
@@ -283,6 +283,7 @@ It is worn on the left arm beside any weapon, the big ones too, and dies with th
 | Drowned Hook | 950 | +35% damage; every 3rd blow drags in the light foe that stands farthest and hurts it; one foe a swing | after the first great one |
 
 - **It stops blows only:** the teeth of bugs, a puddle or a grip that goes on hurting do not use it up.
+- **On the body** (`SHIELD_FIT` in `js/sculpt/dress25.js`; December 30, Yuval): a shield sits outside the arm, over any sleeve or plate, about a third bigger than its first size, and grows with the body.
 - **A Great One's blow is halved, not stopped.** The Guard's own block (the first blow of a wave) comes before the shield's, so a Guard has both.
 - **Prices (Omer):** weak pieces 100 to 350, medium 350 to 750, high up to 1500 for the really good ones. The six pieces under 100 were raised:
   Wool Breeches, Gladiator Sandals and Leather Cap 100, Padded Pauldrons 110, Gambeson 120, Hobnail Boots 130. Potions stay at 35 to 40: one lasts one mission.
@@ -383,7 +384,8 @@ the Lord's casters and not an enemy.
 - The old pre-fight version (`rescueIntro`) is removed.
 
 **Current behaviour (missions)** - Missions offered: mission 1 is a single small chapel job, Easy + Medium until mission 5, then
-Easy + Medium + Hard (`makeMissions` in `js/game/game.js`). Difficulty is shown as skulls, an absolute number. It already rises with the
+Easy + Medium + Hard (`makeMissions` in `js/game/game.js`). Difficulty is shown as skulls: Easy 1, Medium 2, Hard 3, a great one 4
+(December 30, Yuval; before, one for each point of difficulty, up to 10, which stuck out of the card). The number behind it rises with the
 player's power (`power()`: spells, passives, Smith ranks) and with years passed, but nothing tells the player whether *this
 host* is ready for it. A Decree boss appears once favour reaches 50 / 140 / 260. That threshold is about favour,
 not strength, so it can appear before the player is ready.
@@ -709,6 +711,8 @@ The Vortex lifts foes and holds them helpless, spinning and stunned, so the host
 - On release, foes drop out stunned for 1.4 s (2 s at tier 2).
 - Tier 3's burst deals 20 damage and stuns everyone near for 2.5 s.
 - Its contract now asks to *catch* foes in the Vortex instead of killing them with it.
+- **It catches only whom the rings touch** (December 30, Yuval; `VORTEX` in `js/game/data.js`): 1.1 × its radius (3.6, then 5). It was 1.6 ×, far outside
+  what was drawn. Tier 3's burst reaches 1.25 × (it was 1.8 ×), and its ring is drawn at that size.
 
 ### Lord's boons: at most one per win
 
@@ -771,6 +775,9 @@ The sculpts are in `tools/foes`.
 | Gatekeeper | tough | A gate for a shield; slams it into the body. |
 | Gargoyle | flyer | Spits molten lead. When it swoops it crashes, and lies on the ground for a moment. |
 | Bone Angel | flyer | The last trumpet: a ring of sound that throws the body back. |
+
+**Flyers hit about as hard as a soldier (December 30, Yuval).** Medusa 10 every 2.2 s (was 7 every 2.6), Moth Abbess 9 every 2.9 s (6, 3.4), Gargoyle 10 every
+2.9 s (8, 3.0), Bone Angel 10 every 2.4 s (7, 2.9).
 
 **The vermin of the Flesh Colossus.** Bugs live in all his mouths and crawl over him all the time. Two times out of three, instead of his hymn, he
 bends down and spits out eight of them (twelve in his second half). They run at the body and bite. Any strike near them kills them, and so
@@ -910,6 +917,8 @@ missions of a step-by-step town with yards and picture cards). It sits next to Y
   "Tutorial n / 3" and the title. The story is a 2-line card before fight 1 ("You are a worm that rides bodies for the
   Lord. / Kill his 3 enemies, or your green fire goes out."), skipped by a click, gone after 6 s. During the tutorial
   the gold-path hint comes after 5 s of being stuck (8 s later in the game).
+- **Whoever knows the magic is left alone (December 30, Yuval).** In a fight the gold path never shows for a gift that is known (five casts without help),
+  never at all once three gifts are known or a great one is dead, and at most three times for each gift. Settings has a switch, Magic hints. Practice yards always show theirs.
 
 ### Playtest fixes round (Dec 22)
 From the Dec 20-22 playtests (sheet rows 99-116). Chosen by Yuval; the rest wait (see the sheet).
@@ -1086,8 +1095,9 @@ it ends when the player has bought the first one, Ground, with XP that is just e
   (DRAW A CIRCLE: the green whirl lifts eight or more and tears them up in the air) and **Sever** (SLASH: a line of light across the whole picture;
   half a second nobody moves, then everybody falls apart). A crowd gathers, a mouse is drawn on it that shows what the hand does, and the name
   lands with the blow. Nothing of it is kept and it pays nothing: the three wait in the Cathedral at their usual price. Still no lightning
-  anywhere in the tutorial (`FX.noBolts`). A wrong shape fizzles and is shown again; the third try always counts. Whoever does nothing, or only
-  clicks, sees the mage do it himself after seven seconds. The giant
+  anywhere in the tutorial (`FX.noBolts`). A wrong shape fizzles and is shown again; only the shape that was asked for counts
+  (`drawnRight` in `js/battle/strokes.js`, also in the try-it window of a new gift; December 30, Yuval). After two wrong tries the way is shown bigger and slower. Whoever does nothing, or only
+  clicks, or has missed four times, sees the mage do it himself after seven seconds. The giant
   runs off to the left. (5) "That body is dead": the first body burns to ash, a wave of his light sweeps
   the field clean, and three others fall out of the sky: "Take a new one" (December 27, Ofek; Omer agreed). Over each hangs a tag with who it
   was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each
@@ -1265,7 +1275,7 @@ The numbers compare the bosses with each other. They do not say how often a pers
 **Rend.** A foe killed by Rend bursts: every part flies its own way, with its insides, a red cloud and a pool of blood
 (`tornApart` in `js/battle/combat.js`). Nothing is left in the grip.
 
-**The jobs** run from the easiest on the left to the hardest on the right. The great one's poster always shows at least one skull
+**The jobs** run from the easiest on the left to the hardest on the right. The great one's poster shows four skulls, one
 more than the hardest job.
 
 **The map (December 25, Yuval's request) took the place of the mission board** (`js/ui/worldmap.js`, `css/map.css`). FIGHT opens it.
@@ -1325,6 +1335,7 @@ The drone, choir and war drums that the code used to play are gone. Six finished
   The Abbot speaks into his: "SILENCE!" at once, "I AM YOUR GOD NOW" after two seconds (both also as words over him), his bell
   strikes with the slam, and he laughs over it (`abbotSpeaks` in `js/battle/bosses.js`). He stops if he dies first, and the Lord,
   who speaks at every other great one's half health, keeps quiet here.
+- **The great ones' songs are about 3 dB louder (December 30, Yuval):** 1.1 in place of 0.78. All three are equally loud. The song is still held low while the great one walks in.
 - **Files:** `assets/music` (mp3, about 4 MB a song, fetched only when needed), made from the finished songs by `tools/music/build_music.py`,
   which also holds the loop points. `js/engine/music.js` plays them a few seconds at a time; `MUSIC` in `js/engine/audio.js` says which song goes where
   and how loud.

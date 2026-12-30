@@ -122,7 +122,7 @@
 .mage-say i { display: flex; justify-content: center; gap: 0.5em; margin-top: 0.15em; color: var(--glow); } .mage-say i svg { width: 1.5em; height: 1.5em; }
 /* his power in the player's hand (js/tutorial/show.js): what the hand does, drawn on the crowd it is meant for */
 .mage-do { z-index: 41; animation: mageSay 0.25s ease-out both; transition: opacity 0.2s; } .mage-do.gone { opacity: 0; }
-.mage-do b { font-size: clamp(34px, 4.4vw, 84px); }
+.mage-do b { font-size: clamp(34px, 4.4vw, 84px); } .mage-do.no b { color: #ff9a7a; } .mage-do.easy .cp-back { stroke-width: 28; } .mage-do.easy .cp-way { stroke-width: 13; }
 .mage-do .cp-back { stroke-width: 20; } .mage-do .cp-way { stroke: var(--glow); stroke-width: 9; stroke-dasharray: 5 21; } .md-tap { fill: none; stroke: var(--glow); stroke-width: 6; } .mage-do:not(.k-boil) .md-tap { display: none; }
 body.mage-storm #ftexts { display: none; }
 @media (prefers-reduced-motion: reduce) { .mage-do .cp-way { animation: none; } }

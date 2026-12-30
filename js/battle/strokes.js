@@ -102,6 +102,42 @@ export function classifyStroke(pts, can, ready) {
   return { type: best, a: m.a, b: m.b, ...(best === 'slash' ? { down: m.ay > 0 && Math.abs(m.ay) > Math.abs(m.ax) } : {}) };
 }
 
+// ---------- a lesson asks for one shape ----------
+// A fight takes the closest gift the player has, because a stroke in a fight always means one of them. A lesson must not (December 30, Yuval:
+// "anything you draw completes it"): here a stroke is read against every shape there is, and then it has to look like the one that was asked
+// for. A shaky hand passes, another shape or a scribble doesn't. Measured on generated drawings, 400 of each kind.
+export function drawnRight(pts, want) {
+  const m = measure(pts); if (!m || m.diag < 34) return false;
+  const S = scores(m); let best = null; for (const t in S) if (!best || S[t] > S[best]) best = t;
+  if (!(S[want] >= 0.3) || best !== want && !(want === 'slash' && S.slash > S[best] * 0.85)) return false; // (a steep slash is still a slash)
+  const p = smooth(even(pts, N)), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  if (want === 'circle') { // it closes (or runs a little over), and it has no corners: every point about as far out as the next
+    const w = Math.max(...p.map(q => Math.abs(q.x - m.bx))), h = Math.max(...p.map(q => Math.abs(q.y - m.by))), r = p.map(q => Math.hypot((q.x - m.bx) / w, (q.y - m.by) / h)), mid = r.reduce((x, y) => x + y) / N;
+    const near = Math.min(...p.slice(-10).map(q => far(q, p[0])), ...p.slice(0, 10).map(q => far(q, p[N - 1])));
+    const way = (i, j) => Math.atan2(p[j].y - p[i].y, p[j].x - p[i].x); let sharp = 0; // three sharp corners or more: a box or a triangle
+    for (let i = 3; i < N - 3; i++) { const d = way(i, i + 3) - way(i - 3, i); if (Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) > 1.15) { sharp++; i += 4; } }
+    return sharp < 3 && near < m.diag * 0.3 && Math.min(w, h) / Math.max(w, h) > 0.35 && Math.sqrt(r.reduce((x, y) => x + (y - mid) ** 2, 0) / N) < 0.125;
+  }
+  if (want === 'spiral') { // out from the middle, or in to it, all the way
+    const r = p.map(q => far(q, { x: m.cx, y: m.cy })); if (r[0] > r[N - 1]) r.reverse();
+    const part = (a, b) => r.slice(a, b).reduce((x, y) => x + y) / (b - a), k = N / 4;
+    return part(0, k) < part(2 * k, 3 * k) && part(3 * k, N) > 1.6 * part(0, k) && m.oneWay > 0.6;
+  }
+  if (want === 'zigzag') { // straight lines, and at every corner it turns sharply the other way
+    const C = corners(p, m.diag * 0.13), turns = [];
+    for (let i = 1; i < C.length - 1; i++) { const a = Math.atan2(C[i].y - C[i - 1].y, C[i].x - C[i - 1].x), b = Math.atan2(C[i + 1].y - C[i].y, C[i + 1].x - C[i].x); turns.push(Math.atan2(Math.sin(b - a), Math.cos(b - a))); }
+    return turns.length > 1 && turns.every((t, i) => Math.abs(t) > 1.2 && (!i || t * turns[i - 1] < 0));
+  }
+  if (want === 'vee') return true; // (its score is already strict)
+  return m.straight > 0.88; // one line
+}
+// the corners of a path: the ends, and wherever it strays farther than tol from the straight line between two corners
+function corners(p, tol) {
+  const a = p[0], b = p[p.length - 1], l = Math.hypot(b.x - a.x, b.y - a.y); let k = 0, d = tol;
+  for (let i = 1; i < p.length - 1; i++) { const q = p[i], f = l < 1 ? Math.hypot(q.x - a.x, q.y - a.y) : distSeg(q, a, b); if (f > d) { d = f; k = i; } }
+  return k ? [...corners(p.slice(0, k + 1), tol).slice(0, -1), ...corners(p.slice(k), tol)] : [a, b];
+}
+
 export function distSeg(p, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const l = dx * dx + dy * dy || 1;

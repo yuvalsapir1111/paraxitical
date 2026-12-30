@@ -163,7 +163,7 @@ export const ENEMIES = {
   sea_anchor:    { name: 'Anchor-Hand',      zone: 'motherHooks', role: 'big',     hp: 155, dmg: 17, speed: 1.4, range: 2.1, cd: 2.0,  weight: 'heavy', xp: 9, plunder: 6, scale: 1.3,  armor: 0.1, skill: 'anchor', voice: 'giant' },
   sea_crab:      { name: 'Boatswain',        zone: 'motherHooks', role: 'big',     hp: 160, dmg: 16, speed: 1.3, range: 2.0, cd: 2.0,  weight: 'heavy', xp: 9, plunder: 6, scale: 1.3,  armor: 0.15, blow: 'rake', skill: 'grip', voice: 'giant' },
   sea_helmsman:  { name: 'Helmsman',         zone: 'motherHooks', role: 'tough',   hp: 115, dmg: 12, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, armor: 0.25, guard: 0.45, skill: 'bash', voice: 'ogre' },
-  sea_jelly:     { name: 'Sister Medusa',    zone: 'motherHooks', role: 'flyer',   hp: 40,  dmg: 7,  speed: 2.2, range: 7,   cd: 2.6,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'spark', voice: 'shade' },
+  sea_jelly:     { name: 'Sister Medusa',    zone: 'motherHooks', role: 'flyer',   hp: 40,  dmg: 10, speed: 2.2, range: 7,   cd: 2.2,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'spark', voice: 'shade' },
   // the Flesh Colossus: what crawls out of him
   flesh_maggot:  { name: 'Maggot Novice',    zone: 'choirColossus', role: 'soldier', hp: 40,  dmg: 6,  speed: 2.1, range: 1.4, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'burst', voice: 'beast' },
   flesh_half:    { name: 'Half-Eaten Monk',  zone: 'choirColossus', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'feed', voice: 'ogre' },
@@ -171,7 +171,7 @@ export const ENEMIES = {
   flesh_mantis:  { name: 'Praying Mantis',   zone: 'choirColossus', role: 'fast',    hp: 56,  dmg: 11, speed: 3.0, range: 1.9, cd: 1.2,  weight: 'light', xp: 5, plunder: 3, scale: 1.1,  cost: 1.6, armor: 0.1, blow: 'rake', lunge: true, voice: 'beast' },
   flesh_beetle:  { name: 'Reliquary Beetle', zone: 'choirColossus', role: 'big',     hp: 170, dmg: 17, speed: 1.2, range: 1.8, cd: 2.0,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.3, cost: 3.3, armor: 0.1, blow: 'rake', shell: true, skill: 'ram', voice: 'beast' },
   flesh_twins:   { name: 'Two Deacons',      zone: 'choirColossus', role: 'tough',   hp: 135, dmg: 10, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, armor: 0.3, trait: 'twice', voice: 'ogre' },
-  flesh_moth:    { name: 'Moth Abbess',      zone: 'choirColossus', role: 'flyer',   hp: 42,  dmg: 6,  speed: 2.6, range: 8,   cd: 3.4,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'dust', voice: 'bite' },
+  flesh_moth:    { name: 'Moth Abbess',      zone: 'choirColossus', role: 'flyer',   hp: 42,  dmg: 9,  speed: 2.6, range: 8,   cd: 2.9,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'dust', voice: 'bite' },
   // the Bell Abbot: his church
   church_saint:  { name: 'Gilded Saint',     zone: 'bellAbbot', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.7, cd: 1.2,  weight: 'light', xp: 3, plunder: 3, scale: 1.0,  trait: 'gilt', voice: 'shade' },
   church_censer: { name: 'Coal Deacon',      zone: 'bellAbbot', role: 'shooter', hp: 30,  dmg: 6,  speed: 1.9, range: 8,   cd: 2.7,  weight: 'light', xp: 4, plunder: 2, scale: 1.0,  ranged: true, shot: 'coals', voice: 'ogre' },
@@ -181,8 +181,8 @@ export const ENEMIES = {
   church_seraph: { name: 'Fallen Seraph',    zone: 'bellAbbot', role: 'big',     hp: 170, dmg: 16, speed: 1.4, range: 2.2, cd: 2.0,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.32, cost: 3.3, armor: 0.15, skill: 'feathers', voice: 'giant' },
   church_stone:  { name: 'Stone Saint',      zone: 'bellAbbot', role: 'tough',   hp: 190, dmg: 16, speed: 1.0, range: 2.1, cd: 2.2,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.32, cost: 3.3, armor: 0.15, blow: 'rake', stone: true, bloodless: true, skill: 'stomp', voice: 'giant' },
   church_gate:   { name: 'Gatekeeper',       zone: 'bellAbbot', role: 'tough',   hp: 135, dmg: 14, speed: 1.3, range: 2.1, cd: 1.9,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.3,  cost: 3.2, armor: 0.25, guard: 0.65, skill: 'bash', voice: 'giant' },
-  church_gargoyle: { name: 'Gargoyle',       zone: 'bellAbbot', role: 'flyer',   hp: 54,  dmg: 8,  speed: 2.4, range: 7,   cd: 3.0,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, dive: true, stone: true, bloodless: true, blow: 'rake', shot: 'lead', voice: 'beast' },
-  church_angel:  { name: 'Bone Angel',       zone: 'bellAbbot', role: 'flyer',   hp: 40,  dmg: 7,  speed: 2.6, range: 8,   cd: 2.9,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'horn', voice: 'shade' },
+  church_gargoyle: { name: 'Gargoyle',       zone: 'bellAbbot', role: 'flyer',   hp: 54,  dmg: 10, speed: 2.4, range: 7,   cd: 2.9,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, dive: true, stone: true, bloodless: true, blow: 'rake', shot: 'lead', voice: 'beast' },
+  church_angel:  { name: 'Bone Angel',       zone: 'bellAbbot', role: 'flyer',   hp: 40,  dmg: 10, speed: 2.6, range: 8,   cd: 2.4,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'horn', voice: 'shade' },
 };
 for (const d of Object.values(ENEMIES)) d.armor ??= 0;
 
@@ -349,6 +349,8 @@ export const THROW = { name: 'Throw', cost: 40, speed: [0.65, 1, 1, 1], least: [
 // moment; burst: the health a foe gives when it dies on a line, bursts: how many foes of one swipe give it; reach: how far around
 // the swipe it takes them (m); leap: how far a line jumps
 export const LEECH = { foes: 4, time: [7, 9, 9], sip: [0.01, 0.014, 0.014], burst: 10, bursts: 2, reach: 5, leap: 7, essence: 5 };
+// Vortex, by tier: how big the whirl is (m). reach: whom it takes, burst: how far the third tier's end reaches (both times that size)
+export const VORTEX = { radius: [3.6, 5, 5], reach: 1.1, burst: 1.25 };
 // Boil: one click for every `per` health, between min and max clicks, each within `gap` seconds of the last (js/battle/input.js)
 // `clicked`: how hot (0..1) the last click leaves the body; the rest of the way to bursting it goes by itself
 export const BOIL = { per: 15, min: 3, max: 8, gap: 0.7, clicked: 0.6 };
@@ -621,6 +623,6 @@ export const CONTRACT_KINDS = {
 export const BOONS = {
   relic:   { name: 'A Relic',        icon: 'relic' },
   essence: { name: 'Green Fire',     icon: 'essence', amount: (n, year) => 90 + n * 30 + Math.round(year * 0.6) },
-  youth:   { name: 'Stolen Years',   icon: 'hourglass', amount: () => 8 },
+  youth:   { name: 'Stolen Years',   icon: 'hourglass', amount: (n, year, times) => Math.max(1, 8 - times) }, // times: how often it was taken this run. Once in each land
   xp:      { name: 'Forbidden Lore', icon: 'xp', amount: (n) => 25 + n * 15 },
 };

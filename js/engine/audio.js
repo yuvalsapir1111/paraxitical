@@ -445,8 +445,8 @@ const MUSIC = {
   town: { song: 'town', vol: 0.8, fade: 1.5, resume: true },
   battle: { song: 'battle', vol: 0.62, fade: 0.05, cues: true },
   torment: { song: 'menu', vol: 0.75, fade: 3, lp: 420 }, // the run is lost: the menu's song from under the ground
-  motherHooks: { song: 'mother', vol: 0.78 }, choirColossus: { song: 'colossus', vol: 0.78 }, bellAbbot: { song: 'abbot', vol: 0.78 },
-  rivalParasite: { song: 'battle', vol: 0.78, cue: 3 },
+  motherHooks: { song: 'mother', vol: 1.1 }, choirColossus: { song: 'colossus', vol: 1.1 }, bellAbbot: { song: 'abbot', vol: 1.1 }, // (+3 dB on December 30)
+  rivalParasite: { song: 'battle', vol: 1.1, cue: 3 },
 };
 const music = { mode: null, song: null, left: {}, fights: 0 };
 export function playMusic(mode) {

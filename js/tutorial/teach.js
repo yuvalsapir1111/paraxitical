@@ -3,13 +3,15 @@
 // (December 28, Ofek, after a tester: "in the middle of a fight it decided to do a tutorial").
 //  - a gift never cast yet: its path is drawn in dotted gold on a foe for a few seconds, once ever.
 //  - hint(): the same path with its words, for struggling players (two misses in a row, or 8 s of nothing).
+//  - whoever knows the magic is left alone (December 30, Yuval): never the path of a gift that is known, none at all in a fight once three gifts
+//    are known or a great one is dead, each gift's path at most HINTS times, and Settings has a switch. The practice yards always show theirs.
 //  - near misses say what was wrong ("CLOSE THE LOOP"), a click on a foe says the body swings by itself.
 //  - a small local log of how learning went, exported with Shift+L for playtests.
 import { SPELLS, SPELL_ORDER } from '../game/data.js';
 import { worldToScreen } from '../engine/render.js';
 import { V, flat } from '../battle/parts.js';
 
-const GOLD = '#f0c860', GIFT_SECS = 4;
+const GOLD = '#f0c860', GIFT_SECS = 4, HINTS = 3;
 // path in a 90x70 box; anchor = the point that sits on the foe; words = what the prompt says
 export const GESTURE = {
   grasp:  { d: 'M30 46 Q40 14 84 18', dur: 1.8, hold: true, anchor: [30, 46], words: 'HOLD · THROW', verb: 'hold' }, // (every worm can throw)
@@ -75,6 +77,10 @@ export class Teacher {
   stats(id) { const m = this.game.meta; m.gestures = m.gestures || {}; return m.gestures[id] = m.gestures[id] || { prompted: 0, unprompted: 0, fails: 0 }; }
   // a gesture counts as known after a few casts without help; older profiles count their old tips as one
   known(id) { const s = this.stats(id); return s.unprompted >= 5 || (s.unprompted + s.prompted === 0 && this.game.meta.tipCasts?.[id] >= 3); }
+  // this player can do magic: three gifts known, or a great one killed
+  skilled() { const g = this.game; return g.meta.wins > 0 || g.run?.stats?.bosses > 0 || TEACH_ORDER.filter(id => this.known(id)).length >= 3; }
+  // may the path of this gift be shown in this fight?
+  mayHint(id) { return !!this.app.training || !this.game.meta.noHints && !this.known(id) && !this.skilled() && !(this.stats(id).hints >= HINTS); }
   everCast(id) { const s = this.stats(id); return s.unprompted + s.prompted > 0 || !!this.game.meta.seenTips?.[id]; }
 
   // a new fight: forget per-fight state
@@ -126,9 +132,10 @@ export class Teacher {
   usable(id) { const b = this.battle; return !!b && (this.game.run?.spells?.[id] || 0) > 0 && b.has(id); }
   // the path on a foe, without slowing anything
   hint(id, on = null) {
-    if (this.hintId || this.app.giant || this.app.firstFight || !this.usable(id)) return false; // (the opening has its own pictures: coach.js)
+    if (this.hintId || this.app.giant || this.app.firstFight || !this.usable(id) || !this.mayHint(id)) return false; // (the opening has its own pictures: coach.js)
     const target = on || this.targetFor(id); if (!target) return false;
     this.hintId = id; this.show(id, target);
+    if (!this.app.training) { const s = this.stats(id); s.hints = (s.hints || 0) + 1; this.game.saveMeta(); }
     if (!on) this.words(`<b>${GESTURE[id]?.words || ''}</b>`); // (on a foe of the caller's choice: the picture alone, no sign over the fight)
     log('hint', { id });
     return true;
@@ -176,7 +183,7 @@ export class Teacher {
     const byReason = { 'CLOSE THE LOOP': 'vortex', 'ONE MORE TURN': 'puppet', 'STRAIGHT DOWN': 'ground', 'STRAIGHT UP': 'leech', 'FASTER': null, 'LONGER': null };
     const want = byReason[reason];
     if (want && owned(want)) return want;
-    return TEACH_ORDER.find(id => owned(id) && !this.known(id)) || null;
+    return TEACH_ORDER.find(id => owned(id) && !this.known(id) && this.mayHint(id)) || null;
   }
 
   // ---------- every frame of a fight ----------
@@ -199,7 +206,7 @@ export class Teacher {
     // a gift owned but never cast: the first time a fitting foe is close, its path for a few seconds, once ever and one gift a fight
     if (this.giftT > 0 && (this.giftT -= dt) <= 0 && this.hintId) this.clear();
     if (!this.giftNow && !this.hintId && !this.app.heavyHelp && !this.game.meta.skipLessons) {
-      const id = TEACH_ORDER.find(k => (this.game.run.spells[k] || 0) > 0 && !this.everCast(k) && !this.stats(k).shown && b.canUse(k));
+      const id = !this.skilled() && TEACH_ORDER.find(k => (this.game.run.spells[k] || 0) > 0 && !this.everCast(k) && !this.stats(k).shown && b.canUse(k));
       const t = id && this.targetFor(id);
       if (t && flat(t.pos, b.host.pos) < 9 && this.hint(id, t)) { this.giftNow = this.stats(id).shown = true; this.giftT = GIFT_SECS; this.game.saveMeta(); }
     }
