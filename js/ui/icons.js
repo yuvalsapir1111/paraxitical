@@ -63,17 +63,31 @@ export function planetSVG(world, size = 190) {
   </svg>`;
 }
 
-export function posterPic(type, boss) {
-  const ink = '#1b1712';
-  if (boss) return `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><rect width="200" height="100" fill="#6a6252"/><circle cx="100" cy="40" r="26" fill="#3a2a22" opacity=".7"/><path d="M60 100 L80 40 L100 20 L120 40 L140 100Z" fill="${ink}"/><circle cx="92" cy="44" r="3" fill="#c33"/><circle cx="108" cy="44" r="3" fill="#c33"/><path d="M40 100 L50 70 L60 100M150 100 L160 66 L170 100" fill="${ink}"/></svg>`;
+// The picture of a job, an ink drawing on the paper of its land: one drawing for each kind of job (MISSION_TYPES), and one for the shade of a great
+// one. A single dark shape each, so that they are told apart at a glance, and red only for the thing that matters.
+// It is 100 x 100 and shown in a circle on the map (its lowest part lies under the ribbon), and in a wide frame on the job's page
+export function posterPic(type, { paper, edge, ink }) {
+  const red = '#a3201a', hot = '#e08a3a', id = 'pp' + ink.slice(1);
+  const head = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 34 Q-16 0 0 -13 Q16 0 14 34 Z" fill="${ink}" stroke="${paper}" stroke-width="1.6"/><path d="M0 -4 C7 -4 8 3 6 8 L3.5 10 V14 H-3.5 V10 L-6 8 C-8 3 -7 -4 0 -4 Z" fill="${paper}"/><circle cx="-2.8" cy="4" r="1.9" fill="${ink}"/><circle cx="2.8" cy="4" r="1.9" fill="${ink}"/></g>`;
+  const mirror = (s) => s + `<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
   const S = {
-    purge: `<path d="M20 100 L20 60 L35 45 L50 60 L50 100Z M60 100 V50 H90 V100Z M70 50 L75 30 L80 50" fill="${ink}"/><path d="M110 100 Q120 60 135 70 Q140 40 155 60 Q165 50 170 100Z" fill="#7a2a1a" opacity=".8"/><path d="M120 100 Q128 72 138 80 Q145 60 152 76 Q160 70 162 100Z" fill="#c8602a" opacity=".8"/>`,
-    horde: Array.from({ length: 12 }, (_, i) => `<path d="M${10 + i * 16} 100 L${14 + i * 16} ${70 - (i % 3) * 6} L${18 + i * 16} 100Z" fill="${ink}"/><circle cx="${14 + i * 16}" cy="${66 - (i % 3) * 6}" r="4" fill="${ink}"/>`).join(''),
-    hunt: `<path d="M0 100 L0 60 Q20 50 30 62 L36 40 L44 64 Q60 48 70 100Z" fill="${ink}"/><path d="M110 100 L120 50 Q140 30 160 46 L176 40 L170 58 Q178 80 170 100Z" fill="${ink}"/><circle cx="160" cy="50" r="2.5" fill="#c33"/>`,
-    siege: `<path d="M30 100 V40 L40 40 V34 H50 V40 H60 V34 H70 V40 H80 V34 H90 V40 H100 V100Z" fill="${ink}"/><rect x="58" y="70" width="14" height="30" fill="#6a6252"/><path d="M120 100 L150 30 L180 100" stroke="${ink}" stroke-width="3" fill="none"/><path d="M110 60 L190 60" stroke="${ink}" stroke-width="2"/>`,
-    ritual: `<ellipse cx="100" cy="88" rx="60" ry="10" fill="none" stroke="#7a1a1a" stroke-width="3"/>${Array.from({ length: 7 }, (_, i) => `<path d="M${40 + i * 20} 92 L${44 + i * 20} 62 L${48 + i * 20} 92Z" fill="${ink}"/><circle cx="${44 + i * 20}" cy="58" r="4" fill="${ink}"/>`).join('')}<path d="M100 10 L106 40 L94 40Z" fill="${ink}"/>`,
+    // a house on fire
+    purge: () => `<path d="M20 56 Q8 38 22 22 Q23 32 31 34 Q28 16 44 4 Q43 18 52 23 Q55 12 65 8 Q63 20 71 27 Q78 24 79 15 Q93 36 80 56 Z" fill="${red}"/><path d="M34 40 Q34 28 45 20 Q46 30 54 32 Q58 26 63 24 Q63 34 68 42 Z" fill="${hot}"/>
+      <path d="M25 88 V55 L17 58 L50 31 L83 58 L75 55 V88 Z" fill="${ink}"/><path d="M43 88 V68 Q50 58 57 68 V88 Z M31 60 h8 v9 h-8 Z M61 60 h8 v9 h-8 Z" fill="${hot}"/>`,
+    // a crowd, and what it carries
+    horde: () => `<path d="M22 50 V12 M15 12 V20 Q22 27 29 20 V12 M78 50 V16 M50 34 V10" fill="none" stroke="${ink}" stroke-width="3.2"/><path d="M78 20 Q70 12 78 2 Q86 12 78 20 Z M50 13 Q43 6 50 -3 Q57 6 50 13 Z" fill="${red}"/>
+      ${[[20, 38], [40, 34], [60, 34], [80, 38]].map(([x, y]) => head(x, y, 0.8)).join('')}${[[10, 58], [31, 55], [69, 55], [90, 58]].map(([x, y]) => head(x, y, 1)).join('')}${head(50, 62, 1.25)}`,
+    // one great beast
+    hunt: () => mirror(`<path d="M42 30 Q22 34 10 8 Q4 40 34 46 Z" fill="${ink}"/><path d="M50 26 Q36 26 31 38 L19 42 L30 48 L24 56 L33 58 L30 67 L39 68 Q41 80 50 84 Z" fill="${ink}" stroke="${ink}"/><path d="M34 44 L47 53 Q38 56 34 44 Z" fill="${red}"/><path d="M39 67 L42 78 L45 68 Z M46 69 L48 76 L50 69 Z" fill="${paper}"/><path d="M46 62 l3 1.5" stroke="${paper}" stroke-width="2"/>`),
+    // a shut gate between two towers
+    siege: () => `<path d="M34 88 V46 H39 V52 H45 V46 H55 V52 H61 V46 H66 V88 Z" fill="${ink}"/>${mirror(`<path d="M12 88 V40 H8 V24 H15 V30 H20 V24 H27 V30 H32 V24 H39 V40 H35 V88 Z" fill="${ink}"/><path d="M21 48 h5 v12 h-5 Z" fill="${paper}"/>`)}
+      <path d="M39 88 V70 Q50 55 61 70 V88 Z" fill="${paper}"/><path d="M44.5 88 V65 M50 88 V62 M55.5 88 V65 M39 72 H61 M39 80 H61" stroke="${ink}" stroke-width="2.4"/><path d="M23.5 24 V4 L42 10 L23.5 16" fill="${red}" stroke="${ink}" stroke-width="2.4"/>`,
+    // a priest before a red moon, between his candles
+    ritual: () => `<circle cx="50" cy="33" r="27" fill="${red}"/>${mirror(`<path d="M50 20 Q40 24 41 38 L27 18 L20 21 L36 52 L29 88 H50 Z" fill="${ink}"/><path d="M12 88 V62 H21 V88 Z" fill="${ink}"/><path d="M16.5 60 Q10 52 16.5 42 Q23 52 16.5 60 Z" fill="${red}"/>`)}<path d="M50 25 Q44 29 45 37 L50 41 L55 37 Q56 29 50 25 Z" fill="${paper}" opacity=".28"/>`,
+    // a crowned stranger
+    shade: () => `<g transform="translate(9 13) scale(.82)"><path d="M50 24 Q27 28 27 58 L15 90 H85 L73 58 Q73 28 50 24 Z" fill="${ink}"/><path d="M31 30 L25 6 L39 18 L50 2 L61 18 L75 6 L69 30 Q50 22 31 30 Z" fill="${ink}" stroke="${paper}" stroke-width="1.6"/><path d="M36 46 L47 52 Q39 57 36 46 Z M64 46 L53 52 Q61 57 64 46 Z" fill="${red}"/><path d="M36 46 L47 52 M64 46 L53 52" stroke="${hot}" stroke-width="1.6"/></g>`,
   };
-  return `<svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a927e"/><stop offset="1" stop-color="#5a5446"/></linearGradient></defs><rect width="200" height="100" fill="url(#ps)"/>${S[type] || S.purge}</svg>`;
+  return `<svg viewBox="0 0 100 100" style="background:radial-gradient(circle, ${paper} 35%, ${edge})"><filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter><g filter="url(#${id})" stroke-linecap="round" stroke-linejoin="round">${(S[type] || S.purge)()}</g></svg>`;
 }
 
 export function vinesSVG() {

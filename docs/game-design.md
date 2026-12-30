@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-29 (three lands with 25 foes of their own, voted by the team; a film for each great one; shields, a new slot, and three new weapons) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
+**Last meaningful update:** 2026-12-30 (a front line of three and a second row that throws; three lands with 25 foes of their own, voted by the team; a film for each great one; shields, a new slot, and three new weapons) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -429,7 +429,7 @@ and right (28 m wide: `ARENA` and `LANE` in `js/battle/parts.js`). Things still 
 - A Vortex carries bodies to and fro through its whirlpool.
 - The worm outside a body crawls left and right too, and climbs over a body that lies in its way.
 - The host wastes no steps walking round a crowd, which made fights about half as costly in simulated runs. The blows of foes (not
-  of great ones) landed 1.4 times harder to make up for it (`MOVE.crowdBlows`; 1.15 since December 25, see Crowds). Health lost in the same fight, in full bars, before
+  of great ones) landed 1.4 times harder to make up for it (`CROWD.blows`; 1.15 since December 25, 0.98 since December 30, see Crowds). Health lost in the same fight, in full bars, before
   and after: 8 foes, body alone 1.03 and 1.08; 8 foes with gifts 0.36 and 0.33; 16 foes with gifts 1.15 and 0.92.
 
 **The mouse, and nothing else (December 24, Ofek).** The host walks and strikes by itself; the player only uses the worm's gifts.
@@ -439,12 +439,19 @@ the mind and not the body. What a dodge used to save (one blow in four) is now t
 that had a key, now closes by itself on the blow that would have killed the body (since December 28 it is Second Chance, and it asks first: see
 [the powers that are always on](#the-powers-that-are-always-on-december-28-ofek)).
 
-**Crowds (new).** Only two melee foes strike at a time (`MOVE.strikers` in `js/battle/moves.js`); the others wait.
+**Crowds (new).** Three melee foes strike at a time, two in the opening and in the first five jobs of a run (`CROWD` in `js/game/data.js`); the others wait.
+**A front line of three, and a second row that throws (December 30, Yuval).** With three on one side, two stand in front, one in each file, and the
+third strikes from between them, half a step behind, reaching over their shoulders (`MOVE.midBehind`, `midReach`). Those who wait stand a little closer. In a
+crowd some of them throw what they have (see [the foes' tricks](#enemies-three-peoples-december-29-voted-by-the-team)): only while they wait, only from less than 4 m,
+at half a blow, held up over the shoulder for 0.75 s first, one thrower at a time with 3 s between throws, and twice in a life. A shield stops a
+throw. The blows of all foes but great ones are lighter for it (`CROWD.blows` 0.98, was 1.15): over 21 kinds of simulated fight, 25 to 40 of each, before and after,
+the health lost is the same (19.7 bars in all, 19.6 now). The danger label counts the third striker for 0.7 of a foe and a throwing second row for 0.35,
+which is what they were worth in those fights.
 **Two abreast, and round the back (December 25, Yuval: they stood in one long queue).** Foes on foot stand in two files, shoulder to
 shoulder: one is drawn half a metre in front of the line and the other half a metre behind it (`MOVE.shoulder`). When one side has
 three more foes near the host than the other, one of them walks round behind the host and attacks its back (`MOVE.roundMore`), one at a time.
 It is only drawn that way: every body still stands on the one line, so gifts, throws and hits work exactly as before, and a body that
-is lifted or flying comes back onto the line. With foes on both sides more blows land, so each one is lighter (`MOVE.crowdBlows` 1.15,
+is lifted or flying comes back onto the line. With foes on both sides more blows land, so each one was made lighter (1.15,
 was 1.4): over eight kinds of simulated fight, 20 of each, the health lost stays the same (12.9 bars in all, 12.7 before).
 A foe about to strike flares warm for a blink. Great Ones ignore the limit. Some foes climb out of the ground. This
 answers the tester note about groups that killed the host too fast.
@@ -744,7 +751,7 @@ The sculpts are in `tools/foes`.
 
 | The Drowned Shore | Role | What it does |
 |---|---|---|
-| Shackled | soldier | Its chain can catch the legs: the body is slower for a moment. |
+| Shackled | soldier | Its chain can catch the legs: the body is slower for a moment. Waiting, it throws a broken link of it. |
 | Netted | soldier | Throws its net: whoever is caught can't move for a second. |
 | Cannoneer | shooter | A cannonball that bursts, and hurts other foes too. |
 | Drowned Preacher | fast | Whips a tentacle from 3 m and pulls the body in. |
@@ -755,17 +762,17 @@ The sculpts are in `tools/foes`.
 
 | The Swallowed Abbey | Role | What it does |
 |---|---|---|
-| Maggot Novice | soldier | Bursts when it dies: three grubs bite until they are stepped on, or die by themselves. |
-| Half-Eaten Monk | soldier | Heals by what it bites off. |
+| Maggot Novice | soldier | Bursts when it dies: three grubs bite until they are stepped on, or die by themselves. Waiting, it throws a handful of maggots: a weak hit, and two of them bite. |
+| Half-Eaten Monk | soldier | Heals by what it bites off. Waiting, it throws a gnawed bone. |
 | Three Throats | shooter | Three globs of bile, which leave puddles that hurt and slow. |
 | Praying Mantis | fast | Waits, then leaps about 4 m. |
 | Reliquary Beetle | big | Its shell turns blades from the front; charges through its own people, and is dazed if it misses. |
-| Two Deacons | tough | Strikes twice. Below half its health it goes into a frenzy. |
+| Two Deacons | tough | Strikes twice. Below half its health it goes into a frenzy. The litany: arms up, a song, then four light blows, left and right, that drive the body back. |
 | Moth Abbess | flyer | A cloud of dust that hurts and slows. It never covers the player's view. |
 
 | The See of the False God | Role | What it does |
 |---|---|---|
-| Gilded Saint | soldier | The first blow with a blade only cracks its gilding. |
+| Gilded Saint | soldier | The first blow with a blade only cracks its gilding. Waiting, it throws a golden plate. |
 | Coal Deacon | shooter | Swings burning coals out of his censer; they keep burning on the ground. |
 | Psalm Bowman | shooter | Every third shot is three arrows. |
 | Bell-Head | fast | A cross on its back. About half of them open the fight by running in with it and smashing it down, more than twice as hard. |
@@ -1300,6 +1307,17 @@ more than the hardest job.
 - The jobs always lie in the land the body stands in, on slips of paper. That land opens wider at the bottom to hold them.
 - **A job is fought in its land.** The three jobs of a map go round the land's places, and their names and lines belong to it.
   A great one, and its shade, is always met in its own lair. The tutorial, the tower and jobs in old saves keep the world's arena.
+
+**The map is calm (December 30, Yuval's request).** The road, the great one and the jobs come first.
+- A land has only a few things of its own now, large and faint and low on the sheet: two wrecks and the arms on the shore, two mouths and
+  five hands in the abbey, three chapels and four crosses in the See. Nothing is sown beside the road or round the jobs. Its colour, its
+  landmark and its name still say whose it is. The compass is gone.
+- The lands the body is not in lie in shadow. The stretch of road up to the next great one is the strongest line on the sheet.
+- The face on the road says "You". A dead great one loses its name and keeps the red cross.
+- **A job's picture says what kind of job it is** (`posterPic` in `js/ui/icons.js`): a burning house (purge), a crowd (horde), a horned beast
+  (hunt), a shut gate (siege), a priest before a red moon (ritual), and a crowned stranger for the shade of a great one. The three
+  jobs of a map are always of three kinds. One drawing for each kind, in the ink and on the paper of its land; the same one is on the job's page.
+  Only a great one's own job shows its face.
 
 | Land | Places of its jobs | Lair |
 |---|---|---|
