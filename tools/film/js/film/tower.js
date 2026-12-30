@@ -1,6 +1,6 @@
 // The Tower's film, some twenty seconds: what a climb is, for somebody who has never played a game (December 30, Omer: "more showing than text"). The Tower stands cut open
 // like a doll's house, so that up is up. One body, one jar of green fire: every floor won fills it. Then the choice, and both ways it can end: he walks out with
-// all of it, or he climbs once more, dies, and the jar breaks. No voice; the few words are the game's (js/ui/towerfilm.js).
+// all of it, or he climbs once more, dies, and the jar breaks. No voice; the few words are the game's (js/ui/towerlesson.js, which plays four pieces of this).
 import { R, THREE, V, person, foe, stand, act, blend, keyed, gait, idle, halo, lit, flick } from './falls.js';
 import { stage, mist, dust, cam } from './sons.js';
 import { flames } from '../world/set25.js';
