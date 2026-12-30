@@ -1694,9 +1694,12 @@ project OYO-studios. Nothing in the game changes.
 | `game_open`, `leave` | The page opens or closes | phone or computer, first visit or not; the screen the player left from, after how many seconds |
 | `run_start`, `run_end` | A run begins or ends | with the opening or not; won or not, why, jobs, bosses, bodies, years |
 | `opening_step`, `opening_skip`, `opening_done` | The tutorial | the step |
-| `body_taken`, `body_lost` | A body is taken or lost | kind, price, age, how it died |
+| `tutorial_move` | A move works for the first time in the tutorial | which: hold, throw, keg, smite, vortex, sever |
+| `town_first` | The tutorial's fights are done and the player is in town for the first time | after how many seconds |
+| `body_taken`, `body_lost` | A new body is chosen, a body dies (in the tutorial too) | kind, price, age, how it died, whether it was chosen after a death |
 | `fight_start`, `fight_end` | Every job, boss and Tower floor | place, difficulty, won or not, seconds, kills, health left, how often each gift was used, strokes that failed |
-| `bought` | Gear, gifts, levels, passives, upgrades | which one, level, price |
+| `buy_weapon`, `buy_shield`, `buy_armour`, `buy_potion`, `buy_passive` | Something is bought | which one, price, what is left in the purse; a passive: its level |
+| `bought` | A gift, a gift's level or an upgrade is bought | which one, level, price |
 
 - **Anonymous:** a player is a random number made up by their browser. No name, no address, nothing typed. **Settings > Anonymous statistics** turns it off,
   and so does a browser that asks not to be tracked.

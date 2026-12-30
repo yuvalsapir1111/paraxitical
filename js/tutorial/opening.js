@@ -26,6 +26,7 @@ import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { Actor, PropBody, flat, LANE } from '../battle/parts.js';
 import { TRAINING } from '../game/data.js';
 import { log } from './teach.js';
+import { fightEnd } from '../engine/stats.js';
 import { youGone } from './coach.js';
 import { BAKED } from '../sculpt/dress25.js';
 import { startGiant, stopGiant } from './giant.js';
@@ -104,7 +105,7 @@ export class AppOpening {
     if (n === 1) return this.openingCrawl(); // a bare floor: nothing between the worm and the body
     const keg = new Actor(new PropBody('keg'), { x: b.host.pos.x + KEG, z: LANE, team: 'prop', kind: 'keg', hp: 1, weight: 'light' }); keg.prop = 'keg'; keg.mode = 'idle'; b.props.push(keg);
     const blast = b.kegBlast.bind(b); // one keg, all four: that is the lesson
-    b.kegBlast = (p) => { if (p.gone) return; blast(p); for (const e of [...b.enemies]) if (!e.dead && !e.grabbed && flat(e.pos, p.pos) < 8) b.damage(e, 99, { cause: 'impact', dir: V(Math.sign(e.pos.x - p.pos.x), 0.8, 0), source: 'spell' }); };
+    b.kegBlast = (p) => { if (p.gone) return; blast(p); log('move', { id: 'keg' }); for (const e of [...b.enemies]) if (!e.dead && !e.grabbed && flat(e.pos, p.pos) < 8) b.damage(e, 99, { cause: 'impact', dir: V(Math.sign(e.pos.x - p.pos.x), 0.8, 0), source: 'spell' }); };
     this.openingBeat('free'); this.nextPair();
   }
   openingBeat(beat) {
@@ -127,7 +128,7 @@ export class AppOpening {
     const held = b.grab?.actors[0] || null, other = foes.find(e => e !== held && !e.grabbed);
     // a real throw, not a click and not a drop: that is what counts
     if (b.throwN > F.throws) {
-      F.throws = b.throwN; F.idle = 0; F.help = false; C.clear(); SFX.good?.();
+      log('move', { id: 'throw' }); F.throws = b.throwN; F.idle = 0; F.help = false; C.clear(); SFX.good?.();
       // (one that throws before it is shown how needs no showing. It used to stay in 'watch', and with both foes dead nobody else ever came: December 27)
       if (F.beat !== 'free') { b.lessonSlow = 0; document.getElementById('hud')?.classList.add('gifted'); this.openingBeat('free'); F.first = true; }
       return;
@@ -144,7 +145,7 @@ export class AppOpening {
       return;
     }
     if (F.beat === 'teach') { // the world all but stops until the player has thrown one
-      if (held && !F.held) { F.held = true; SFX.good?.(); }
+      if (held && !F.held) { F.held = true; SFX.good?.(); log('move', { id: 'hold' }); }
       if (!held) F.held = false;
       const lying = foes.some(e => e.airborne || e.down > 0 || e.getup > 0);
       b.lessonSlow = held ? 0.45 : lying ? 0.7 : 0.04;
@@ -284,7 +285,7 @@ export class AppOpening {
     log('opening', { fight: 1, beat: 'risen' });
     h.hp = null;
     g.run.missionsDone = 1; g.saveRun();
-    b.result = { win: true }; this.oldBattle = b; this.battle = null; this.news = []; this.ui.missions = null; this.state = 'results';
+    b.result = { win: true }; fightEnd(b); this.oldBattle = b; this.battle = null; this.news = []; this.ui.missions = null; this.state = 'results';
     this.teach.clear(); this.coach.clear(); this.ui.clearHint();
     this.veil(() => { this.dropOldBattle(); this.openingNext(); }, () => this.oldBattle === b);
   }

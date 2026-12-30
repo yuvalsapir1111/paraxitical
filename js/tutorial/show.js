@@ -16,6 +16,7 @@ import { LOOK25 } from '../sculpt/flag.js';
 import { V, ARENA, LANE, clamp } from '../battle/parts.js';
 import { drawnRight } from '../battle/strokes.js';
 import { MOUSE } from './coach.js';
+import { log } from './teach.js';
 
 const ACTS = [
   { id: 'smite', name: 'SMITE', words: 'DRAW A Z!', again: 'ONE BIG Z!', shape: 'zigzag', crowd: 7, half: 2.2 },
@@ -114,7 +115,7 @@ const crowd = (b, G) => b.enemies.filter(o => !o.dead && o.crew === G.i); // (no
 // ---------- the three blows ----------
 function blow(S, app, b, pts) {
   const G = S.show, A = ACTS[G.i], m = S.mage; if (G.step === 'blow') return;
-  G.step = 'blow'; G.t = 0; G.next = 0; noPicture(G); S.ask.classList.add('out'); S.castT = 0.9; m.look(G.x - m.pos.x, 0);
+  log('move', { id: A.id }); G.step = 'blow'; G.t = 0; G.next = 0; noPicture(G); S.ask.classList.add('out'); S.castT = 0.9; m.look(G.x - m.pos.x, 0);
   magicFx(m.center.clone().add(V(m.facing * 0.5, 0.8, 0.6)), 0x9dffb0, 1.4); app.ui.bigWord(A.name, A.id === 'smite' ? 'high' : ''); // (over the Eye, not on it)
   for (const o of b.enemies) if (!o.dead && o !== m && o !== S.boss) o.crew = G.i; // (nobody who stands near gets away)
   G.storm = A.id === 'smite'; if (G.storm) { for (const o of crowd(b, G)) o.hp = 1; b.castSmite(V(G.x, 1, LANE)); } // (nobody lives through it)

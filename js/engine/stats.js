@@ -43,6 +43,7 @@ const seen = new Set();
 export function noted(ev, d) {
   if (off || closed) return;
   if (ev === 'opening') { const step = `${d.fight ? d.fight + ' ' : ''}${d.beat}`; if (d.beat === 'over') stat('opening_done', { secs: Math.round((performance.now() - born) / 1000) }); else if (!seen.has(step)) { seen.add(step); stat('opening_step', { step }); } }
+  else if (ev === 'move') { if (!seen.has('move ' + d.id)) { seen.add('move ' + d.id); stat('tutorial_move', { move: d.id }); } } // the first time each one works
   else if (ev === 'opening_skip') stat('opening_skip', { step: String(d.step ?? ''), state: d.state });
   else if (tally) {
     if (ev === 'cast') tally['cast_' + d.id] = (tally['cast_' + d.id] || 0) + 1;
