@@ -7,6 +7,7 @@ import { R, addShake, addImpact, addKick } from '../engine/render.js';
 import { ambientFx, blood, bloodMist, bloodPool, bloodSpray, decal, dustFx, guts, organs, ring, sprite, stepDustFx } from '../engine/fx.js';
 import { SFX, stopMusic, setMuffle } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
+import { kill } from '../engine/spellfx/kit.js';
 import { skyEye } from '../tutorial/tear.js';
 import { ARENA, LANE, V, clamp } from './parts.js';
 import { Beam, Pulled, Wound, halo, lieOf } from './harvestparts.js';
@@ -51,7 +52,7 @@ export class BattleHarvest {
     this.releaseGrab(true); Object.assign(this.pointer, { down: false, mode: 'none', stroke: [], hist: [] });
     this.clearThralls();
     for (const c of this.chains) c.alive = false;
-    for (const a of this.arrows) a.m.removeFromParent(); for (const v of this.vortexes) v.g.removeFromParent(); for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }
+    for (const a of this.arrows) a.m.removeFromParent(); for (const v of this.vortexes) kill(v.g); for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }
     this.arrows.length = this.vortexes.length = this.tethers.length = this.burnLines.length = this.spawnQueue.length = 0; this.hostCast = 0; this.slowmo = this.hitstop = 0;
     if (this.cocoonMesh) { this.cocoonMesh.removeFromParent(); this.cocoonMesh = null; } this.cocoon = 0;
     setMuffle(0); R.hurtTarget = 0; R.punchTarget = 0; h.pull = null; h.stun = 0; h.attackT = -1; h.target = null; this.lessonSlow = 0;

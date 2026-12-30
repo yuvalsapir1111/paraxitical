@@ -48,7 +48,7 @@ export class BattleInput {
         const left = this.boilClicks(e) - C.n;
         if (left <= 0) { C.n = 0; this.castBoil(e); P.down = false; return; }
         if (this.ready('boil', true) && C.n >= 2) { // the body itself shows how near it is: red, then smoking (simmer, js/battle/spells.js)
-          e.cook = BOIL.clicked * C.n / (C.n + left); e.cookT = now; SFX.squelch(0.4 + 0.6 * C.n / (C.n + left));
+          e.cook = BOIL.clicked * C.n / (C.n + left); e.cookN = C.n + left; e.cookLit = C.n; e.cookT = now; SFX.squelch(0.4 + 0.6 * C.n / (C.n + left));
         }
       }
     }

@@ -16,7 +16,7 @@ viewing page.
 | `core.mjs` | the store's two doors: the game may only add, the team may watch and delete |
 | `worker.mjs`, `wrangler.jsonc` | the same two doors on Cloudflare, with a rough limit on how often each may be used |
 | `schema.sql` | the list of the films (D1 database); the pictures are in a private R2 bucket |
-| `site/` | the viewing page |
+| `site/` | the viewing page. `mend.js` puts a film in order before it is shown: most players just close the tab, and that film ends in the middle of a picture |
 | `local.mjs` | the store on your own computer, for trying it out |
 
 **Try it here:** `node tools/playtest/local.mjs`, then open the game with `?rec` (http://127.0.0.1:8765/?rec).

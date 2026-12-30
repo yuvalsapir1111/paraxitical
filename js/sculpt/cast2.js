@@ -8,7 +8,11 @@ function robe(S, c, len = 0.95, wide = 0.22) {
   S.pelvis.add({ t: 'fn', bounds: [[-0.6, -len - 0.03, -0.6], [0.6, 0.12, 0.6]], c, pat: 'cloth', k: 0.05, ragged: [-len + 0.03, 0.08, 9],
     f: (x, y, z) => { const t = Math.max(0, Math.min(1, (0.05 - y) / (len - 0.08))); const a = Math.atan2(z, x); const R = 0.2 + wide * t + (0.012 + 0.035 * t) * Math.sin(a * 9 + t * 1.5); return Math.max((Math.hypot(x - 0.02 * t, z) - R) * 0.8, y - 0.08, -len - y); } });
 }
+<<<<<<< HEAD
 // three claws at the end of a forearm
+=======
+// long, hooked fingers instead of a fist
+>>>>>>> origin/main
 function talons(F, sp, side, c) {
   for (let i = 0; i < 3; i++) { const z = (-0.02 + i * 0.02) * side; F.add({ t: 'cap', a: [0.01, -sp.fa - 0.06, z], b: [0.06, -sp.fa - 0.14, z * 1.3], r1: 0.01, r2: 0.003, c, pat: 'metal', k: 0.01 }); }
 }
