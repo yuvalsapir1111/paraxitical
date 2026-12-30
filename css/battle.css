@@ -86,7 +86,6 @@ body.practice .lord-say { top: 262px; } /* (in the practice yard the sign with t
 .boss-intro .bi-title { font-style: italic; color: var(--bone2); margin: 2px 0 10px; }
 .boss-intro .bi-desc { font-size: 14px; color: var(--bone); line-height: 1.35; }
 .poster .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: sepia(.35) contrast(1.05); }
-img.unknown { filter: grayscale(1) brightness(.22) contrast(1.8) !important; }
 .bestiary { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 10px; }
 .bestiary .beast { border: 1px solid var(--line); background: rgba(0,0,0,.35); }
 .bestiary .beast.boss { grid-column: span 1; }

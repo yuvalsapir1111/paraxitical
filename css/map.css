@@ -10,16 +10,17 @@ body.portrait .map-panel { zoom: 0.88; }
 .jm-title { position: absolute; left: 44px; top: 36px; font-family: var(--f-deco); font-weight: 700; font-size: 27px; color: #2c190e; border-bottom: 2px solid rgba(58, 36, 22, 0.6); padding: 0 4px 5px; }
 .jm-road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .jm-road path { fill: none; stroke-linecap: round; }
-.jm-way { stroke: #4a2d1a; stroke-width: 6; stroke-dasharray: 1 14; opacity: 0.8; }
+.jm-way { stroke: #4a2d1a; stroke-width: 6; stroke-dasharray: 1 14; opacity: 0.55; }
+/* the stretch the body is on, up to the great one: the strongest line on the sheet */
+.jm-way.here { stroke: #2a160b; stroke-width: 9; stroke-dasharray: 1 16; opacity: 1; filter: drop-shadow(0 0 3px rgba(240, 222, 176, 0.9)); }
 /* the road behind you: the worm's own green, the only green there is */
 .jm-gone { stroke: #1f6b3a; stroke-width: 7; filter: drop-shadow(0 0 3px #9dffb0) drop-shadow(0 0 7px rgba(60, 200, 110, 0.7)); stroke-linecap: butt !important; }
 .jm-next { stroke: #e9b84a; stroke-width: 7; opacity: 0; stroke-linecap: butt !important; }
-.jm-side { stroke: #5c3a22; stroke-width: 4; stroke-dasharray: 9 9; opacity: 0.75; }
+.jm-side { stroke: #5c3a22; stroke-width: 3.5; stroke-dasharray: 9 9; opacity: 0.6; }
 .jm-side.on { stroke: #8a1414; stroke-width: 5.5; opacity: 1; animation: jmMarch 0.6s linear infinite; }
 @keyframes jmMarch { to { stroke-dashoffset: -18; } }
 .jm-sides { transition: opacity 0.4s; } .walking .jm-sides { opacity: 0; }
 .jm-home { position: absolute; left: 46px; top: 236px; width: 112px; } .jm-home svg { display: block; overflow: visible; }
-.jm-compass { position: absolute; top: 520px; width: 130px; opacity: 0.5; pointer-events: none; }
 .jm-stop { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 2px; border-radius: 50%; background: #c4b186; border: 1.5px solid #3a2416; color: #3a2416; pointer-events: none; } .jm-stop svg { width: 100%; height: 100%; display: block; }
 /* the name of each great one's land, written across it */
 .jm-zone { position: absolute; top: 352px; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-family: var(--f-head); font-weight: 700; font-size: 22px; letter-spacing: 0.09em; text-transform: uppercase; color: #1d2f36; text-shadow: 0 0 5px rgba(214, 205, 170, 0.9), 0 0 12px rgba(214, 205, 170, 0.7); }
@@ -28,8 +29,9 @@ body.portrait .map-panel { zoom: 0.88; }
 .jm-you { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 6; }
 .jm-you::before { content: ''; position: absolute; left: -9px; top: -20px; border: 9px solid transparent; border-top: 18px solid #9dffb0; }
 .jm-you img { position: absolute; left: -33px; top: -82px; width: 66px; height: 66px; border-radius: 50%; border: 4px solid #9dffb0; background: #10140f; object-fit: cover; object-position: 50% 12%; box-shadow: 0 0 18px rgba(157, 255, 176, 0.75), 0 4px 10px #000; }
-.jm-you img { animation: jmBob 1.5s ease-in-out infinite alternate; } .walking .jm-you img { animation-duration: 0.24s; }
-@keyframes jmBob { to { transform: translateY(-5px); } }
+.jm-you b { position: absolute; left: 0; top: -30px; transform: translateX(-50%); padding: 0 9px; border-radius: 8px; background: #9dffb0; color: #10240f; font-family: var(--f-head); font-size: 13px; line-height: 17px; }
+.jm-you img, .jm-you b { animation: jmBob 1.5s ease-in-out infinite alternate; } .walking .jm-you :is(img, b) { animation-duration: 0.24s; }
+@keyframes jmBob { to { translate: 0 -5px; } }
 .jm-ghost { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: 5; } .jm-ghost::before { content: ''; position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; background: #e9b84a; border: 3px solid #4a2d1a; box-shadow: 0 0 14px #ffd878; }
 .peek .jm-ghost, .peek .jm-next { opacity: 1; }
 /* the great ones */
@@ -60,11 +62,10 @@ body.portrait .map-panel { zoom: 0.88; }
 .jm-job:hover::before { background: linear-gradient(180deg, #ddcb9c, #ecdfb6 45%, #d9c698); }
 .jm-job:hover { transform: translateY(-5px); }
 .jm-pic { position: relative; width: 106px; height: 106px; flex: none; border-radius: 50%; border: 5px solid #6a5a30; box-shadow: 0 0 0 2px #2a1810, 0 6px 14px rgba(0, 0, 0, 0.55); background: linear-gradient(180deg, #8a8270, #4a463c); }
-.jm-pic > img, .jm-pic > svg:not(.gl) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; display: block; filter: sepia(0.3) contrast(1.05); } .jm-pic > img.unknown { filter: brightness(0.12) contrast(1.4); }
+.jm-pic > img, .jm-pic > svg:not(.gl) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; display: block; }
 .jm-job > .ptier { position: relative; z-index: 1; margin-top: -14px; align-self: center; white-space: nowrap; font-size: 11.5px; letter-spacing: 0.16em; padding: 2px 10px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); }
 .tier-easy .jm-pic { border-color: #3e6a3a; } .tier-medium .jm-pic { border-color: #a07a1a; } .tier-hard .jm-pic { border-color: #8a1414; }
 .jm-job:hover .jm-pic { box-shadow: 0 0 0 3px #ffe2a0, 0 0 24px rgba(255, 210, 122, 0.8); }
-.jm-q { position: absolute; right: -8px; top: -4px; display: flex; align-items: center; gap: 4px; padding: 1px 10px; background: rgba(60, 0, 0, 0.92); color: #f4d8c8; border-radius: 12px; font-family: var(--f-head); } .jm-q svg.gl { width: 18px; height: 18px; color: var(--gold2); }
 .jm-info { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 5px 0; }
 .jm-t { font-family: var(--f-head); font-weight: 700; font-size: 14.5px; line-height: 1.08; text-wrap: balance; } .jm-info .pskulls i { width: 15px; height: 15px; } .jm-info .pready { margin: 0; font-size: 12px; letter-spacing: 0.02em; padding: 2px 7px; white-space: nowrap; }
 .jm-pay { margin-top: auto; display: grid; grid-template-columns: auto auto; justify-content: center; gap: 1px 14px; padding: 3px 0 2px; } .jm-pay > div { display: flex; align-items: center; gap: 4px; } .jm-pay .ic { width: 21px; height: 21px; display: block; } .jm-pay b { font-family: var(--f-head); font-size: 17px; }
