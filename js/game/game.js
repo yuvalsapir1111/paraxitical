@@ -201,7 +201,7 @@ export class Game {
     this.world = WORLDS.find(w => w.id === cand.worldId);
     this.run.hostsUsed++;
     this.log(`Possessed ${cand.name}, ${cand.title.toLowerCase()} of ${this.world.name}, aged ${cand.age}.`);
-    this.count('body_taken', { body: cand.archetype, cost: cand.cost, age: cand.age, world: cand.worldId, purse_left: this.run.le, number: this.run.hostsUsed });
+    this.count('body_taken', { body: cand.archetype, cost: cand.cost, age: cand.age, world: cand.worldId, purse_left: this.run.le, number: this.run.hostsUsed, after_death: this.run.hostsUsed > 1 });
     this.saveRun();
     return true;
   }
@@ -823,7 +823,7 @@ export class Game {
   buyPassive(id) {
     const c = this.passiveCost(id);
     if (c == null || this.run.xp < c) return false;
-    this.run.xp -= c; this.run.passives[id] = this.passive(id) + 1; this.count('bought', { what: 'passive', id, level: this.passive(id), cost: c });
+    this.run.xp -= c; this.run.passives[id] = this.passive(id) + 1; this.count('buy_passive', { id, level: this.passive(id), cost: c });
     if (id === 'longLife') this.giveYears();
     this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
     this.saveRun(); return true;
@@ -856,7 +856,7 @@ export class Game {
       if (it.kind) h.weapon = it.kind;
       this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
     }
-    this.run.le -= it.cost; this.count('bought', { what: 'gear', id, level: 1, cost: it.cost });
+    this.run.le -= it.cost; this.count({ weapon: 'buy_weapon', shield: 'buy_shield', potion: 'buy_potion' }[it.slot] || 'buy_armour', { id, slot: it.slot, cost: it.cost, purse_left: this.run.le, opening: !!this.run.tutorial });
     this.saveRun(); return true;
   }
 

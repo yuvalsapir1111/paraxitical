@@ -192,6 +192,7 @@ class App {
     const g = this.game;
     this.opened = g.host ? g.openNext() : null; // on a first run one more place may open today
     this.state = 'town';
+    if (g.host && g.run.tutorial && !g.run.tut?.arrived) { (g.run.tut ||= {}).arrived = true; g.saveRun(); stat('town_first', { secs: Math.round(performance.now() / 1000) }); } // the opening's fights are behind
     this.teardownTown();
     clearFX();
     if (LOOK25) this.townView();
