@@ -1720,13 +1720,21 @@ project PARAXITICAL (US). Nothing in the game changes.
 | --- | --- | --- |
 | `game_open`, `leave` | The page opens or closes | phone or computer, first visit or not; the screen the player left from, after how many seconds |
 | `run_start`, `run_end` | A run begins or ends | with the opening or not; won or not, why, jobs, bosses, bodies, years |
-| `opening_step`, `opening_skip`, `opening_done` | The tutorial | the step |
+| `opening_step`, `opening_skip`, `opening_done` | The tutorial | the step, and how many seconds the player was in the one before |
 | `tutorial_move` | A move works for the first time in the tutorial | which: hold, throw, keg, smite, vortex, sever |
 | `town_first` | The tutorial's fights are done and the player is in town for the first time | after how many seconds |
 | `body_taken`, `body_lost` | A new body is chosen, a body dies (in the tutorial too) | kind, price, age, how it died, whether it was chosen after a death |
 | `fight_start`, `fight_end` | Every job, boss and Tower floor | place, difficulty, won or not, seconds, kills, health left, how often each gift was used, strokes that failed |
+| `fight_left` | The page closes in the middle of a fight | the same as `fight_end`, so far |
 | `buy_weapon`, `buy_shield`, `buy_armour`, `buy_potion`, `buy_passive` | Something is bought | which one, price, what is left in the purse; a passive: its level |
 | `bought` | A gift, a gift's level or an upgrade is bought | which one, level, price |
+
+**Too easy or too hard** (all in `fight_end`; `fight_start` has what is known before the fight):
+- `feel`: `too_easy` (won, never under 70% health), `fair`, `close` (won, but under 30% at some point), `lost`. `expected`: what the game itself promised on the
+  map (`safe`, `fight`, `deadly`), and `odds`, the number behind it. `safe` that is often `lost` is too hard; `deadly` that is `too_easy` is too easy.
+- Where: `place`, `tier`, `boss`, `floor`, `jobs_done`; `wave` of `waves` where a body fell; `boss_left`, the health a great one had left (100: it never came).
+- Because of whom: `worst_foe` (did the most harm), `killed_by`, `harm` (% of full health lost in all), `hits`, `lowest_health`.
+- How strong the player was: `health_max`, `age`, `gifts`, `gift_levels`, `weapon`, `purse`.
 
 - **Anonymous:** a player is a random number made up by their browser. No name, no address, nothing typed. **Settings > Anonymous statistics** turns it off,
   and so does a browser that asks not to be tracked.

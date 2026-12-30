@@ -9,6 +9,7 @@ import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hi
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
 import { TUNE, RULES, CROWD, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
+import { fightHurt } from '../engine/stats.js';
 const at = (x) => sfxAt(x, R.camX || 0);
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, PROP_REST, BACK, FRONT, flat, toward, hasRelic, Actor, PropBody } from './parts.js';
@@ -578,7 +579,7 @@ export class Battle {
     if (this.cls === "guard" && !this.shieldUsed && !slow) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
     if (this.eff.shield && !slow && !(dmg = this.shieldBlow(dmg, src))) return;
     dmg *= this.eff.dmgTaken * TUNE.blows * (LOOK25 && !src?.boss ? CROWD.blows : 1);
-    h.hp -= dmg;
+    h.hp -= dmg; fightHurt(h, dmg, src);
     if (this.eff.thorns && src && src.team === 'enemy' && !src.dead && src !== h) { this.damage(src, dmg * this.eff.thorns, { cause: 'melee', dir: V(Math.sign(src.pos.x - h.pos.x) || 1, 0.3, 0), source: 'host' }); }
     h.body.setFlash(0.8, 0xff3030);
     hurtFx(h.center.clone().add(V(0, 0.2, 0.6)), src ? Math.sign(h.pos.x - src.pos.x) : 1);

@@ -39,10 +39,10 @@ function post(last = false) {
 }
 
 // the game's own notes (log() in js/tutorial/teach.js): the opening's steps go out one by one, gifts are only added up for the fight
-const seen = new Set();
+const seen = new Set(); let stepT = born; // stepT: when the last step came (secs: how long the player was in the one before)
 export function noted(ev, d) {
   if (off || closed) return;
-  if (ev === 'opening') { const step = `${d.fight ? d.fight + ' ' : ''}${d.beat}`; if (d.beat === 'over') stat('opening_done', { secs: Math.round((performance.now() - born) / 1000) }); else if (!seen.has(step)) { seen.add(step); stat('opening_step', { step }); } }
+  if (ev === 'opening') { const step = `${d.fight ? d.fight + ' ' : ''}${d.beat}`; if (d.beat === 'over') stat('opening_done', { secs: Math.round((performance.now() - born) / 1000) }); else if (!seen.has(step)) { seen.add(step); const now = performance.now(); stat('opening_step', { step, secs: Math.round((now - stepT) / 1000) }); stepT = now; } }
   else if (ev === 'move') { if (!seen.has('move ' + d.id)) { seen.add('move ' + d.id); stat('tutorial_move', { move: d.id }); } } // the first time each one works
   else if (ev === 'opening_skip') stat('opening_skip', { step: String(d.step ?? ''), state: d.state });
   else if (tally) {
@@ -53,14 +53,32 @@ export function noted(ev, d) {
 }
 
 // a fight: from here to fightEnd. mission: the job; g: the game (js/game/game.js)
+// For the balance: what the game itself promised (readiness: safe, fight, deadly) stands beside how the fight went (feel), with how
+// strong the player was and which foe did the harm. hurts: harm by each kind of foe, in health; low: the least health there was, 0 to 1
+let hurts = {}, low = 1, last = 'none', hits = 0;
+const pct = (v) => Math.round(100 * Math.max(0, v));
 export function fightStart(g, m, place, lesson) {
   tally = null; if (off || closed) return;
-  const h = g.host, what = { job: m.tower ? 'tower' : lesson ? 'opening' : m.boss ? 'boss' : m.type, tier: m.tier || 'none', place, boss: m.boss || 'none', floor: m.tower || 0, jobs_done: g.run.missionsDone, bosses_dead: g.run.decreeStep, body: h?.archetype || 'none', weapon: h?.weapon || 'none', run: (g.meta.runs || 0) + 1 };
+  const h = g.host, r = g.run, e = g.hostEffective(), odds = lesson ? null : g.readiness(m), start = m.tower ? r.tower?.hpFrac ?? 1 : 1, gifts = Object.values(r.spells || {}).filter((t) => t > 0);
+  const what = { job: m.tower ? 'tower' : lesson ? 'opening' : m.boss ? 'boss' : m.type, tier: m.tier || 'none', place, boss: m.boss || 'none', floor: m.tower || 0, jobs_done: r.missionsDone, bosses_dead: r.decreeStep, body: h?.archetype || 'none', weapon: h?.weapon || 'none', run: (g.meta.runs || 0) + 1,
+    expected: odds?.level || 'none', odds: odds ? Math.round(Math.min(9, odds.ratio) * 10) / 10 : 0, age: Math.round(h?.age || 0), health_max: Math.round(e.hpMax), health_start: pct(start), gifts: gifts.length, gift_levels: gifts.reduce((n, t) => n + t, 0), purse: Math.round(r.le) };
+  hurts = {}; low = start; last = 'none'; hits = 0;
   stat('fight_start', what); tally = { ...what, missed_strokes: 0, hints: 0 };
 }
+// a blow landed on the player's body (hurtHost in js/battle/combat.js). No src: an arrow, a fire, a puddle. What the last blow had too much is not counted
+export function fightHurt(h, dmg, src) {
+  if (!tally) return;
+  last = src?.kind || 'shot_or_fire'; hurts[last] = (hurts[last] || 0) + dmg + Math.min(0, h.hp); hits++; low = Math.min(low, Math.max(0, h.hp) / (h.hpMax || 1));
+}
+function fightSum(b) {
+  const h = b.host, all = Object.entries(hurts).sort((x, y) => y[1] - x[1]), great = b.enemies.find((e) => e.boss);
+  return { ...tally, secs: Math.round(b.t || 0), kills: b.stats.kills, health_left: pct(h.hp / (h.hpMax || 1)), lowest_health: pct(low), harm: pct(all.reduce((n, x) => n + x[1], 0) / (h.hpMax || 1)), hits, worst_foe: all[0]?.[0] || 'none', wave: Math.max(0, b.waveIdx) + 1, waves: b.waves.length + (b.mission.boss ? 1 : 0), boss_left: great ? pct(great.hp / (great.hpMax || 1)) : b.mission.boss && !b.result?.win ? 100 : 0 };
+}
+// feel, by the least health in the fight: 70% and more was too easy, under 30% was close. The opening can't be lost, so it says nothing
 export function fightEnd(b, more = {}) {
   if (!tally || !b) return;
-  const h = b.host; stat('fight_end', { ...tally, won: !!b.result?.win, secs: Math.round(b.t || 0), kills: b.stats.kills, health_left: Math.round(100 * Math.max(0, h.hp) / (h.hpMax || 1)), ...more }); tally = null;
+  const won = !!b.result?.win, s = fightSum(b); s.wave = Math.min(s.wave, s.waves);
+  stat('fight_end', { ...s, won, feel: s.job === 'opening' ? 'none' : !won ? 'lost' : low >= 0.7 ? 'too_easy' : low >= 0.3 ? 'fair' : 'close', killed_by: won ? 'none' : last, ...more }); tally = null;
 }
 
 // app: where the player is when the page closes
@@ -70,6 +88,6 @@ export function startStats(app) {
   stat('game_open', { returning: !!read(WHO), runs: app.game.meta.runs || 0, device: phone ? 'phone' : 'computer', width: innerWidth, height: innerHeight, saved_run: !!app.game.hasSavedRun?.() });
   setInterval(post, EVERY);
   let left = false;
-  window.addEventListener('pagehide', () => { if (!left) { left = true; stat('leave', { where: app.film ? 'film' : app.giant ? 'giant' : app.training ? 'practice' : app.state, jobs_done: app.game.run?.missionsDone ?? 0, tutorial: !!app.game.run?.tutorial, secs: Math.round((performance.now() - born) / 1000) }); } while (line.length && !off && !closed) post(true); });
+  window.addEventListener('pagehide', () => { if (!left) { left = true; if (tally && app.battle && !app.battle.result) stat('fight_left', fightSum(app.battle)); stat('leave', { where: app.film ? 'film' : app.giant ? 'giant' : app.training ? 'practice' : app.state, jobs_done: app.game.run?.missionsDone ?? 0, tutorial: !!app.game.run?.tutorial, secs: Math.round((performance.now() - born) / 1000) }); } while (line.length && !off && !closed) post(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) post(true); }); // (a phone may never say goodbye)
 }
