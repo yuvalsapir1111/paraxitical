@@ -1,4 +1,5 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
+import { stat } from '../engine/stats.js';
 import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
@@ -109,6 +110,7 @@ export class Game {
   static freshStats() { return { rends: 0, puppets: 0, kills: 0, wagerProfit: 0, fastWin: false, oldAge: 0, bosses: 0, hosts: [] }; }
   get decree() { return DECREES.find(d => d.id === this.run.decreeId) || DECREES[0]; }
   parasiteMods() { return PARASITES[this.run?.parasite || 'vermis'].mods || {}; }
+  count(ev, props) { stat(ev, props); } // for the team's numbers (js/engine/stats.js)
   log(text) { this.run.log.unshift({ year: Math.floor(this.run.year), text }); if (this.run.log.length > 60) this.run.log.pop(); }
 
   // Learning curve gates.
@@ -199,6 +201,7 @@ export class Game {
     this.world = WORLDS.find(w => w.id === cand.worldId);
     this.run.hostsUsed++;
     this.log(`Possessed ${cand.name}, ${cand.title.toLowerCase()} of ${this.world.name}, aged ${cand.age}.`);
+    this.count('body_taken', { body: cand.archetype, cost: cand.cost, age: cand.age, world: cand.worldId, purse_left: this.run.le, number: this.run.hostsUsed });
     this.saveRun();
     return true;
   }
@@ -666,7 +669,7 @@ export class Game {
     if (!h) return;
     this.run.stats.hosts.push(this.bodyRecord(h, cause));
     const causeText = { battle: 'died in battle', age: 'died of old age', left: 'was abandoned' }[cause] || 'died';
-    this.log(`${h.name} ${causeText} at ${h.age}.`);
+    this.log(`${h.name} ${causeText} at ${h.age}.`); this.count('body_lost', { cause, body: h.archetype, age: h.age, jobs: h.missions, kills: h.kills });
     const meal = cause === 'left' ? 0 : this.mealOf(h);
     this.run.le += meal;
     this.host = null;
@@ -766,7 +769,7 @@ export class Game {
   learnSpell(s) {
     if (this.skillState(s) !== 'ready') return false;
     this.run.xp -= SKILL_TREE[s].cost; this.run.spells[s] = 1;
-    this.log(`The worm learns ${SPELLS[s].name}.`);
+    this.log(`The worm learns ${SPELLS[s].name}.`); this.count('bought', { what: 'gift', id: s, level: 1, cost: SKILL_TREE[s].cost });
     this.saveRun(); return true;
   }
   tierCost(spell) {
@@ -776,7 +779,7 @@ export class Game {
   upgradeSpell(spell) {
     const c = this.tierCost(spell);
     if (c == null || !this.run.spells[spell] || this.run.xp < c) return false;
-    this.run.xp -= c; this.run.spells[spell]++;
+    this.run.xp -= c; this.run.spells[spell]++; this.count('bought', { what: 'gift', id: spell, level: this.run.spells[spell], cost: c });
     this.saveRun(); return true;
   }
   // Grasp's second path: a stronger throw. It costs what Hurl did as a gift
@@ -784,7 +787,7 @@ export class Game {
   upgradeThrow() {
     const c = this.throwCost();
     if (c == null || !this.run.spells.grasp || this.run.xp < c) return false;
-    this.run.xp -= c; this.run.throwLv = (this.run.throwLv || 0) + 1;
+    this.run.xp -= c; this.run.throwLv = (this.run.throwLv || 0) + 1; this.count('bought', { what: 'gift', id: 'throw', level: this.run.throwLv, cost: c });
     this.saveRun(); return true;
   }
   // how many times an always-on power has been bought
@@ -816,7 +819,7 @@ export class Game {
   buyPassive(id) {
     const c = this.passiveCost(id);
     if (c == null || this.run.xp < c) return false;
-    this.run.xp -= c; this.run.passives[id] = this.passive(id) + 1;
+    this.run.xp -= c; this.run.passives[id] = this.passive(id) + 1; this.count('bought', { what: 'passive', id, level: this.passive(id), cost: c });
     if (id === 'longLife') this.giveYears();
     this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
     this.saveRun(); return true;
@@ -849,7 +852,7 @@ export class Game {
       if (it.kind) h.weapon = it.kind;
       this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
     }
-    this.run.le -= it.cost;
+    this.run.le -= it.cost; this.count('bought', { what: 'gear', id, level: 1, cost: it.cost });
     this.saveRun(); return true;
   }
 
@@ -861,7 +864,7 @@ export class Game {
   buyUpgrade(id) {
     const c = this.upgradeCost(id);
     if (c == null || this.run.le < c) return false;
-    this.run.le -= c; this.host.upgrades[id] = (this.host.upgrades[id] || 0) + 1;
+    this.run.le -= c; this.host.upgrades[id] = (this.host.upgrades[id] || 0) + 1; this.count('bought', { what: 'upgrade', id, level: this.host.upgrades[id], cost: c });
     this.run.upgradesBought = (this.run.upgradesBought || 0) + 1;
     this.saveRun(); return true;
   }

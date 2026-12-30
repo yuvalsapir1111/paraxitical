@@ -19,6 +19,7 @@ const PLACES = ['oruth', 'wreck', 'orchard', 'gate', 'kharn', 'cloister', 'ysmer
 class DemoGame extends Game {
   saveMeta() {}
   saveRun() {}
+  count() {} // nobody plays it
   clearRun() { this.run = null; this.host = null; }
 }
 
