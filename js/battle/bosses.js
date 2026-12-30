@@ -15,6 +15,7 @@ export class BattleBosses {
     B.t += dt;
     if (B.vulnerable > 0) B.vulnerable -= dt;
     if (!B.phase2 && e.hp < e.hpMax * 0.5) { B.phase2 = true; this.bossPhase2(e); }
+    if (B.second) { this.updateSecond(e, dt); return; } // its second body has attacks of its own (js/battle/phase2.js)
     // casting windup
     if (e.bossBusy) {
       B.castT -= dt;
@@ -84,25 +85,7 @@ export class BattleBosses {
       if (this.grab) { this.releaseGrab(true); floatText(e.center.add(V(0, 3, 0)), 'YOUR GRIP BREAKS', 'red'); }
       for (const v of this.vortexes) v.t = Math.max(v.t, v.dur - 0.3);
     } else if (B.id === 'motherHooks') {
-      // hook throw: pull the host in
-      const from = e.center.add(V(e.hx * 0.8, 0.8, e.hz * 0.8));
-      const rb = new Chain();
-      let t = 0;
-      timed(null, 0.9, (ev, dt) => {
-        t += dt;
-        const end = t < 0.35 ? from.clone().lerp(h.center, t / 0.35) : h.center;
-        const pts = []; for (let i = 0; i < 16; i++) { const p = from.clone().lerp(end, i / 15); const u = i / 15, s = Math.sin(u * Math.PI); p.y += t < 0.35 ? s * (0.35 + 0.3 * Math.sin(u * 9 - t * 40)) : s * -0.12 * Math.min(1, (t - 0.35) * 6); pts.push(p); } // it whips through the air, and pulls tight when it bites
-        rb.set(pts);
-        if (ev.t >= 0.88) rb.dispose();
-      });
-      setTimeout(() => {
-        if (h.dead || this.result) return;
-        if (this.cocoon > 0) return;
-        const to = toward(e.pos, h.pos); h.pull = { x: e.pos.x + to.x * 2.4, z: e.pos.z + to.z * 2.4, t: 0.5 };
-        this.hurtHost(12 * pow, e);
-        blood(h.center, 20, V(Math.sign(e.pos.x - h.pos.x), 0.5, 0), 6, 1);
-        SFX.clink();
-      }, 330);
+      this.throwHook(e);
     } else if (B.id === 'choirColossus' && !B.quiet && (B.sung = (B.sung || 0) + 1) % 3 !== 0) { // two times of three he spits out his vermin (js/battle/vermin.js), the third he sings
       B.spew = VERMIN.spew + (B.phase2 ? VERMIN.more : 0); B.spewT = 0; SFX.boil(); SFX.squelch(1.2);
       floatText(e.center.add(V(0, 3, 0)), B.sung > 2 ? 'VERMIN' : 'KILL THE VERMIN BEFORE IT EATS THEM', 'red big');
@@ -118,6 +101,29 @@ export class BattleBosses {
       if (victim) this.rivalHurl(e, victim);
       else this.spawnEnemy(foeOf(B.id, 'soldier'), 1);
     }
+  }
+
+  // the Mother's hook: it pulls the host in
+  throwHook(e, k = 1) {
+    const h = this.host;
+    const from = e.center.add(V(e.hx * 0.8, 0.8, e.hz * 0.8));
+    const rb = new Chain();
+    let t = 0;
+    timed(null, 0.9, (ev, dt) => {
+      t += dt;
+      const end = t < 0.35 ? from.clone().lerp(h.center, t / 0.35) : h.center;
+      const pts = []; for (let i = 0; i < 16; i++) { const p = from.clone().lerp(end, i / 15); const u = i / 15, s = Math.sin(u * Math.PI); p.y += t < 0.35 ? s * (0.35 + 0.3 * Math.sin(u * 9 - t * 40)) : s * -0.12 * Math.min(1, (t - 0.35) * 6); pts.push(p); } // it whips through the air, and pulls tight when it bites
+      rb.set(pts);
+      if (ev.t >= 0.88) rb.dispose();
+    });
+    setTimeout(() => {
+      if (h.dead || this.result || this.turning || this.harvest) return;
+      if (this.cocoon > 0) return;
+      const to = toward(e.pos, h.pos); h.pull = { x: e.pos.x + to.x * 2.4, z: e.pos.z + to.z * 2.4, t: 0.5 };
+      this.hurtHost(12 * this.bossPow() * k, e);
+      blood(h.center, 20, V(Math.sign(e.pos.x - h.pos.x), 0.5, 0), 6, 1);
+      SFX.clink();
+    }, 330);
   }
 
   rivalHurl(boss, victim) {
@@ -164,7 +170,7 @@ export class BattleBosses {
       if (e.dead || this.game.ui.app?.battle !== this) return;
       if (line === 'bell') { SFX.bell(1.4); addShake(1); return; } // the song's slam swells up slowly: his bell gives it the blow
       SFX.abbot(line);
-      if (text) floatText(e.center.add(V(0, 3, 0)), text, 'red big');
+      if (text) this.turning ? this.game.ui.bossStageSay(text) : floatText(e.center.add(V(0, 3, 0)), text, 'red big');
     }, at * 1000);
   }
 

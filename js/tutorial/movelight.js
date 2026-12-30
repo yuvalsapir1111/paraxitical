@@ -16,7 +16,7 @@ export class MoveLight {
   // the gift whose icon the mouse is on
   under() {
     const { mouse: m, battle: b } = this.app;
-    if (!m || m.y < innerHeight * 0.7 || this.app.state !== 'battle' || !b || b.result || b.entrance || b.harvest || this.app.held || this.app.intro) return null;
+    if (!m || m.y < innerHeight * 0.7 || this.app.state !== 'battle' || !b || b.result || b.entrance || b.turning || b.harvest || this.app.held || this.app.intro) return null;
     if (b.pointer.down || b.grab) return null; // drawing, throwing or holding
     const bar = document.querySelector('#hud:not(.staged):not(.gathering):not(.scene) .spellbar');
     if (!bar || getComputedStyle(bar).visibility === 'hidden') return null;

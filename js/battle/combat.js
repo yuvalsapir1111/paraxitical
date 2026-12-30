@@ -28,6 +28,8 @@ import { BattleEntrance } from './entrance.js';
 import { BattleHarvest } from './harvest.js';
 import { BattleGather } from './gather.js';
 import { BattleQuake } from './quake.js';
+import { BattlePhase2 } from './phase2.js';
+import { BattleTurnFilm } from './turnfilm.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -79,6 +81,7 @@ export class Battle {
     this.buildWaves();
     this.spawnProps();
     this.tendrilFx = [];
+    if (mission?.boss && mission.decree) this.wantSecond(mission.boss);
   }
 
   spellTier(id) { return this.run.spells[id] || 0; }
@@ -202,8 +205,9 @@ export class Battle {
   // ---------- main update ----------
   update(rawDt) {
     if (this.finished) return;
-    if (this.decoy && (this.result || this.entrance || this.harvest)) this.endDecoy();
+    if (this.decoy && (this.result || this.entrance || this.turning || this.harvest)) this.endDecoy();
     if (this.entrance) return this.updateEntrance(rawDt); // a great one is walking in: the fight waits
+    if (this.turning) return this.updateTurning(rawDt); // a great one changes: the fight waits (js/battle/phase2.js)
     if (this.harvest) return this.updateHarvest(rawDt); // a great one is dead: the worm is cut out of it
     let dt = rawDt * TUNE.gameSpeed;
     if (this.slowmo > 0) { this.slowmo -= rawDt; dt *= 0.25; }
@@ -326,10 +330,10 @@ export class Battle {
     // a foe the host has chased for seconds without closing in is out of its reach (thrown past the wall, left hanging
     // after a grab...): skip it for a while, so the host never walks on the spot at the edge of the field
     const now = this.t;
-    const foes = this.enemies.filter(e => !e.dead && !(e.ally > 0) && !e.grabbed && !(e.entering > 0.3) && !(e.skipUntil > now));
+    const foes = this.enemies.filter(e => !e.dead && !(e.ally > 0) && !e.grabbed && !(e.entering > 0.3) && !(e.skipUntil > now) && !e.away && !e.boss?.turn); // (nobody strikes at what is out of reach)
     let target = null, best = 1e9;
     for (const e of foes) {
-      const d = flat(e.pos, h.pos) + (e.airborne ? 6 : 0) + (e.def?.flying && e.pos.y > 2.4 ? 8 : 0);
+      const d = flat(e.pos, h.pos) + (e.airborne ? 6 : 0) + (e.fly || e.def?.flying && e.pos.y > 2.4 ? 8 : 0);
       if (d < best) { best = d; target = e; }
     }
     h.target = target;
@@ -359,7 +363,7 @@ export class Battle {
     }
     const to = toward(h.pos, target.pos), reach = this.hostReach(target);
     h.look(to.x, to.z);
-    if (target.def?.flying && target.pos.y > 2.4) { h.mode = (this.grab || this.hostCast > 0) ? 'grip' : 'idle'; return; } // out of reach: wait for it to swoop, or pull it down
+    if (target.fly || target.def?.flying && target.pos.y > 2.4) { h.mode = (this.grab || this.hostCast > 0) ? 'grip' : 'idle'; return; } // out of reach: wait for it to swoop, or pull it down
     if (to.d > reach) {
       const C = h.chase && h.chase.e === target ? h.chase : (h.chase = { e: target, best: to.d, t: 0 });
       if (to.d < C.best - 0.3) { C.best = to.d; C.t = 0; } else if ((C.t += dt) > 2.5) { target.skipUntil = now + 4; h.chase = null; this.unstick(target); }
@@ -389,7 +393,7 @@ export class Battle {
     const h = this.host, eff = this.eff, aim = this.backingOff();
     // whoever stands in the arc of the swing
     const targets = this.enemies.filter(e => {
-      if (e.dead || e.ally > 0 || e.grabbed || e.pos.y >= 2.5) return false;
+      if (e.dead || e.ally > 0 || e.grabbed || e.pos.y >= 2.5 || e.away || e.fly) return false;
       if (e === aim) return true;
       const to = toward(h.pos, e.pos); return to.d < this.hostReach(e) + 0.6 && (to.d < 0.9 || to.x * h.hx + to.z * h.hz > 0.3);
     });
@@ -432,6 +436,10 @@ export class Battle {
   // ---------- enemies ----------
   updateEnemy(e, dt) {
     if (e.act && (e.dead || e.grabbed || e.airborne || e.stun > 0 || e.down > 0 || e.pinT > 0 || e.boil > 0 || this.staged)) this.endAct(e); // torn out of its trick
+    if (e.boss && !e.dead) { // half of its health is gone: it changes, and nothing of the usual holds for it (js/battle/phase2.js)
+      if (e.boss.turn) return this.updateTurn(e, dt);
+      if (!e.boss.phase2 && e.hp < e.hpMax * 0.5 && !this.host.dead && !this.result && this.canTurn(e)) { e.boss.phase2 = true; return this.startTurn(e); }
+    }
     if (e.entering > 0) e.entering -= dt;
     if (e.cook > 0 || e.boil > 0 || e.heat > 0) this.simmer(e, dt);
     if (e.rise > 0) { this.updateRise(e, dt); return; }
@@ -451,7 +459,7 @@ export class Battle {
     }
     if (e.grabbed) { e.mode = 'flail'; return; }
     if (e.airborne) { this.updateAirborne(e, dt); return; }
-    if (!e.def?.flying && e.pos.y > 0.05) { e.airborne = true; e.vel.set(0, 0, 0); return; } // never left hanging in the air
+    if (!e.def?.flying && !e.fly && e.pos.y > 0.05) { e.airborne = true; e.vel.set(0, 0, 0); return; } // never left hanging in the air
     if (e.def?.flying && (e.down > 0 || e.getup > 0 || e.stun > 0) && e.pos.y > 0) e.pos.y = Math.max(0, e.pos.y - 6 * dt); // stunned wings: it drops
     if (e.down > 0) { e.down -= dt; e.mode = 'down'; e.fall = Math.min(1, e.fall + dt * 6); if (e.down <= 0) { e.getup = 0.45; } return; }
     if (e.getup > 0) { e.getup -= dt; e.fall = Math.max(0, e.fall - dt * 3); e.mode = 'stun'; return; }
@@ -640,15 +648,20 @@ export class Battle {
       if (o.dir) e.body.rag?.hit(o.dir, 1.6);
       return;
     }
+    // a great one between its two bodies cannot be hurt
+    if (this.untouched(e)) { if (!e.boss.turn) return; if (this.t - (e.immuneMsg || -9) > 0.8) { floatText(this.mid(e).add(V(0, e.scale * 0.6, 0)), 'UNTOUCHABLE', 'grey'); e.immuneMsg = this.t; } SFX.clink(); return; }
     // Mother of Hooks is immune while chained
     if (e.boss && e.boss.id === 'motherHooks' && this.chains.some(c => c.alive)) {
       if (this.t - (e.immuneMsg || 0) > 0.8) { floatText(e.center.add(V(0, e.scale * 0.6, 0)), 'CHAINED: IMMUNE', 'grey'); e.immuneMsg = this.t; }
       SFX.clink();
       return;
     }
-    if (e.boss && e.boss.id === 'bellAbbot' && o.cause !== 'impact') dmg *= 0.3;
+    if (e.boss?.second) dmg *= e.boss.second.hurt * (o.cause === 'impact' || o.cause === 'crash' ? 1.5 : 1); // the bell is broken: whatever is thrown still hurts the most
+    else if (e.boss && e.boss.id === 'bellAbbot' && o.cause !== 'impact') dmg *= 0.3;
     if (e.boss && e.boss.vulnerable > 0) dmg *= 1.5;
     dmg = this.turnBlow(e, dmg, o); // its shield, its shell, its stone (js/battle/foes.js)
+    if (e.boss?.second) { const lim = e.hpMax * (e.boss.vulnerable > 0 ? 0.055 : 0.035); if (dmg > lim) dmg = lim + (dmg - lim) * 0.35; } // however strong the player has become, the second body does not fall in three blows
+    if (e.boss && !e.boss.phase2 && e.hp - dmg < e.hpMax * 0.5 && this.canTurn(e)) dmg = Math.max(0, e.hp - e.hpMax * 0.5) + 0.01; // no blow is so hard that it skips the change
     at(e.pos.x);
     e.hp -= dmg;
     if (o.source === 'spell' || o.cause === 'impact') this.game.ui.wormHit?.(dmg, false, Math.sign(o.dir?.x || 0)); // the worm feels what its gifts do
@@ -671,7 +684,7 @@ export class Battle {
       const limb = Math.random() < 0.6 ? 'armR' : 'armL';
       e.body.sever(limb, V(dir.x * 4, 5, 1));
     }
-    if (!e.dead) this.foeHurt(e);
+    if (!e.dead) { this.foeHurt(e); if (e.boss) this.jolt(e, dmg, o.cause); }
   }
 
   kill(e, cause, dir = V(0, 1, 0), dmg = 0, o = {}) {
@@ -779,7 +792,7 @@ export class Battle {
   bossDeath(e) {
     const b = e.body;
     this.stats.bossKilled = true;
-    this.stats.xp += Math.round(e.def.xp * (this.mission.shade ? SHADE.pay : 1));
+    this.stats.xp += Math.round(e.def.xp * (this.mission.shade ? SHADE.pay : 1)); this.clearSecond();
     if (this.canHarvest(e)) return this.startHarvest(e); // a real one is cut open for the worm in it
     this.slowmo = 2.0;
     addShake(1.6); addImpact(1);
@@ -900,7 +913,7 @@ export class Battle {
     // So does one thrown too slowly to crash (December 22: Omri's soft throws landed on foes for 0 and the stone looked spent)
     if (e.prop && (e.weakToss || sp <= 7) && !e.spent && sp > 2.5) {
       for (const o of this.enemies) {
-        if (o === e || o.grabbed || o.dead || o.champion || (o.ally > 0)) continue;
+        if (o === e || o.grabbed || o.dead || o.champion || (o.ally > 0) || o.away) continue;
         if (o.lastCrash === e.id && this.t - o.lastCrashT < 0.6) continue; // it just crashed into this one at speed
         const r = 0.75 * (e.scale + o.scale), dx = o.pos.x - e.pos.x, dy = (o.pos.y + 1 * o.scale) - (e.pos.y + 1 * e.scale);
         if (Math.abs(o.pos.z - e.pos.z) > (LOOK25 ? 0.7 : 1.8) + o.scale || dx * dx + dy * dy >= r * r) continue;
@@ -913,7 +926,7 @@ export class Battle {
     if (sp > 7 && !e.weakToss && !e.spent && !(this.t - (e.whirlT ?? -9) < 0.3)) {
       const eHeavy = e.weight === 'heavy';
       for (const o of this.enemies) {
-        if (o === e || o.grabbed || (o.dead && !o.corpse) || o.lastCrash === e.id && this.t - o.lastCrashT < 0.4) continue;
+        if (o === e || o.away || o.grabbed || (o.dead && !o.corpse) || o.lastCrash === e.id && this.t - o.lastCrashT < 0.4) continue;
         if (e.lastCrash === o.id && this.t - e.lastCrashT < 0.6) continue; // the body that just knocked this one can't be knocked straight back
         const r = 0.75 * (e.scale + o.scale) * (o.weight === 'colossal' ? 0.9 : 1);
         const dx = o.pos.x - e.pos.x, dy = (o.pos.y + 1 * o.scale) - (e.pos.y + 1 * e.scale);
@@ -925,7 +938,7 @@ export class Battle {
           let dmg = sp * 1.5 * hurt * this.spellMul() * (e.prop === "stone" ? 1.8 : 1);
           const dir = V(e.vel.x, 0, e.vel.z).normalize().setY(0.3);
           let stop = false; // a wall: the flying body ends its run here
-          if (o.boss && o.boss.id === 'bellAbbot') {
+          if (o.boss && o.boss.id === 'bellAbbot' && !o.boss.second && !o.boss.turn) {
             dmg *= 4; o.boss.cracks++;
             SFX.bell(0.6);
             floatText(o.center.add(V(0, o.scale * 0.6, 0)), 'THE BELL CRACKS', 'green big');
@@ -1188,7 +1201,7 @@ export class Battle {
 
   dispose() {
     R.punchTarget = 0; R.punch = 0; R.hurtTarget = 0; R.impact = 0; setMuffle(0); document.body.classList.remove('dying', 'victory');
-    this.releaseGrab(true); this.endHarvest(); this.endGather();
+    this.releaseGrab(true); this.clearSecond(); this.endHarvest(); this.endGather();
     for (const e of this.enemies) e.remove();
     this.clearThralls(); this.clearVermin();
     for (const p of this.props || []) p.remove();
@@ -1204,4 +1217,4 @@ export class Battle {
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleQuake, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleQuake, BattlePhase2, BattleTurnFilm, BattleInput);

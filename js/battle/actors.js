@@ -615,7 +615,8 @@ export function makeHostBody(host, world, parasite) {
   return b;
 }
 
-export function makeBossBody(id, world) {
+// as: the body it has changed into (js/battle/phase2.js); more: what else dress25 should know
+export function makeBossBody(id, world, as = id, more = {}) {
   let b;
   if (id === 'bellAbbot') {
     b = new Body({ skin: 0x9a8c80, cloth: 0x2b2c30, cloth2: 0x151618, metal: 0x6b5a3a, head: 'mitre', weapon: 'staff', bulk: 1.3, tall: 1.2 });
@@ -670,8 +671,8 @@ export function makeBossBody(id, world) {
     const keep = new Set(); b.wormTail?.traverse(o => keep.add(o));
     const old = []; b.inner.traverse(o => { if (o.isMesh && !keep.has(o)) old.push(o); });
     for (const o of old) o.removeFromParent();
-    dress25(b, id, { boss: true });
-    if (id === 'choirColossus') infest(b); // what lives in his mouths
+    dress25(b, as, { boss: true, ...more });
+    if (id === 'choirColossus' && as === id) infest(b); // what lives in his mouths
   } else dressBody(b, id);
   return b;
 }

@@ -321,7 +321,7 @@ class App {
     if (b.asking) this.askChance(b);
     if (this.firstFight) this.updateOpeningFight(dt);
     this.heavyTeach(dt); // until a heavy foe has once been lifted, a weight shows over the one the player reaches for (js/tutorial/opening.js)
-    if (!b.entrance && !b.harvest) this.teach.update(dt);
+    if (!b.entrance && !b.turning && !b.harvest) this.teach.update(dt);
 
     SCENE.lookAt = new THREE.Vector2(b.host.pos.x / 20, 0);
     this.ui.updateGhost(b);
@@ -500,7 +500,7 @@ class App {
   movesByKey(e, k) {
     const b = this.battle, crawl = this.state === 'crawl' && this.crawl?.phase === 'free', t = performance.now();
     if (!['w', 'a', 's', 'd', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) || e.ctrlKey || e.metaKey || e.altKey || this.game.devAllSpells) return;
-    if (!crawl && !(this.state === 'battle' && b && !b.result && !b.entrance && !b.harvest && !this.intro)) return;
+    if (!crawl && !(this.state === 'battle' && b && !b.result && !b.entrance && !b.turning && !b.harvest && !this.intro)) return;
     if ((this.keyTries || 0) >= 3 || t < (this.keyTryT || 0)) return;
     this.keyTries = (this.keyTries || 0) + 1; this.keyTryT = t + 6000;
     this.ui.mouseOnly(crawl ? 'The worm follows it' : 'The body walks and fights by itself');

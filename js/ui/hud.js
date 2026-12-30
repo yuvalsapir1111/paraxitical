@@ -147,6 +147,8 @@ export class UIHud {
   }
   bossNamed() { document.querySelector('#hud .boss-stage')?.classList.add('named'); }
   bossStageAsk(on) { document.querySelector('#hud .boss-stage')?.classList.toggle('asked', on); } // (js/battle/harvest.js)
+  // what a great one says while it changes, large over the lower bar (js/battle/phase2.js)
+  bossStageSay(text, cls = '') { const s = document.querySelector('#hud .boss-stage'); if (!s) return; s.querySelector('.bs-say')?.remove(); const el = document.createElement('div'); el.className = 'bs-say ' + cls; el.textContent = text; s.append(el); }
   bossStageEnd() {
     const hud = $('#hud'), s = hud?.querySelector('.boss-stage'); if (!s) return;
     hud.classList.remove('staged'); s.classList.remove('named', 'asked');
