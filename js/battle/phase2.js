@@ -22,12 +22,13 @@ import { Strand } from './turnfilm.js';
 // scale: how big the second body is. least, most: seconds it stays out of reach. foes: who comes meanwhile, in this order.
 // hurt: how much of a plain blow, a gift or a thrown thing it feels. fast: how much quicker it moves and strikes
 export const SECOND = {
-  motherHooks: { kind: 'motherHooks2', scale: 2.1, least: 7, most: 15, foes: ['soldier', 'fast', 'soldier', 'shooter', 'soldier', 'fast', 'soldier', 'soldier', 'shooter', 'fast'], hurt: 0.42, fast: 1.25, says: 'THE SEA IS IN HER', tip: 'She sends the sea along the ground. <b>BLINK</b> through the wave.' },
+  motherHooks: { kind: 'motherHooks2', scale: 2.1, least: 7, most: 15, foes: ['soldier', 'fast', 'soldier', 'shooter', 'soldier', 'fast', 'soldier', 'soldier', 'shooter', 'fast'], hurt: 0.42, fast: 1.25, says: 'THE SEA IS IN HER' },
   choirColossus: { kind: 'choirColossus2', scale: 2.15, least: 7, most: 15, foes: ['soldier', 'fast', 'soldier', 'soldier', 'shooter', 'fast', 'soldier'], hurt: 0.6, fast: 1.3, says: 'IT HAS WINGS', tip: '<b>GROUND</b> it, or throw something at it: it falls.' },
   bellAbbot: { kind: 'bellAbbot2', scale: 2.3, least: 5, most: 13, foes: ['soldier', 'fast', 'soldier', 'shooter', 'soldier', 'fast', 'soldier'], hurt: 0.5, fast: 1.45, says: 'I AM YOUR GOD NOW', tip: 'When he leaps, a red circle follows you. <b>BLINK</b> out of it.' },
 };
 const DOWN = { secs: 4.6, need: 0.055 }; // the butterfly on the floor: how long, and how much of its health hard blows must take at once to bring it there
 const HUSH = 1.5; // the Abbot: seconds between the blow and the silence
+const DANGER = 0xff3218; // where the Mother is about to strike: red. Green is the player's own (December 30, Ofek)
 const GREEN = 0x2be35c, SEA = 0x1c8a5a, FIRE = 0xff6a1e, BLOOD = 0xc4281c, SILK = 0xc9a486;
 const _turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0)); // the sculpts face +x, the bodies +z
 const r1 = () => Math.random() * 2 - 1, rnd = (a, b) => a + Math.random() * (b - a), at = (x) => sfxAt(x, R.camX || 0);
@@ -120,7 +121,7 @@ export class BattlePhase2 {
   }
   endScene() { // the fight goes on, and it is out of reach
     const T = this.turning; if (!T) return; this.turning = null; R.punchTarget = 0; this.endFilm(T); this.game.ui.bossStageEnd();
-    if (T.step === 'scene') { T.step = 'siege'; T.t = 0; T.queue = T.S.foes.map((r, i) => foeOf(T.id, r, i)); T.wait = 0.2; T.told = false; this.game.ui.hint('', 0.01); this.game.ui.waveText(T.id === 'motherHooks' ? 'HER CHILDREN COME' : T.id === 'choirColossus' ? 'GUARD OF THE COCOON' : 'THE FAITHFUL COME'); }
+    if (T.step === 'scene') { T.step = 'siege'; T.t = 0; T.queue = T.S.foes.map((r, i) => foeOf(T.id, r, i)); T.wait = 0.2; T.told = T.id === 'motherHooks'; this.game.ui.hint('', 0.01); this.game.ui.waveText(T.id === 'motherHooks' ? 'KILL HER CHILDREN' : T.id === 'choirColossus' ? 'GUARD OF THE COCOON' : 'THE FAITHFUL COME'); }
   }
   // (the player is in the middle of a fight, clicking: the first click only asks)
   skipTurn() {
@@ -146,7 +147,7 @@ export class BattlePhase2 {
   updateTurn(e, dt) {
     const T = e.boss.turn; if (this.turning) return; T.t += dt; e.attackT = -1;
     if (this.host.dead || this.result) { this['siege_' + T.id](T, e, dt); return; }
-    if (!T.told && T.t > 2) { T.told = true; this.game.ui.hint(`Nothing can hurt ${T.id === 'motherHooks' ? 'her' : T.id === 'bellAbbot' ? 'him' : 'it'} now. Kill the others.`, 6); }
+    if (!T.told && T.t > 2) { T.told = true; this.game.ui.hint(`Nothing can hurt ${T.id === 'bellAbbot' ? 'him' : 'it'} now. Kill the others.`, 6); }
     if ((T.wait -= dt) <= 0 && T.queue.length && this.enemies.filter(o => !o.dead && o !== e && !(o.ally > 0)).length < 9) { T.wait = T.sent < 4 ? 0.35 : 0.9; const f = T.queue.shift(); this.spawnQueue.push({ t: 0.05, type: f, side: T.sent++ % 2 ? -1 : 1, rise: Math.random() < 0.35 && !ENEMIES[f].flying }); }
     this['siege_' + T.id](T, e, dt);
     const left = this.enemies.some(o => !o.dead && o !== e && !(o.ally > 0) && !(o.boil > 0)) || T.queue.length || this.spawnQueue.length;
@@ -156,9 +157,9 @@ export class BattlePhase2 {
   turned(e) {
     const B = e.boss, S = SECOND[B.id], T = B.turn; B.turn = null; B.second = S; B.actT = 1.1; B.act = null; B.summonT = 9; B.n = 0; e.body.wing = null; e.fly = B.id === 'choirColossus' ? 1 : 0; e.away = false; e.stun = 0; e.speed *= S.fast; e.cd /= Math.sqrt(S.fast); e.bossBusy = false;
     for (const m of T.props) m.removeFromParent();
-    this.game.ui.hint(this.tipFor(B.id, S), 7); this.quakeT = 0; // (and something falls that can be thrown)
+    const tip = this.tipFor(B.id, S); if (tip) this.game.ui.hint(tip, 7); this.quakeT = 0; // (and something falls that can be thrown)
   }
-  tipFor(id, S) { const g = { motherHooks: 'blink', bellAbbot: 'blink', choirColossus: 'ground' }[id]; return this.has(g) ? S.tip : { motherHooks: 'She sends the sea along the ground: strike her before it runs.', bellAbbot: 'When he leaps, a red circle follows the body.', choirColossus: 'Hit it hard with something thrown, and it falls.' }[id]; }
+  tipFor(id, S) { const g = { bellAbbot: 'blink', choirColossus: 'ground' }[id]; return g && this.has(g) ? S.tip : { bellAbbot: 'When he leaps, a red circle follows the body.', choirColossus: 'Hit it hard with something thrown, and it falls.' }[id]; }
 
   // ====================================================================== the Mother of Hooks
   // she leaps onto the ship (the ring under its bow), and drinks the sea
@@ -194,15 +195,17 @@ export class BattlePhase2 {
   mid(e) { return e.center.setZ(LANE + (e.body.zOff || 0)); }
   siege_motherHooks(T, e, dt) {
     T.rope?.forEach(r => r.dispose()); T.rope = null; const A = T.at; e.away = true; e.pos.x = A.x + Math.sin(T.t * 0.7) * 0.12; e.pos.y = A.y + Math.sin(T.t * 1.3) * 0.12; e.body.zOff = A.z; e.look(0.25 + 0.2 * Math.sin(T.t * 0.5), 1); e.mode = 'act'; e.pose = P.drink; e.rate = 6;
-    this.drinks(T, e, dt); if (T.t > 1 && Math.floor(T.t / 3.4) > (T.sang || 0)) { T.sang = Math.floor(T.t / 3.4); at(0); SFX.vortex?.(1.6); SFX.whisper?.(); ring(this.mid(e), GREEN, 4.5, 0.8, false); }
+    this.drinks(T, e, dt); if (T.t > 1 && Math.floor(T.t / 3.4) > (T.sang || 0)) { T.sang = Math.floor(T.t / 3.4); at(0); SFX.vortex?.(1.6); SFX.whisper?.(); }
   }
   // streams of green light out of the water, into her
   drinks(T, e, dt) {
-    const c = this.mid(e).add(V(0, 0.7, 0.3)); for (T.sip = (T.sip || 0) - dt; T.sip <= 0; T.sip += R.composer ? 0.022 : 0.05) {
-      const s = Math.random() < 0.5 ? -1 : 1, from = V(c.x + s * rnd(3.2, 11), rnd(0.1, 0.7), c.z + rnd(-1.2, 0.6)), life = rnd(0.7, 1.1), v = c.clone().sub(from).multiplyScalar(1 / life); v.y += 2.4 * life; sprite(Math.random() < 0.75 ? 'glow' : 'star', from, { size: rnd(0.35, 0.8), color: Math.random() < 0.6 ? GREEN : 0x7dffb0, life: life / 0.8, grow: -0.55, vel: v, gravity: 4.8, opacity: 0.85, fadeIn: 0.12 });
+    const c = this.mid(e).add(V(0, 0.7, 0.3)), film = !!this.turning; // (all of it in the film; while the player fights before her it is thin, dark and close to her: December 30, Ofek)
+    for (T.sip = (T.sip || 0) - dt; T.sip <= 0; T.sip += film ? R.composer ? 0.022 : 0.05 : 0.1) {
+      const s = Math.random() < 0.5 ? -1 : 1, from = V(c.x + s * (film ? rnd(3.2, 11) : rnd(2, 4.5)), rnd(0.1, 0.7), c.z + rnd(-1.2, 0.6)), life = rnd(0.7, 1.1), v = c.clone().sub(from).multiplyScalar(1 / life); v.y += 2.4 * life; sprite(Math.random() < 0.75 ? 'glow' : 'star', from, { size: film ? rnd(0.35, 0.8) : rnd(0.15, 0.35), color: Math.random() < 0.6 ? GREEN : 0x7dffb0, life: life / 0.8, grow: -0.55, vel: v, gravity: 4.8, opacity: 0.85, fadeIn: 0.12 });
     }
     // seven strands that reach from the water to her, and pull
     T.sea ||= Array.from({ length: 7 }, (_, i) => ({ rb: new Ribbon(22, 0.05 + 0.03 * (i % 3), i % 2 ? GREEN : 0x8affc0, true), x: (i - 3) * 2.1 + r1() * 0.6, z: rnd(-1.6, 0.4), w: rnd(2, 4), p: rnd(0, 6) })); const on = this.turning && T.step === 'scene' ? ease((T.t - T.sea0) / 1) : 1;
+    if (!film && !T.calm) { T.calm = true; T.sea.forEach((q, i) => { q.x *= 0.48; q.rb.width = 0.018 + 0.012 * (i % 3); q.rb.mesh.material.color.setHex(i % 2 ? 0x1a8a44 : 0x2f9a62); }); }
     for (const q of T.sea) { const to = c.clone().add(V(clamp(q.x * 0.12, -0.7, 0.7), 0.1, 0)), n = Array.from({ length: 22 }, (_, i) => { const u = 1 - i / 21 * on, s = Math.sin(u * Math.PI), v = V(mix(to.x, c.x + q.x, u), mix(to.y, -0.1, u * u * 0.6 + u * 0.4), mix(to.z, c.z + q.z, u)); v.x += Math.sin(u * 9 + this.t * q.w * 2 + q.p) * 0.24 * s; v.y -= Math.cos(u * 7 + this.t * q.w * 2 + q.p) * 0.2 * s + s * 0.9; return v; }); q.rb.set(n); }
     const L = R.spellLight; L.color.setHex(GREEN); L.position.copy(c).add(V(0, 0.4, 1.6)); L.intensity = Math.max(L.intensity, 9 + 5 * Math.sin(T.t * 6) + 9 * ease(T.t / T.S.most));
   }
@@ -216,7 +219,7 @@ export class BattlePhase2 {
     if (this.past(T, 1.7)) { SFX.voice?.('shade', 1.5); addShake(0.5); ring(this.mid(e), GREEN, 6, 0.6, false); }
     e.pose = t < 0.55 ? P.drink : t < 1.7 ? P.gaze : t < T.dive - 0.2 ? P.raise : t < T.dive ? P.crouch : t < T.hit ? P.leap : P.land; if (t >= T.hit) e.rate = 24;
     e.pos.x = mix(A.x, T.x, k); e.pos.y = A.y * (1 - k * k) + Math.sin(k * Math.PI) * 1.5; e.body.zOff = A.z * (1 - ease(k));
-    if (this.past(T, T.dive)) { this.dry(T); SFX.hurl(); mark(T.x, 2.2, GREEN, 0.7); } if (this.past(T, T.hit)) this.lands(T, e);
+    if (this.past(T, T.dive)) { this.dry(T); SFX.hurl(); mark(T.x, 2.2, DANGER, 0.7); } if (this.past(T, T.hit)) this.lands(T, e);
     const f = this.faceOf(T, e, dt), c = this.mid(e), s = T.x >= A.x ? 1 : -1; this.film(T, t, [
       [0, [A.x - 1.4, 1.6, 5.2, A.x, A.y + 2.2, A.z], [A.x - 1.0, 1.9, 4.2, A.x, A.y + 2.5, A.z]],
       [0.6, [f.x + 1.2, f.y - 0.9, f.z + 5.2, f.x, f.y + 0.3, f.z], [f.x + 0.4, f.y - 0.5, f.z + 3.4, f.x, f.y + 0.15, f.z]],
@@ -368,8 +371,8 @@ export class BattlePhase2 {
   // all her hooks at once, in front of her and then behind
   act_reap(e, A, t, dt, twice = false) {
     const far = 6.2, d = A.side * (t > 1.35 ? -1 : 1), end = twice ? 2.75 : 1.5; e.mode = 'act';
-    if (this.tick(A, 0.02)) { strip(e.pos.x, e.pos.x + A.side * far, GREEN, 0.8); at(e.pos.x); SFX.swing(0.6); e.body.setFlash(0.4, 0x7dffb0); }
-    if (twice && this.tick(A, 1.4)) { strip(e.pos.x, e.pos.x - A.side * far, GREEN, 0.65); SFX.swing(0.6); }
+    if (this.tick(A, 0.02)) { strip(e.pos.x, e.pos.x + A.side * far, DANGER, 0.8); at(e.pos.x); SFX.swing(0.6); e.body.setFlash(0.4, 0x7dffb0); }
+    if (twice && this.tick(A, 1.4)) { strip(e.pos.x, e.pos.x - A.side * far, DANGER, 0.65); SFX.swing(0.6); }
     e.look(d, 0.3); const u = twice && t > 1.35 ? t - 1.3 : t; e.pose = u < 0.78 ? P.back : P.reap; e.rate = u < 0.78 ? 8 : 26;
     for (const m of twice ? [0.8, 2.1] : [0.8]) if (this.tick(A, m)) {
       const s = m > 1 ? -A.side : A.side; at(e.pos.x); SFX.swing(1.2); SFX.clink(); SFX.sever(); addShake(0.4); addKick(s * 0.25, 0); for (let i = 0; i < 3; i++) sprite('crescent', V(e.pos.x + s * (2 + i * 1.6), 1.2 + i * 0.35, 0.9), { w: 3.6, h: 2.6, color: i ? GREEN : 0xd0ffe0, life: 0.26, grow: 0.35, rot: s > 0 ? -0.3 : Math.PI + 0.3, opacity: 0.8, fadeIn: 0.02 });
@@ -381,7 +384,7 @@ export class BattlePhase2 {
   // a wave out of the sea, from one end of the field to the other. It cannot be outrun: Blink through it, or stand it
   act_tide(e, A, t, dt) {
     const s = A.s ??= Math.sign(this.host.pos.x - e.pos.x) || 1; e.mode = 'act'; e.pose = t < 1.05 ? P.raise : P.push; e.rate = t < 1.05 ? 7 : 22; e.look(s, 0.5);
-    if (this.tick(A, 0.02)) { const x0 = e.pos.x + s * 1.2; strip(x0, s * ARENA, GREEN, 1.15, s); at(e.pos.x); SFX.vortex?.(1.2); if (!e.boss.tideMsg) { e.boss.tideMsg = true; floatText(e.center.add(V(0, 3, 0)), 'THE TIDE', 'green big'); } }
+    if (this.tick(A, 0.02)) { const x0 = e.pos.x + s * 1.2; strip(x0, s * ARENA, DANGER, 1.15, s); at(e.pos.x); SFX.vortex?.(1.2); }
     if (t < 1.05 && Math.random() < dt * 50) sprite('glow', V(e.pos.x + s * rnd(0.6, 2), 0.2, rnd(-0.6, 1)), { size: rnd(0.3, 0.8), color: GREEN, life: 0.5, vel: V(0, rnd(1, 4), 0), opacity: 0.8 });
     if (this.tick(A, 1.05)) { SFX.slam(); SFX.splatter(0.6); addShake(0.6); this.tide(e, e.pos.x + s * 1.4, s); }
     return t > 1.75;
@@ -404,7 +407,7 @@ export class BattlePhase2 {
     return t > 0.25 + n * 0.32 + 0.3;
   }
   hookDrop(e, x) {
-    const r = 1.05; mark(x, r, GREEN, 0.95); const c = new Chain(), top = V(x, 13, -0.4), iron = put(hookShape().clone()); let hit = false; at(x); SFX.clink();
+    const r = 1.05; mark(x, r, DANGER, 0.95); const c = new Chain(), top = V(x, 13, -0.4), iron = put(hookShape().clone()); let hit = false; at(x); SFX.clink();
     timed(null, 1.75, (ev) => {
       const t = ev.t; if (!iron.parent) { c.dispose(); ev.done = true; return; } const y = t < 0.72 ? 9 : t < 0.86 ? mix(9, 0.15, (t - 0.72) / 0.14) : t < 1.2 ? 0.15 : mix(0.15, 12, ease((t - 1.2) / 0.5)); iron.position.set(x - 0.38, y - 0.1, 0.1); c.set(Array.from({ length: 14 }, (_, i) => V(x + Math.sin(i * 0.6 + t * 6) * 0.05 * (1 - i / 13), mix(top.y, y + 1.45, i / 13), mix(top.z, 0.1, i / 13))));
       if (t >= 0.84 && !hit) { hit = true; if (!this.finished && !this.harvest) { at(x); SFX.thunk?.(); SFX.clink(); addShake(0.3); dustFx(V(x, 0, 0.3), 4, 1.1); sprite('burst', V(x, 0.4, 0.5), { size: 1.8, color: GREEN, life: 0.25, fadeIn: 0.01 }); this.strikeAt(x, r, e.dmg * 0.7, e, 0.5); } }
@@ -413,7 +416,7 @@ export class BattlePhase2 {
   }
   act_drag(e, A, t, dt) { // the old one: a hook at the end of a chain, and in it comes. Now it is seen in time
     e.mode = 'act'; e.pose = t < 0.65 ? P.back : P.push; e.rate = t < 0.65 ? 8 : 26; e.look(A.side, 0.3);
-    if (this.tick(A, 0.02)) { strip(e.pos.x + A.side, e.pos.x + A.side * 13, GREEN, 0.68, A.side); SFX.swing(0.7); }
+    if (this.tick(A, 0.02)) { strip(e.pos.x + A.side, e.pos.x + A.side * 13, DANGER, 0.68, A.side); SFX.swing(0.7); }
     if (this.tick(A, 0.65)) { const h = this.host, x = (h.pos.x - e.pos.x) * A.side; if (x > 0 && x < 13) { e.look(A.side, 0); this.throwHook(e, 0.8); } else SFX.clink(); }
     return t > 1.5;
   }

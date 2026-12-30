@@ -599,6 +599,8 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
     Then her hair rises, her eyes and veins light up green, and she leaps back. *The tide:* a wave runs along the whole field and drags the body with it; Blink goes through it, and it
     throws her own people about too. *The reaping:* all her hooks at once, in front of her and sometimes behind, and they pull the body in. *The hooks:* five of them drop out of the dark, one after another,
     each where a ring shows. *The haul:* her old hook on a chain, now seen in time.
+    **Easier to read (December 30, Ofek):** where she is about to strike is red on the floor, because green is the player's own colour. While her children come, the strands and sparks round her are few, thin and dark
+    (the film keeps all of them). One line of text, "KILL HER CHILDREN": no names of new foes, no tip about Blink, no "THE TIDE". The number of foes and their strength did not change.
   - **The Flesh Colossus** closes into a cocoon that beats like a heart. It tears open and a larval butterfly comes out, with faces all over its wings. It hangs in the air, where the player's
     own weapon cannot reach it. **Ground brings it down; so do hard blows** (something thrown, Smite, Sever) that take 5.5% of its health within 3 seconds. It then lies on the floor for 4.6 seconds and takes half as much again. *The sweep:* from
     one end of the field to the other, sometimes there and back. *The dust:* three clouds off its wings that slow and choke. *The grubs:* they rain out of its belly (nobody eats these).

@@ -349,6 +349,7 @@ export class BattleFoes {
   // the first of a kind this run: its name, those who come together in one line
   nameFoe(type) {
     const r = this.game.run; if (this.noFoeIntro || !r || r.tutorial || this.game.ui.app?.battle !== this || r.metFoes?.[type]) return;
+    const B = this.bossActor?.boss; if (B?.id === 'motherHooks' && (B.turn || B.second)) return; // (no names while the Mother has changed: they are told in a later job)
     r.metFoes = { ...r.metFoes, [type]: true }; const L = this.newNames ||= []; L.push(type); if (L.length > 1) return;
     const tell = () => { const now = L.slice(0, 2); if (this.result || !now.length) return; this.game.ui.waveText((now.length > 1 ? 'NEW FOES: ' : 'NEW FOE: ') + now.map(k => ENEMIES[k].name).join(', ')); this.later(2.4, () => { L.splice(0, now.length); if (L.length) tell(); }); };
     this.later(1.3, tell);
