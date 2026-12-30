@@ -57,6 +57,12 @@ export const RULES = {
 
 // Three things tell one body from another, and its years (December 29; Wits, Will and the special traits are gone). Raw 3 to 20, shown as 1 to 10
 export const STAT_KEYS = ['might', 'vigor', 'grace'];
+// a stat as the player reads it, from 1 to 10
+export const mark = (v) => Math.max(1, Math.min(10, Math.round(v / 2)));
+// What a body costs (December 30, Ofek): only what is written on it. Every point of its three numbers and every year it has left, so a body
+// that is better never costs less. less: keeps the average price, and how far prices spread, what they were when a world and a dice roll set them
+export const BODY_PRICE = { point: 20, year: 5, less: 325, min: 60 };
+export const bodyPrice = (points, years) => Math.max(BODY_PRICE.min, Math.round(BODY_PRICE.point * points + BODY_PRICE.year * years - BODY_PRICE.less));
 
 // ---------- Worlds ----------
 // like: what its bodies are better and worse at (added to each body's stats, and shown on its gate). life: the ages they die at, first and last
