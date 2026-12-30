@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
-  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
+  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
@@ -285,6 +285,10 @@ export class Game {
     const force = own.reduce((a, [g, t]) => a + (Game.GIFT_DPS[g] || 4) * (1 + (t - 1) * 0.3), 0);
     return { dps: force * mul / e.cdMul, through: 1 / (1 + 0.072 * force) };
   }
+  // how many foes strike at a time (CROWD): fewer in the opening and in the first jobs of a run
+  strikers() { const r = this.run; return r.tutorial || r.missionsDone < CROWD.youngJobs ? CROWD.young : CROWD.strikers; }
+  // may foes do anything but strike (SKILL in js/battle/foes.js)? Not in the opening, and in a first run not in its first fights
+  foesTricky() { const r = this.run; return !r.tutorial && (!r.slow || r.missionsDone >= 3); }
   readiness(m) {
     const r = this.run, e = this.hostEffective(), worm = this.wormForce(e);
     const dps = 0.93 * e.dmg * e.atkSpeed * (1 + (e.cleave - 1) * 0.25) * (1 + e.crit) + worm.dps;
@@ -298,15 +302,15 @@ export class Game {
     const taken = 1.13 * TUNE.blows / 0.75 * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
     // wounds carry over between waves, so the whole mission adds up; on a job of attrition the worm's kills close some
     const mend = m.attrition ? ATTRITION.mend * 0.19 * worm.dps / dps : 0;
-    let lost = 0, peak = 0;
+    let lost = 0, peak = 0; const S3 = this.strikers(), crowd = S3 > 2 ? 2.7 : this.foesTricky() ? 2.35 : 2;
     // a shield takes whole blows away: one when the wave begins, and one more each time it is up again (js/battle/shield.js)
     const S = e.shield, stopped = (blow, hp, k = 1) => (S ? (1 + (S.every ? hp / Math.max(0.1, dps) / S.every : 0)) * blow * k * TUNE.blows * e.dmgTaken * worm.through / e.hpMax : 0);
     const fight = (incoming, hp, kills, blow, k) => { const raw = incoming * hp * taken; lost = Math.max(0, lost + Math.max(raw * 0.55, raw - stopped(blow, hp, k)) - mend * kills); peak = Math.max(peak, lost); };
     for (const w of waves) {
       if (!w.length) continue;
-      // two foes strike at a time (MOVE.strikers) while the others circle; bows and flyers keep shooting over them
+      // two or three foes strike at a time (CROWD) while the others wait, and some throw (in played-out fights the third counts for 0.7, and a second row that throws for a third of a foe); bows and flyers keep shooting over them
       const near = w.filter(f => !f.far), n = near.length;
-      const blows = n ? 0.34 * sum(near, f => f.dps) / n * Math.min(2, n) * Math.pow(Math.max(1, n / 2), 0.27) : 0;
+      const blows = n ? 0.34 * CROWD.blows / 1.15 * sum(near, f => f.dps) / n * (n > 2 ? crowd : n) * Math.pow(Math.max(1, n / S3), 0.27) : 0;
       fight(blows + 0.05 * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length, sum(w, f => f.blow) / w.length);
     }
     if (m.boss && BOSSES[m.boss]) { // a great one shrugs off most gifts and never waits its turn: its health counts many times over

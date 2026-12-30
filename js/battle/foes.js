@@ -22,6 +22,8 @@ const SWING0 = { hy: -0.1, hw: 0.5, tx: -0.12, ty: 0.7, ny: -0.7, lx: -1.1, el: 
 const CALL = { tx: -0.12, nx: -0.12, lx: -1.25, el: -0.35, lz: -0.55, rx: -1.25, er: -0.35, rz: 0.55, fL: 0.2, fR: -0.2 }, CAST = { tx: 0.22, nx: -0.2, lx: -1.5, el: -0.05, lz: -0.2, rx: -1.5, er: -0.05, rz: 0.2, fL: 0.24, fR: -0.22 };
 const REAR = { tx: -0.22, nx: -0.1, lx: -2.3, el: -0.5, lz: -0.5, rx: -2.3, er: -0.5, rz: 0.5 };
 const SPIT0 = { tx: -0.3, nx: -0.42, lx: 0.35, el: -0.9, lz: -0.5, rx: 0.35, er: -0.9, rz: 0.5 }, SPIT1 = { tx: 0.42, nx: -0.2, lx: 0.5, el: -0.6, lz: -0.6, rx: 0.5, er: -0.6, rz: 0.6 };
+const HURL0 = { hy: -0.1, hf: -0.12, hw: 0.45, tx: -0.22, ty: 0.55, nx: 0.05, ny: -0.5, lx: -1.35, el: -0.4, lz: 0.05, rx: -2.85, er: -1.25, rz: 0.3, wx: -0.3, fL: 0.3, fR: -0.28 }, HURL1 = { hy: -0.13, hf: 0.14, hw: -0.25, hx: 0.08, tx: 0.34, ty: -0.45, nx: -0.25, ny: 0.35, lx: 0.3, el: -0.8, lz: -0.3, rx: -1.5, er: -0.1, rz: 0.02, wx: 0.4, fL: 0.4, fR: -0.26 }; // over the shoulder
+const CHANT = { hy: -0.05, tx: -0.2, nx: -0.32, lx: -2.2, el: -0.8, lz: -0.6, rx: -2.2, er: -0.8, rz: 0.6, fL: 0.16, fR: -0.16 }, AMEN = [SWING1, { hy: -0.12, hf: 0.1, hw: 0.3, tx: 0.24, ty: 0.55, nx: -0.15, ny: -0.35, lx: -1.75, el: -0.1, lz: 0.02, rx: 0.25, er: -0.9, rz: 0.3, fL: 0.3, fR: -0.24 }]; // the Two Deacons, one arm and then the other
 const HORN0 = { tx: -0.12, ty: 0.05, nx: -0.08, lx: -0.6, el: -0.9, lz: -0.5, rx: -1.15, er: -1.15, rz: -0.22 }, HORN1 = { tx: 0.06, ty: 0.05, nx: 0.02, lx: -0.9, el: -0.5, lz: -0.8, rx: -1.35, er: -1.0, rz: -0.26 };
 const OVER = { hy: -0.06, hf: -0.1, hx: -0.04, tx: -0.24, nx: 0.12, lx: -2.6, el: -0.9, lz: 0.1, rx: -2.75, er: -1.1, rz: 0.1, wx: -0.4, fL: 0.26, fR: -0.26 }, SLAM = { hy: -0.24, hf: 0.16, hx: 0.16, tx: 0.55, nx: -0.4, lx: -0.8, el: -0.25, lz: 0.05, rx: -0.85, er: -0.15, rz: 0.02, wx: 0.6, fL: 0.42, fR: -0.28 };
 const COIL = { hy: -0.16, hf: -0.08, hw: -0.35, tx: 0.12, ty: -0.45, nx: -0.05, ny: 0.4, lx: -0.7, el: -1.5, lz: 0.1, rx: -0.3, er: -1.2, rz: 0.2, fL: 0.2, fR: -0.3 }, BASH = { hy: -0.16, hf: 0.2, hw: 0.4, hx: 0.08, tx: 0.24, ty: 0.55, nx: -0.15, ny: -0.5, lx: -1.55, el: -0.55, lz: 0.05, rx: 0.2, er: -0.9, rz: 0.2, fL: 0.44, fR: -0.26 };
@@ -32,8 +34,13 @@ export const SPEW = { hy: -0.08, hf: 0.08, tx: 0.34, nx: -0.35, lx: 0.5, el: -0.
 export const SHOTS = { cannon: [AIM, KICK], bile: [SING0, SING1], coals: [SWING0, SWING1], spark: [CALL, CAST], dust: [REAR, CAST], lead: [SPIT0, SPIT1], horn: [HORN0, HORN1], psalm: null };
 
 // hit: when it strikes, t: when it is over (s). near, far: from how far. cd: seconds to the next one. turn: only one whose turn it is to strike.
-// alone: seconds in which nobody else does the same. dmg: times its plain blow
+// alone: seconds in which nobody else does the same (as: the same as what). dmg: times its plain blow. uses: so many times in its life.
+// wait: a thing to throw (thing...), only for one who stands close by and waits for its turn: whoever may strike, strikes (December 30, Yuval)
+const THROW = { a: HURL0, b: HURL1, hit: 0.75, t: 1.2, near: 1.5, far: 3.7, cd: 5, wait: true, uses: 2, as: 'throw', alone: 3, dmg: 0.5 };
 const SKILL = {
+  link:     THROW, bone: THROW, plate: THROW,
+  grubs:    { ...THROW, dmg: 0.25 }, // (and what bites after it lands)
+  litany:   { a: CHANT, b: CHANT, hit: 0.8, t: 2.3, near: 0, far: 2.3, cd: 8, turn: true, dmg: 0.3 },
   net:      { a: SWING0, b: SWING1, hit: 0.65, t: 1.15, near: 2.2, far: 7, cd: 9, alone: 6 },
   lash:     { a: SWING0, b: HOLD, hit: 0.5, t: 1.0, near: 1.9, far: 3.8, cd: 5, alone: 1.5, dmg: 1 },
   anchor:   { a: OVER, b: SLAM, hit: 0.9, t: 1.6, near: 1.4, far: 4.4, cd: 7, dmg: 1.15 },
@@ -58,6 +65,14 @@ function netShape() { // knotted rope: rings and spokes, hanging in a little
   for (let i = 0; i < 12; i++) for (let j = 1; j <= 4; j++) { rope(p(j / 4, i), p(j / 4, i + 1)); rope(p((j - 1) / 4, i), p(j / 4, i)); }
   NET = new THREE.BufferGeometry(); NET.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return NET;
 }
+// what those who wait throw. Its own size is about a hand and a half; it is built once and copied
+const THINGS = {
+  link: () => [0, 1].map(i => { const m = part(new THREE.TorusGeometry(0.095, 0.032, 6, 14), mat('dull', 0xa58a6a), 1); m.scale.y = 1.5; m.position.y = i * 0.22 - 0.11; m.rotation.y = i * 1.3; return m; }),
+  bone: () => [part(new THREE.CylinderGeometry(0.024, 0.03, 0.34, 7), mat('dull', 0xc4b48c), 1), ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => { const m = part(BALL, mat('dull', a > 0 ? 0xc4b48c : 0x8a3a30), 0.042); m.position.set(b * 0.03, a * 0.17, 0); return m; })],
+  plate: () => [part(new THREE.CylinderGeometry(0.17, 0.11, 0.035, 20), mat('dull', 0xa87428), 1), part(new THREE.TorusGeometry(0.17, 0.018, 6, 24), mat('dull', 0xffd27a), 1), part(new THREE.TorusGeometry(0.085, 0.01, 6, 20), mat('dull', 0xe0aa50), 1)].map((m, i) => { m.rotation.x = i ? 0 : Math.PI / 2; return m; }),
+  grubs: () => Array.from({ length: 7 }, (_, i) => { const m = part(BALL, mat('dull', i % 3 ? 0xd8c8a4 : 0xb99a78), 1), a = i * 2.4; m.scale.set(0.034, 0.075, 0.034); m.position.set(Math.cos(a) * 0.07, (i % 3 - 1) * 0.06, Math.sin(a) * 0.05); m.rotation.set(a, 0, a * 1.7); return m; }),
+}, MADE = {};
+const thing = (id) => (MADE[id] ||= new THREE.Group().add(...THINGS[id]())).clone();
 const part = (geo, m0, size) => { const m = new THREE.Mesh(geo, m0); m.scale.setScalar(size); return m; };
 
 export class BattleFoes {
@@ -71,8 +86,8 @@ export class BattleFoes {
   }
   // the people of this land for a list of roles, the kinds of one role in turn
   foesFor(roles) { const n = {}; return roles.map(r => foeOf(this.land, r, n[r] = (n[r] ?? -1) + 1)); }
-  // may anybody do anything but strike here? Not in the opening, and in a first run not in its first fights
-  get tricky() { return this.tricks ??= !this.run.tutorial && (!this.run.slow || this.run.missionsDone >= 3); }
+  get tricky() { return this.tricks ??= this.game.foesTricky(); }
+  get strikers() { return this._strikers ??= this.game.strikers(); }
 
   // ---------- what can happen to the body ----------
   hostOpen() { return !this.host.dead && !this.result && !(this.cocoon > 0) && !this.hostPassive; }
@@ -179,24 +194,52 @@ export class BattleFoes {
     if (e.act) { this.runAct(e, to, dt); return true; }
     const K = SKILL[e.def.skill]; if (!K || !this.tricky || target !== this.host || e.ally > 0 || e.elite && K.once) return false;
     if (K.once) { e.first ??= Math.random() < K.once; if (!e.first) return false; }
+    if (K.uses && (e.used || 0) >= K.uses) return false;
     e.skillCd = (e.skillCd ?? (K.once ? 0 : K.cd * rnd(0.3, 0.7))) - dt;
-    if (e.skillCd > 0 || to.d < K.near || to.d > K.far || e.entering > 0 || e.round || K.turn && !this.mayStrike(e) || !this.hostOpen() || this.host.stun > 0) return false;
-    const last = this.lastTrick ||= {}; if (this.t < (last.any ?? 0) || this.t < (last[e.def.skill] ?? 0)) return false; // one thing at a time, so it can be seen coming
-    last.any = this.t + 0.8; last[e.def.skill] = this.t + (K.alone || 0);
-    e.skillCd = K.cd * rnd(0.8, 1.3); e.act = { K, t: 0, done: false, x: this.host.pos.x }; e.first = false;
+    if (e.skillCd > 0 || to.d < K.near || to.d > K.far || e.entering > 0 || e.round || K.turn && !this.mayStrike(e) || K.wait && (this.mayStrike(e) || !e.body.elR || !e.body.attached.armR) || !this.hostOpen() || this.host.stun > 0) return false;
+    const last = this.lastTrick ||= {}, as = K.as || e.def.skill; if (this.t < (last.any ?? 0) || this.t < (last[as] ?? 0)) return false; // one thing at a time, so it can be seen coming
+    last.any = this.t + 0.8; last[as] = this.t + (K.alone || 0);
+    e.skillCd = K.cd * rnd(0.8, 1.3); e.act = { K, t: 0, done: false, x: this.host.pos.x }; e.first = false; if (K.wait) this.takeUp(e, e.act);
     this.warnBlow(e); at(e.pos.x); if (Math.random() < 0.6) SFX.voice?.(e.def.voice, 0.8);
     this['begin_' + e.def.skill]?.(e, e.act); return true;
   }
   runAct(e, to, dt) {
     const A = e.act, K = A.K; A.t += dt; e.mode = 'act'; e.pose = A.t < K.hit ? K.a : K.b; e.rate = A.t < K.hit ? 8 : A.t < K.hit + 0.2 ? 30 : 5;
     this['run_' + e.def.skill]?.(e, A, to, dt); if (e.act !== A) return;
-    if (!A.done && A.t >= K.hit) { A.done = true; at(e.pos.x); this['do_' + e.def.skill]?.(e, A, to); }
+    if (!A.done && A.t >= K.hit) { A.done = true; at(e.pos.x); A.K.wait ? this.hurl(e, A) : this['do_' + e.def.skill]?.(e, A, to); }
     if (e.act === A && A.t >= K.t) this.endAct(e);
   }
-  endAct(e) { const A = e.act; e.act = null; e.attackCd = Math.max(e.attackCd, e.cd * 0.6); this['end_' + e.def.skill]?.(e, A); }
+  endAct(e) { const A = e.act; e.act = null; if (A.thing) { A.thing.removeFromParent(); A.thing = null; } e.attackCd = Math.max(e.attackCd, e.cd * 0.6); this['end_' + e.def.skill]?.(e, A); }
   actDmg(e) { return e.dmg * e.act.K.dmg; }
   slam(e, x, k = 1) { groundShockFx(V(x, 0, LANE), k); addShake(0.35 * k); SFX.slam(); decal(x, LANE, 0.8); this.squash?.(x, 1.2); }
 
+  // Those who wait for their turn throw what they have: a broken link of the Shackled's chain, a bone the Half-Eaten Monk has gnawed, a handful of
+  // the Maggot Novice's own, a golden plate of the Gilded Saint. It is held up over the shoulder first, twice in a life, and a shield stops it
+  takeUp(e, A) { const b = e.body; e.used = (e.used || 0) + 1; const m = A.thing = thing(e.def.skill); m.scale.setScalar(1.25); m.position.set(0, -0.1, 0.05); b.handR.add(m); sprite('star', this.muzzle(e), { size: 0.6, color: 0xffd0a0, life: 0.3 }); }
+  hurl(e, A) {
+    if (!A.thing) return; // (that arm is gone)
+    const id = e.def.skill, m = thing(id), from = this.muzzle(e), bug = e.dmg * 0.12; A.thing.removeFromParent(); A.thing = null; m.scale.setScalar(1.25); SFX.swing(0.8);
+    this.lob(e, this.host, m, { from, v: 8.5, g: 11, dmg: this.actDmg(e), turn: id === 'plate' ? 16 : 11,
+      trail: id === 'grubs' ? null : (p) => { if (Math.random() < 0.4) sprite('puff', p, { size: 0.16, color: id === 'plate' ? GOLD : STONE, add: id === 'plate', opacity: 0.35, life: 0.25 }); },
+      land: (x, y, hit) => {
+        at(x); const p = V(x, Math.max(0.15, y), 0.4);
+        if (id === 'grubs') { SFX.squelch(0.8); blood(p, 6, V(0, 1, 0), 3, 0.6); for (let i = 0; i < 2; i++) this.addBug(p, V(rnd(-2, 2), rnd(1.5, 3), 0), { size: rnd(0.22, 0.3), life: 3.5, dmg: bug }); }
+        else if (id === 'bone') { SFX.crunch(0.5); dustFx(p, 2, 0.6, 0xb7a67f); }
+        else { SFX.clink(); if (hit) metalSparkFx(p, V(Math.sign(x - e.pos.x) || 1, 0.3, 0), 0.8); }
+      } });
+  }
+  // the Two Deacons: they lift their arms and sing, and then four blows, one after the other, each a step further in
+  do_litany(e, A) { A.next = A.t; A.n = 0; }
+  run_litany(e, A, to, dt) {
+    if (!A.done) { if (Math.random() < dt * 6) ring(e.center.add(V(0, 0.9, 0)), GOLD, 0.8, 0.35, false); return; }
+    if (A.n < 4 && A.t >= A.next) { // (the pose first, the blow a moment later)
+      if (to.d > 3.2) { A.n = 4; A.t = Math.max(A.t, A.K.t - 0.4); return; }
+      const last = A.n === 3; A.side = A.n++ % 2; A.next = A.t + 0.3; at(e.pos.x); SFX.swing(1);
+      this.later(0.1, () => { if (e.act !== A || flat(e.pos, this.host.pos) > 2.7) return; this.hurtHost(this.actDmg(e), e); this.knockHost(e, last ? 1 : 0.4); SFX.thud(last ? 0.8 : 0.4); if (last) SFX.bell(0.35); });
+    }
+    if (A.side != null) { e.pose = AMEN[A.side]; e.rate = 26; }
+    if (A.n < 4 && to.d > 1.4) e.go(to.x, 0, 3 * dt);
+  }
   // Netted: throws the net he drowned in
   do_net(e) {
     const m = part(netShape(), mat('cloth', 0x6e5f48), 0.25); SFX.swing(0.8);

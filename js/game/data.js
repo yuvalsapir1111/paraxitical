@@ -37,6 +37,11 @@ export const TUNE_SPEC = [
   ['gore', 'Gore amount', 0, 3, 0.1, 'x'],
 ];
 
+// The crowd (December 30, Yuval). How many foes on foot may strike the body at the same time: `young` in the opening and in the first jobs of every
+// run, because a worm with one or two gifts can't hold off three. blows: how hard the blows of foes land (not of a Great One). On one line the body
+// wastes no steps, so they were 1.4, then 1.15 when foes stood two abreast and went round (December 25); with three who strike and others who throw they
+// are lighter again: over 21 kinds of played-out fights, 40 of each, a job costs about what it did
+export const CROWD = { strikers: 3, young: 2, youngJobs: 5, blows: 0.98 };
 export const RULES = {
   runYears: 250,
   refundRate: 0.4,             // LE back when leaving a host in town
@@ -156,7 +161,7 @@ export const RELICS = {
 // guard: how often its shield turns a blade from the front. stone: blades only chip it, a crash cracks it
 export const ENEMIES = {
   // the Mother of Hooks: everybody who ever drowned
-  sea_shackled:  { name: 'Shackled',         zone: 'motherHooks', role: 'soldier', hp: 42,  dmg: 6,  speed: 2.0, range: 1.5, cd: 1.25, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'tangle', voice: 'ogre' },
+  sea_shackled:  { name: 'Shackled',         zone: 'motherHooks', role: 'soldier', hp: 42,  dmg: 6,  speed: 2.0, range: 1.5, cd: 1.25, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'tangle', skill: 'link', voice: 'ogre' },
   sea_netted:    { name: 'Netted',           zone: 'motherHooks', role: 'soldier', hp: 36,  dmg: 6,  speed: 2.4, range: 1.6, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', skill: 'net', voice: 'ogre' },
   sea_cannon:    { name: 'Cannoneer',        zone: 'motherHooks', role: 'shooter', hp: 30,  dmg: 9,  speed: 1.7, range: 9,   cd: 3.4,  weight: 'light', xp: 4, plunder: 2, scale: 1.0,  ranged: true, shot: 'cannon', voice: 'ogre' },
   sea_octopus:   { name: 'Drowned Preacher', zone: 'motherHooks', role: 'fast',    hp: 30,  dmg: 7,  speed: 3.8, range: 1.7, cd: 0.95, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  skill: 'lash', voice: 'shade' },
@@ -165,15 +170,15 @@ export const ENEMIES = {
   sea_helmsman:  { name: 'Helmsman',         zone: 'motherHooks', role: 'tough',   hp: 115, dmg: 12, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, armor: 0.25, guard: 0.45, skill: 'bash', voice: 'ogre' },
   sea_jelly:     { name: 'Sister Medusa',    zone: 'motherHooks', role: 'flyer',   hp: 40,  dmg: 10, speed: 2.2, range: 7,   cd: 2.2,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'spark', voice: 'shade' },
   // the Flesh Colossus: what crawls out of him
-  flesh_maggot:  { name: 'Maggot Novice',    zone: 'choirColossus', role: 'soldier', hp: 40,  dmg: 6,  speed: 2.1, range: 1.4, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'burst', voice: 'beast' },
-  flesh_half:    { name: 'Half-Eaten Monk',  zone: 'choirColossus', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'feed', voice: 'ogre' },
+  flesh_maggot:  { name: 'Maggot Novice',    zone: 'choirColossus', role: 'soldier', hp: 40,  dmg: 6,  speed: 2.1, range: 1.4, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'burst', skill: 'grubs', voice: 'beast' },
+  flesh_half:    { name: 'Half-Eaten Monk',  zone: 'choirColossus', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.5, cd: 1.15, weight: 'light', xp: 3, plunder: 2, scale: 1.0,  blow: 'rake', trait: 'feed', skill: 'bone', voice: 'ogre' },
   flesh_throats: { name: 'Three Throats',    zone: 'choirColossus', role: 'shooter', hp: 30,  dmg: 6,  speed: 1.9, range: 9,   cd: 2.7,  weight: 'light', xp: 4, plunder: 2, scale: 1.0,  ranged: true, shot: 'bile', voice: 'beast' },
   flesh_mantis:  { name: 'Praying Mantis',   zone: 'choirColossus', role: 'fast',    hp: 56,  dmg: 11, speed: 3.0, range: 1.9, cd: 1.2,  weight: 'light', xp: 5, plunder: 3, scale: 1.1,  cost: 1.6, armor: 0.1, blow: 'rake', lunge: true, voice: 'beast' },
   flesh_beetle:  { name: 'Reliquary Beetle', zone: 'choirColossus', role: 'big',     hp: 170, dmg: 17, speed: 1.2, range: 1.8, cd: 2.0,  weight: 'heavy', xp: 10, plunder: 7, scale: 1.3, cost: 3.3, armor: 0.1, blow: 'rake', shell: true, skill: 'ram', voice: 'beast' },
-  flesh_twins:   { name: 'Two Deacons',      zone: 'choirColossus', role: 'tough',   hp: 135, dmg: 10, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, armor: 0.3, trait: 'twice', voice: 'ogre' },
+  flesh_twins:   { name: 'Two Deacons',      zone: 'choirColossus', role: 'tough',   hp: 135, dmg: 10, speed: 1.6, range: 1.7, cd: 1.5,  weight: 'heavy', xp: 8, plunder: 6, scale: 1.12, armor: 0.3, trait: 'twice', skill: 'litany', voice: 'ogre' },
   flesh_moth:    { name: 'Moth Abbess',      zone: 'choirColossus', role: 'flyer',   hp: 42,  dmg: 9,  speed: 2.6, range: 8,   cd: 2.9,  weight: 'light', xp: 6, plunder: 3, scale: 1.0,  cost: 3, ranged: true, flying: true, blow: 'rake', shot: 'dust', voice: 'bite' },
   // the Bell Abbot: his church
-  church_saint:  { name: 'Gilded Saint',     zone: 'bellAbbot', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.7, cd: 1.2,  weight: 'light', xp: 3, plunder: 3, scale: 1.0,  trait: 'gilt', voice: 'shade' },
+  church_saint:  { name: 'Gilded Saint',     zone: 'bellAbbot', role: 'soldier', hp: 38,  dmg: 6,  speed: 2.3, range: 1.7, cd: 1.2,  weight: 'light', xp: 3, plunder: 3, scale: 1.0,  trait: 'gilt', skill: 'plate', voice: 'shade' },
   church_censer: { name: 'Coal Deacon',      zone: 'bellAbbot', role: 'shooter', hp: 30,  dmg: 6,  speed: 1.9, range: 8,   cd: 2.7,  weight: 'light', xp: 4, plunder: 2, scale: 1.0,  ranged: true, shot: 'coals', voice: 'ogre' },
   church_bowman: { name: 'Psalm Bowman',     zone: 'bellAbbot', role: 'shooter', hp: 28,  dmg: 5,  speed: 2.0, range: 9,   cd: 2.3,  weight: 'light', xp: 3, plunder: 2, scale: 0.98, weapon: 'bow', ranged: true, shot: 'psalm', voice: 'ogre' },
   church_bellhead: { name: 'Bell-Head',      zone: 'bellAbbot', role: 'fast',    hp: 28,  dmg: 8,  speed: 4.1, range: 1.3, cd: 0.85, weight: 'light', xp: 3, plunder: 1, scale: 0.98, skill: 'cross', voice: 'shade' },

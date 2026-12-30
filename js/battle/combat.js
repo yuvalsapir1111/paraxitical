@@ -7,7 +7,7 @@ import { LOOK25 } from '../sculpt/flag.js';
 import { handRune, kill } from '../engine/spellfx/kit.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
-import { TUNE, RULES, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
+import { TUNE, RULES, CROWD, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 const at = (x) => sfxAt(x, R.camX || 0);
 import { glow } from '../engine/textures.js';
@@ -485,7 +485,7 @@ export class Battle {
     }
     const to = toward(e.pos, target.pos), ad = to.d;
     e.look(to.x, to.z);
-    const reach = e.range * e.scale ** 0.5 + (target.weight === 'colossal' ? target.scale * 0.4 : 0);
+    const reach = e.range * e.scale ** 0.5 + (e.mid ? MOVE.midReach : 0) + (target.weight === 'colossal' ? target.scale * 0.4 : 0);
     const def = e.def || {};
     if (def.flying) { // hover height and the swoop clock run all the time, spitting or not
       e.swoopT = (e.swoopT ?? 3 + Math.random() * 3) - dt;
@@ -538,7 +538,7 @@ export class Battle {
       line(e.center, e.center.add(V(to.x * 3, 0, to.z * 3)), 0xb8a888, 0.06, 0.2);
     }
     if (e.round) { this.goRound(e, dt); return; } // on its way round the host
-    if (LOOK25 && target === this.host && !this.mayStrike(e)) { this.waitTurn(e, dt); return; } // two strike at a time, the rest wait beside and behind them
+    if (LOOK25 && target === this.host && !this.mayStrike(e)) { this.waitTurn(e, dt); return; } // three strike at a time, the rest wait beside and behind them (and some throw things: SKILL in foes.js)
     if (ad > reach) {
       const sp = e.speed * (e.ally > 0 ? 1.2 : 1) * (e.lungeT > 0 ? 4 : 1);
       e.go(to.x, to.z, sp * dt);
@@ -568,7 +568,7 @@ export class Battle {
     if (this.cls === "hunter" && Math.random() < 0.25) { floatText(h.center.add(V(0, 0.8, 0)), "DODGED", "green"); return; }
     if (this.cls === "guard" && !this.shieldUsed && !slow) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
     if (this.eff.shield && !slow && !(dmg = this.shieldBlow(dmg, src))) return;
-    dmg *= this.eff.dmgTaken * TUNE.blows * (LOOK25 && !src?.boss ? MOVE.crowdBlows : 1);
+    dmg *= this.eff.dmgTaken * TUNE.blows * (LOOK25 && !src?.boss ? CROWD.blows : 1);
     h.hp -= dmg;
     if (this.eff.thorns && src && src.team === 'enemy' && !src.dead && src !== h) { this.damage(src, dmg * this.eff.thorns, { cause: 'melee', dir: V(Math.sign(src.pos.x - h.pos.x) || 1, 0.3, 0), source: 'host' }); }
     h.body.setFlash(0.8, 0xff3030);
