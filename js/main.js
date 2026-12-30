@@ -115,9 +115,13 @@ class App {
     if (this.game.host) this.town(); else this.chart();
   }
 
+  // the fight behind the title is over: before the next scene is built, or it would take that scene's camera with it
+  endMenuFight() { if (!this.menuFight?.alive) return; this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
+
   chart() {
     const g = this.game;
     this.state = 'chart';
+    this.endMenuFight(); clearFX(); // (no blood or limbs of the last fight on the floor of the crypt)
     this.teardownTown();
     if (!LOOK25) buildVoid(MENU_PALETTE); // (the reliquary look has the crypt instead, js/ui/crypt.js)
     R.camZoom = 1;
@@ -465,7 +469,7 @@ class App {
     this.ui.cornerButton(this.canPause() ? 'pause' : this.inTown() ? 'home' : null);
     if (this.still) { const at = innerWidth + 'x' + innerHeight; if (this.still === at) return; this.still = at; } // a page covers the scene and wants the whole machine (js/ui/towerlesson.js): one picture of it is enough, and another when the window changes
     if (this.paused) return void render(); // the fight is stopped: nothing moves, and the picture stays
-    if (this.menuFight?.alive && this.state !== 'title') { this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
+    if (this.state !== 'title') this.endMenuFight();
     if (this.state !== 'battle') this.clearMarks();
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm
     document.body.classList.toggle('eye-near', !!SCENE.eye && SCENE.kind === 'void'); // the great Eye is on stage: no drawn one over it (css/title.css)

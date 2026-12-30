@@ -33,7 +33,8 @@ export class BattleTurnFilm {
   }
   // back to the fight, with a cut
   endFilm(T) {
-    for (const a of T?.hid || []) if (a.body?.root) a.body.root.visible = true; T?.hid?.clear(); if (!R.shot) return; R.shot = null; if (this.result || this.disposed) return;
+    if (!T) return; // (no such film is on: the close-up on the screen belongs to somebody else, like the crypt's)
+    for (const a of T.hid || []) if (a.body?.root) a.body.root.visible = true; T.hid?.clear(); if (!R.shot) return; R.shot = null; if (this.result || this.disposed) return;
     this.frameFight(); R.camX = R.camTargetX; R.camZ = R.camTargetZ; R.spreadNow = R.spread * 0.94; R.liftNow = R.lift; // (and one small step back)
   }
 }
