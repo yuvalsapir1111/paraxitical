@@ -21,6 +21,9 @@ body.portrait .map-panel { zoom: 0.88; }
 .jm-home { position: absolute; left: 46px; top: 236px; width: 112px; } .jm-home svg { display: block; overflow: visible; }
 .jm-compass { position: absolute; top: 520px; width: 130px; opacity: 0.5; pointer-events: none; }
 .jm-stop { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 2px; border-radius: 50%; background: #c4b186; border: 1.5px solid #3a2416; color: #3a2416; pointer-events: none; } .jm-stop svg { width: 100%; height: 100%; display: block; }
+/* the name of each great one's land, written across it */
+.jm-zone { position: absolute; top: 352px; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-family: var(--f-head); font-weight: 700; font-size: 22px; letter-spacing: 0.09em; text-transform: uppercase; color: #1d2f36; text-shadow: 0 0 5px rgba(214, 205, 170, 0.9), 0 0 12px rgba(214, 205, 170, 0.7); }
+.jm-zone.z-choirColossus { color: #4a0f0b; text-shadow: 0 0 5px rgba(222, 184, 158, 0.95), 0 0 12px rgba(222, 184, 158, 0.7); } .jm-zone.z-bellAbbot { color: #6e1812; font-size: 20px; } .jm-zone.z-rivalParasite { color: #2c1a0c; } .jm-zone.far { opacity: 0.72; }
 /* you: the body's own face on a pin */
 .jm-you { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 6; }
 .jm-you::before { content: ''; position: absolute; left: -9px; top: -20px; border: 9px solid transparent; border-top: 18px solid #9dffb0; }
@@ -50,20 +53,23 @@ body.portrait .map-panel { zoom: 0.88; }
 /* land nobody has walked yet */
 .jm-fog { position: absolute; width: 520px; height: 400px; pointer-events: none; z-index: 3; background: radial-gradient(closest-side at 34% 44%, rgba(28, 19, 13, 0.85), transparent), radial-gradient(closest-side at 62% 56%, rgba(28, 19, 13, 0.88), transparent), radial-gradient(closest-side at 50% 36%, rgba(40, 28, 20, 0.8), transparent); animation: jmFog 9s ease-in-out infinite alternate; } .jm-fog.b { animation-duration: 12s; animation-direction: alternate-reverse; }
 @keyframes jmFog { from { transform: translateX(-14px); } to { transform: translateX(16px); } }
-/* the jobs */
-.jm-job { position: absolute; width: 292px; height: 236px; cursor: pointer; transition: transform 0.15s; z-index: 4; display: grid; grid-template-columns: 146px 1fr; grid-template-rows: 148px auto auto; }
-.jm-job::before { content: ''; position: absolute; inset: 0 -8px -4px 0; background: radial-gradient(closest-side, rgba(211, 194, 154, 0.95) 55%, rgba(211, 194, 154, 0)); z-index: -1; }
+/* the jobs: narrow, so that the three of them stand in one land */
+.jm-job { position: absolute; cursor: pointer; transition: transform 0.15s; z-index: 4; display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 268px; }
+/* what the job is and pays, on a slip of paper pinned under its picture */
+.jm-job::before { content: ''; position: absolute; inset: 58px 2px -5px; z-index: -1; background: linear-gradient(180deg, #cdbb8e, #dccfa6 45%, #c9b688); border: 1px solid rgba(58, 36, 22, 0.55); border-radius: 3px 5px 4px 6px / 6px 4px 7px 3px; box-shadow: 0 5px 10px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(110, 76, 34, 0.45); }
+.jm-job:hover::before { background: linear-gradient(180deg, #ddcb9c, #ecdfb6 45%, #d9c698); }
 .jm-job:hover { transform: translateY(-5px); }
-.jm-pic { position: relative; width: 132px; height: 132px; margin: 8px 0 0 6px; border-radius: 50%; border: 6px solid #6a5a30; box-shadow: 0 0 0 2px #2a1810, 0 6px 14px rgba(0, 0, 0, 0.55); background: linear-gradient(180deg, #8a8270, #4a463c); }
+.jm-pic { position: relative; width: 106px; height: 106px; flex: none; border-radius: 50%; border: 5px solid #6a5a30; box-shadow: 0 0 0 2px #2a1810, 0 6px 14px rgba(0, 0, 0, 0.55); background: linear-gradient(180deg, #8a8270, #4a463c); }
 .jm-pic > img, .jm-pic > svg:not(.gl) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 18%; display: block; filter: sepia(0.3) contrast(1.05); } .jm-pic > img.unknown { filter: brightness(0.12) contrast(1.4); }
+.jm-job > .ptier { position: relative; z-index: 1; margin-top: -14px; align-self: center; white-space: nowrap; font-size: 11.5px; letter-spacing: 0.16em; padding: 2px 10px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); }
 .tier-easy .jm-pic { border-color: #3e6a3a; } .tier-medium .jm-pic { border-color: #a07a1a; } .tier-hard .jm-pic { border-color: #8a1414; }
 .jm-job:hover .jm-pic { box-shadow: 0 0 0 3px #ffe2a0, 0 0 24px rgba(255, 210, 122, 0.8); }
-.jm-q { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 1px 10px; background: rgba(60, 0, 0, 0.92); color: #f4d8c8; border-radius: 12px; font-family: var(--f-head); } .jm-q svg.gl { width: 18px; height: 18px; color: var(--gold2); }
-.jm-info { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; min-width: 0; }
-.jm-t { font-family: var(--f-head); font-weight: 700; font-size: 17px; line-height: 1.12; } .jm-info .pskulls { justify-content: flex-start; } .jm-info .pskulls i { width: 17px; height: 17px; } .jm-info .pready { align-self: flex-start; margin: 0; padding: 2px 10px; white-space: nowrap; }
-.jm-pay { grid-column: 1 / -1; display: flex; justify-content: center; gap: 12px; padding-top: 6px; } .jm-pay > div { display: flex; align-items: center; gap: 4px; } .jm-pay .ic { width: 25px; height: 25px; display: block; } .jm-pay b { font-family: var(--f-head); font-size: 20px; }
+.jm-q { position: absolute; right: -8px; top: -4px; display: flex; align-items: center; gap: 4px; padding: 1px 10px; background: rgba(60, 0, 0, 0.92); color: #f4d8c8; border-radius: 12px; font-family: var(--f-head); } .jm-q svg.gl { width: 18px; height: 18px; color: var(--gold2); }
+.jm-info { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 5px 0; }
+.jm-t { font-family: var(--f-head); font-weight: 700; font-size: 14.5px; line-height: 1.08; text-wrap: balance; } .jm-info .pskulls i { width: 15px; height: 15px; } .jm-info .pready { margin: 0; font-size: 12px; letter-spacing: 0.02em; padding: 2px 7px; white-space: nowrap; }
+.jm-pay { margin-top: auto; display: grid; grid-template-columns: auto auto; justify-content: center; gap: 1px 14px; padding: 3px 0 2px; } .jm-pay > div { display: flex; align-items: center; gap: 4px; } .jm-pay .ic { width: 21px; height: 21px; display: block; } .jm-pay b { font-family: var(--f-head); font-size: 17px; }
 .jm-pay .ic.age { color: #4a3a2a; } .jm-pay .ic.ess { color: #226a2e; } .jm-pay .ic.fav { color: #6a2a6a; } .jm-pay .ic.xp { color: #7a4a10; }
-.jm-job .plong { grid-column: 1 / -1; justify-self: center; margin: 3px 0 0; font-weight: 700; font-size: 13px; padding: 1px 12px; border-radius: 9px; background: #d3c29a; }
-.jm-job.shut { cursor: default; display: flex; flex-direction: column; align-items: center; gap: 7px; opacity: 0.85; } .jm-job.shut:hover { transform: none; }
-.jm-job.shut .jm-pic { width: 88px; height: 88px; margin: 26px 0 0; padding: 18px; background: #2a1810; color: #b9a67d; box-shadow: 0 0 0 2px #2a1810; } .jm-job.shut .jm-pic svg { width: 100%; height: 100%; }
-.jm-job.shut .pl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 132px; font-family: var(--f-head); font-weight: 700; font-size: 15px; } .jm-job.shut .rank i { border-color: #4a2d1a; } .jm-job.shut .rank i.on { background: #1f6b3a; }
+.jm-job .plong { margin: 2px 6px 0; font-weight: 700; font-size: 11.5px; line-height: 1.12; padding: 1px 8px; text-wrap: balance; border-radius: 9px; background: #d3c29a; }
+.jm-job.shut { cursor: default; gap: 7px; opacity: 0.85; } .jm-job.shut:hover { transform: none; }
+.jm-job.shut .jm-pic { width: 88px; height: 88px; margin: 12px 0 0; padding: 18px; background: #2a1810; color: #b9a67d; box-shadow: 0 0 0 2px #2a1810; } .jm-job.shut .jm-pic svg { width: 100%; height: 100%; }
+.jm-job.shut .pl-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 4px; width: 100px; font-family: var(--f-head); font-weight: 700; font-size: 13px; } .jm-job.shut .ptier { margin-top: 0; } .jm-job.shut .rank i { border-color: #4a2d1a; } .jm-job.shut .rank i.on { background: #1f6b3a; }

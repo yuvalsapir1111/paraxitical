@@ -34,8 +34,8 @@ import { tearFalls } from './tear.js';
 import { startFilm } from './film.js';
 import { preloadTraitors } from '../ui/story.js';
 
-// the foes of the two fights (light ones only, nothing here is too heavy). First two at a time: one is thrown into the other. Then four at once, for the keg
-const PAIRS = { 1: [['ghoul', 'grunt'], ['grunt', 'ghoul']], 2: [['grunt', 'ghoul', 'ghoul', 'grunt']] };
+// the foes of the two fights, by what they are for (js/game/data.js): the first great one's own people, light ones only, nothing here is too heavy. First two at a time: one is thrown into the other. Then four at once, for the keg
+const PAIRS = { 1: [['fast', 'soldier'], ['soldier', 'fast']], 2: [['soldier', 'fast', 'fast', 'soldier']] };
 const SOFT = 16;        // their health: one good throw ends both
 const WATCH = 4.8;      // seconds the body fights alone before the player's part is shown
 const STUCK = 4;        // seconds of nothing before the picture comes back
@@ -112,12 +112,12 @@ export class AppOpening {
     F.beat = beat; F.t = F.idle = 0; F.help = false;
     log('opening', { fight: F.n, beat });
     if (beat === 'watch') { // one foe to hit, and soon a second one behind it
-      b.spawnQueue.push({ t: 0.1, type: 'grunt', side: 1 }, { t: 1.6, type: 'ghoul', side: 1 });
+      const [one, two] = b.foesFor(['soldier', 'soldier']); b.spawnQueue.push({ t: 0.1, type: one, side: 1 }, { t: 1.6, type: two, side: 1 });
     }
   }
   nextPair() {
     const F = this.firstFight, b = this.battle, p = F.left.shift(); if (!p) return;
-    p.forEach((type, i) => b.spawnQueue.push({ t: 0.5 + i * 0.7, type, side: 1 }));
+    b.foesFor(p).forEach((type, i) => b.spawnQueue.push({ t: 0.5 + i * 0.7, type, side: 1 }));
   }
   updateOpeningFight(dt) {
     const F = this.firstFight, b = this.battle, C = this.coach; if (!F || !b) return;
@@ -137,7 +137,7 @@ export class AppOpening {
     // and the body stands still while a foe hangs in the hand: the way to throw it doesn't run off
     if (F.beat === 'teach' && held) b.host.pos.x = F.at ??= b.host.pos.x; else F.at = null;
     if (F.beat === 'watch') {
-      if (F.t > 2 && b.enemies.filter(e => !e.dead).length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.4, type: 'grunt', side: 1 }); // slammed or dropped to death: another one, so there is somebody to learn on
+      if (F.t > 2 && b.enemies.filter(e => !e.dead).length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.4, type: b.foesFor(['soldier'])[0], side: 1 }); // slammed or dropped to death: another one, so there is somebody to learn on
       // it fights by itself, and what the player is for: said once, the moment the first body stands (December 27: new players tried to walk and to swing the sword)
       if (!F.told && F.t > 0.2) { F.told = true; this.ui.bigWord('THE BODY FIGHTS BY ITSELF', 'slow long', 'You can help it with the worm\'s spells'); }
       if (F.t > WATCH && foes.length > 1 && near(foes[0]) < 4) { this.openingBeat('teach'); document.getElementById('hud')?.classList.add('gifted'); }
@@ -149,7 +149,7 @@ export class AppOpening {
       const lying = foes.some(e => e.airborne || e.down > 0 || e.getup > 0);
       b.lessonSlow = held ? 0.45 : lying ? 0.7 : 0.04;
       if (held) C.show('throw', held, other); else if (foes[0]) C.show('hold', b.ready('grasp', true) ? F.on = foes.includes(F.on) ? F.on : foes[0] : foes[0]);
-      if (foes.length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.2, type: 'grunt', side: 1 });
+      if (foes.length + b.spawnQueue.length < 2) b.spawnQueue.push({ t: 0.2, type: b.foesFor(['soldier'])[0], side: 1 });
       return;
     }
     if (F.n === 2 && !F.boom && this.kegBeat(F, b, C, held, foes, dt)) return;

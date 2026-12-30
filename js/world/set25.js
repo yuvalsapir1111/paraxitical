@@ -7,12 +7,13 @@ import { R } from '../engine/render.js';
 import { U, SURFACE_GLSL } from '../sculpt/look.js';
 import { unpack } from '../sculpt/pack.js';
 import { getBytes, gunzip } from '../engine/load.js';
-import { BAKED } from '../sculpt/dress25.js';
+import { BAKED, loadLand } from '../sculpt/dress25.js';
 
 const BASE = 'assets/models/', SETS = new Map();
 const T = { value: 0 }, STR = { value: 1 };
 // the colour of the fog behind the scenery, and how thick it is
-const AIR = { oruth: [0x5c6f8a, 0.55], vhal: [0x5a625e, 0.6], celest: [0x4c3f48, 0.3], kharn: [0x8a5236, 0.5], ysmere: [0x546672, 0.55], gallow: [0x4c5e74, 0.55], sepulch: [0x3a302a, 0.25], void: [0x3c3640, 0.35], town: [0x56667a, 0.75] };
+const AIR = { oruth: [0x5c6f8a, 0.55], vhal: [0x5a625e, 0.6], celest: [0x4c3f48, 0.3], kharn: [0x8a5236, 0.5], ysmere: [0x546672, 0.55], gallow: [0x4c5e74, 0.55], sepulch: [0x3a302a, 0.25], void: [0x3c3640, 0.35], town: [0x56667a, 0.75],
+  wreck: [0x4a6070, 0.6], hooks: [0x33505f, 0.5], cloister: [0x5e3430, 0.45], orchard: [0x7a4236, 0.55], maw: [0x45201d, 0.35], gate: [0x6a6c80, 0.45], belfry: [0x4e443f, 0.28] };
 
 // download a set in the background; resolves to { set, glass, flames, sky }
 export function loadSet(name) {
@@ -22,6 +23,7 @@ export function loadSet(name) {
     const [bin, img] = await Promise.all([
       getBytes(BASE + file + '?v=' + v[file]).then(gunzip).then(unpack),
       getBytes(BASE + sky + '?v=' + v[sky]).then(b => createImageBitmap(new Blob([b]), { imageOrientation: 'flipY' })),
+      loadLand(name), // its rocks and kegs
     ]);
     const tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.flipY = false; tex.needsUpdate = true;
     const S = { name, set: bin.parts.set, glass: bin.parts.glass, flames: bin.meta.flames || [], tex };

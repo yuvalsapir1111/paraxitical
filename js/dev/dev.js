@@ -4,6 +4,7 @@
 import { TUNE, TUNE_DEFAULTS, TUNE_SPEC, BOSSES, ENEMIES, SPELLS, SPELL_ORDER, GEAR, RULES } from '../game/data.js';
 import { startGiant } from '../tutorial/giant.js';
 import { crawlTo } from '../tutorial/crawl.js';
+import { startBossFilm, hasFilm } from '../ui/bossfilm.js';
 
 const PRESET_KEY = 'hostbound_dev_presets', SLOT_KEY = 'hostbound_dev_slot';
 // the opening's steps, in order: [name, label, fights behind it] (js/tutorial/opening.js)
@@ -94,7 +95,7 @@ export function initDev(app) {
   // ---------- the arena: every gift, nothing recharges, and foes that only stand there (like the practice yard, js/tutorial/practice.js) ----------
   // Whatever happens in it is forgotten: the run, the body and the profile are put back as they were on the way out, and nothing is saved meanwhile
   let arena = null;
-  const FOES = ['ghoul', 'grunt', 'knight', 'grunt', 'brute', 'zealot'], SPOTS = [-2.4, -0.2, 2, 4.2, 6.4, 8.6];
+  const FOES = ['fast', 'soldier', 'tough', 'soldier', 'big', 'shooter'], SPOTS = [-2.4, -0.2, 2, 4.2, 6.4, 8.6];
   const level = (lv) => { for (const s of SPELL_ORDER) G.run.spells[s] = lv; G.run.throwLv = lv; hudAgain(); arenaBar(lv); };
   const arenaBar = (lv) => {
     const bar = document.getElementById('train-bar') || document.getElementById('ui').appendChild(Object.assign(document.createElement('div'), { id: 'train-bar' }));
@@ -115,7 +116,7 @@ export function initDev(app) {
     app.training = { spell: 'arena', ended: true }; app.embark(m, null); // (a yard that has ended: no lesson runs in it)
     const ready = () => {
       if (arena !== mine) return; const b = app.battle; if (!b) return void setTimeout(ready, 60); // (its place may still be loading)
-      arena.b = b; b.nextWave = () => {}; b.hurtHost = () => {}; b.hostDies = () => {}; b.win = b.lose = () => arenaLeave(); b.cdMul = () => 0; b.earned = () => {}; b.hostPassive = true; b.host.pos.x = -6;
+      arena.b = b; arena.foes = b.foesFor(FOES); b.nextWave = () => {}; b.hurtHost = () => {}; b.hostDies = () => {}; b.win = b.lose = () => arenaLeave(); b.cdMul = () => 0; b.earned = () => {}; b.hostPassive = true; b.host.pos.x = -6;
       const spawn = b.spawnEnemy.bind(b);
       b.spawnEnemy = (...a) => { const e = spawn(...a), taken = b.enemies.filter(o => o !== e && !o.dead).map(o => o.slot); e.slot = SPOTS.find(x => !taken.includes(x)) ?? 9.5; e.pos.x = e.slot; e.pos.z = 0; e.entering = 0; e.dummy = true; e.dmg = 0; e.hpMax *= 20; e.hp = e.hpMax; return e; };
       document.getElementById('wpips')?.replaceChildren(); level(3);
@@ -126,7 +127,7 @@ export function initDev(app) {
   const stock = (dt) => {
     const b = arena.b, alive = b.enemies.filter(e => !e.dead && !(e.ally > 0)); for (const e of alive) if (e.dummy) e.hp = e.hpMax;
     if ((arena.wait -= dt) > 0 || alive.length + b.spawnQueue.length >= FOES.length) return;
-    const need = FOES.slice(); for (const k of [...alive.map(e => e.kind), ...b.spawnQueue.map(q => q.type)]) { const i = need.indexOf(k); if (i >= 0) need.splice(i, 1); }
+    const need = arena.foes.slice(); for (const k of [...alive.map(e => e.kind), ...b.spawnQueue.map(q => q.type)]) { const i = need.indexOf(k); if (i >= 0) need.splice(i, 1); }
     arena.wait = 0.35; b.spawnQueue.push({ t: 0.1, type: need[0], side: 1 });
   };
   const hudAgain = () => { const b = B(); if (b && app.state === 'battle' && !app.intro) app.ui.battleHUD(b); }; // the row of gifts is made when a fight starts
@@ -153,6 +154,7 @@ export function initDev(app) {
       <div class="db"><select id="d-foe">${Object.keys(ENEMIES).map(k => `<option value="${k}">${ENEMIES[k].name}</option>`).join('')}</select>${btn('spawn', 'Add foe')}</div>
       <div class="db"><select id="d-boss">${Object.keys(BOSSES).map(k => `<option value="${k}">${BOSSES[k].name}</option>`).join('')}</select>${btn('boss', 'Add boss')}</div>
       <h4>Go to</h4><div class="db">${btn('quick', 'New run, in town', '', 'hot')}${steps.map((s, i) => btn('bossFight', `Boss ${i + 1}: ${s.name}`, i)).join('')}${btn('years', '10 years pass')}</div>
+      <h4>Watch a film</h4><div class="db">${Object.keys(BOSSES).filter(k => hasFilm({ decree: true, boss: k })).map(k => btn('film', BOSSES[k].name, k)).join('')}</div>
       <h4>The opening</h4><div class="db">${OPENING_STEPS.map(([k, l]) => btn('opening', l, k)).join('')}</div>
       <h4>Saves</h4><div class="db">${btn('slotSave', 'Keep this moment')}${btn('slotLoad', 'Go back to it', '', localStorage.getItem(SLOT_KEY) ? '' : 'off')}${btn('resetRun', 'End this run')}${btn('meta', 'Unlock all worms')}</div>
       <details ${tuningOpen ? 'open' : ''}><summary>Tuning sliders</summary>${sliders}
@@ -208,6 +210,7 @@ export function initDev(app) {
       m.waves = []; // the boss comes by itself after the last wave
       app.embark(m, null);
     },
+    film: (id) => { open(false); if (!startBossFilm(app, { decree: true, boss: id })) toast('No film to show here'); return true; },
     years: () => { if (!G.run || !G.host) return toast('Needs a run and a body'); G.passYears(10); refresh(); toast('10 years pass'); },
     opening: (where) => toOpening(where),
     slotSave: () => { if (!G.run) return toast('No run to keep'); if (app.state === 'town' || app.state === 'chart') G.saveRun(); localStorage.setItem(SLOT_KEY, JSON.stringify({ meta: G.meta, run: localStorage.getItem('hostbound_run_v1') })); toast(app.state === 'battle' ? 'Kept: just before this fight' : 'Kept'); },

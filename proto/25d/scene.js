@@ -82,7 +82,7 @@ const P = {
 const t0 = performance.now();
 if (view === 'portrait') {
   // one character, three-quarters to the camera; ?who=grunt&pose=stand&zoom=head|body
-  const q = new URLSearchParams(location.search), who = q.get('who') || 'grunt', zoom = q.get('zoom') || 'body';
+  const q = new URLSearchParams(location.search), who = q.get('who') || 'host', zoom = q.get('zoom') || 'body';
   scene.background = new THREE.Color(0x1d2622); scene.fog = null; ground();
   const r = CAST[who](); r.pose(P[q.get('pose') || 'stand']); if (who === 'bellAbbot') abbotFlames(r);
   place(r, 0, 0, 1); r.root.rotation.y = -(+(q.get('turn') || 0.75));
@@ -93,7 +93,7 @@ if (view === 'portrait') {
 } else if (view === 'lineup') {
   scene.background = new THREE.Color(0x1d2622); scene.fog = null;
   ground();
-  const list = [['host', 'guard'], ['grunt', 'guard'], ['knight', 'shield'], ['ghoul', 'lunge'], ['brute', 'heavy'], ['bellAbbot', 'abbot']];
+  const list = [['host', 'guard'], ['bellAbbot', 'abbot']];
   const xs = { host: -5.6, grunt: -3.9, knight: -2.1, ghoul: -0.4, brute: 1.2, bellAbbot: 3.6 };
   for (const [k, p] of list) {
     const r = CAST[k](); r.pose(P[p]); if (k === 'bellAbbot') abbotFlames(r);
@@ -107,13 +107,13 @@ if (view === 'portrait') {
   const post = PROPS.lanternPost(); post.position.set(-4.2, 0, -1.6); scene.add(post); lanternLight(-4.2, -1.6);
   const host = place(CAST.host(), -2.3, 0.2, 1); host.pose(P.windup);
   // a militia man held up in the worm's grasp, glowing green
-  const held = place(CAST.grunt(), -0.4, 0.3, -1, 1.15); held.pose(P.limp); held.root.rotation.z = 0.25; glow(held, 0.55);
+  const held = place(CAST.host(), -0.4, 0.3, -1, 1.15); held.pose(P.limp); held.root.rotation.z = 0.25; glow(held, 0.55);
   for (let i = 0; i < 14; i++) { const s = glowSprite(0x7dff8a, 0.06 + Math.random() * 0.08); s.position.set(-0.4 + (Math.random() - 0.5) * 1.0, 1.4 + Math.random() * 1.6, 0.3 + (Math.random() - 0.5) * 0.6); scene.add(s); }
   const halo = glowSprite(0x4dff6a, 3.2); halo.material.opacity = 0.35; halo.position.set(-0.4, 2.1, 0.2); scene.add(halo);
-  const knight = place(CAST.knight(), 1.5, -0.1, -1); knight.pose(P.shield);
-  const ghoul = place(CAST.ghoul(), 3.1, 0.5, -1); ghoul.pose(P.lunge);
+  const knight = place(CAST.host(), 1.5, -0.1, -1); knight.pose(P.shield);
+  const ghoul = place(CAST.host(), 3.1, 0.5, -1); ghoul.pose(P.lunge);
   // a dead militia man, his arm cut off and thrown aside
-  const dead = place(CAST.grunt(), 0.9, 1.4, 1); dead.pose(P.dead); dead.root.rotation.y = -0.3;
+  const dead = place(CAST.host(), 0.9, 1.4, 1); dead.pose(P.dead); dead.root.rotation.y = -0.3;
   const arm = dead.sever('elN', scene); arm.position.set(1.9, 0.1, 2.5); arm.rotation.set(0.3, 0.9, 1.57);
   const pool = PROPS.bloodPool(0.55, 3); pool.position.set(1.0, 0.005, 1.5); scene.add(pool);
   const pool2 = PROPS.bloodPool(0.22, 5); pool2.position.set(1.95, 0.005, 2.4); scene.add(pool2);
@@ -125,7 +125,7 @@ if (view === 'portrait') {
   const post = PROPS.lanternPost(); post.position.set(-4.6, 0, -2); scene.add(post); lanternLight(-4.6, -2);
   const host = place(CAST.host(), -2.1, 0.8, 1); host.pose(P.guard);
   const abbot = place(CAST.bellAbbot(), 1.4, -0.6, -1); abbot.pose(P.abbot); abbotFlames(abbot);
-  const brute = place(CAST.brute(), 4.2, 0.3, -1); brute.pose(P.heavy);
+  const brute = place(CAST.host(), 4.2, 0.3, -1); brute.pose(P.heavy);
   const l = new THREE.PointLight(0xffa060, 2.5, 4, 1.8); l.position.set(1.8, 2.6, 0.8); scene.add(l);
   for (const [x, z, s, sd] of [[-4.6, 1.8, 0.5, 2], [5.6, 2.0, 0.4, 5], [-0.6, 1.6, 0.3, 8]]) { const r = PROPS.rock(sd, s); r.position.set(x, 0, z); scene.add(r); }
   camera.position.set(0.3, 2.3, 10.0); camera.lookAt(0.3, 1.75, 0);

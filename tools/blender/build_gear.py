@@ -1,4 +1,4 @@
-"""Builds armour, weapons and props (see build.py).  python tools/blender/build_gear.py gear|weapons|props [--shot] [--save]"""
+"""Builds armour, weapons and props (see build.py).  python tools/blender/build_gear.py gear|weapons|props|props_<land> [--shot] [--save]"""
 import sys, os, glob, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, bpy, build as b, kit, gear, people, cast
@@ -21,6 +21,9 @@ if __name__ == '__main__':
             for n, M in b.sculpt(G, .009).items(): parts[f'{i}/{n}'] = M
     elif k == 'weapons':
         for w in gear.WEAPONS: parts[w] = b.finish(kit.relax(gear.weapon(w).mesh(.0055 if w in ('spear', 'pike', 'staff', 'censer', 'maul') else .0045), 1), w)
+    elif k.startswith('props_'):  # the rocks and kegs of one land
+        import landprops
+        for n, S, res in landprops.pieces(k[6:]): parts[n] = b.finish(kit.relax(S.mesh(res), 1), n)
     else:
         parts['keg'] = b.finish(kit.relax(gear.keg().mesh(.009), 1), 'keg')
         for i in range(4): parts[f'rock{i}'] = b.finish(gear.rock(i).mesh(.034), 'rock')

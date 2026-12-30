@@ -113,18 +113,18 @@ js/
   battle/             a fight. combat.js is its core (setup, update loop, host, enemies, damage, thrown bodies);
                       grab.js, spells.js, thralls.js (Summon Thrall: the three helpers), bosses.js, entrance.js (a boss walks in), harvest.js and harvestparts.js (a boss dies and its worm is cut out), gather.js (the souls of the dead come to the hand after a won fight), soul.js (the Lord's worm tears itself out of a dead traitor, where harvest.js cannot play), input.js and moves.js (who strikes,
                       who circles) add to the same Battle class; parts.js has
-                      Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; bugs.js the
-                      bug-men; menufight.js the silent fight behind the title
+                      Actor/PropBody/Ribbon; strokes.js reads drawn gestures; actors.js builds bodies; foes.js what
+                      each enemy does besides its plain blow (shots, tricks, traits); vermin.js the bugs of the Flesh Colossus; menufight.js the silent fight behind the title
   world/              scenes.js: the arenas and the 3D town; set25.js: the film sets made in Blender, their flames, mist
                       and sky, and the Lord's Eye; hamlet25.js: the clickable places of the hamlet
   ui/                 every screen. ui.js is the core (title, Settings, How to Play); setup.js (run start, the
                       Lord, boons), lessons.js, chart.js (worlds and bodies), town.js, panels.js (jobs and contracts,
-                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, worldmap.js (the map: the road to the great ones and the jobs on it), results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: the three traitors, spoils, old age), stations.js (each town place's first-visit intro) add to the
+                      shops, host and worm sheets), tower.js, hud.js (fight HUD), trail.js, worldmap.js (the map: the road to the great ones and the jobs on it), mapland.js (the drawing under it: a land for each great one), results.js, gallery.js (the bodies at the end of a run), story.js (the picture scenes: the three traitors, spoils, old age), bossfilm.js (the film of each great one, when its land opens on the map: `assets/film`), stations.js (each town place's first-visit intro) add to the
                       same UI class; common.js has shared helpers; icons, glyphs, portraits, doll, shopview and
                       spellscenes draw pictures
   tutorial/           film.js (plays the film before the opening), tear.js (the worm falls out of the Lord's Eye),
                       opening.js (the first five minutes, step by step), crawl.js (the worm on the floor), giant.js (the
-                      giant and the mage after the first fight), show.js (the mage's three powers in the player's hand), teach.js (lessons in a fight), practice.js (the practice yard)
+                      giant and the mage after the first fight), show.js (the mage's three powers in the player's hand), teach.js (lessons in a fight), movelight.js (the mouse rests on a gift in a fight: a light draws its move), practice.js (the practice yard)
   art/                loaders for painted art (portraits, backgrounds; the 2D bodies of the classic look)
   sculpt/             the 3D models: sculpting, baking, the look (also used by tools/art3d)
   dev/                the Dev Tool: the DEV TOOL button in the top right corner (on this computer always, on the live

@@ -1,10 +1,10 @@
 // PARAXITICAL — Battle, a great one's entrance: the fight holds its breath, the camera finds the boss as it walks in, it
-// roars, its name lands and the boss music starts. A click (or Space, Enter, Esc) skips it.
+// roars, its name lands and its song, low while it walked, strikes up again. A click (or Space, Enter, Esc) skips it.
 // These methods are part of the Battle class (js/battle/combat.js joins them in with mixin).
 import { R, addShake, addImpact } from '../engine/render.js';
 import { ring, ambientFx, stepDustFx, groundShockFx, bossAuraFx, dustFx } from '../engine/fx.js';
 import { BOSSES } from '../game/data.js';
-import { SFX, stopMusic } from '../engine/audio.js';
+import { SFX, stopMusic, lowMusic } from '../engine/audio.js';
 import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { V, clamp } from './parts.js';
 
@@ -23,7 +23,7 @@ export class BattleEntrance {
     const side = this.host.pos.x > 3 ? -1 : 1; // never on top of the host
     const e = this.spawnBoss(id, { staged: true, x: side * FROM });
     this.entrance = { id, e, side, met, t: 0, k: met ? AGAIN : 1, stepT: 0.1, roared: false };
-    stopMusic(); // silence, only its footsteps
+    if (!lowMusic(id)) stopMusic(); // its song drops low under its footsteps (another song falls silent: a great one that came unannounced)
     this.game.ui.bossStage(id);
     return e;
   }
@@ -66,7 +66,7 @@ export class BattleEntrance {
     dustFx(e.pos, 8, 1.8);
     ring(e.center, 0xc43a3a, LOOK25 ? 6 : 11, 0.9, false);
     this.game.ui.bossNamed(S.id);
-    this.game.ui.app?.setMusic(S.id); // each has a song of its own (js/engine/audio.js)
+    this.game.ui.app?.setMusic(S.id); // its own song, at full strength again
   }
 
   skipEntrance() {

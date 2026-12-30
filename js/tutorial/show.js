@@ -19,7 +19,7 @@ const ACTS = [
   { id: 'sever', name: 'SEVER', words: 'SLASH!', shape: 'slash', crowd: 14 }, // (as wide as the picture)
 ];
 const CLICKS = 6, WAIT = 7;    // clicks until they burst; seconds without a hand before the mage does it himself
-const KINDS = ['ghoul', 'grunt', 'ghoul', 'zealot', 'grunt', 'ghoul'];
+const KINDS = ['soldier', 'soldier', 'fast', 'soldier', 'soldier', 'fast'];
 
 // ---------- the crowd: everybody walks to a place of their own and waits there ----------
 export function drill(S, b, e, dt) {
@@ -30,7 +30,7 @@ export function drill(S, b, e, dt) {
   if (d > 0.12) { e.look(Math.sign(dx), 0); e.pos.x += Math.sign(dx) * Math.min(d, 3.6 * dt); e.mode = 'walk'; e.speed = 3; } else { e.look(S.mage.pos.x - e.pos.x, 0); e.mode = e.cook > 0.35 ? 'flail' : 'idle'; }
 }
 function rise(b, x, i, G) {
-  const f = b.spawnEnemy(KINDS[G.n++ % KINDS.length], 1); b.riseFrom(f); f.hp = f.hpMax = 60; f.pos.x = clamp(x, -ARENA + 0.8, ARENA - 0.8); f.rise = 1 + i * 0.05; f.act = G.i;
+  const f = b.spawnEnemy(b.foesFor(KINDS)[G.n++ % KINDS.length], 1); b.riseFrom(f); f.hp = f.hpMax = 60; f.pos.x = clamp(x, -ARENA + 0.8, ARENA - 0.8); f.rise = 1 + i * 0.05; f.act = G.i;
   return f;
 }
 // the crowd of this act: whoever still stands comes closer, and the giant calls up the rest out of the ground

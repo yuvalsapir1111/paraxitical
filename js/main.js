@@ -7,9 +7,9 @@ import { BATTLE_ZOOM, LOOK25 } from './sculpt/flag.js';
 import { BAKED } from './sculpt/dress25.js';
 import { loadSet, setNow, LORD_EYE } from './world/set25.js';
 import { cryptHere, cryptComes } from './ui/crypt.js';
-import { SCENE, buildArena, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
+import { SCENE, buildArena, placeOf, buildVoid, buildTown3D, townDisplay } from './world/scenes.js';
 import { FX, initFX, clearFX, updateFX, ring, blood, possessFx } from './engine/fx.js';
-import { makeHostBody, makeEnemyBody } from './battle/actors.js';
+import { makeHostBody } from './battle/actors.js';
 import { Battle } from './battle/combat.js';
 import { Game } from './game/game.js';
 import { UI } from './ui/ui.js';
@@ -17,12 +17,13 @@ import { ART } from './art/art.js';
 import { PUPPET } from './art/puppet.js';
 import { HOSTART } from './art/hostart.js';
 import { initAudio, playMusic, preloadMusic, SFX } from './engine/audio.js';
-import { RULES, WORLDS, LORD, DEV_BUILD, SPELLS, TOWER } from './game/data.js';
+import { RULES, WORLDS, LORD, DEV_BUILD, SPELLS, TOWER, PEOPLE, foesOf, landAt } from './game/data.js';
 import { initDev } from './dev/dev.js';
 import { Speed, wantsBench } from './dev/speed.js';
 import { Teacher, log } from './tutorial/teach.js';
 import { updateGiant } from './tutorial/giant.js';
 import { Coach, youMark } from './tutorial/coach.js';
+import { MoveLight } from './tutorial/movelight.js';
 import { MenuFight } from './battle/menufight.js';
 import { GFX } from './engine/gfx.js';
 import { warmFights, warmRest, warmLow, readyScene } from './engine/warm.js';
@@ -33,6 +34,7 @@ import { AppPractice } from './tutorial/practice.js';
 import { AppOpening } from './tutorial/opening.js';
 import { preloadFilm } from './tutorial/film.js';
 import { preloadTraitors } from './ui/story.js';
+import { preloadBossFilm, landFilm } from './ui/bossfilm.js';
 import { updateCrawl, crawlClick } from './tutorial/crawl.js';
 import { loadWither, canWither, startWither, updateWither, skipWither } from './battle/wither.js';
 import { mixin } from './engine/mixin.js';
@@ -48,6 +50,7 @@ class App {
     this.battle = null;
     this.teach = new Teacher(this); // gesture lessons, struggle hints, the playtest log (js/tutorial/teach.js)
     this.coach = new Coach(); // the opening's pictures (js/tutorial/coach.js)
+    this.moveLight = new MoveLight(this); // the mouse rests on a gift in a fight: a light draws its move (js/tutorial/movelight.js)
 
     this.t = 0;
     this.keys = {};
@@ -194,6 +197,7 @@ class App {
     }
     this.setMusic('town');
     this.ui.town();
+    if (g.host && !g.run.tutorial) preloadBossFilm(this, landFilm(g)); // a land has opened: its great one's film plays when the map is opened next
     if (g.run.tower && g.host) { const t = g.run.tower; this.ui.towerBreak(null, () => this.towerEmbark(g.towerFloor()), () => { g.cashOutTower(); this.ui.towerEnd(true, t, () => this.town()); }); return; } // resume a climb after a reload
     this.showNews();
   }
@@ -203,7 +207,7 @@ class App {
     buildTown3D(g.world);
     setView('stage'); R.camZoom = TOWN_ZOOM; R.camY = TOWN_CAMY; R.camLook = TOWN_LOOK; R.shake = 0; R.punch = R.punchTarget = 0;
     updateCamera(1);
-    const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeEnemyBody('knight', g.world, { shield: true })); };
+    const knight = () => { if (this.state === 'town' && SCENE.kind === 'town3d') townDisplay(makeHostBody({ stats: { might: 13, vigor: 13, grace: 10 }, look: 1, weapon: 'sword', gear: { chest: 'templarPlate', shoulders: 'spikedPauldrons', legs: 'chausses', feet: 'sabatons' } }, g.world, null)); }; // the armourer's goods, on a dummy
     if (BAKED.ready) knight(); else BAKED.promise?.then(knight);
   }
   // things that used to crowd the results screen are told in town instead; the tutorial shows its rules as pictures
@@ -260,15 +264,20 @@ class App {
     PUPPET.load().then(go, go);
     setTimeout(() => { if (!done) { this._artGaveUp = true; go(); } }, 15000); // a slow line never blocks the game
   }
+  // Are the models of these still on their way? Asked once for each fight (what: anything that names it): a model that cannot be had never blocks the game
+  foesLate(kinds, what) { if (BAKED.hasAll(kinds) || this._foesFor === what) return false; this._foesFor = what; return true; }
+  whenFoes(kinds, fn) {
+    let done = false; const go = () => { if (done) return; done = true; this.ui.loading(false); fn(); };
+    this.ui.loading(true, 'Shaping the flesh'); BAKED.want(kinds).then(go, go); setTimeout(go, 25000);
+  }
   embark(mission, contract = null) {
     if (!LOOK25 && !PUPPET.ready) return this.whenArt(() => this.embark(mission, contract));
     if (!BAKED.ready) { this.ui.loading(true, 'Shaping the flesh'); BAKED.promise.then(() => { this.ui.loading(false); this.embark(mission, contract); }); return; } // the baked 3D models
-    if (LOOK25 && mission.boss && !BAKED.lazyReady && BAKED.lazy && !this._bossWait) { // the great ones load last: a boss fight waits for them
-      this._bossWait = true; this.ui.loading(true, 'Shaping the flesh');
-      BAKED.lazy.then(() => { this.ui.loading(false); this.embark(mission, contract); this._bossWait = false; }); return;
-    }
+    // a fight waits for the models of everybody in it: the people of its land, and the great one himself
+    const land = mission.land || landAt(placeOf(mission, this.game.world)), cast = mission.lesson ? [...foesOf(land, 'soldier'), ...foesOf(land, 'fast')] : mission.boss ? [...PEOPLE[land], mission.boss] : PEOPLE[land];
+    if (this.foesLate(cast, mission)) return this.whenFoes(cast, () => this.embark(mission, contract));
     if (mission.boss) preloadTraitors(); // (the scene after the fight)
-    const place = this.game.world.id; // the film set of this world
+    const place = placeOf(mission, this.game.world); // the film set it is fought in
     if (LOOK25 && !setNow(place) && this._setTried !== place) { this._setTried = place; this.ui.loading(true, 'Lighting the candles'); const go = () => { this.ui.loading(false); this.embark(mission, contract); this._setTried = null; }; loadSet(place).then(go, go); return; }
     const g = this.game;
     const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's two fights (js/tutorial/opening.js)
@@ -281,7 +290,7 @@ class App {
     this.state = 'battle';
     this.teardownTown();
     clearFX();
-    buildArena(g.world);
+    buildArena(g.world, place);
     setView('box'); R.camZoom = BATTLE_ZOOM; R.camY = 0;
     if (LOOK25 && !lesson && g.lastJob(mission)) loadWither(); // its last job: how a body dies of age (js/battle/wither.js)
     if (LOOK25) loadWither('fall');
@@ -291,8 +300,7 @@ class App {
     this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
     this.mission = mission; this.stake = stake; this.contract = contract;
     this.ui.battleHUD(this.battle);
-    this.setMusic('battle'); // a great one's song waits for it to roar (js/battle/entrance.js)
-    if (mission.boss && this.audioOn) preloadMusic(mission.boss);
+    this.setMusic(mission.boss || 'battle'); // a great one's own song, from the first wave on (December 29, Yuval; before, it waited for the roar)
     this.teach.battleStart();
     if (mission.tower) this.battle.host.hp = Math.max(1, Math.round(this.battle.host.hpMax * g.run.tower.hpFrac));
     log('fight_start', { missionsDone: g.run.missionsDone, tier: mission.tier || null, lesson });
@@ -431,7 +439,7 @@ class App {
     updateCamera(dt);
     render();
     this.ui.drawTrails(dt);
-    this.coach.update(dt); youMark(this);
+    this.coach.update(dt); this.moveLight.update(dt); youMark(this);
     FX.noBolts = this.state !== 'title' && !!this.game.run?.tutorial;
     this.ui.tutBadge(this.state !== 'title' && !this.film && this.crawl?.phase !== 'born'); // (not in the film's Eye and tear: its Skip stood in the same place as the film's, and a second click there threw the whole tutorial away)
   }

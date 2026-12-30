@@ -6,11 +6,12 @@ import { TUNE } from '../game/data.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { emblem, rag } from '../engine/textures.js';
 import { dressBody, PUPPET } from '../art/puppet.js';
-import { dressBug, BUG_TINT } from './bugs.js';
+import { ENEMIES } from '../game/data.js';
 import { dressPuppetGear } from '../art/gearlook.js';
 import { dressHostFrames, animateFrames } from '../art/hostart.js';
 import { dress25, has25, stump25, release25, hostKind } from '../sculpt/dress25.js';
 import { livePose, recoil } from './motion.js';
+import { infest } from './vermin.js';
 
 const G = {};
 function geos() {
@@ -579,25 +580,19 @@ export function makeEnemyBody(type, world, extra = {}) {
   const p = world.palette;
   const base = { skin: 0xb3a28c, cloth: p.cloth, cloth2: 0x2a2c2e, metal: 0x7d8589 };
   const v = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
-  let o;
-  switch (type) {
-    case 'grunt': o = { ...base, head: Math.random() < 0.5 ? 'hood' : 'helm', weapon: Math.random() < 0.5 ? 'sword' : 'axe', cloth: 0x4a4a46, armor: Math.random() < 0.4, tabard: Math.random() < 0.6 ? '#5e1c1a' : null, emblem: world.id === 'oruth' ? 'bell' : 'cross' }; break;
-    case 'archer': o = { ...base, head: 'hood', weapon: 'bow', cloth: v(p.stone, 0.9), bulk: 0.9, cape: '#3a3a34', capeLen: 0.6 }; break;
-    case 'zealot': o = { ...base, head: 'bare', weapon: 'flail', cloth: 0x6b5a4a, cloth2: 0x3a2c22, bulk: 0.85, skin: 0xc7a090 }; break;
-    case 'ghoul': o = { ...base, head: 'skull', weapon: 'claws', skin: 0x8a9a86, cloth: 0x3a4436, cloth2: 0x2a3026, hunch: true, bulk: 0.85 }; break;
-    case 'knight': o = { ...base, head: 'helm', weapon: Math.random() < 0.5 ? 'sword' : 'spear', armor: true, shield: Math.random() < 0.5, cloth: 0x55585a, bulk: 1.15, tabard: '#6e1a1a', emblem: world.id === 'oruth' ? 'bell' : 'cross', cape: '#4a1414', capeLen: 0.7 }; break;
-    case 'brute': o = { ...base, head: 'bare', weapon: 'maul', bulk: 1.45, skin: 0x9c8672, cloth: 0x3b3027, headSize: 0.85 }; break;
-    // the bug-humans (late game): a borrowed body tinted like chitin, with insect parts from bugs.js
-    case 'locust': o = { ...base, head: 'bare', weapon: 'claws', skin: 0x9a8a5a, cloth: 0x5a4a2a, bulk: 0.8, hunch: true }; break;
-    case 'mantis': o = { ...base, head: 'skull', weapon: 'claws', skin: 0x8aa070, cloth: 0x3a4a2a, bulk: 0.95, hunch: true, tall: 1.15 }; break;
-    case 'wasp': o = { ...base, head: 'skull', weapon: 'claws', skin: 0xb09a60, cloth: 0x3a2a14, bulk: 0.85 }; break;
-    case 'beetle': o = { ...base, head: 'bare', weapon: 'maul', bulk: 1.5, skin: 0x5a6478, cloth: 0x22262e, headSize: 0.85 }; break;
+  const d = ENEMIES[type] || {}; let o;
+  switch (d.role) { // (the painted puppets of ?look=classic know only what a foe is for)
+    case 'soldier': o = { ...base, puppet: 'grunt', head: Math.random() < 0.5 ? 'hood' : 'helm', weapon: 'axe', cloth: 0x4a4a46 }; break;
+    case 'shooter': o = { ...base, puppet: 'archer', head: 'hood', weapon: 'bow', cloth: v(p.stone, 0.9), bulk: 0.9, cape: '#3a3a34', capeLen: 0.6 }; break;
+    case 'fast': o = { ...base, puppet: 'zealot', head: 'bare', weapon: 'flail', cloth: 0x6b5a4a, cloth2: 0x3a2c22, bulk: 0.85, skin: 0xc7a090 }; break;
+    case 'flyer': o = { ...base, puppet: 'ghoul', head: 'skull', weapon: 'claws', skin: 0x8a9a86, cloth: 0x3a4436, cloth2: 0x2a3026, hunch: true, bulk: 0.85 }; break;
+    case 'tough': o = { ...base, puppet: 'knight', head: 'helm', weapon: 'sword', armor: true, shield: !!d.guard, cloth: 0x55585a, bulk: 1.15, cape: '#4a1414', capeLen: 0.7 }; break;
+    case 'big': o = { ...base, puppet: 'brute', head: 'bare', weapon: 'maul', bulk: 1.45, skin: 0x9c8672, cloth: 0x3b3027, headSize: 0.85 }; break;
     default: o = base;
   }
-  if (BUG_TINT[type] && !PUPPET.has(type)) o.tint = BUG_TINT[type];
   const body = new Body({ ...o, ...extra });
-  if (!dress25(body, type, { weapon: body.o.weapon, shield: body.o.shield })) dressBody(body, type); // the sculpted 3D body (the old puppet with ?look=classic)
-  if (BUG_TINT[type] && !body.sculpted) dressBug(body, type, PUPPET.has(type)); // the sculpted bugs carry their own parts
+  if (!dress25(body, type, d.weapon ? { weapon: d.weapon } : {})) dressBody(body, o.puppet || type); // the sculpted 3D body (the old puppet with ?look=classic)
+  body.blow = d.blow; // how it swings (js/battle/motion.js)
   return body;
 }
 
@@ -676,6 +671,7 @@ export function makeBossBody(id, world) {
     const old = []; b.inner.traverse(o => { if (o.isMesh && !keep.has(o)) old.push(o); });
     for (const o of old) o.removeFromParent();
     dress25(b, id, { boss: true });
+    if (id === 'choirColossus') infest(b); // what lives in his mouths
   } else dressBody(b, id);
   return b;
 }

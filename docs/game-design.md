@@ -1,7 +1,7 @@
 # PARAXITICAL — Game Design Document
 
 **Phase:** Prototype
-**Last meaningful update:** 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
+**Last meaningful update:** 2026-12-29 (three lands with 25 foes of their own, voted by the team; a film for each great one; shields, a new slot, and three new weapons) · 2026-12-27 (a new story, told by the Lord's own voice in a film: his children betrayed him; the bells are gone) · 2026-12-25 (an opening anyone can follow without reading: YOU, HOLD, THROW, a giant to beat; throwing with Grasp from the start; the first town opens one place at a time)
 
 A dark-ages roguelike for the browser. You are a parasitic worm: possess a host, take missions for
 an eldritch Lord, wager your life essence on hunts, and learn gesture spells. When your host dies of
@@ -57,9 +57,18 @@ all of it is told at the start.)
 words, beside the years in fights and in town (one for each traitor, struck out when it is dead). It took the place of the three bells.
 **The worm is inside them, always** (December 27, Yuval): only the film shows it in their chests. Everywhere else (a boss's entrance, the fight, the giant of the
 opening, KILL THE 3 TRAITORS) no worm is seen on them until the player cuts it out. It hung on their chests in the fights for a day, and that is gone.
-**Planned, not built:** a short film of its own before each of the three fights, about 20 seconds, in the Lord's voice, telling who that child was (Yuval has the texts).
-The picture shows what the voice says, and it ends with the great one sending its followers at the player, every kind of foe of its zone among them. So the films
-are made only after the vote on the foes of the three zones (December 29, Yuval).
+**A film for each of the three** (December 29, Yuval's words and voice; `js/ui/bossfilm.js`, made in `tools/film/falls`): some 22 seconds in which the Lord tells who that
+child of his was. Each shows the child in its first shape, then how it became what it is, and ends with it sending every kind of foe of its land at the player.
+- **The Mother of Hooks:** a young woman the worm lived in; a mob with torches strings her up on the quay and throws her into the sea. In the deep the worm's power changes her:
+  arms that end in hooks tear out of her back, and she rises with the drowned behind her.
+- **The Flesh Colossus:** the frailest worm, on the floor of an abbey, takes the body of a thin, kind monk. He preaches, and his shadow grows; the brothers come to him one by one, and he
+  swallows them all. Then he spits them out, bugs first.
+- **The Bell Abbot:** the child the Eye held in its own light, who turned from it. He takes the body of the Pope at his altar, and the prayers that rose to the Lord he draws to himself: the
+  tiara falls, a bell comes down over his head, and the crosses turn upside down. His knights march.
+
+It plays when its great one's land opens (December 29, Yuval; for a few hours it played before the fight): the next time the player opens the map of jobs. The Mother's film comes with the
+first map, the Colossus' after she has fallen, the Abbot's after him. Then the map opens, the fallen one is struck out and the body walks into the new land. Once in a profile; Skip, Esc, Enter
+or Space ends it. The great one's own job on the map has "Watch her story" beside its Fight button, for whoever wants it again. The Rival has no film. No film (an old browser, no network): the map just opens.
 
 Rules that keep it straight:
 - **What the great ones look like** (sculpted anew on December 27, Ofek; `tools/bosses`): The Mother of Hooks, hair over a gaunt face, a halo of
@@ -92,7 +101,7 @@ top-right parts sit 60px in from the edge to leave the button room; a click on i
 **Design (agreed)** - When the player unlocks a spell, a short training scene follows right
 away. The scene is built for that spell and shows what it can do. It makes sure the player
 can cast it **several times** (not just once) and shows how it **affects different enemy types**
-(for example light foes that can be lifted vs. heavy Templars and Brutes that can't).
+(for example light foes that can be lifted vs. heavy ones that can't).
 
 - The player **can leave at any time**, but the scene should pull them toward finishing the
   practice (for example, by showing progress toward the goal and by not leading with an exit).
@@ -112,7 +121,7 @@ pulsing and the world slowed to 40% (`js/ui/ui.js` `tutorialHint`, `js/battle/co
 - It opens straight after a yard is passed once Grasp and Ground are both owned. On the usual path that is right after
   the Ground yard. The Lord says "NOW, A HARDER LESSON." and then "ONLY A HEAVY CAN DROP A HEAVY. SMASH ONE DOWN, LIFT IT,
   THROW IT AT THE OTHERS."
-- The yard holds two Templars and a Brute. The hint follows the step the player is on: "SWIPE DOWN" (no heavy grounded),
+- The yard holds three heavies. The hint follows the step the player is on: "SWIPE DOWN" (no heavy grounded),
   "HOLD the fallen big one", then "THROW it at another big one".
 - A heavy knocked down by a thrown heavy shows "HEAVY DOWN". Each throw counts once, and 2 complete the yard.
 - It can be replayed from the Cathedral: the Grasp and Ground pages show "Practice: Heavy into heavy".
@@ -166,7 +175,7 @@ stronger along two paths. They are bought apart, in any order, and both can be m
 - Grasp's lesson ends when the foe is thrown or slammed, not when it is lifted. Its practice yard asks for that too, and there is
   no Hurl yard any more.
 - The contract "flinging other foes into them" is offered from the first Throw level, as it was with Hurl.
-- **Only a heavy can knock down a heavy.** A thrown light foe hits a Templar or Brute, deals damage and stops there. A heavy that was
+- **Only a heavy can knock down a heavy.** A thrown light foe hits a heavy one, deals damage and stops there. A heavy that was
   grounded first can be lifted, and thrown it knocks heavies down too. This is taught in the advanced yard, right after Ground.
 
 ### The wager: contracts
@@ -228,7 +237,7 @@ The bet changes how the player plays that fight.
 items, and the numbers stay **hidden**: a heavier maul or a better mail coat simply is stronger. Buying means choosing
 an item, not stacking percentages.
 
-- **Slots:** weapon, helmet, pauldrons, chestplate, leggings, footwear, plus potions. Each piece is unique, carries
+- **Slots:** weapon, helmet, pauldrons, chestplate, leggings, footwear, shield (December 29), plus potions. Each piece is unique, carries
   the stats the Smith used to sell (damage, health, armour, swing speed, speed, thorns, lifesteal, cleave, crit, reach,
   slower aging, plague cure) and **appears on the host**.
 - **At the counter**, the host stands beside the stall **wearing the selected item** over what it already wears.
@@ -243,7 +252,7 @@ an item, not stacking percentages.
   playtesting.)*
 
 **Built** - The Smith is replaced by the Market (`panelMarket` in `js/ui/ui.js`, `GEAR` in `js/game/data.js`, rules in `js/game/game.js`
-`buyGear`/`gearStat`). 27 pieces and 4 potions across 7 stalls. Each shows a picture, its name
+`buyGear`/`gearStat`). 27 pieces and 4 potions across 7 stalls (30 pieces to buy and 3 potions since December 29). Each shows a picture, its name
 and up/down marks, never numbers. Buying puts the piece on at once and throws away what it replaces. A potion lasts the next
 mission. (The Tonic, which cured Plague-Touched, left with the traits on December 29.)
 
@@ -255,10 +264,31 @@ the `--t-…` names in `css/base.css`).
 
 **Three sellers, not seven stalls (creator's call)** - The town has three shops (`SELLERS` in `js/game/data.js`):
 - **The Weaponsmith** (the forge, left half of the smithy) sells weapons. It opens in the opening, after the second fight.
-- **The Armourer** (the right half of the smithy) sells all armour, with tabs: Helmets, Pauldrons, Chestplates, Leggings, Footwear.
+- **The Armourer** (the right half of the smithy) sells all armour, with tabs: Helmets, Pauldrons, Chestplates, Leggings, Footwear, Shields.
   It opens as soon as the first weapon is bought.
 - **The Apothecary** (the stall left of the Cathedral) sells potions. It opens with the rest of the town, when the opening is over.
 No shop explains itself with a card (December 24): the opening shows the first two with a hand, and the rest work the same way.
+
+**Shields and three weapons (December 29, Yuval's wish, picked by Omer)** - Armour is close to its limit (the heaviest set takes 43% off a
+blow, the game stops at 60%), so a shield does not add armour: it **stops a whole blow**, with a clang, sparks and the word BLOCKED.
+It is worn on the left arm beside any weapon, the big ones too, and dies with the body like the rest.
+
+| Piece | Price | What it does | Sold |
+|---|---|---|---|
+| Barrel Lid | 120 | Stops the first blow of every wave | from the start |
+| Templar Shield | 400 | Stops a blow, ready again after 8 s | from the start |
+| Bell Shield | 1200 | Stops a blow, ready again after 6 s, and the clang stuns foes nearby | after the first great one |
+| Flagellant's Flail | 600 | Ignores armour, gilding, the Reliquary Beetle's shell and the shields of the Helmsman and the Gatekeeper; +25% damage, swings 10% slower | after the first great one |
+| Hollow Staff | 700 | Gifts hurt 20% more; the body's own blows 15% less | after the first great one |
+| Drowned Hook | 950 | +35% damage; every 3rd blow drags in the light foe that stands farthest and hurts it; one foe a swing | after the first great one |
+
+- **It stops blows only:** the teeth of bugs, a puddle or a grip that goes on hurting do not use it up.
+- **A Great One's blow is halved, not stopped.** The Guard's own block (the first blow of a wave) comes before the shield's, so a Guard has both.
+- **Prices (Omer):** weak pieces 100 to 350, medium 350 to 750, high up to 1500 for the really good ones. The six pieces under 100 were raised:
+  Wool Breeches, Gladiator Sandals and Leather Cap 100, Padded Pauldrons 110, Gambeson 120, Hobnail Boots 130. Potions stay at 35 to 40: one lasts one mission.
+- **The danger shown on a mission knows them** (`readiness` in `js/game/game.js`): blocked blows, stronger gifts and the flail count.
+- **Checked by the computer:** fights the body plays out alone. Against a bare body, early on the lid saves about a tenth of the health lost, the Templar
+  Shield a fifth and the Bell Shield a third. The code is `js/battle/shield.js`, the numbers `GEAR`, `BLOCK` and `DRAG` in `js/game/data.js`.
 
 **The town in 3D (December 16)** - The hamlet is now a 3D scene built from the town painting (`buildTown3D` in
 `js/world/scenes.js`), with the same places in the same order: the Black Well, the Mission Board, the Apothecary, the
@@ -374,7 +404,7 @@ and touched by hand; warm candles stand against cold blue fog; colours are muted
 **Green belongs to magic only**: the worm, the Lord's Eye and the gifts. Film grain, a soft glow and slightly faded
 colour lie over everything, and fighters keep a bright side and a cold edge so a fight stays readable.
 
-- All bodies, armour, weapons, props, the seven arenas, the hamlet and the Lord's window are modelled by scripts in
+- All bodies, armour, weapons, props, the arenas, the hamlet and the Lord's window are modelled by scripts in
   Blender 5.3.1 (`tools/blender/`). The light of each place is baked into its model.
 - Hosts age in front of the player: hair greys, skin pales, old wounds show. The faces on the cards and in the fight are
   photographs of the 3D bodies.
@@ -516,13 +546,13 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
 - **Leech:** red drops run along the sagging blood line into the host and flash red when they arrive.
 - **Boil:** steam puffs and bubble rings rise from the victim, faster as it nears bursting.
 - **Possession:** a green worm-light burst (flash, ring, 18 rays) when the eyes turn green in a new body.
-- **Very heavy foes only** (bosses and anything at scale 1.3 or more, such as the Brute): dust at each footstep, a
+- **Very heavy foes only** (bosses and anything at scale 1.3 or more, such as the Unholy Templar): dust at each footstep, a
   small camera shake on boss steps, and a flattened shock ring with dust where their blows land.
 - **Bosses:** dark smoke spirals into them while they wind up a special (red for the Rival Parasite), and their death
   is a flash, three shock rings, a burst, dust and a cloud of blood.
-- **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music stops. Black bars close in,
-  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and the boss music starts (it no longer plays
-  from the first wave). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
+- **A great one's entrance (December 23, `js/battle/entrance.js`):** the fight waits and the music drops low. Black bars close in,
+  the camera finds the boss as it walks in with heavy steps, it roars, its name lands and its song comes back at full strength (the song
+  plays from the first wave of its fight on: December 29, Yuval). Then its health bar fills and the fight goes on. About 4 seconds, 3 for a great one met before; a click,
   Space, Enter or Esc skips it. Nothing can be hurt meanwhile, and a held body is let go. The tutorial's great ones don't do this.
 - **A great one's death (December 27, `js/battle/harvest.js`):** the last blow ends the fight. The boss reels, sinks to its knees
   (every foe still standing drops dead with it), and falls on its back. The player's body leaps onto it, drives its weapon in, cuts
@@ -690,26 +720,62 @@ waiting to be taken. The leftover favour carries over to the next win.
 The skill tree, the selected gift and the passives fit on one screen with no scrolling. The passives are a
 column on the right (since December 28 each has a drawn sign and one short line: [the powers that are always on](#the-powers-that-are-always-on-december-28-ofek)).
 
-### Late-game enemies: the bug-humans (December 15)
+### Enemies: three peoples (December 29, voted by the team)
 
-Four bug-human hybrids join every world's roster as the years pass, earlier on harder jobs. They come in slowly and
-make up about a third of a late wave at most (`from`, `cost` in `ENEMIES`, the mix in `Game.makeMission`).
+Every great one has a people of its own, and a foe is only ever met in its land. The foes from before (militia, bowman, flagellant, ghoul,
+Templar, brute and the four bug-humans) are gone from the game: from the jobs, the tower, the practice yards, the opening, the menu and
+what a great one calls. The Rival has no people: his jobs mix ten of the three.
 
-**Trickling in (December 18 playtest: none were seen before the first Great One).** Before, they were shut out of the
-whole 8-mission first run and came only by year, and rarely. Now each kind also arrives after a number of missions
-(`Game.BUG_AT`), whichever comes first, in the first run too. Its first mission brings exactly one of it, in the last
-wave, and the fight names it ("NEW FOE: LOCUST-CHILD" and its lore line; `run.metBugs`). After that they slowly grow
-in number. In a test run: missions 5–8 had 0–3 bugs per job, missions 12–14 about a quarter of the foes.
+Built in `ENEMIES`, `PEOPLE`, `foeOf` (`js/game/data.js`), `js/battle/foes.js` (what each does) and `js/battle/vermin.js` (the bugs of the Colossus).
+The sculpts are in `tools/foes`.
 
-| Enemy | From year / mission | Role |
+- **Roles, not names.** Every wave, yard and scene asks for a role: `soldier` (the crowd), `shooter`, `fast`, `big` (a heavy that strikes hard),
+  `tough` (a heavy that stands), `flyer`. Whoever has that role in this land comes, and two of the same role take turns.
+- **Their numbers are close to those of the foes they replace,** so the balance of the jobs is the old one. What is new is what they do.
+- **A trick is shown first and strikes later** (about half a second to a second). Whoever is grabbed, thrown, stunned or grounded in between never
+  gets to it. Only one foe at a time does one. There are none in the opening, nor in the first three jobs of a first run.
+- **Flyers** join after 5 jobs, or with the years; the first time exactly one comes. At most 1 in a wave (2 from year 80). They hover out of the sword's
+  reach and swoop low now and then: that is when the body can hit them. The gifts reach them at any height.
+- The first of each kind in a run is named ("NEW FOE: ...", `nameFoe`).
+
+| The Drowned Shore | Role | What it does |
 |---|---|---|
-| **Locust-Child** | 25 / 5 | A swarm: fast, fragile, cheap (0.6 of a wave slot). |
-| **Mantis-Penitent** | 45 / 9 | Waits, then lunges about 4 m in one leap with its scythes, every 3–4.5 s. |
-| **Wasp-Cantor** | 35 / 7 | Flies at about 3.6 m, out of sword reach, and spits arcing acid globs. Every 5–8 s it swoops to 1.1 m for about 2 s to sting: that is when the host can hit it. Grasp, Hurl, Smite and the Vortex reach it at any height, and when stunned it drops to the ground. The host doesn't chase it while it is high. At most 1 per wave (2 from year 80). |
-| **Carapace Brother** | 70 / 12 | Heavy. Its shell cuts melee blows from the front to 30%: hit its back, knock it down (Ground), or use spells. |
+| Shackled | soldier | Its chain can catch the legs: the body is slower for a moment. |
+| Netted | soldier | Throws its net: whoever is caught can't move for a second. |
+| Cannoneer | shooter | A cannonball that bursts, and hurts other foes too. |
+| Drowned Preacher | fast | Whips a tentacle from 3 m and pulls the body in. |
+| Anchor-Hand | big | Brings the anchor down; its chain drags the body to him. |
+| Boatswain | big | His claw holds the body until a gift strikes him. |
+| Helmsman | tough | Blocks blades with the ship's wheel, and knocks the body back with it. |
+| Sister Medusa | flyer | Marks a place on the ground and strikes it with a cold spark, which slows. |
 
-The art is borrowed for now: human enemy sheets tinted like chitin, plus insect parts drawn in code (`js/battle/bugs.js`).
-The painted sheets are requested in `docs/enemy-art-ask.md`.
+| The Swallowed Abbey | Role | What it does |
+|---|---|---|
+| Maggot Novice | soldier | Bursts when it dies: three grubs bite until they are stepped on, or die by themselves. |
+| Half-Eaten Monk | soldier | Heals by what it bites off. |
+| Three Throats | shooter | Three globs of bile, which leave puddles that hurt and slow. |
+| Praying Mantis | fast | Waits, then leaps about 4 m. |
+| Reliquary Beetle | big | Its shell turns blades from the front; charges through its own people, and is dazed if it misses. |
+| Two Deacons | tough | Strikes twice. Below half its health it goes into a frenzy. |
+| Moth Abbess | flyer | A cloud of dust that hurts and slows. It never covers the player's view. |
+
+| The See of the False God | Role | What it does |
+|---|---|---|
+| Gilded Saint | soldier | The first blow with a blade only cracks its gilding. |
+| Coal Deacon | shooter | Swings burning coals out of his censer; they keep burning on the ground. |
+| Psalm Bowman | shooter | Every third shot is three arrows. |
+| Bell-Head | fast | A cross on its back. About half of them open the fight by running in with it and smashing it down, more than twice as hard. |
+| Unholy Templar | big | Splits the ground in front of him. |
+| Fallen Seraph | big | Five burning feathers fall round the body, each place shown before. Its wing knocks back. |
+| Stone Saint | tough | Blades only chip it; a crash cracks it. It stomps, and the ground shakes. |
+| Gatekeeper | tough | A gate for a shield; slams it into the body. |
+| Gargoyle | flyer | Spits molten lead. When it swoops it crashes, and lies on the ground for a moment. |
+| Bone Angel | flyer | The last trumpet: a ring of sound that throws the body back. |
+
+**The vermin of the Flesh Colossus.** Bugs live in all his mouths and crawl over him all the time. Two times out of three, instead of his hymn, he
+bends down and spits out eight of them (twelve in his second half). They run at the body and bite. Any strike near them kills them, and so
+does a click on one. After about six seconds those that live run back, climb into a mouth and are eaten: each gives him 1.7% of his health
+(`VERMIN`). He still eats the dead, as before.
 
 ### Battle props
 
@@ -911,7 +977,7 @@ EZduzziteh, Independent.nu, rubberduck) and Freesound; credits are in `assets/sf
 
 ### Playtest fixes with the polish pass (Dec 22)
 - **Heavy foes grow with the worm.** The worm's level is every gift learned, plus every spell tier and passive rank
-  bought; a new run is level 1. Templars, Brutes and Carapace Brothers scale with it:
+  bought; a new run is level 1. Every heavy foe scales with it:
   - At level 1 they have 60% health, 35% of their armour and 80% of their damage.
   - They reach full strength at level 5.
   - Below level 5, a wave holds at most one heavy foe.
@@ -1215,6 +1281,32 @@ more than the hardest job.
 - A click opens the job's page, with the way back and FIGHT (since December 26 for the first jobs too, which used to set out at once).
 - In a first run the map opens when the board did (after 2 fights). Favour in numbers waits until the Lord has told of it.
 
+**The map is three lands (December 29, Yuval's request)** (`js/ui/mapland.js` draws the sheet, `ZONES` in `js/game/data.js` says what each land is).
+- Each great one has a land of its own, and the map is three sheets sewn together: the Mother of Hooks has **the Drowned Shore** (wet
+  sailcloth, a sand spit in the sea, wrecks, hooks, arms out of the water), the Flesh Colossus **the Swallowed Abbey** (skin with veins,
+  mouths, eyes, hands, trees that grow faces), the Bell Abbot **the See of the False God** (a gilded page, churches, bells, crosses turned
+  over). In the other decrees the Rival has a land too, **the Rival's Burrow** (burnt earth, holes). The lands lie in the order of the decree.
+- The jobs always lie in the land the body stands in, on slips of paper. That land opens wider at the bottom to hold them.
+- **A job is fought in its land.** The three jobs of a map go round the land's places, and their names and lines belong to it.
+  A great one, and its shade, is always met in its own lair. The tutorial, the tower and jobs in old saves keep the world's arena.
+
+| Land | Places of its jobs | Lair |
+|---|---|---|
+| The Drowned Shore | the wreck beach (new), Vhal Marrow's bone marsh, Ysmere's drowned abbey | under the bow of the ship she was hung from, low in the water, a ring with a hook over it (new) |
+| The Swallowed Abbey | the swallowed cloister (new), the orchard of hands (new), Sepulchra's tombs | the altar that is a mouth, between ribs (new) |
+| The See of the False God | the templars' gate (new), Oruth's bell-city, Celestine's rotting choir | the belfry: throne, rose window, bells (new) |
+| The Rival's Burrow | Kharn's iron steppe, Gallow Reach's hanging woods | the iron steppe |
+
+- Signs that say whose land it is: a hook through a ring (sea), a cross in an open mouth with rays (flesh), the inverted cross (church).
+  Green stays for magic only.
+- **Stones and powder kegs are made of their land** (`tools/blender/landprops.py`; they play as before). Sea: black wet stone with
+  barnacles and wrack, a cask that was under water, bound with rope, her sign nailed to it. Flesh: meat grown over abbey stone, a
+  face that is still being swallowed, a cask hooped with ribs that has a mouth. Church: a column drum, the struck-off head of a
+  saint, a corner of the altar, a gilded cask with the inverted cross and candles on its lid. Everywhere else: plain boulders and
+  the skull keg. Each place also tints them to its own light (`LAND_AIR` in `js/sculpt/dress25.js`).
+- The Mother of Hooks throws and holds with a real chain now: iron links and a great hook at its end (`Chain` in `js/battle/parts.js`).
+- **Each land has its own people:** see [three peoples](#enemies-three-peoples-december-29-voted-by-the-team).
+
 ### Music: six songs in place of the generated track (December 25)
 
 The drone, choir and war drums that the code used to play are gone. Six finished songs (made by Yuval with Suno) take their places:
@@ -1224,7 +1316,7 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 | Title, choice of world and body | Main menu theme; goes on from where it was left |
 | Town | City theme; goes on from where it was left |
 | Every fight, the practice yard, the Tower | "Flesh Is a Leash"; each fight starts from another of four places in it |
-| Mother of Hooks, Flesh Colossus, Bell Abbot | A song each, starting with the roar |
+| Mother of Hooks, Flesh Colossus, Bell Abbot | A song each, from the first wave of their fight on; low while they walk in, and back with the roar (December 29, Yuval; before, it started with the roar) |
 | The Rival | No song yet: the fight's, from its loudest part |
 | The run is lost | The menu theme, slowly rising and muffled, as if from under the ground |
 
@@ -1471,7 +1563,7 @@ A new player should look at three bodies and say within seconds which one they w
 - **The Crown** keeps its price on the body (20% weaker) and now gives "Thralls stay 50% longer". It gave twice the time and 40% less recharge, which
   would have made three helpers permanent. Its task is 30 thralls (ten casts).
 - **The contract** counts every foe a thrall fells. The old one missed the puppet's own blows, and only its death blast counted.
-- **Weak on purpose.** A thrall is a militia man of that fight with 30% more health. Checked in the real fight code (three waves, 16 foes, a weak body with no other
+- **Weak on purpose.** A thrall is about as strong as a common foe of that fight, with 30% more health. Checked in the real fight code (three waves, 16 foes, a weak body with no other
   gift, 5-6 fights each):
 
   | Year 0 | Fight lasts | Health lost | Kills by thralls |
@@ -1484,6 +1576,19 @@ A new player should look at three bodies and say within seconds which one they w
 
   One tier 3 cast takes 6-24% of a Great One's health.
 - In the code and in saves its id is still `puppet`, so old runs keep it. Numbers: `THRALL` in `js/game/data.js`. Code: `js/battle/thralls.js`.
+
+## December 29: The guiding light (Omer)
+
+For players who forgot how a gift is cast. In any fight, resting the mouse on a gift in the row at the bottom plays a small gold
+light right above it, which draws the move over and over, with its words under it ("DRAW A CIRCLE").
+
+- The fight never stops or slows: foes can still strike while the player looks.
+- It works for all ten gifts, also while one recharges. Grasp and Rend show the button going down first; Boil shows fast clicks.
+- It goes when the mouse leaves the icon, and it is off while the button is down or a foe is held, so drawing or throwing
+  across the row lights nothing. It comes after a tenth of a second, so passing over the row doesn't flash.
+- Gold, because the player's own drawing is green. A lesson's dotted shape on a foe hides while the light is on.
+- The playtest log counts it (`move_light`, with the gift): the gifts looked up most are the ones players forget.
+- Code: `js/tutorial/movelight.js`; the moves are the same `GESTURE` list the lessons use (`js/tutorial/teach.js`).
 
 ## Implementation gaps
 

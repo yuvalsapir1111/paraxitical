@@ -1,5 +1,5 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
-import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, MISSION_TYPES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, GEAR, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS } from './data.js';
 
 const R = Math.random;
@@ -230,7 +230,8 @@ export class Game {
     const dmgTaken = Math.max(0.4, 1 - 0.1 * (up.scar || 0) - gs('guard'));
     return {
       thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'),
-      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave'),
+      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: Math.max(1, 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave')),
+      sunder: gs('sunder') > 0, gift: gs('gift'), drag: gs('drag'), shield: GEAR[this.gearOf(h).shield] || null,
       dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')),
     };
   }
@@ -261,7 +262,7 @@ export class Game {
     const r = this.run;
     return [...Object.values(r.spells || {}), r.throwLv || 0].reduce((a, t) => a + Math.max(0, t || 0), 0) + Object.values(r.passives || {}).reduce((a, n) => a + (n || 0), 0);
   }
-  // heavy foes (Templars, Brutes, Carapace Brothers) grow with the worm: a young worm meets them softer, with thinner
+  // heavy foes grow with the worm: a young worm meets them softer, with thinner
   // armour, and never more than one a wave. 0 = a new worm, 1 = level 5 and up (December 22 playtest: armoured foes
   // were nearly unkillable before level 3 to 5, and two in a wave meant death)
   heavyK() { return clamp((this.wormLevel() - 1) / 4, 0, 1); }
@@ -280,7 +281,7 @@ export class Game {
   // what the worm itself brings to a fight: damage a second, and the share of blows its grip lets through
   wormForce(e = this.hostEffective()) {
     const r = this.run, own = [...Object.entries(r.spells), ['throw', r.throwLv || 0]].filter(([, t]) => t > 0);
-    const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1);
+    const mul = (this.parasiteMods().spellDmg || 1) * (this.host?.archetype === 'witch' ? 1.25 : 1) * (r.relics?.includes('bellShard') ? 1.15 : 1) * (1 + (e.gift || 0));
     const force = own.reduce((a, [g, t]) => a + (Game.GIFT_DPS[g] || 4) * (1 + (t - 1) * 0.3), 0);
     return { dps: force * mul / e.cdMul, through: 1 / (1 + 0.072 * force) };
   }
@@ -290,32 +291,43 @@ export class Game {
     const yearF = 1 + r.year / RULES.runYears * 1.3, diffF = 0.9 + m.difficulty * 0.15;
     const k = TUNE.difficulty * TUNE.enemyStats * yearF * diffF;
     const H = Game.heavyScale(this.heavyK());
-    const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { far: d.ranged || d.flying, hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * 0.5), dps: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1) / d.cd }; };
+    const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { far: d.ranged || d.flying, hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * (e.sunder ? 0 : 0.5)), blow: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1), dps: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1) / d.cd }; };
     const waves = m.waves.map(w => w.map(foe)), sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
-    if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * CONTRACT_KINDS.elite.hpMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
+    if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * CONTRACT_KINDS.elite.hpMul, blow: f.blow * CONTRACT_KINDS.elite.dmgMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
     const dodge = this.host.archetype === 'hunter' ? 0.75 : 1;
     const taken = 1.13 * TUNE.blows / 0.75 * e.dmgTaken * (1 - Math.min(0.5, e.lifesteal * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
     // wounds carry over between waves, so the whole mission adds up; on a job of attrition the worm's kills close some
     const mend = m.attrition ? ATTRITION.mend * 0.19 * worm.dps / dps : 0;
     let lost = 0, peak = 0;
-    const fight = (incoming, hp, kills) => { lost = Math.max(0, lost + incoming * hp * taken - mend * kills); peak = Math.max(peak, lost); };
+    // a shield takes whole blows away: one when the wave begins, and one more each time it is up again (js/battle/shield.js)
+    const S = e.shield, stopped = (blow, hp, k = 1) => (S ? (1 + (S.every ? hp / Math.max(0.1, dps) / S.every : 0)) * blow * k * TUNE.blows * e.dmgTaken * worm.through / e.hpMax : 0);
+    const fight = (incoming, hp, kills, blow, k) => { const raw = incoming * hp * taken; lost = Math.max(0, lost + Math.max(raw * 0.55, raw - stopped(blow, hp, k)) - mend * kills); peak = Math.max(peak, lost); };
     for (const w of waves) {
       if (!w.length) continue;
       // two foes strike at a time (MOVE.strikers) while the others circle; bows and flyers keep shooting over them
       const near = w.filter(f => !f.far), n = near.length;
       const blows = n ? 0.34 * sum(near, f => f.dps) / n * Math.min(2, n) * Math.pow(Math.max(1, n / 2), 0.27) : 0;
-      fight(blows + 0.05 * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length);
+      fight(blows + 0.05 * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length, sum(w, f => f.blow) / w.length);
     }
     if (m.boss && BOSSES[m.boss]) { // a great one shrugs off most gifts and never waits its turn: its health counts many times over
       const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08), bk = m.bossK || 1;
-      fight(d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) / d.cd, d.hp * kb * bk * 13.3, 20);
+      fight(d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) / d.cd, d.hp * kb * bk * 13.3, 20, d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1), 0.5 / 13.3);
     }
     const ratio = peak <= 0 ? 9 : 1 / peak;
     const level = ratio >= READY.safe ? 'safe' : ratio >= READY.fight ? 'fight' : 'deadly';
     return { ratio, level };
   }
+  // the land the body stands in: the one of the great one it is on its way to
+  zone() { const S = this.decree.steps; return ZONES[S[Math.min(this.run.decreeStep, S.length - 1)].boss]; }
+  // where a job is fought. The three of a map go round the places of their land, so no two beside each other look the same
+  placeFor(o) {
+    if (o.place) return o.place;
+    if (this.run.tutorial) return this.world.id; // (the opening's own scenes are set there)
+    if (o.boss) return ZONES[o.boss].lair;
+    const P = this.zone().places, i = this._place = (this._place ?? Math.floor(R() * P.length)) + 1; return P[i % P.length];
+  }
   makeMissions() {
-    const r = this.run, w = this.world;
+    const r = this.run, w = this.world, near = this.decree.steps[Math.min(r.decreeStep, this.decree.steps.length - 1)].boss;
     const out = [];
     const yearD = 1 + r.year / 55;
     // always three jobs: an easy, a medium and a hard one, or a second medium until the hard ones open (December 25)
@@ -326,7 +338,7 @@ export class Game {
       const T = MISSION_TIERS[tier];
       const d = clamp(Math.round((base + T.dOff) * 2) / 2, T.min || 1, 10);
       const bossOk = tier === 'hard' && this.gate('boss') && d >= 3 && R() < 0.3;
-      if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: w.boss, text: BOSS_MISSION_TEXTS[w.boss] }));
+      if (bossOk) out.push(this.makeMission({ type: types[i], tier, difficulty: d, boss: near, text: BOSS_MISSION_TEXTS[near] }));
       else out.push(this.makeMission({ type: types[i], tier, difficulty: d }));
     });
     // from the easiest on the left to the hardest on the right; the great one is not among them, it has its own place on the map
@@ -355,18 +367,12 @@ export class Game {
     const d = o.difficulty;
     const TT = MISSION_TIERS[o.tier || (o.decree ? "decree" : "medium")];
     const span = (o.boss && TT.bossWaves) || TT.waves, waveCount = o.small ? 1 : randi(span[0], span[1]);
-    // late game: the bug-humans join every roster from their year (earlier on harder jobs), slowly growing in number
-    const mix = { ...(T.mix || w.roster) };
-    // December 18: they trickle in by missions done too (BUG_AT), so a first run meets them before its first Great One;
-    // each kind's first mission brings exactly one of it (see the waves below), then they slowly grow in number
-    const newBug = [];
-    for (const [k, E] of Object.entries(ENEMIES)) {
-      if (!E.from) continue;
-      const bySteps = (r.missionsDone - Game.BUG_AT[k]) * 3, byYear = r.year + d * 4 - E.from, since = Math.max(bySteps, byYear);
-      if (since < 0) continue;
-      if (!r.metBugs?.[k]) { newBug.push(k); continue; } // not met yet: it comes alone, once
-      mix[k] = (mix[k] || 0) + { locust: 2, mantis: 1.2, wasp: 0.8, beetle: 0.7 }[k] * Math.min(1.2, 0.4 + since / 50);
-    }
+    // only the people of the land the job is in (PEOPLE, ENEMIES in data.js). The first great one's own, in the opening
+    const place = this.placeFor(o), land = r.tutorial ? this.decree.steps[0].boss : o.boss || landAt(place), mix = {};
+    for (const [role, w] of Object.entries(T.mix)) for (const k of foesOf(land, role)) mix[k] = w / foesOf(land, role).length;
+    // what flies joins last: after some jobs, or years. The first time exactly one comes (see below); then they slowly grow in number
+    const newFlyers = [], since = Math.max((r.missionsDone - Game.FLY_AT) * 3, r.year + d * 4 - 40);
+    if (since >= 0) for (const k of foesOf(land, 'flyer')) { if (r.metFoes?.[k]) mix[k] = 0.9 * Math.min(1.2, 0.4 + since / 50) / foesOf(land, 'flyer').length; else newFlyers.push(k); }
     const waves = [];
     const lvl = this.wormLevel(), heavyCap = lvl < 5 ? 1 : 99;
     for (let i = 0; i < waveCount; i++) {
@@ -381,18 +387,14 @@ export class Game {
         // a young worm: one heavy foe a wave at most, and none in the first wave below level 3
         const heavyOk = (k) => ENEMIES[k].weight !== 'heavy' || (list.filter(t => ENEMIES[t].weight === 'heavy').length < heavyCap && !(lvl < 3 && i === 0 && waveCount > 1));
         const tpe = weighted(mix, (k) => ENEMIES[k] && heavyOk(k) && !(ENEMIES[k].flying && list.filter(t => ENEMIES[t].flying).length >= flyCap) && (!r.tutorial || ENEMIES[k].weight === 'light'));
+        if (!tpe) break;
         const cost = ENEMIES[tpe].cost ?? (ENEMIES[tpe].weight === 'heavy' ? 3 : 1);
         list.push(tpe); budget -= cost;
       }
       waves.push(list);
     }
-    // a bug-man kind never met before: one of it joins the last wave (one new kind per mission)
-    if (newBug.length && !o.small && waves.length) {
-      const k = newBug[0], last = waves[waves.length - 1];
-      const hi = ENEMIES[k].weight === 'heavy' && lvl < 5 ? last.findIndex(t => ENEMIES[t].weight === 'heavy') : -1; // still one heavy at most
-      if (hi >= 0) last.splice(hi, 1); else if (last.length > 1) last.pop();
-      last.push(k);
-    }
+    // one that flies and was never met before: it joins the last wave, alone of its kind
+    if (newFlyers.length && !o.small && !r.tutorial) { const last = waves[waves.length - 1]; if (last.length > 1) last.pop(); last.push(newFlyers[0]); }
     // the longer and deadlier the job, the more it pays: reward, favour and XP all follow tier, danger and years
     const shade = o.tier === 'hard' && !!o.boss && !o.decree;
     const years = o.small ? 1 : randi(TT.years[0], TT.years[1]) + (o.boss && !shade ? 1 : 0);
@@ -406,10 +408,10 @@ export class Game {
       reward = Math.round(((16 + dd * 10) * D.mul * yf + 60) * P); xpBonus = Math.round(((5 + dd * 3) * D.mul + 25) * P);
       satBase = Math.round(((4 + dd * 3) * D.mul * yf + 52) * P);
     }
-    const text = o.text || pick(MISSION_TEXTS[type]);
-    const title = o.name || titleFor(type, w);
+    const Z = r.tutorial ? null : this.zone(), text = o.text || pick(Z?.texts[type] || MISSION_TEXTS[type]);
+    const title = o.name || titleFor(type, Z);
     return {
-      id: Math.random().toString(36).slice(2), type, typeLabel: T.label, title, text, difficulty: d,
+      id: Math.random().toString(36).slice(2), place, land, type, typeLabel: T.label, title, text, difficulty: d,
       dangerLo: Math.max(1, Math.round(d) - 1), dangerHi: Math.round(d) + 1,
       tier: o.decree ? "decree" : (o.tier || "medium"), tierLabel: TT.label, reward, xpBonus,
       waves, boss: o.boss || null, shade, decree: !!o.decree, years, satBase,
@@ -433,7 +435,8 @@ export class Game {
     const t = this.run.tower, n = t.floor + 1;
     const relicFloor = n % TOWER.relicEvery === 0;
     const bosses = this.towerBosses();
-    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss: relicFloor && bosses.length ? pick(bosses) : null, name: `The Tower — floor ${n}` });
+    const boss = relicFloor && bosses.length ? pick(bosses) : null;
+    const m = this.makeMission({ type: 'purge', tier: n < 6 ? 'easy' : n < 12 ? 'medium' : 'tower', difficulty: 1 + this.power() + n * 0.45, boss, place: boss ? null : this.world.id, name: `The Tower — floor ${n}` });
     m.waves = m.waves.slice(0, relicFloor || n < 8 ? 1 : 2);
     m.tower = n; m.years = 1;
     if (relicFloor && !m.boss) m.elite = strongest(m.waves.flat());
@@ -734,8 +737,7 @@ export class Game {
   // favour is counted aloud only once the victory board has said what it is: at the first win after the Lord told of the years
   // (js/ui/results.js), so that the two never come up together. Later runs show it from the start
   countsFavour() { return !this.run?.slow || !!this.run.favTold; }
-  // missions done before each bug-man kind starts to trickle in (it also comes once its year, ENEMIES[k].from, is reached)
-  static BUG_AT = { locust: 5, wasp: 7, mantis: 9, beetle: 12 };
+  static FLY_AT = 5; // jobs done before anything flies (or year 40, sooner on harder jobs)
   endTutorial(skipped = false) {
     const r = this.run; if (!r) return;
     this.beginRun();
@@ -924,20 +926,20 @@ export class Game {
   }
 }
 
-const strongest = (types) => types.filter(t => ENEMIES[t]).sort((a, b) => ENEMIES[b].hp - ENEMIES[a].hp)[0] || 'grunt';
+const strongest = (types) => types.filter(t => ENEMIES[t]).sort((a, b) => ENEMIES[b].hp - ENEMIES[a].hp)[0] || PEOPLE.bellAbbot[0];
 function weighted(obj, filter) {
   const keys = Object.keys(obj).filter(k => !filter || filter(k));
-  if (!keys.length) return 'grunt';
+  if (!keys.length) return null;
   let tot = 0; for (const k of keys) tot += obj[k];
   let x = Math.random() * tot;
   for (const k of keys) { x -= obj[k]; if (x <= 0) return k; }
   return keys[0];
 }
 
-function titleFor(type, w) {
+function titleFor(type, zone) {
   const A = { purge: ['The Burning of', 'The Cleansing of', 'The Purge of'], horde: ['The Endless Tide at', 'The Swarm at', 'The Tide of'] , hunt: ['The Hunt in', 'Beast of', 'The Thing in'], siege: ['Siege of', 'The Fall of', 'The Storming of'], ritual: ['The Choir of', 'Rites at', 'The Vigil of'] }[type];
   const B = ['the Drowned Abbey', 'Bell-Tower Wake', 'the Ash Procession', 'Saint Orrin\'s Gate', 'the Low Chapel', 'Gallows Hill', 'the Ossuary', 'the Tithe-Barn', 'Black Mill', 'the Weeping Bridge', 'the Charnel Fields', 'the Pilgrim Road', 'Hollow Cross'];
-  return pick(A) + ' ' + pick(B);
+  return pick(A) + ' ' + pick(zone?.names || B);
 }
 
 function makePast(arche, w) {

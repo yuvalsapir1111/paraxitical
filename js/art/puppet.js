@@ -5,11 +5,8 @@
 // The parts are hung as flat planes on the body's existing joints, so every animation, swing and
 // dismemberment keeps working; the 3D meshes are hidden.
 import * as THREE from 'three';
-import { BUG_BASE } from '../battle/bugs.js';
 
-// the bug-humans' own painted sheets: add a name here once assets/puppets/{name}.png exists (docs/enemy-art-ask.md)
-const OPTIONAL = [];
-const SHEETS = [...OPTIONAL, 'grunt', 'grunt_b', 'archer', 'zealot', 'ghoul', 'knight', 'brute', 'host_hood', 'host_helm', 'weapons', 'bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite'];
+const SHEETS = ['grunt', 'grunt_b', 'archer', 'zealot', 'ghoul', 'knight', 'brute', 'host_hood', 'host_helm', 'weapons', 'bellAbbot', 'motherHooks', 'choirColossus', 'rivalParasite'];
 const LONG_ROBE = { bellAbbot: 0.85, motherHooks: 0.7 }; // torso art that hangs down over the legs (share of leg length)
 const COUNT = { weapons: 8 };
 const WEAPONS = ['sword', 'axe', 'spear', 'maul', 'flail', 'bow', 'staff', 'hook'];
@@ -21,7 +18,7 @@ export const PUPPET = {
   enabled: true,
   async load() {
     if (this._loading) return this._loading;
-    this._loading = Promise.all(SHEETS.map(n => loadSheet(n).then(s => { if (s) this.sheets[n] = s; }).catch(e => { if (!OPTIONAL.includes(n)) console.warn('puppet sheet', n, e); })))
+    this._loading = Promise.all(SHEETS.map(n => loadSheet(n).then(s => { if (s) this.sheets[n] = s; }).catch(e => { console.warn('puppet sheet', n, e); })))
       .then(() => { this.ready = Object.keys(this.sheets).length > 0; });
     return this._loading;
   },
@@ -153,7 +150,6 @@ export function spriteMat(tex, tint = 0xe2d9cf) {
 export function sheetFor(kind, opts) {
   if (kind === 'grunt') return opts.head === 'helm' ? 'grunt_b' : 'grunt';
   if (kind === 'host') return opts.head === 'helm' ? 'host_helm' : 'host_hood';
-  if (BUG_BASE[kind] && !PUPPET.has(kind)) return BUG_BASE[kind]; // until its own sheet is painted
   return kind;
 }
 

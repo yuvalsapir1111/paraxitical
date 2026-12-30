@@ -8,34 +8,36 @@
 import * as THREE from 'three';
 import { defOf, anatomy, sculptWeapon, stumpCap, addCap, capGeo, glowSprite, PROP_SCULPTS } from './models.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { partMesh, loadSurfaces } from './look.js';
+import { partMesh, sculptMat, loadSurfaces } from './look.js';
 import { FusedBody } from './fuse.js';
 import { unpack } from './pack.js';
 import { getBytes, gunzip } from '../engine/load.js';
-import { GEAR_IDS, WEAPON_OF, sculptPiece } from './gear25.js';
+import { GEAR_IDS, WEAPON_OF, SHIELD_OF, sculptPiece } from './gear25.js';
 import { Sculpt } from './sdf.js';
 import { addShape } from './crypt.js';
 import './cast2.js'; // the rest of the cast
 import './hosts.js'; // one host body per class (butcher, monk, witch...)
 
+import { ENEMIES } from '../game/data.js';
 import { LOOK25 } from './flag.js';
 export { LOOK25, weaponGeo };
 
 // game body kind -> sculpted cast member
-export const KIND = { host: 'hostBase', grunt: 'grunt', knight: 'knight', ghoul: 'ghoul', brute: 'brute', archer: 'archer', zealot: 'zealot',
-  locust: 'locust', mantis: 'mantis', wasp: 'wasp', beetle: 'beetle', bellAbbot: 'bellAbbot', motherHooks: 'motherHooks', choirColossus: 'choirColossus', rivalParasite: 'rivalParasite' };
+export const KIND = { host: 'hostBase', bellAbbot: 'bellAbbot', motherHooks: 'motherHooks', choirColossus: 'choirColossus', rivalParasite: 'rivalParasite' };
 // the host classes (js/sculpt/hosts.js): host_<archetype>. Their baked files are marked lazy in index.json and load
 // after everything else, so the first screen is not slower; until one is in, the host wears the base body.
 export const HOST_CLASSES = ['butcher', 'gravedigger', 'guard', 'hunter', 'monk', 'pilgrim', 'ringer', 'squire', 'widow', 'witch'];
 for (const a of HOST_CLASSES) KIND['host_' + a] = 'host' + a[0].toUpperCase() + a.slice(1);
+// the foes (tools/foes) come only as baked files: there is nothing to sculpt them from in the browser
+const isFoe = (kind) => kind in ENEMIES;
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };
-export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook'];
+export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield'];
 // the game's bodies stand about 2.1 tall; the sculpts about 1.8
 const FIT = 1.15;
 const RES = 0.011; // mesh resolution (metres per cell); the head and weapons are finer
 
-export const has25 = (kind) => LOOK25 && !!KIND[kind];
+export const has25 = (kind) => LOOK25 && (!!KIND[kind] || CACHE.has(kind));
 
 // ---- sculpting (slow: seconds per body). tools/art3d/bake.mjs runs these and writes assets/models/*.bin ----
 export function sculptParts(kind) {
@@ -57,10 +59,23 @@ export function sculptGear(ids = GEAR_IDS) {
   for (const id of ids) for (const [part, sc] of Object.entries(sculptPiece(id, S, sp))) out[id + '/' + part] = sc.mesh(part === 'head' ? 0.008 : RES);
   return out;
 }
-// arena props: a powder keg and four boulders
+// arena props: a powder keg and a few boulders, made of what each land is made of (tools/blender/landprops.py). Every
+// land's are one file that comes down with its arena (js/world/set25.js); the plain ones in props.bin are the fallback
+const LAND_OF = { wreck: 'sea', hooks: 'sea', vhal: 'sea', ysmere: 'sea', cloister: 'flesh', orchard: 'flesh', maw: 'flesh', sepulch: 'flesh', gate: 'church', belfry: 'church', oruth: 'church', celest: 'church', kharn: 'wild', gallow: 'wild', void: 'wild' };
+// and they stand in that place's light: how much of each colour the air there leaves
+const LAND_AIR = { wreck: [0.62, 0.7, 0.76], hooks: [0.62, 0.66, 0.7], vhal: [0.66, 0.72, 0.68], ysmere: [0.62, 0.7, 0.76], cloister: [0.78, 0.62, 0.55], orchard: [0.86, 0.62, 0.52], maw: [0.82, 0.6, 0.53], sepulch: [0.78, 0.66, 0.56], gate: [0.84, 0.8, 0.74], belfry: [0.8, 0.72, 0.6], oruth: [0.7, 0.74, 0.8], celest: [0.76, 0.68, 0.62], kharn: [0.98, 0.62, 0.42], gallow: [0.62, 0.7, 0.62], void: [0.75, 0.72, 0.7] };
+const LANDS = new Map(); let land = null, air = null;
+export const setLand = (place) => { land = LAND_OF[place]; if (land) (air ||= sculptMat()).color.setRGB(...LAND_AIR[place]); };
+export function loadLand(place) {
+  const l = LAND_OF[place], file = `props_${l}.bin`; if (!l) return;
+  if (!LANDS.has(l)) LANDS.set(l, getBytes('assets/models/' + file + '?v=' + BAKED.v?.[file]).then(gunzip).then(unpack).then(({ parts }) => { for (const [k, g] of Object.entries(parts)) PCACHE.set(l + ':' + k, g); }).catch((e) => { LANDS.delete(l); console.warn('props did not load', l, e); }));
+  return LANDS.get(l);
+}
 export const PROP_KINDS = ['keg', 'rock0', 'rock1', 'rock2', 'rock3'];
 export function sculptProp(k) { return k === 'keg' ? PROP_SCULPTS.keg().mesh(0.011) : PROP_SCULPTS.rock(+k.slice(4) + 1, 0.6).mesh(0.032); }
+export const rockKinds = () => PCACHE.has(land + ':rock0') && !PCACHE.has(land + ':rock3') ? 3 : 4;
 export function propMesh(k) {
+  const own = PCACHE.get(land + ':' + k); if (own) return partMesh(own, { mat: air });
   if (!PCACHE.has(k)) PCACHE.set(k, sculptProp(k));
   return partMesh(PCACHE.get(k), { thick: k === 'keg' ? 0.012 : 0.018 });
 }
@@ -68,14 +83,19 @@ export const sculptWeaponGeo = (kind) => sculptWeapon(kind).mesh(kind === 'spear
 
 // ---- baked models: loaded once in the background when the 2.5D look is on; sculpting live is the fallback ----
 const CACHE = new Map(), WCACHE = new Map(), GCACHE = new Map(), PCACHE = new Map();
-export const BAKED = { ready: !LOOK25, promise: null, first: null, has: (kind) => CACHE.has(kind) }; // first: a late model that is wanted before the others
+const FILES = new Map(), JOBS = new Map(); // kind -> its entry in index.json, and its download once somebody has asked for it
+// first: a late model that is wanted before the others. want(kinds): resolves when all of these are in (or could not be had)
+export const BAKED = { ready: !LOOK25, promise: null, first: null, has: (kind) => CACHE.has(kind),
+  hasAll: (kinds) => !LOOK25 || kinds.every(k => CACHE.has(k) || JOBS.get(k)?.failed),
+  want: (kinds) => LOOK25 ? BAKED.promise.then(() => Promise.all(kinds.map(k => FILES.has(k) && BAKED.load(k)))) : Promise.resolve(),
+  load: (kind) => { if (!JOBS.has(kind)) { const j = BAKED.one(FILES.get(kind)).catch((e) => { j.failed = true; console.warn('2.5D: could not load', kind, e); }); JOBS.set(kind, j); } return JOBS.get(kind); } };
 export function loadBaked(base = 'assets/models/') {
   if (BAKED.promise) return BAKED.promise;
   BAKED.promise = (async () => {
     try {
       const idx = JSON.parse(new TextDecoder().decode(await getBytes(base + 'index.json', { cache: 'no-cache' })));
       BAKED.v = idx.v;
-      const one = async ({ file, kind, weapons }) => {
+      const one = BAKED.one = async ({ file, kind, weapons }) => {
         const { meta, parts } = await unpack(await gunzip(await getBytes(base + file + '?v=' + idx.v[file])));
         if (weapons) for (const [k, g] of Object.entries(parts)) WCACHE.set(k, g);
         else if (kind === 'gear') for (const [k, g] of Object.entries(parts)) GCACHE.set(k, g);
@@ -84,13 +104,13 @@ export function loadBaked(base = 'assets/models/') {
         else CACHE.set(kind, { sp: meta.sp, opts: meta.opts, geo: parts });
       };
       await Promise.all([loadSurfaces(base + 'surfaces.webp?v=' + idx.v['surfaces.webp']), ...idx.models.filter(m => !m.lazy).map(one)]);
-      // the crypt and the class bodies, then the bosses, three at a time in the background; a boss fight waits for them (App.embark)
-      BAKED.lazy = (async () => {
-        const rank = (m) => m.kind === 'crypt' ? 2 : +m.kind.startsWith('host_'), Q = idx.models.filter(m => m.lazy).sort((a, b) => rank(b) - rank(a));
-        const worker = async () => { for (let m; (m = Q.splice(Math.max(0, Q.findIndex(q => q.kind === BAKED.first)), 1)[0]);) { try { await one(m); } catch (e) { console.warn('2.5D: could not load', m.file, e); } } };
-        await Promise.all([worker(), worker(), worker()]);
-        BAKED.lazyReady = true;
-      })();
+      // the crypt and the class bodies, then the bosses, three at a time in the background, and behind them every land's foes.
+      // Whoever needs some of them now asks for them (BAKED.want: App.embark, the title's fight)
+      for (const m of idx.models) if (m.lazy) FILES.set(m.kind, m);
+      const rank = (k) => k === 'crypt' ? 3 : k.startsWith('host_') ? 2 : isFoe(k) ? 0 : 1, all = [...FILES.keys()].sort((a, b) => rank(b) - rank(a));
+      const fetchAll = async (Q) => { const worker = async () => { for (let k; (k = Q.splice(Math.max(0, Q.indexOf(BAKED.first)), 1)[0]);) await BAKED.load(k); }; await Promise.all([worker(), worker(), worker()]); };
+      BAKED.lazy = fetchAll(all.filter(k => !isFoe(k))).then(() => { BAKED.lazyReady = true; });
+      BAKED.lazy.then(() => fetchAll(all.filter(isFoe)));
     } catch (e) { console.warn('2.5D: no baked models, sculpting live', e); }
     BAKED.ready = true;
   })();
@@ -242,12 +262,13 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   // parts that move on their own (wings), on a pivot at their root
   const pivots = {};
   for (const [k, [joint, at]] of Object.entries(opts.attach || {})) {
-    if (!geo[k] || !J[joint]) continue;
+    const on = J[joint] || pivots[joint]; if (!geo[k] || !on) continue; // a wing's tip hangs on the wing
     if (k === 'hat' && gear?.head) continue; // a bought helmet replaces the class's hat or hood
-    const p = new THREE.Group(); p.position.copy(B(...at)); J[joint].add(p);
+    const p = new THREE.Group(); p.position.copy(B(...at)); on.add(p);
     holder(p, geo[k], k, 0.006); pivots[k] = p;
   }
-  if (opts.wings) flapWings(body, [pivots.wingN, pivots.wingF].filter(Boolean), opts.wings);
+  if (opts.wings === 'soar') soar(body, pivots, opts.beat);
+  else if (opts.wings) flapWings(body, [pivots.wingN, pivots.wingF].filter(Boolean), opts.wings);
   // the great ones (tools/bosses): a staff tilted in the hand, parts that are light and not surface, soft glows on any joint, parts that live
   for (const [k, z] of Object.entries(opts.tilt || {})) if (pivots[k]) pivots[k].rotation.x = -z;
   if (pivots.worm && body.wormTail) { body.wormTail.removeFromParent(); body.wormTail = null; } // the Rival's worm is sculpted now: no string of beads
@@ -262,9 +283,12 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   for (const [x, y, z] of opts.flames || []) {
     for (const [c, s] of [[0xffc070, 0.09], [0xff7a30, 0.16]]) { const g = glowSprite(c, s); g.position.copy(B(x, y, z)); body.torso.add(g); }
   }
-  if (shield ?? opts.offhand === 'shield') {
+  const sk = SHIELD_OF[gear?.shield] || ((shield ?? opts.offhand === 'shield') && 'shield');
+  if (sk) {
     const s = new THREE.Group(); body.elL.add(s);
-    holder(s, weaponGeo('shield'), 'w:shield', 0.009, new THREE.Vector3(0.03, -sp.fa * 0.55, 0.085));
+    const on = new THREE.Vector3(0.03, -sp.fa * 0.55, 0.085), mine = !!gear?.shield;
+    if (mine) { s.position.copy(on); s.rotation.x = 1; } // the player's stands upright on the bent arm, not along it
+    holder(s, weaponGeo(sk), 'w:' + sk, 0.009, mine ? undefined : on);
     body.shield = s;
   }
   body.dims = { ...body.dims, legLen: sp.hipY * FIT, torsoH: 0.55 };
@@ -297,6 +321,19 @@ function flapWings(body, wings, how) {
   };
 }
 
+// great wings spread to the sides (and a jellyfish's bell). beat: [how fast, how far, held how high, the tip's lag: how far, how high]
+function soar(body, { wingN, wingF, tipN, tipF, bell }, [w, amp, rest, tipAmp = 0, tipRest = 0]) {
+  const an = body.animate.bind(body); let up = rest, tip = tipRest;
+  body.animate = (dt, st) => {
+    an(dt, st);
+    body._wt = (body._wt ?? Math.random() * 9) + dt;
+    const a = body._wt * w, live = st.mode !== 'dead' && st.mode !== 'down', k = 1 - Math.exp(-dt * (live ? 30 : 5));
+    up += ((live ? rest + amp * (Math.sin(a) + 0.22 * Math.sin(a * 2)) : -0.75) - up) * k; tip += ((live ? tipRest + tipAmp * Math.sin(a - 1.15) : -0.5) - tip) * k;
+    if (wingN) wingN.rotation.z = -up; if (wingF) wingF.rotation.z = up; if (tipN) tipN.rotation.z = -tip; if (tipF) tipF.rotation.z = tip;
+    if (bell) { const q = live ? Math.sin(a) : -0.6; bell.scale.set(1 + 0.07 * q, 1 - 0.08 * q, 1 + 0.07 * q); }
+  };
+}
+
 // flames and glowing eyes sculpted into a great one: drawn as light, in their own colours
 const LIT = new Map();
 export function litMat(gain = 1) { if (!LIT.has(gain)) { const m = new THREE.MeshBasicMaterial({ vertexColors: true }); m.color.setScalar(gain); LIT.set(gain, m); } return LIT.get(gain); }
@@ -323,7 +360,7 @@ const capRadius = (sp, name) => 1.1 * (name.startsWith('arm') ? sp.arm[0] : name
 // every cap any body can need: { 'cap:0.055': geometry }
 export function sculptCaps() {
   const out = {};
-  for (const id of Object.values(KIND)) { const sp = defOf(id).spec; for (const n of ['arm', 'leg', 'head', 'torso']) { const r = capRadius(sp, n); out['cap:' + r.toFixed(3)] = capGeo(r); } }
+  for (const id of Object.values(KIND)) { const sp = defOf(id).spec; for (const n of ['arm', 'leg', 'head', 'torso']) { const r = capRadius(sp, n); out['cap:' + r.toFixed(3)] = capGeo(r, true); } }
   return out;
 }
 // A meat-and-bone cap for a cut: on the body (facing the lost part) or on the part (facing the body).

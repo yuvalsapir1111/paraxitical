@@ -11,7 +11,9 @@ import { clearFX } from '../engine/fx.js';
 import { Battle } from './combat.js';
 import { Game } from '../game/game.js';
 import { AUDIO } from '../engine/audio.js';
-import { WORLDS } from '../game/data.js';
+import { WORLDS, PEOPLE, ENEMIES, foesOf, landAt } from '../game/data.js';
+
+const PLACES = ['oruth', 'wreck', 'orchard', 'gate', 'kharn', 'cloister', 'ysmere', 'celest', 'gallow', 'vhal']; // the arenas behind the menu
 
 // a game that never touches the player's saves
 class DemoGame extends Game {
@@ -20,8 +22,7 @@ class DemoGame extends Game {
   clearRun() { this.run = null; this.host = null; }
 }
 
-const FOES_LIGHT = ['grunt', 'ghoul', 'zealot', 'grunt', 'locust', 'ghoul', 'archer'];
-const FOES_HEAVY = ['knight', 'brute', 'mantis', 'beetle'];
+const CAST = ['soldier', 'fast', 'big', 'shooter', 'soldier']; // whose models a new arena asks for at once (the others join when they are in)
 const RESET_EVERY = 150; // seconds, then a new arena
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -48,7 +49,7 @@ export class MenuFight {
     return new Proxy(t, { get: (o, k) => (k in o ? o[k] : noop) });
   }
 
-  build() {
+  build(place = PLACES[this.worldI % PLACES.length]) {
     this.dispose();
     const g = this.game = new DemoGame();
     g.ui = this.stubUI();
@@ -62,7 +63,7 @@ export class MenuFight {
     g.run.spells = { grasp: 2, rend: 1, ground: 1, vortex: 1, leech: 1, smite: 1, sever: 1, boil: 1, puppet: 1 }; g.run.throwLv = 2;
     const mission = g.makeMission({ type: 'purge', tier: 'easy', difficulty: 1 });
     mission.waves = [[]]; mission.title = 'The Worm Feeds'; mission.boss = null; mission.elite = null;
-    clearFX(); buildArena(world);
+    clearFX(); buildArena(world, place);
     if (!this.cam0) this.cam0 = { zoom: R.camZoom, y: R.camY };
     setView('box'); R.camZoom = this.zoom = LOOK25 ? 0.92 : BATTLE_ZOOM * 0.92; R.camY = 0;
     const b = this.battle = new Battle(g, mission);
@@ -70,10 +71,13 @@ export class MenuFight {
     b.hurtHost = () => {}; // the worm's body never falls here
     b.host.pos.x = -1;
     b.cdMul = () => 0.45;  // the gifts come round a little faster than in a real fight
-    // the foes never stop coming: a few at a time, from both sides, sometimes a heavy one
+    // the foes never stop coming: a few at a time, from both sides, sometimes a heavy one. Always the people of the land it is in
+    const land = b.land = mission.land = landAt(place); BAKED.want(CAST.map((r, i) => foesOf(land, r)[+(i > 3)]).filter(Boolean));
     b.nextWave = () => {
+      const here = PEOPLE[land].filter(k => BAKED.hasAll([k])), light = here.filter(k => ENEMIES[k].weight === 'light' && !ENEMIES[k].flying), heavy = here.filter(k => ENEMIES[k].weight === 'heavy');
+      if (!light.length) return; // (their models are still on the way)
       const n = 3 + Math.floor(Math.random() * 3);
-      for (let i = 0; i < n; i++) b.spawnQueue.push({ t: 0.4 + i * rnd(0.4, 0.8), type: i === 0 && Math.random() < 0.6 ? pick(FOES_HEAVY) : pick(FOES_LIGHT), side: Math.random() < 0.5 ? 1 : -1 });
+      for (let i = 0; i < n; i++) b.spawnQueue.push({ t: 0.4 + i * rnd(0.4, 0.8), type: i === 0 && heavy.length && Math.random() < 0.6 ? pick(heavy) : pick(light), side: Math.random() < 0.5 ? 1 : -1 });
     };
     this.t = 0; this.nextAct = 2.5; this.script = null;
   }

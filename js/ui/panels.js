@@ -4,7 +4,7 @@ import { RULES, STAT_KEYS, SPELLS, THROW, PASSIVES, UPGRADES, MISSION_TYPES, SKI
 import { spellClip, rollClip } from './spellscenes.js';
 import { SPELL_ICON } from './icons.js';
 import { portrait } from './portraits.js';
-import { SFX } from '../engine/audio.js';
+import { SFX, preloadMusic } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { TRAINING, GEAR, GEAR_SLOTS, GEAR_WORDS, SELLERS } from '../game/data.js';
 import { showHost } from './shopview.js';
@@ -12,6 +12,9 @@ import { GLYPH } from './glyphs.js';
 import { lifeCandle, statFlask } from './bodypage.js';
 import { esc, TAP, countTo, gearPic } from './common.js';
 import { powerRows } from './passives.js';
+import { loadSet } from '../world/set25.js';
+import { LOOK25 } from '../sculpt/flag.js';
+import { startBossFilm, landFilm, hasFilm, filmName } from './bossfilm.js';
 
 export class UIPanels {
   // ---------- town panels: missions, contracts, shops, the host, the worm, leaving ----------
@@ -19,6 +22,8 @@ export class UIPanels {
   // first few used to set out at once). Once the Lord offers contracts (Game.gate) one can be picked there, or none
   panelMissions() {
     const g = this.game;
+    // a land has opened since the map was last looked at: first the film of its great one, and the map comes out from under it (js/ui/bossfilm.js)
+    if (!g.run.tutorial && startBossFilm(this.app, landFilm(g), { once: true, then: () => this.panelMissions() })) return;
     if (!this.missions) this.missions = g.makeMissions();
     const ms = this.missions;
     let sel = -1, pick = -1; // the job, and which of its contract cards (−1 = none)
@@ -59,9 +64,10 @@ export class UIPanels {
     const lastJob = (m) => { if (!g.lastJob(m)) return ''; const h = g.host, y = g.yearsOf(m);
       return `<div class="last-job"><i>${GLYPH.skull}</i><div><b>This may be the body's last job</b><span>It is ${h.age}. The job takes ${y} ${y > 1 ? 'years' : 'year'}, and it dies of old age at ${h.lifespan}</span></div><button class="btn" data-act="leave">Change body</button></div>`; };
     const stage = () => this.panel(`<h2><button class="btn back-btn" data-act="mback">◂</button>${offers[sel].length ? `Bet on it?<button class="cc-help" data-act="contractHelp" data-tip="What is this?">?</button>` : 'Set out?'}</h2>
-      <div class="stage">${poster(ms[sel])}<div class="st-side">${lastJob(ms[sel])}<div class="contracts">${offers[sel].length ? cards() : ''}</div><button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
-    this.act('msel', (i) => { sel = +i; pick = -1; SFX.thunk(); stage(); if (offers[sel].length && once('contracts')) help(); });
+      <div class="stage">${poster(ms[sel])}<div class="st-side">${lastJob(ms[sel])}<div class="contracts">${offers[sel].length ? cards() : ''}</div>${hasFilm(ms[sel]) ? `<button class="btn fall-btn" data-act="fall">▸ ${filmName(ms[sel])}</button>` : ''}<button class="btn red big go-btn" data-act="embark">⚔ Fight</button></div></div>`);
+    this.act('msel', (i) => { sel = +i; pick = -1; SFX.thunk(); stage(); if (LOOK25 && ms[sel].place) loadSet(ms[sel].place).catch(() => {}); /* its arena, on the way already */ if (ms[sel].boss && this.app.audioOn) preloadMusic(ms[sel].boss); if (offers[sel].length && once('contracts')) help(); });
     this.act('mback', board);
+    this.act('fall', () => startBossFilm(this.app, ms[sel]));
     this.act('cpick', (i) => { i = +i; const c = offers[sel][i]; if (c && g.run.le < c.stake) return SFX.deny(); if (i !== pick) (c ? SFX.coin : SFX.tick)(); pick = i;
       this.over.querySelector('.contracts').innerHTML = cards(); const el = this.over.querySelector('.pready'); if (el) el.outerHTML = rdHtml(sel); });
     this.act('embark', fight);
@@ -146,7 +152,7 @@ export class UIPanels {
     const tag = (id) => { const st = state(id), x = GEAR[id], n = st ? 0 : g.gearLocked(id); return st === 'worn' || st === 'drunk' ? `<i class="ar-seal" title="${OWN[st]}">✓</i>` : n ? `<div class="ar-tag shut">${GLYPH.soul.repeat(n)}</div>` : `<div class="ar-tag ${!st && x.cost > r.le ? 'dear' : ''}">${st || (x.cost ? F + x.cost : 'free')}</div>`; };
     const wall = () => {
       const list = goods(slot); sel = demo && !sel ? null : list.find(id => state(id)) || list[0];
-      $m('.ar-wall').className = `ar-wall ${slot === 'weapon' || slot === 'chest' || slot === 'legs' ? 'hang' : 'shelf'} k-${slot}`;
+      $m('.ar-wall').className = `ar-wall ${['weapon', 'chest', 'legs', 'shield'].includes(slot) ? 'hang' : 'shelf'} k-${slot}`;
       $m('.ar-wall').innerHTML = `<div class="ar-beam"></div>${list.map((id, i) => `<div class="ar-item" style="--i:${i}" data-act="mpick" data-arg="${id}"><i class="ar-hook"></i><div class="ar-pic">${gearPic(id)}</div><div class="ar-n">${esc(GEAR[id].name)}</div><div class="ar-t"></div></div>`).join('')}`;
       all('.ar-tabs button').forEach(b => b.classList.toggle('on', b.dataset.arg === slot));
       show();
@@ -192,7 +198,7 @@ export class UIPanels {
     const stats = STAT_KEYS.map(k => `<div class="bd-stat">${statFlask(k, h.stats[k])}<div class="bd-does"><i>${does[k][0]}</i><b>${does[k][1]}</b><span>${does[k][2]}</span></div></div>`).join('');
     const ups = Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`).join(', ');
     this.panel(`<div class="ar-sign"><b>${esc(h.name)}</b><span>${h.title} of ${w.name}, yours since year ${Math.floor(h.possessedYear)}</span></div>
-      <div class="bd-rack">${hang('weapon')}</div><div class="ar-niche"><div class="ar-doll" style="filter:${this.ageFilter(h)}"></div></div><div class="bd-rack r">${['head', 'shoulders', 'chest', 'legs', 'feet'].map(hang).join('')}</div>
+      <div class="bd-rack">${hang('weapon')}${worn.shield ? hang('shield') : ''}</div><div class="ar-niche"><div class="ar-doll" style="filter:${this.ageFilter(h)}"></div></div><div class="bd-rack r">${['head', 'shoulders', 'chest', 'legs', 'feet'].map(hang).join('')}</div>
       ${lifeCandle(h.age, h.lifespan, `${h.age} years old, ${g.agePhase().toLowerCase()}. Dies of old age at ${h.lifespan}`)}
       <div class="bd-side"><div class="bd-stats"><div class="bd-shelf"></div>${stats}</div>
         <div class="bd-page"><p>${esc(h.past)}</p><p><i>“${esc(h.omen)}”</i></p>${ups ? `<p>${ups}</p>` : ''}

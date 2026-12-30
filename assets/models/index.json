@@ -1,25 +1,63 @@
 {
  "models": [
   {
-   "file": "archer.bin",
-   "kind": "archer"
-  },
-  {
-   "file": "beetle.bin",
-   "kind": "beetle"
-  },
-  {
    "file": "bellAbbot.bin",
    "kind": "bellAbbot",
    "lazy": true
   },
   {
-   "file": "brute.bin",
-   "kind": "brute"
-  },
-  {
    "file": "choirColossus.bin",
    "kind": "choirColossus",
+   "lazy": true
+  },
+  {
+   "file": "church_angel.bin",
+   "kind": "church_angel",
+   "lazy": true
+  },
+  {
+   "file": "church_bellhead.bin",
+   "kind": "church_bellhead",
+   "lazy": true
+  },
+  {
+   "file": "church_bowman.bin",
+   "kind": "church_bowman",
+   "lazy": true
+  },
+  {
+   "file": "church_censer.bin",
+   "kind": "church_censer",
+   "lazy": true
+  },
+  {
+   "file": "church_gargoyle.bin",
+   "kind": "church_gargoyle",
+   "lazy": true
+  },
+  {
+   "file": "church_gate.bin",
+   "kind": "church_gate",
+   "lazy": true
+  },
+  {
+   "file": "church_saint.bin",
+   "kind": "church_saint",
+   "lazy": true
+  },
+  {
+   "file": "church_seraph.bin",
+   "kind": "church_seraph",
+   "lazy": true
+  },
+  {
+   "file": "church_stone.bin",
+   "kind": "church_stone",
+   "lazy": true
+  },
+  {
+   "file": "church_templar.bin",
+   "kind": "church_templar",
    "lazy": true
   },
   {
@@ -28,16 +66,43 @@
    "lazy": true
   },
   {
+   "file": "flesh_beetle.bin",
+   "kind": "flesh_beetle",
+   "lazy": true
+  },
+  {
+   "file": "flesh_half.bin",
+   "kind": "flesh_half",
+   "lazy": true
+  },
+  {
+   "file": "flesh_maggot.bin",
+   "kind": "flesh_maggot",
+   "lazy": true
+  },
+  {
+   "file": "flesh_mantis.bin",
+   "kind": "flesh_mantis",
+   "lazy": true
+  },
+  {
+   "file": "flesh_moth.bin",
+   "kind": "flesh_moth",
+   "lazy": true
+  },
+  {
+   "file": "flesh_throats.bin",
+   "kind": "flesh_throats",
+   "lazy": true
+  },
+  {
+   "file": "flesh_twins.bin",
+   "kind": "flesh_twins",
+   "lazy": true
+  },
+  {
    "file": "gear.bin",
    "kind": "gear"
-  },
-  {
-   "file": "ghoul.bin",
-   "kind": "ghoul"
-  },
-  {
-   "file": "grunt.bin",
-   "kind": "grunt"
   },
   {
    "file": "host_butcher.bin",
@@ -94,18 +159,6 @@
    "kind": "host"
   },
   {
-   "file": "knight.bin",
-   "kind": "knight"
-  },
-  {
-   "file": "locust.bin",
-   "kind": "locust"
-  },
-  {
-   "file": "mantis.bin",
-   "kind": "mantis"
-  },
-  {
    "file": "motherHooks.bin",
    "kind": "motherHooks",
    "lazy": true
@@ -120,33 +173,55 @@
    "lazy": true
   },
   {
-   "file": "wasp.bin",
-   "kind": "wasp"
+   "file": "sea_anchor.bin",
+   "kind": "sea_anchor",
+   "lazy": true
+  },
+  {
+   "file": "sea_cannon.bin",
+   "kind": "sea_cannon",
+   "lazy": true
+  },
+  {
+   "file": "sea_crab.bin",
+   "kind": "sea_crab",
+   "lazy": true
+  },
+  {
+   "file": "sea_helmsman.bin",
+   "kind": "sea_helmsman",
+   "lazy": true
+  },
+  {
+   "file": "sea_jelly.bin",
+   "kind": "sea_jelly",
+   "lazy": true
+  },
+  {
+   "file": "sea_netted.bin",
+   "kind": "sea_netted",
+   "lazy": true
+  },
+  {
+   "file": "sea_octopus.bin",
+   "kind": "sea_octopus",
+   "lazy": true
+  },
+  {
+   "file": "sea_shackled.bin",
+   "kind": "sea_shackled",
+   "lazy": true
   },
   {
    "file": "weapons.bin",
    "weapons": true
-  },
-  {
-   "file": "zealot.bin",
-   "kind": "zealot"
   }
  ],
  "v": {
   "host.bin": "a731446226",
-  "grunt.bin": "5480d3f95c",
-  "knight.bin": "4228c719cf",
-  "ghoul.bin": "909dd3b904",
-  "brute.bin": "cf7794718b",
   "bellAbbot.bin": "6ae7768806",
-  "weapons.bin": "65614b4d1b",
+  "weapons.bin": "e5bbccf13d",
   "gear.bin": "df3f1fbd68",
-  "archer.bin": "a3e9ebbc97",
-  "zealot.bin": "8fa5cc5ca5",
-  "locust.bin": "fb063a65d1",
-  "mantis.bin": "e77d4bb1d4",
-  "wasp.bin": "f567e8af5e",
-  "beetle.bin": "996b612014",
   "motherHooks.bin": "703d8cd36e",
   "choirColossus.bin": "868d7eec5a",
   "rivalParasite.bin": "3e25ab918b",
@@ -180,6 +255,49 @@
   "set_void.bin": "a980de47a5",
   "set_town.bin": "4c231eff86",
   "set_sepulch.bin": "5b24df03ea",
-  "crypt.bin": "40483b3922"
+  "crypt.bin": "40483b3922",
+  "set_cloister.bin": "68daa5a694",
+  "set_gate.bin": "8960da9cf1",
+  "set_wreck.bin": "8789b58e67",
+  "sky_belfry.webp": "432553a419",
+  "sky_cloister.webp": "a774e3b9a5",
+  "sky_gate.webp": "ab5835595a",
+  "sky_hooks.webp": "527eafc6ee",
+  "sky_maw.webp": "7f8d8536c0",
+  "sky_orchard.webp": "b6177a0aa9",
+  "sky_wreck.webp": "d496a085ee",
+  "set_hooks.bin": "0e6381fda9",
+  "set_orchard.bin": "4b79e66cc9",
+  "set_belfry.bin": "15476b94a9",
+  "set_maw.bin": "2e2ec30a9d",
+  "props_church.bin": "36fea08cba",
+  "props_flesh.bin": "5ec23c4490",
+  "props_sea.bin": "4227a4c709",
+  "props_wild.bin": "753625ad54",
+  "church_angel.bin": "6d9f1c24e3",
+  "church_bellhead.bin": "3dfd88c210",
+  "church_bowman.bin": "0d9e31d121",
+  "church_censer.bin": "9379519cd4",
+  "church_gargoyle.bin": "523b5d6444",
+  "church_gate.bin": "2559b20a9e",
+  "church_saint.bin": "98c52e599f",
+  "church_seraph.bin": "8f494660ea",
+  "church_stone.bin": "1e2ab312d6",
+  "church_templar.bin": "23ab1d68c2",
+  "flesh_beetle.bin": "6aab2f76f1",
+  "flesh_half.bin": "0b8ca44129",
+  "flesh_maggot.bin": "01cd50d3fb",
+  "flesh_mantis.bin": "30269e2e27",
+  "flesh_moth.bin": "6d7c953422",
+  "flesh_throats.bin": "f8c99e39c0",
+  "flesh_twins.bin": "2d86c2dcb9",
+  "sea_anchor.bin": "92aaa6d8cc",
+  "sea_cannon.bin": "cae07b0f3b",
+  "sea_crab.bin": "3d31121e46",
+  "sea_helmsman.bin": "685c26090e",
+  "sea_jelly.bin": "d5d97aa800",
+  "sea_netted.bin": "b6ff3a1ab5",
+  "sea_octopus.bin": "21e0d4108f",
+  "sea_shackled.bin": "590048ffa7"
  }
 }

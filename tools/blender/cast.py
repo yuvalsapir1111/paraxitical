@@ -165,31 +165,6 @@ def knight():
     belt(B, C['leatherD'], r=.205); trousers(B, 0, 'mail', .013, disp=creases(.004, 18), col=m); greaves(B); boots(B, C['iron'], .06, False); pauldrons(B, 0xa2a29e, r=.138); gauntlets(B, 0x77777a)
     collar(B, m, 'mail', .505, .09, .032); greathelm(B.p('head')); B.weapon = 'sword'; B.opts = dict(offhand='shield'); return B
 
-
-def grunt():
-    """militia: a kettle hat, a padded coat, a ragged red tabard"""
-    B = Body(hand=1.35, skin=0xb48e74); nude(B, jaw=1.05, nose=1.2, brow=1.1, age=.55, gaunt=.4, red=1.4); q = 0x5c5244; coat(B, q, 'quilt', .024, quilted(), sleeves=.92); skirt(B, .05, -.27, .165, .225, q, 'quilt', n=8, amp=.012, rag=.02)
-    T = B.p('torso'); T.shell(snapshot(T), .008, below=.485, c=clothc(C['red'], 1), pat='cloth', k=.004, soft=False, clip=lambda X, Y, Z: np.abs(Z) - .13 - .01 * noise(Y * 14, 0, 0))
-    for b in (0, 1): panel(B, 'pelvis', .185, .08, -.44, .125, .165, C['red'], out=.06, rag=.09, amp=.012, back=b, seed=3 + b)
-    belt(B); trousers(B, 0x4a3c2e); boots(B); H = B.p('head'); beard(H, 0x3a2b20, .02); hair(H, 0x3a2b20, 'crop'); kettle(H, rust=.6); collar(B, q, 'quilt', .5, .085, .03); B.weapon = 'sword'; return B
-
-
-def ghoul():
-    """a starved thing in a rag: ribs, a spine, a jaw too full of teeth, long claws"""
-    B = Body(skin=0x9a9a86, scale=.94, eyes=0xffd9a0, eyeGlow=True, chest=[.12, .15, .16], belly=[.085, .12, .1], pelvis=[.1, .09, .13], arm=[.046, .034, .037, .028], leg=[.06, .042, .044, .032], ua=.34, fa=.33, th=.46, sh=.45, neck=.04, hand=1.45, foot=1.25, head=1.18)
-    sp = B.sp; g = skinc(sp['skin']); torso(B); pelvis(B); legs(B); T = B.p('torso'); K = dict(c=g, pat='skin')
-    for i in range(6):
-        for s in (1, -1): y = .4 - i * .042; T.line([(.112 - .006 * i, y - .02, .022 * s), (.1 - .008 * i, y - .012, .085 * s), (.02, y + .012, (.158 - .008 * i) * s), (-.07, y + .035, .11 * s), (-.11, y + .04, .03 * s)], .0125, k=.014, **K)
-    T.sub('ell', at=(.12, .1, 0), r=(.05, .085, .085), k=.04)
-    for i in range(8): T.ell((-.112 + .02 * abs(i - 4) / 4, .04 + i * .058, 0), (.022, .017, .014), k=.012, **K)
-    H = head(B, jaw=1.15, nose=.55, brow=1.45, cheek=1.35, age=1, gaunt=2, mouth=2.2, red=.2, lips=0); t = 0xb9a67c
-    for i in range(9):
-        z = -.036 + i * .009; x = .137 - 8 * z * z; H.cap((x, .066, z), (x + .003, .04 + .004 * (i % 3), z), .0048, .0015, c=t, pat='bone', k=.0015).cap((x - .004, .018, z), (x, .042 - .004 * (i % 2), z), .0045, .0015, c=t, pat='bone', k=.0015)
-    for s in (1, -1): H.line([(-.01, .125, .092 * s), (-.05, .17, .128 * s), (-.085, .2, .142 * s)], [.022, .014, .004], k=.012, flat=(0, .6), **K)
-    locks(H, [[(-.03 + .02 * i, .25, .03 * j), (-.1, .2, .05 * j), (-.13, .08, .055 * j)] for i in (0, 1) for j in (-1, 0, 1)], 0x4a443a, .006, .002)
-    claws(B, g); coat_rag(B, C['redD']); T.line([(-.1, .43, .12), (.05, .44, .1), (.12, .25, -.02), (.09, .06, -.09)], [.048, .046, .05, .044], c=clothc(C['redD']), pat='cloth', k=.006, rough=(.012, 18), flat=(0, .7)); return B
-
-
 def claws(B, c, nail=0x2f2a24, bony=True, part=ARMS):
     """long open hands with nails"""
     sp = B.sp; h = sp['hand']; a = sp['arm']; K = dict(c=c, pat='skin')
@@ -205,19 +180,6 @@ def claws(B, c, nail=0x2f2a24, bony=True, part=ARMS):
 
 def coat_rag(B, c, ln=-.22): r = B.sp['pelvis'][2]; skirt(B, .05, ln, r * .98, r * 1.35, c, n=6, amp=.018, rag=.11, seed=9, rows=8, seg=44)
 
-
-def brute():
-    """a giant in an executioner's hood: stitched skin, chains, a leather apron"""
-    B = Body(skin=0xa08c78, scale=1.3, eyes=0xff7a3a, eyeGlow=True, chest=[.2, .22, .27], belly=[.2, .2, .235], pelvis=[.16, .12, .21], sw=.29, hw=.12, arm=[.108, .088, .088, .068], leg=[.112, .088, .088, .062], ua=.32, fa=.3, neck=.085, hand=1.75, foot=1.35, hipY=.92, head=1.02)
-    nude(B, jaw=1.3, nose=1.1, brow=1.4, age=.5, gaunt=0); T = B.p('torso'); st = 0x2a1a14
-    for P, a, b in ((T, (.2, .15, .06), (.15, .4, .17)), (B.p('uaN'), (.09, -.05, .05), (.08, -.25, .07)), (T, (.19, .06, -.12), (.2, .28, -.05))):
-        a, b = np.array(a), np.array(b); P.sub('cap', a=a, b=b, r1=.006, r2=.006, k=.012, c=0x5a2a22); d = np.cross(b - a, (1, 0, 0)); d = d / np.linalg.norm(d) * .02
-        for i in range(8): q = a + (b - a) * (i + .5) / 8; P.cap(q - d, q + d, .0035, c=st, pat='leather', k=.002)
-    chain(T, [(.13, .5, -.2), (.225, .38, -.1), (.235, .2, .05), (.2, .05, .18)], .026); chain(T, [(.12, .5, .2), (.23, .36, .08), (.24, .2, -.06), (.2, .05, -.19)], .026)
-    ap = blotch(0x4f3727, 0x4a1510, 7, .1, .4); panel(B, 'pelvis', .2, .08, -.5, .19, .23, ap, 'leather', out=.06, rag=.05, amp=.01, curve=.2); skirt(B, .05, -.24, .205, .27, 0x2f2723, n=6, amp=.02, rag=.08, seed=2); belt(B, C['leatherD'], w=.028, pouch=False)
-    trousers(B, 0x35302a); boots(B); bracers(B, C['leatherD']); hood(B.p('head'), 0x231f1e, deep=.0, seed=3); mantle(B, 0x231f1e, (.21, .3), (.545, .4), .05, seed=5); B.weapon = 'maul'; return B
-
-
 def chain(P, pts, R=.022, c=None):
     """iron links along a path"""
     pts = [np.array(p, float) for p in pts]; seg = [np.linalg.norm(b - a) for a, b in zip(pts, pts[1:])]; n = max(2, int(sum(seg) / (R * 1.45))); c = c or metalc(C['iron'], .35)
@@ -228,49 +190,10 @@ def chain(P, pts, R=.022, c=None):
         a = q - t * R * .55; b = q + t * R * .55; r = R * .24
         P.cap(a + w * R * .5, b + w * R * .5, r, c=c, pat='metal', k=.002).cap(a - w * R * .5, b - w * R * .5, r, c=c, pat='metal', k=.002).cap(a + w * R * .5, a - w * R * .5, r, c=c, pat='metal', k=.004).cap(b + w * R * .5, b - w * R * .5, r, c=c, pat='metal', k=.004)
 
-
-def archer():
-    """a hooded bowman: a quilted jerkin, a short wet cloak, a quiver"""
-    B = Body(scale=.98, chest=[.145, .165, .195], hand=1.35, skin=0xad8a70); nude(B, jaw=.95, nose=1.2, brow=1.1, age=.4, gaunt=.8); c = 0x46433a
-    coat(B, 0x6a5038, 'quilt', .018, quilted(.005, .04), sleeves=0, top=.485); skirt(B, .04, -.22, .155, .21, 0x6a5038, 'quilt', n=6, amp=.012, rag=.03); [B.p(u).shell(snapshot(B.p(u)), .013, c=clothc(0x55503f), pat='cloth', k=.006, disp=creases(.007, 24), soft=False) for u, _, s in ARMS]
-    bracers(B); belt(B, C['leatherD']); trousers(B, 0x433d33); boots(B, h=.26); hood(B.p('head'), c, deep=.01, seed=6); mantle(B, c, (.19, .265), (.525, .34), .05, seed=7); panel(B, 'torso', lambda t: .19 + .05 * np.sin(t * 2), .42, -.3, .2, .27, c, back=True, rag=.09, amp=.02, seed=8, seg=21)
-    H = B.p('head'); stubble(H, 0x3a2c22); T = B.p('torso'); a, b = np.array((-.25, .06, .1)), np.array((-.3, .46, -.1)); T.cap(a, b, .05, .056, c=blotch(C['leather'], C['leatherD'], 14), pat='leather', k=.004, soft=False).sub('ell', at=b + (0, .05, -.025), r=(.045, .05, .045), k=.004, c=C['black'])
-    for i in range(6): q = b + [.018 * np.cos(i * 2.1), 0, .018 * np.sin(i * 2.1)]; e = q + [-.03 + .02 * np.sin(i), .17 + .02 * (i % 3), -.075]; T.cap(q, e, .0045, c=C['wood'], pat='wood', k=.002).cap(q + (e - q) * .72, e, .011, .014, c=0x8f887c, pat='cloth', k=.002, flat=(0, .4))
-    T.line([(-.2, .4, -.12), (.0, .5, -.12), (.17, .33, 0), (.16, .12, .12), (0, .06, .17)], .013, c=C['leatherD'], pat='leather', k=.004); B.weapon = 'bow'; return B
-
-
-def zealot():
-    """a flagellant: a scourged back, sackcloth, a rope, a chain on the wrist, eyes full of candlelight"""
-    B = Body(skin=0xc09a84, scale=.98, chest=[.14, .16, .19], belly=[.115, .14, .135], arm=[.066, .05, .053, .041], eyes=0xffc070, eyeGlow=True, hand=1.35, head=1.12); nude(B, jaw=.95, nose=1.15, brow=1.3, age=.7, gaunt=1.2, mouth=.6); T = B.p('torso'); rs = np.random.RandomState(4)
-    for i in range(16): y = .08 + .36 * rs.rand(); T.sub('cap', a=(-.16, y, -.15), b=(-.165, y + .1 * rs.randn(), .15), r1=.03, r2=.028, k=.006, c=0x6a1f18) if False else T.line([(-.09, y, -.17), (-.15, y + .03, -.06), (-.15, y + .05, .06), (-.08, y + .08 * rs.rand(), .17)], .0065, c=mix(0x6a1a14, 0x8a3a2c, rs.rand()), pat='wet', k=.008)
-    for i in range(4): T.sub('cap', a=(.13, .38 - .07 * i, -.1 + .03 * i), b=(.14, .3 - .07 * i, .03 + .02 * i), r1=.004, r2=.004, k=.006, c=0x6e221a)
-    skirt(B, .06, -.6, .15, .27, C['sack'], n=8, amp=.032, rag=.12, seed=8); rope(B, r=.18); T.line([(-.02, .49, .14), (-.15, .43, .1), (-.18, .34, 0), (-.15, .43, -.1), (-.02, .49, -.14), (.07, .47, -.07), (.1, .44, 0), (.07, .47, .07), (-.02, .49, .14)], .032, c=clothc(0x5f4e3b), pat='cloth', k=.02, rough=(.011, 16)); wraps(B, 0x75674f, .1)
-    H = B.p('head'); hair(H, 0x3d2c20, 'tonsure'); beard(H, 0x3d2c20, .05); scar(H, -.05); l = B.sp['fa']; chain(B.p('faF'), [(np.cos(a) * .058, -l * .3 - .016 * a, np.sin(a) * .058) for a in np.arange(0, 13, .6)], .017); B.weapon = 'flail'; return B
-
-
 # ---------------------------------------------------------------- the bug-men: insects made of armour and old wax
 def chit(c, seed=0, f=9):
     a = rgb(c); d = mix(c, 0x120c08, .7)
     return lambda x, y, z: np.clip((a + (d - a) * smooth(.1, .7, fbm(x * f + seed, y * f, z * f))[..., None]) * (1 + .18 * noise(x * 60, y * 22, z * 60)[..., None]), 0, 1)
-
-
-def bug(c, seed=0, plates=5, **sp):
-    B = Body(skin=c, eyeGlow=True, **{**dict(hand=1.4, foot=1.3, head=1.15), **sp}); sp = B.sp; g = chit(c, seed); m = dict(c=g, pat='chitin'); soft = dict(c=chit(mix(c, 0x5a3a2a, .5), seed), pat='wet')
-    torso(B, soft['c']); pelvis(B, soft['c']); legs(B, soft['c'], feet=False); T = B.p('torso')
-    for o in T.ops: o['pat'] = 'wet'
-    ch, be = sp['chest'], sp['belly']
-    for i in range(5): y = .0 + .045 * i; t = i / 4; T.fn((-.35, y - .03, -.35), (.35, y + .06, .35), lambda X, Y, Z, y=y, t=t: np.maximum(np.sqrt((X / (be[0] + (ch[0] - be[0]) * t)) ** 2 + (Z / (be[2] + (ch[2] - be[2]) * t)) ** 2) * be[2] - be[2] * (1.09 - .8 * (Y - y)), np.abs(Y - y - .012) - .028) * .7, k=.004, soft=False, **m)
-    for s in (1, -1): T.ell((ch[0] * .45, .33, ch[2] * .42 * s), (ch[0] * .75, .115, ch[2] * .56), k=.006, soft=False, **m)
-    for u, f, s in ARMS:
-        U, F = B.p(u), B.p(f); a = sp['arm']; L, l = sp['ua'], sp['fa']; U.cap((0, 0, 0), (0, -L, 0), a[0] * .7, a[1] * .7, k=.01, **soft).cap((0, -.03, 0), (0, -L + .035, 0), a[0] * 1.12, a[1] * 1.05, k=.004, soft=False, **m).ell((0, -.005, .012 * s), (a[0] * 1.55, a[0] * 1.15, a[0] * 1.5), k=.004, soft=False, **m); F.cap((0, 0, 0), (0, -l, 0), a[2] * .72, a[3] * .75, k=.01, **soft).cap((0, -.035, 0), (0, -l + .02, 0), a[2] * 1.2, a[3] * 1.1, k=.004, soft=False, **m)
-        for i in range(3): F.cap((-a[2], -.07 - .055 * i, 0), (-a[2] - .045, -.1 - .055 * i, 0), .011, .0015, c=mix(c, 0, .6), pat='chitin', k=.004)
-    for t, h, s in LEGS:
-        T2, H = B.p(t), B.p(h); g2 = sp['leg']; L, l = sp['th'], sp['sh']; T2.cap((0, -.04, 0), (0, -L + .05, 0), g2[0] * 1.12, g2[1] * 1.08, k=.004, soft=False, **m); H.cap((0, -.045, 0), (0, -l + .04, 0), g2[2] * 1.2, g2[3] * 1.15, k=.004, soft=False, **m).ell((.02, 0, 0), g2[2] * .95, k=.004, soft=False, **m)
-        for i in range(4): H.cap((-g2[2], -.07 - .08 * i, 0), (-g2[2] - .055, -.045 - .08 * i, 0), .012, .0015, c=mix(c, 0, .6), pat='chitin', k=.004)
-        for i in (-1, 0, 1): H.line([(.0, -l + .01, 0), (.07 * sp['foot'], -l - .015, .035 * i), (.13 * sp['foot'], -l - .045, .05 * i)], [.03, .02, .003], k=.01, **m)
-        H.cap((0, -l + .01, 0), (-.075, -l - .042, 0), .024, .003, k=.01, **m)
-    return B, g
-
 
 def bughead(B, g, c, eye, feel=True, mand=1., wedge=0.):
     H = B.p('head'); m = dict(c=g, pat='chitin'); dk = mix(c, 0, .65)
@@ -287,39 +210,6 @@ def wings(B, l, w, tint, vein, lift=.46):
         P = Sculpt(); P.fn((-l - .02, -w - .02, -.02), (.03, w + .02, .02), lambda X, Y, Z: np.maximum(np.maximum(np.abs(Y + .1 * w) - w * np.sin(np.pi * np.clip(-X / l, 0, 1) ** .55) * (1 - .1 * np.abs(np.sin(X * 60))) - .004, np.abs(Z - .02 * np.sin(-X * 5)) - .0048), np.maximum(X - .012, -l - X)) * .8,
             c=lambda X, Y, Z: rgb(tint) + (rgb(vein) - rgb(tint)) * (np.minimum(np.abs(np.sin(X * 26 + Y * 14)), np.abs(np.sin(Y * 60 - X * 6))) < .16)[..., None], pat='wet', k=.002); return P
     B.S['wingN'], B.S['wingF'] = one(1), one(-1); B.opts = dict(attach=dict(wingN=['torso', [-.13, lift, .06]], wingF=['torso', [-.13, lift, -.06]]))
-
-
-def locust():
-    """a wiry dun bug-man, wings folded down the back"""
-    B, g = bug(0x8f7a4c, 1, scale=.95, eyes=0xff9a3a, chest=[.13, .15, .17], belly=[.105, .13, .115], pelvis=[.11, .1, .14], arm=[.05, .04, .042, .032], leg=[.07, .048, .05, .034]); bughead(B, g, 0x8f7a4c, 0x7a2a14); claws(B, g, 0x2a1c10, False); [o.update(pat='chitin') for n in ('faN', 'faF') for o in B.S[n].ops if o['pat'] == 'skin']
-    B.p('torso').ell((-.07, .33, 0), (.12, .19, .165), c=g, pat='chitin', k=.01, soft=False); coat_rag(B, 0x4e3f2a); wings(B, .62, .085, 0xa8925f, 0x4e3a20); B.opts['wings'] = 'fold'; return B
-
-
-def mantis():
-    """tall, thin, praying: two toothed scythes for arms"""
-    c = 0x8a8560; B, g = bug(c, 2, scale=1.12, eyes=0xffb84a, chest=[.115, .17, .145], belly=[.085, .15, .095], pelvis=[.1, .09, .12], arm=[.046, .036, .042, .032], leg=[.06, .042, .044, .03]); H = bughead(B, g, c, 0x6a5a20, wedge=1); l = B.sp['fa']; b = chit(mix(c, 0xd8cca0, .4), 3)
-    H.cap((.0, .19, .05), (.0, .19, -.05), .045, c=g, pat='chitin', k=.03); B.p('torso').cap((-.01, .3, 0), (.03, .56, 0), .075, .05, c=g, pat='chitin', k=.02)
-    for _, f, s in ARMS:
-        F = B.p(f); p = [np.array([.035 + .24 * t * t, -.04 - (l + .3) * t + .1 * t ** 3, 0]) for t in np.linspace(0, 1, 13)]; F.line(p, [.036 - .0026 * i for i in range(13)], c=b, pat='chitin', k=.006, flat=(2, .5)); [F.cap(p[i] + (-.012, 0, 0), p[i] + (-.055 - .012 * (i % 2), -.02, 0), .0085, .0012, c=C['bone'], pat='bone', k=.003) for i in range(2, 12)]
-    panel(B, 'torso', lambda t: .15 + .04 * t, .42, -.32, .13, .13, chit(0x6a6644, 5), 'chitin', back=True, rag=.05, amp=.01, seed=2); coat_rag(B, 0x40382a, -.2); return B
-
-
-def wasp():
-    """black and old gold, a striped abdomen, a sting, wings that never stop"""
-    go, bl = 0xa07a30, 0x241e18; B, g = bug(bl, 3, scale=.98, eyes=0xff6a2a, chest=[.13, .15, .17], belly=[.075, .1, .085], pelvis=[.095, .09, .12], arm=[.045, .035, .04, .03], leg=[.056, .04, .042, .03]); gg = chit(go, 4); bughead(B, gg, go, 0x6a1a0e); claws(B, g, 0x120c08, False)
-    [o.update(pat='chitin') for n in ('faN', 'faF') for o in B.S[n].ops if o['pat'] == 'skin']; fur(B, (0, .42, 0), (.13, .07, .19), 0x7a5a28, n=120, ln=.035); P = B.p('pelvis')
-    for i in range(7): t = i / 6; q = np.array([-.08 - .3 * t, -.02 - .26 * t - .1 * t * t, 0]); r = .125 * np.sin(np.pi * (.22 + .68 * t)); P.ell(q, (r * .72, r, r), c=chit(go if i % 2 else bl, i), pat='chitin', k=.004, rot=(0, 0, .75), soft=False)
-    P.line([(-.4, -.38, 0), (-.46, -.46, 0), (-.49, -.56, 0)], [.03, .013, .001], c=0x140e0a, pat='chitin', k=.008); wings(B, .66, .12, 0xb8b09a, 0x4a4238); B.opts['wings'] = 'fly'; return B
-
-
-def beetle():
-    """a walking suit of black-blue armour with a horn"""
-    c = 0x3c4350; B, g = bug(c, 5, scale=1.25, eyes=0xffa050, chest=[.2, .22, .26], belly=[.18, .18, .21], pelvis=[.15, .12, .2], sw=.28, hw=.12, arm=[.1, .08, .084, .064], leg=[.11, .085, .087, .062], ua=.31, fa=.3, neck=.075, hipY=.92, hand=1.6, head=1.05); arms(B, None, gloves=g); [o.update(pat='chitin') for n in ('faN', 'faF', 'uaN', 'uaF') for o in B.S[n].ops if o['pat'] in ('metal', 'skin')]
-    for u, f, s in ARMS: B.p(u).cap((0, -.03, 0), (0, -.28, 0), .115, .088, c=g, pat='chitin', k=.004, soft=False).ell((0, .0, .015 * s), (.15, .115, .145), c=g, pat='chitin', k=.004, soft=False); B.p(f).cap((0, -.03, 0), (0, -.27, 0), .1, .075, c=g, pat='chitin', k=.004, soft=False)
-    T = B.p('torso')
-    for s in (1, -1): T.ell((-.1, .27, .012 * s), (.215, .36, .335), c=chit(0x46505e, 6, 6), pat='chitin', k=.004, soft=False, clip=lambda X, Y, Z, s=s: np.maximum(.006 - Z * s, X - .02), disp=lambda X, Y, Z: .005 * np.abs(np.sin(Z * 50)), above=-.12)
-    H = bughead(B, g, c, 0x5a2a10, feel=False, mand=1.5); H.line([(.07, .22, 0), (.16, .29, 0), (.2, .4, 0), (.15, .5, 0)], [.045, .034, .024, .004], c=chit(0x1c2028), pat='chitin', k=.02).cap((.17, .33, 0), (.25, .37, 0), .017, .003, c=chit(0x1c2028), pat='chitin', k=.01); coat_rag(B, 0x2a2724); belt(B, C['leatherD'], pouch=False, r=.23); B.weapon = 'maul'; return B
-
 
 # ---------------------------------------------------------------- the great ones
 def candle(P, x, y, z, h, r=.022, seed=0):
@@ -381,4 +271,4 @@ def rivalParasite():
     B.weapon = 'axe'; return B
 
 
-CAST = {f.__name__: f for f in (host, host_guard, host_butcher, host_gravedigger, host_hunter, host_monk, host_pilgrim, host_ringer, host_squire, host_widow, host_witch, knight, grunt, ghoul, brute, archer, zealot, locust, mantis, wasp, beetle, bellAbbot, motherHooks, choirColossus, rivalParasite)}
+CAST = {f.__name__: f for f in (host, host_guard, host_butcher, host_gravedigger, host_hunter, host_monk, host_pilgrim, host_ringer, host_squire, host_widow, host_witch, knight, bellAbbot, motherHooks, choirColossus, rivalParasite)}

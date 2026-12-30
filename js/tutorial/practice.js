@@ -7,7 +7,7 @@ import { clearFX } from '../engine/fx.js';
 import { Battle } from '../battle/combat.js';
 import { PUPPET } from '../art/puppet.js';
 import { SFX } from '../engine/audio.js';
-import { SPELL_ORDER, TRAINING, trainName } from '../game/data.js';
+import { SPELL_ORDER, TRAINING, trainName, PEOPLE, landAt } from '../game/data.js';
 import { SPELL_ICON } from '../ui/icons.js';
 
 export class AppPractice {
@@ -25,9 +25,10 @@ export class AppPractice {
     const g = this.game, T = TRAINING[spell];
     if (!T || !g.host || this.battle) return done && done();
     if (!LOOK25 && !PUPPET.ready) return this.whenArt(() => this.startTraining(spell, done));
+    const land = landAt(g.world.id); if (this.foesLate(PEOPLE[land], spell)) return this.whenFoes(PEOPLE[land], () => this.startTraining(spell, done)); // (the people of the land it stands in)
     const offered = g.run.trainOffered = g.run.trainOffered || {}; offered[spell] = true; // "Later" is respected: no re-offer on the way back
     const mission = g.makeMission({ type: 'purge', tier: 'easy', difficulty: 1 });
-    mission.waves = [[]]; mission.title = 'Practice';
+    mission.waves = [[]]; mission.title = 'Practice'; mission.land = land;
     this.state = 'battle';
     this.teardownTown();
     this.ui.clear();
@@ -60,7 +61,8 @@ export class AppPractice {
     this.training = { spell, T, n: 0, t: 0, quietT: 0, spawnT: 0, done, laterShown: true, ended: false };
     this.ui.trainingBar(spell, 0, T.goal, true, this.setPos());
     this.ui.act('trainLater', () => this.endTraining(false));
-    T.foes.forEach((type, i) => b.spawnQueue.push({ t: 0.2 + i * 0.15, type, side: 1 }));
+    this.training.foes = b.foesFor(T.foes);
+    this.training.foes.forEach((type, i) => b.spawnQueue.push({ t: 0.2 + i * 0.15, type, side: 1 }));
     setTimeout(() => { if (this.training?.spell === spell) this.ui.lordSay(T.say); }, 1200);
   }
   updateTraining(dt) {
@@ -71,7 +73,7 @@ export class AppPractice {
     const alive = b.enemies.filter(e => !e.dead && !(e.ally > 0));
     if ((tr.spawnT -= dt) <= 0 && alive.length + b.spawnQueue.length < tr.T.foes.length) {
       tr.spawnT = 1.2;
-      const need = tr.T.foes.slice();
+      const need = tr.foes.slice();
       for (const e of alive) { const k = need.indexOf(e.kind); if (k >= 0) need.splice(k, 1); }
       for (const q of b.spawnQueue) { const k = need.indexOf(q.type); if (k >= 0) need.splice(k, 1); }
       if (need.length) b.spawnQueue.push({ t: 0.2, type: need[0], side: 1 });
