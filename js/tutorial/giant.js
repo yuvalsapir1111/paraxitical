@@ -241,6 +241,7 @@ function newBodies(S, app, b, h, dt, go, out) {
     onFrame: (d, C) => { m.mode = 'idle'; m.body.animate(d, { mode: 'idle', facing: m.facing, speed: 1, t: 0 }); m.sync(); overHead(S.tell, m); if (C.target) S.tell.classList.add('out'); },
     onEnter: ({ a, data }) => {
       b.fallen = [h, ...N.filter(o => o !== a)]; b.host = a; S.down = false; a.mode = 'idle'; a.fall = 0;
+      g.count('body_lost', { cause: 'opening', body: g.host?.archetype || 'none' }); g.count('body_taken', { body: data.archetype, number: 2, after_death: true, opening: true });
       g.host = Object.assign(data, { hp: null, possessedYear: g.run.year }); app.state = 'battle'; b.pointer.mode = 'none'; go('word');
     } });
 }

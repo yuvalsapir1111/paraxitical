@@ -2,7 +2,7 @@
 // game's code, and lets through only what is on this list: anybody on the internet can knock here. The player's address is not passed on.
 const PLAYERS = ['https://yuvalsapir1111.github.io']; // only the game's own page
 const HOSTS = ['api.mixpanel.com', 'api-eu.mixpanel.com', 'api-in.mixpanel.com'];
-const KNOWN = new Set(['game_open', 'run_start', 'opening_step', 'opening_skip', 'opening_done', 'body_taken', 'body_lost', 'fight_start', 'fight_end', 'bought', 'run_end', 'leave']);
+const KNOWN = new Set(['game_open', 'run_start', 'opening_step', 'opening_skip', 'opening_done', 'body_taken', 'body_lost', 'fight_start', 'fight_end', 'tutorial_move', 'town_first', 'buy_weapon', 'buy_shield', 'buy_armour', 'buy_potion', 'buy_passive', 'bought', 'run_end', 'leave']);
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, KEY = /^[a-z][a-zA-Z_]{0,31}$/, WORD = /^[\w .:/-]{0,40}$/;
 const TOKEN = /^[0-9a-f]{32}$/; // Mixpanel says yes to any token at all, and what comes with a wrong one is lost: better to say no here
 const SIZE = 24000, EVENTS = 30, PROPS = 40, OLD = 6 * 3600e3; // bytes a letter, events in it, properties of one, ms an event may have waited
