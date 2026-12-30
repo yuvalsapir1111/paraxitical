@@ -83,7 +83,7 @@ class App {
     if (opening) g.resetTutorial(); else { g.meta.skipLessons = true; g.saveMeta(); }
     g.clearRun();
     stat('run_start', { opening: !!opening, run: (g.meta.runs || 0) + 1, parasite, decree: opening ? 'bells' : decree });
-    this.ui.missions = null; this.news = [];
+    this.ui.missions = this.keptJobs = null; this.news = [];
     this.ui.clear();
     if (opening) { // the story is about the three traitors, so it is always that decree
       g.newRun(parasite, 'bells', true);
@@ -104,8 +104,13 @@ class App {
       this.ui.toast?.('That saved run was from an older version and could not be loaded. Start a new one.', 5000);
     }
   }
+  // from the town to the main menu: the run is saved, and Continue comes back to the same town with the same jobs on the board (never new ones for free)
+  toMenu() {
+    if (this.state !== 'town' || !this.game.host) return;
+    this.game.saveRun(); this.keptJobs = this.ui.missions; this.title();
+  }
   _continueRun() {
-    this.ui.missions = null;
+    this.ui.missions = this.keptJobs || null; this.keptJobs = null;
     const r = this.game.run;
     if (r.tutorial) return this.resumeOpening(); // a reload in the middle of the opening
     if (this.game.host) this.town(); else this.chart();
@@ -339,8 +344,26 @@ class App {
     b.pointerLost(); this.held = true;
     this.ui.chanceAsk(cost, (yes) => { this.held = false; if (this.battle !== b) return; if (yes) b.secondChance(cost); else b.hostDies(src); });
   }
+  // ---------- the stopped fight (js/ui/pause.js) ----------
+  // not while a film, an entrance, a boss's turn or the end of the fight plays, nor while something else is being asked
+  canPause() {
+    const b = this.battle;
+    return this.state === 'battle' && !!b && !this.held && !this.intro && !(this.film && !this.film.over) && !b.result && !b.entrance && !b.turning && !b.harvest && !b.staged && !b.asking;
+  }
+  pause() {
+    if (!this.canPause()) return;
+    const b = this.battle, tower = !!this.mission?.tower;
+    b.pointerLost(); this.held = true; this.paused = b;
+    document.body.classList.add('paused'); document.body.classList.remove('worm-cursor');
+    this.ui.pausePage({ canGiveUp: !this.game.run.tutorial && !this.training && !this.giant, cost: tower ? 'Your body dies, and the Tower keeps its prizes' : 'Your body dies', stake: this.stake || 0 },
+      () => this.unpause(), () => { this.unpause(); if (this.battle === b && !b.result) { b.gaveUp = true; b.hostDies(null); } }); // a fight given up is a fight lost, with all that a loss costs
+  }
+  unpause() {
+    if (!this.paused) return;
+    this.paused = null; this.held = false; document.body.classList.remove('paused'); this.ui.pausePageOff();
+  }
   finishBattle() {
-    const g = this.game, b = this.battle; fightEnd(b);
+    const g = this.game, b = this.battle; fightEnd(b, b.gaveUp ? { killed_by: 'forfeit' } : {});
     this.battle = null;
     if (this.mission.tower) return this.finishTower(b);
     const hostName = g.host.name;
@@ -432,10 +455,15 @@ class App {
 
   setMusic(m) { this.music = m; if (this.audioOn && !(this.film && !this.film.over)) playMusic(m); } // (the film has its own sound)
 
+  // the town itself, with no shop, page or question over it. Not in the tutorial's town: Skip is its way out
+  inTown() { return this.state === 'town' && !!this.game.host && !this.game.run?.tutorial && !this.ui.panelOpen && !document.body.classList.contains('in-crypt') && !document.querySelector('.tut-skip-ask, .lord'); }
+
   // ---------- frame ----------
   frame(dt) {
     this.t += dt;
     if (this.film?.tick(dt)) return; // the film before the opening plays, and the field behind it is ready
+    this.ui.cornerButton(this.canPause() ? 'pause' : this.inTown() ? 'home' : null);
+    if (this.paused) return void render(); // the fight is stopped: nothing moves, and the picture stays
     if (this.menuFight?.alive && this.state !== 'title') { this.menuFight.stop(); document.body.classList.remove('menu-fight'); }
     if (this.state !== 'battle') this.clearMarks();
     document.body.classList.toggle('worm-cursor', this.state === 'battle' && !!this.battle && !this.intro); // the cursor is the worm
@@ -483,6 +511,8 @@ class App {
       this.keys[k] = true;
       if (this.state === 'battle' && (k === ' ' || k.startsWith('arrow'))) e.preventDefault(); // the page must not scroll under the fight
       this.wakeAudio();
+      if (this.paused) { if (k === 'escape' || k === 'p') this.unpause(); return; }
+      if ((k === 'escape' || k === 'p') && !e.ctrlKey && !e.metaKey && !e.altKey && this.canPause()) return this.pause();
       if (k === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !this.game.devAllSpells) { this.ui.toggleFullscreen(); return; }
       if (this.state === 'wither') { if (['escape', 'enter', ' '].includes(k)) skipWither(this); return; }
       this.movesByKey(e, k);
