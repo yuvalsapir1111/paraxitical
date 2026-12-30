@@ -11,6 +11,7 @@
 .bar.hp > .lag { background: #e8d0b0; opacity: 0.5; transition: width 0.8s 0.25s; }
 .bar.focus > i { background: linear-gradient(180deg, #b8ffc4, #6cc07c 50%, #2e7a44); box-shadow: 0 0 10px rgba(157, 255, 176, 0.6); }
 .hud-center { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.hud-center::before { content: ''; position: absolute; inset: -16px -46px -14px; z-index: -1; background: radial-gradient(closest-side, rgba(6, 5, 4, 0.66), rgba(6, 5, 4, 0.46) 58%, transparent); } /* a soft shade: the numbers stay readable in front of a bright tower */
 .hud-year { font-family: var(--f-head); font-size: 22px; letter-spacing: 0.22em; padding: 2px 40px; border-bottom: 1px solid var(--line); text-shadow: 0 2px 6px #000; position: relative; }
 .hud-year::before, .hud-year::after { content: '◆'; position: absolute; bottom: -8px; font-size: 10px; color: var(--gold); }
 .hud-year::before { left: -4px; } .hud-year::after { right: -4px; }
@@ -40,9 +41,10 @@
 .hud-brand .brand-img { height: 50px; opacity: 0.8; }
 .hud-wager { position: absolute; right: 22px; bottom: 26px; font-family: var(--f-head); letter-spacing: 0.12em; font-size: 14px; color: var(--bone2); text-align: right; pointer-events: none; text-shadow: 0 2px 4px #000; }
 .hud-wager b { color: #f0c0b0; }
-.wave-text { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font-family: var(--f-head); font-size: 46px; letter-spacing: 0.3em; color: var(--bone); text-shadow: 0 0 30px rgba(0, 0, 0, 0.9), 0 0 6px #000; pointer-events: none; opacity: 0; white-space: nowrap; }
+.wave-text { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); font-family: var(--f-head); font-size: 46px; letter-spacing: 0.3em; color: var(--bone); text-shadow: 0 2px 4px #000, 0 0 10px #000, 0 0 30px rgba(0, 0, 0, 0.9); pointer-events: none; opacity: 0; white-space: nowrap; }
 /* (two new foes named at once) */
 .wave-text.long { font-size: 28px; letter-spacing: 0.2em; }
+.wave-text { padding: 0.5em 1.6em; background: radial-gradient(closest-side, rgba(6, 5, 4, 0.8), rgba(6, 5, 4, 0.55) 60%, transparent); }
 .wave-text.show { animation: waveIn 2.2s forwards; }
 @keyframes waveIn { 0% { opacity: 0; letter-spacing: 0.6em; } 15% { opacity: 1; letter-spacing: 0.3em; } 75% { opacity: 1; } 100% { opacity: 0; } }
 /* the boss's name sits under the years and the essence, and the lines below it make room while a boss is up */
