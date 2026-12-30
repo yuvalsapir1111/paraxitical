@@ -5,7 +5,8 @@
 //   VORTEX   DRAW A CIRCLE: the green whirl takes them off the ground and tears them up in the air
 //   SEVER    SLASH: a line of light across the whole picture. Nobody moves for a moment, and then everybody falls apart
 // A crowd gathers, a mouse is drawn on it that shows what the hand does, and the name of the power lands with the blow. Nothing of it is kept:
-// these three wait in the Cathedral. Nobody can be stuck here: the third try always counts, and whoever does nothing watches the mage do it.
+// these three wait in the Cathedral. Only the shape that was asked for counts (drawnRight in js/battle/strokes.js). Nobody can be stuck here: after two
+// wrong tries the way is shown bigger and slower, and whoever does nothing, or has missed four times, watches the mage do it.
 // It is one phase of the scene in giant.js, which calls drill() for every foe and show() once a frame.
 import { FX, dustFx, line, magicFx, ring, severFx } from '../engine/fx.js';
 import { R, addKick, addShake, screenToWorld, worldToScreen } from '../engine/render.js';
@@ -13,13 +14,13 @@ import { SFX } from '../engine/audio.js';
 import { split } from '../engine/spellfx/sever.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { V, ARENA, LANE, clamp } from '../battle/parts.js';
-import { classifyStroke } from '../battle/strokes.js';
+import { drawnRight } from '../battle/strokes.js';
 import { MOUSE } from './coach.js';
 
 const ACTS = [
-  { id: 'smite', name: 'SMITE', words: 'DRAW A Z!', shape: 'zigzag', crowd: 7, half: 2.2 },
-  { id: 'vortex', name: 'VORTEX', words: 'DRAW A CIRCLE!', shape: 'circle', crowd: 8, half: 2.5 },
-  { id: 'sever', name: 'SEVER', words: 'SLASH!', shape: 'slash', crowd: 14 }, // (as wide as the picture)
+  { id: 'smite', name: 'SMITE', words: 'DRAW A Z!', again: 'ONE BIG Z!', shape: 'zigzag', crowd: 7, half: 2.2 },
+  { id: 'vortex', name: 'VORTEX', words: 'DRAW A CIRCLE!', again: 'A FULL CIRCLE!', shape: 'circle', crowd: 8, half: 2.5 },
+  { id: 'sever', name: 'SEVER', words: 'SLASH!', again: 'ONE STRAIGHT LINE!', shape: 'slash', crowd: 14 }, // (as wide as the picture)
 ];
 const WAIT = 7;                // seconds without a hand before the mage does it himself
 const KINDS = ['soldier', 'soldier', 'fast', 'soldier', 'soldier', 'fast'];
@@ -61,11 +62,12 @@ function picture(S, G, dt) {
     el.innerHTML = `<svg><path class="cp-back"/><path class="cp-way"/><g class="cp-mouse">${MOUSE}</g></svg><b>${A.words}</b>`;
     document.body.appendChild(el); S.dom.push(el); G.picT = 0;
   }
-  G.picT += dt;
+  G.picT += dt; const easy = G.tries > 1; // (two wrong tries: bigger and slower)
+  if (G.no > 0 && (G.no -= dt) <= 0) { G.pic.querySelector('b').textContent = A.again; G.pic.w2 = null; G.pic.classList.remove('no'); }
   const el = G.pic, q = (s) => el.querySelector(s), z = clamp(innerWidth / 1400, 0.62, 1.5), a = worldToScreen(V(G.x, 1.1, LANE)), side = worldToScreen(V(G.x + G.half + 0.5, 1.1, LANE)), foot = worldToScreen(V(G.x, 0, LANE)).y;
-  const rx = Math.abs(side.x - a.x), word = q('b'), w = (el.w2 ??= word.offsetWidth / 2) + 10;
+  const rx = Math.abs(side.x - a.x) * (easy && A.shape !== 'slash' ? 1.2 : 1), word = q('b'), w = (el.w2 ??= word.offsetWidth / 2) + 10;
   // the way it goes, and the mouse that runs along it with its button down
-  const T = { circle: 1.9, zigzag: 2.2 }[A.shape] || 1.5, k = clamp((G.picT % T) / T / 0.78, 0, 1), ry = clamp(rx * 0.5, 50 * z, innerHeight * 0.26), at = A.shape === 'circle'
+  const T = ({ circle: 1.9, zigzag: 2.2 }[A.shape] || 1.5) * (easy ? 1.6 : 1), k = clamp((G.picT % T) / T / 0.78, 0, 1), ry = clamp(rx * 0.5, 50 * z, innerHeight * 0.26), at = A.shape === 'circle'
     ? (u) => ({ x: a.x + Math.sin(u * Math.PI * 2) * rx, y: a.y - Math.cos(u * Math.PI * 2) * ry })
     : A.shape === 'zigzag' ? (u) => zed(u, a, Math.min(rx, ry * 1.5), ry)
     : (u) => ({ x: a.x + (u * 2 - 1) * Math.min(rx, innerWidth * 0.4), y: a.y + (0.5 - u) * 70 * z });
@@ -92,13 +94,14 @@ function listen(S, app) {
   const again = () => { G.picT = 0; const el = G.pic; if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }; // (not that: the picture shakes and shows it from the start)
   const H = {
     pointerdown(e) { if (!ours(e)) return; G.pts = [at(e)]; app.ui.trail(G.pts); },
-    pointermove(e) { if (!G.pts) return; G.pts.push(at(e)); if (G.pts.length > 400) G.pts.splice(1, 1); if (long(G.pts) > 34) G.idle = 0; },
+    pointermove(e) { if (!G.pts) return; G.pts.push(at(e)); if (G.pts.length > 400) G.pts.splice(1, 1); if (long(G.pts) > 34 && G.tries < 4) G.idle = 0; },
     pointerup(e) {
       if (!G.pts) return; const pts = G.pts; pts.push(at(e)); G.pts = null; app.ui.trailEnd(pts);
       const A = ACTS[G.i]; if (G.step !== 'ask') return;
       if (long(pts) < 34) return again(); // (a click is no try, and it doesn't put off the mage: whoever only clicks isn't stuck either)
-      if (classifyStroke(pts, (k) => k === A.shape)?.type === A.shape || ++G.tries > 2) return blow(S, app, app.battle, pts);
-      app.ui.trailFizzle(); again();
+      if (drawnRight(pts, A.shape)) return blow(S, app, app.battle, pts);
+      G.tries++; app.ui.trailFizzle(); SFX.fizzle(); again();
+      if (G.pic) { G.no = 1.1; G.pic.querySelector('b').textContent = 'NOT YET'; G.pic.w2 = null; G.pic.classList.add('no'); G.pic.classList.toggle('easy', G.tries > 1); }
     },
     pointercancel() { if (G.pts) app.ui.trailEnd(G.pts); G.pts = null; },
   };
@@ -157,7 +160,7 @@ export function show(S, app, b, dt) {
   if (G.step === 'rest') { // a breath, and the next crowd
     if (G.t < G.wait) return false;
     if (G.i === ACTS.length - 1) return true;
-    G.i++; Object.assign(G, { step: 'come', t: 0, tries: 0, idle: 0, pts: G.pts || null });
+    G.i++; Object.assign(G, { step: 'come', t: 0, tries: 0, no: 0, idle: 0, pts: G.pts || null });
     if (G.i === ACTS.length - 1) { S.flee = true; S.stepT = 0; SFX.bossRoar(); e.body.setFlash(0.7, 0x9dffb0); } // it sends all it has, and runs
     muster(S, b, G, L);
   } else if (G.step === 'come') {

@@ -32,6 +32,8 @@ for (const a of HOST_CLASSES) KIND['host_' + a] = 'host' + a[0].toUpperCase() + 
 const isFoe = (kind) => kind in ENEMIES;
 // game weapon type -> sculpted weapon
 const WEAPON = { sword: 'sword', axe: 'axe', maul: 'maul', flail: 'flail', spear: 'spear', staff: 'staff', longsword: 'longsword', censer: 'censer', bow: 'bow', hook: 'hook' };
+// the player's shields on the arm: [size, how far off the arm, up, forward]
+const SHIELD_FIT = { lid: [1.35, 0.03, 0.02, 0.02], shield: [1.3, 0.05, 0, 0.03], bellShield: [1.2, 0.0, 0.06, 0.02] };
 export const WEAPON_KINDS = ['sword', 'longsword', 'axe', 'maul', 'flail', 'spear', 'staff', 'censer', 'shield', 'rustSword', 'cleaver', 'pike', 'bloodDrinker', 'bow', 'hook', 'lid', 'bellShield'];
 // the game's bodies stand about 2.1 tall; the sculpts about 1.8
 const FIT = 1.15;
@@ -287,7 +289,12 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
   if (sk) {
     const s = new THREE.Group(); body.elL.add(s);
     const on = new THREE.Vector3(0.03, -sp.fa * 0.55, 0.085), mine = !!gear?.shield;
-    if (mine) { s.position.copy(on); s.rotation.x = 1; } // the player's stands upright on the bent arm, not along it
+    if (mine) { // the player's stands upright on the bent arm, not along it: outside the arm, whatever sleeve or plate that arm wears
+      const [size, out, up, fwd] = SHIELD_FIT[sk]; let side = 0; // (body -x = sculpt z = its left, the side we see)
+      for (const p of parts) if (p.joint === body.elL) { p.geo.computeBoundingBox(); side = Math.max(side, p.geo.boundingBox.max.z); }
+      s.rotation.x = 1; s.scale.setScalar(size * (0.75 + 0.25 * (opts.bulk || 1)));
+      s.position.set(-side - out, -sp.fa * 0.6, 0).add(new THREE.Vector3(0, up, fwd).applyEuler(s.rotation));
+    }
     holder(s, weaponGeo(sk), 'w:' + sk, 0.009, mine ? undefined : on);
     body.shield = s;
   }

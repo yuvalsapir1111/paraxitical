@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { R, R as R_, addShake, addImpact, worldToScreen, screenToWorld, screenToGround, pxPerUnit } from '../engine/render.js';
 import { blood, decal, guts, organs, ring, line, spikes, timed, floatText, dustFx, boltFx, swirlFx, leechDropFx, leechSipFx, groundFx, stompFx, vortexOpenFx, vortexTickFx, leechMarkFx, leechDrinkFx, smiteMarkFx, smiteStrikeFx, severFx, boilFx, boilBurstFx } from '../engine/fx.js';
-import { TUNE, LEECH, BOIL, PASSIVES } from '../game/data.js';
+import { TUNE, LEECH, BOIL, VORTEX, PASSIVES } from '../game/data.js';
 import { SFX, sfxAt as at } from '../engine/audio.js';
 import { glow } from '../engine/textures.js';
 import { V, clamp, ARENA, LANE, flat, toward, Ribbon } from './parts.js';
@@ -88,13 +88,15 @@ export class BattleSpells {
   }
 
   // ---------- Vortex ----------
+  // It takes only whom the whirl visibly touches: VORTEX.reach times its radius (it was 1.6 until December 30, far outside the rings), and the
+  // burst at the end of the highest level goes a little farther
   castVortex(at) {
     if (!this.has('vortex')) return;
     if (!this.ready('vortex')) return;
     this.startCd('vortex');
     const tier = this.spellTier('vortex') || 1;
     const pos = V(clamp(at.x, -ARENA + 2, ARENA - 2), LOOK25 ? 1.7 : clamp(at.y, 1.2, 6), LANE);
-    const radius = tier >= 2 ? 5 : 3.6, dur = tier >= 2 ? 4.4 : 3;
+    const radius = VORTEX.radius[tier - 1], dur = tier >= 2 ? 4.4 : 3;
     const g = new THREE.Group(), ringsArr = [], halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x6aff8a, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
     let look = null; g.position.copy(pos);
     if (LOOK25) { look = mouth(g); g.position.y = 0.06; g.rotation.x = -Math.PI / 2; } // a worm's mouth, open in the floor
@@ -138,9 +140,9 @@ export class BattleSpells {
         if (e.dead && !e.corpse) continue;
         const c = e.center;
         const d = c.distanceTo(v.pos);
-        if (d > v.radius * 1.6) continue;
+        if (d > v.radius * (e.weight === 'colossal' ? 1.2 : VORTEX.reach)) continue; // (a great one is wide: its middle may be a little outside)
         if (e.weight === 'colossal') {
-          if (d < v.radius * 1.2) { this.damage(e, 4 * dmgK * dt, { cause: 'vortex', dir: V(0, 1, 0), source: 'spell' }); e.vel.x *= 0.9; }
+          this.damage(e, 4 * dmgK * dt, { cause: 'vortex', dir: V(0, 1, 0), source: 'spell' }); e.vel.x *= 0.9;
           continue;
         }
         // drag in and spin around
@@ -177,8 +179,8 @@ export class BattleSpells {
       if (Math.random() < 0.5) blood(v.pos.clone().add(V((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 0)), 3, V((Math.random() - 0.5) * 2, 1, 0), 9, 1.5);
       if (v.t >= v.dur) {
         if (v.tier >= 3) {
-          if (!LOOK25) ring(v.pos, 0x9dffb0, v.radius * 2.5, 0.6, false);
-          for (const e of this.enemies) if (!e.dead && e !== this.host && !e.champion && e.center.distanceTo(v.pos) < v.radius * 1.8) {
+          if (!LOOK25) ring(v.pos, 0x9dffb0, v.radius * VORTEX.burst, 0.6, false);
+          for (const e of this.enemies) if (!e.dead && e !== this.host && !e.champion && e.center.distanceTo(v.pos) < v.radius * VORTEX.burst) {
             if (e.weight !== 'colossal') { this.launch(e, e.center.sub(v.pos).normalize().multiplyScalar(26)); }
             this.damage(e, 20 * dmgK, { cause: 'vortex', dir: V(0, 1, 0), source: 'spell' });
             e.stun = Math.max(e.stun || 0, 2.5);
@@ -189,9 +191,9 @@ export class BattleSpells {
           SFX.splatter(1);
         } else {
           // let go: dizzy foes drop out of it and stay stunned a while
-          for (const e of this.enemies) if (e.airborne && e.center.distanceTo(v.pos) < v.radius * 1.6) { e.vel.add(e.center.sub(v.pos).normalize().multiplyScalar(10)); if (!e.dead) e.stun = Math.max(e.stun || 0, v.tier >= 2 ? 2 : 1.4); }
+          for (const e of this.enemies) if (e.airborne && this.t - (e.whirlT ?? -9) < 0.3) { e.vel.add(e.center.sub(v.pos).normalize().multiplyScalar(10)); if (!e.dead) e.stun = Math.max(e.stun || 0, v.tier >= 2 ? 2 : 1.4); }
         }
-        if (LOOK25) vortexEnd(v.pos, v.radius * (v.tier >= 3 ? 1.6 : 1)); // level 3 throws them out: a wider wave along the ground
+        if (LOOK25) vortexEnd(v.pos, v.radius * (v.tier >= 3 ? VORTEX.burst / 1.1 : 1)); // level 3 throws them out: a wider wave along the ground
         kill(v.g);
         this.vortexes.splice(i, 1);
       }
