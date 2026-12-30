@@ -8,7 +8,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "assets": { "directory": "./site", "run_worker_first": ["/api/*"] },
-  "vars": { "MIXPANEL_HOST": "api-eu.mixpanel.com" }, // the project OYO-studios lives in the EU (Data Residency in its settings)
+  "vars": { "MIXPANEL_HOST": "api.mixpanel.com" }, // the project PARAXITICAL lives in the US (Data Residency in its settings). A project in the EU: api-eu.mixpanel.com. The wrong one loses everything, without an error
   "r2_buckets": [{ "binding": "FILMS", "bucket_name": "paraxitical-films" }],
   "d1_databases": [{ "binding": "DB", "database_name": "paraxitical-films", "database_id": "d7fedbda-0d8b-4700-89f5-ae14f8d068aa" }],
   "ratelimits": [

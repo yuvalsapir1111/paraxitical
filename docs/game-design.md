@@ -1687,7 +1687,7 @@ year and the game's address) to send to a friend. It is made in the browser and 
 
 ## December 30: what players do, in Mixpanel (Ofek)
 The game counts a few moments, so the team can see where new players stop, which fights are lost and what is bought. They are in the Mixpanel
-project OYO-studios. Nothing in the game changes.
+project PARAXITICAL (US). Nothing in the game changes.
 
 | Event | When | What comes with it |
 | --- | --- | --- |
