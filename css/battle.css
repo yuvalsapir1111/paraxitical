@@ -55,6 +55,24 @@
 .boss-bar .bt { font-style: italic; font-size: 13px; color: var(--bone2); margin-bottom: 4px; }
 .boss-bar .bar { height: 16px; }
 .boss-bar .bar > i { background: linear-gradient(180deg, #c84040, #6e1010); }
+/* the skull at half of it, where a great one changes: its eyes light up under 60%, and it cracks when the change has come */
+.bb-m { position: absolute; left: 50%; bottom: 8px; width: 30px; height: 30px; margin: 0 0 -15px -15px; display: none; }
+.bb-m.on { display: block; }
+.bb-m::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, rgba(125, 255, 138, 0.75), rgba(60, 200, 90, 0.25) 45%, transparent 70%); opacity: 0; }
+.bb-m svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 2px #000) drop-shadow(0 1px 2px #000); }
+.bb-m path { fill: #d8ccb0; stroke: #1a100c; stroke-width: 1.4; stroke-linejoin: round; }
+.bb-m ellipse { fill: #1a0c0a; transition: fill 0.5s; }
+.bb-m g { transform-box: fill-box; transform-origin: 50% 100%; }
+.bb-m.near ellipse { fill: #8dff9c; }
+.bb-m.near::before { animation: bbNear 1.3s ease-in-out infinite; }
+.bb-m.broke path { fill: #8d8370; }
+.bb-m.broke .l { transform: translate(-3px, 1.5px) rotate(-17deg); animation: bbCrackL 0.5s 0.35s backwards cubic-bezier(.15, 1.5, .4, 1); }
+.bb-m.broke .r { transform: translate(3px, 1.5px) rotate(17deg); animation: bbCrackR 0.5s 0.35s backwards cubic-bezier(.15, 1.5, .4, 1); }
+.bb-m.broke::before { animation: bbBurst 0.9s 0.35s ease-out; }
+@keyframes bbNear { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.95; transform: scale(1.1); } }
+@keyframes bbCrackL { from { transform: none; } }
+@keyframes bbCrackR { from { transform: none; } }
+@keyframes bbBurst { 0% { opacity: 1; transform: scale(0.6); } 100% { opacity: 0; transform: scale(2.6); } }
 .combo { position: absolute; right: 40px; top: 42%; font-family: var(--f-head); text-align: right; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
 .combo .n { font-size: 64px; color: #e8d8c0; line-height: 1; text-shadow: 0 0 20px rgba(142, 27, 27, 0.8), 0 3px 6px #000; }
 .combo .w { font-size: 16px; letter-spacing: 0.3em; color: var(--red2); text-shadow: 0 2px 4px #000; }

@@ -305,6 +305,9 @@ export const ZONES = {
 // Whose people are met where. The Rival has none of his own: he has stolen some from each of his betters
 export const PEOPLE = { motherHooks: [], choirColossus: [], bellAbbot: [], rivalParasite: ['sea_shackled', 'flesh_half', 'church_saint', 'church_bowman', 'sea_octopus', 'church_bellhead', 'sea_anchor', 'church_templar', 'flesh_twins', 'flesh_moth'] };
 for (const [k, d] of Object.entries(ENEMIES)) PEOPLE[d.zone].push(k);
+// the weathers an arena knows (js/world/weather.js). Rain only under open sky; what is red already gets no red dusk
+export const SKIES = { wreck: ['clear', 'fog', 'rain', 'dusk'], vhal: ['clear', 'fog', 'rain', 'dusk'], ysmere: ['clear', 'fog', 'rain', 'dusk'], cloister: ['clear', 'fog'], orchard: ['clear', 'fog', 'rain'], sepulch: ['clear', 'fog', 'dusk'],
+  gate: ['clear', 'fog', 'rain', 'dusk'], oruth: ['clear', 'fog', 'rain', 'dusk'], celest: ['clear', 'fog', 'dusk'], kharn: ['clear', 'fog', 'rain'], gallow: ['clear', 'fog', 'rain', 'dusk'] };
 export const landAt = (place) => Object.keys(ZONES).find(k => ZONES[k].lair === place || ZONES[k].places.includes(place)) || 'bellAbbot';
 export const foesOf = (land, role) => PEOPLE[land].filter(k => ENEMIES[k].role === role);
 // one of a role: the i-th of its kinds (they take turns), or any of them

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { glow } from '../engine/textures.js';
 import { claimGlows } from '../engine/swarm.js';
-import { lordEyeMesh } from './set25.js';
+import { lordEyeMesh, LORD_LIGHT } from './set25.js';
 
 // id: [x, z, [min, max] of the clickable box, where the label hangs]. The buildings stand on the same spots in hamlet.py
 const PLACES = {
@@ -22,11 +22,32 @@ const spr = (o, add = true) => new THREE.Sprite(new THREE.SpriteMaterial({ map: 
 // a shop built up twice stands taller, and its name makes room: [to the side, up]
 const TALLER = { armourer: [0, 2.6], weaponsmith: [-1.5, 0] };
 export const raiseLabel = (places, levels) => { for (const [id, [dx, dy]] of Object.entries(TALLER)) if (places?.[id]) places[id].label = levels?.[id] > 1 ? [PLACES[id][3][0] + dx, PLACES[id][3][1] + dy, PLACES[id][3][2]] : PLACES[id][3]; };
+// The Lord gets stronger with every great one that dies (December 31, Yuval): at first his Eye is half shut and dim, then open, and after the second it
+// is wide open and larger, and its green light lies on the clouds and the roofs. sky: the colour the painted sky is seen through (0x9a9a9a: as painted)
+const POWER = [{ open: 0.4, show: 0.72, pow: 0, size: 0.92, halo: 0, sky: [0.604, 0.604, 0.604], lit: 0 }, { open: 1, show: 1, pow: 0.15, size: 1, halo: 0.06, sky: [0.575, 0.635, 0.58], lit: 0.16 }, { open: 1.22, show: 1, pow: 1, size: 1.3, halo: 0.21, sky: [0.5, 0.72, 0.53], lit: 0.7 }];
+// dead: how many great ones are. from: how many were when the player last looked up; then the Eye shuts for a moment and opens to its new size as
+// soon as `seen()` says that the player is looking, and `opens()` is called
+export function townEye(eye, dead, from = dead, seen = () => true, opens = null) {
+  const cap = (n) => POWER[Math.max(0, Math.min(POWER.length - 1, n))], A = cap(from), B = cap(dead), mix = (a, b, k) => a + (b - a) * k, sky = new THREE.Color();
+  const halo = spr({ color: 0x3dff70, opacity: 0 }); halo.position.set(eye.position.x, eye.position.y - 1, eye.position.z + 4); halo.renderOrder = -1; R.world.add(halo);
+  const own = eye.own = { open: 1, show: 1, pow: 0 }; let t = from === dead ? 9 : -0.7;
+  const set = (k, lid) => {
+    own.open = mix(A.open, B.open, k) * lid; own.show = mix(A.show, B.show, k); own.pow = mix(A.pow, B.pow, k); eye.scale.setScalar(mix(A.size, B.size, k)); LORD_LIGHT.value = mix(A.lit, B.lit, k);
+    const h = mix(A.halo, B.halo, k); halo.visible = h > 0.01; halo.material.opacity = h; halo.scale.set(80 * eye.scale.x, 48 * eye.scale.x, 1); // (in front of the painted sky, which curves toward the camera at both ends and would cut it)
+    sky.setRGB(...A.sky.map((a, i) => mix(a, B.sky[i], k)), THREE.SRGBColorSpace);
+  };
+  set(t > 2 ? 1 : 0, 1);
+  R.animated.push((_, dt) => {
+    if (t < 2) { if (t > -0.7 || seen()) { const was = t; t += Math.min(dt, 0.05); if (was < 0 && t >= 0) opens?.(); } // (once it has begun it goes on)
+      const q = Math.max(0, t - 0.28) / 1.7, k = t < 0.28 ? 0 : 1 - Math.pow(1 - Math.min(1, q), 3); set(k, t < 0 ? 1 : t < 0.28 ? 1 - 0.95 * t / 0.28 : 0.05 + 0.95 * Math.min(1, k * 1.15) + 0.1 * Math.sin(Math.PI * Math.min(1, q))); }
+    const s = R.world.children.find(o => o.name === 'sky'); if (s) s.material.color.copy(sky); // (the painting may still be on its way)
+  });
+}
 export function hamletPlaces() {
   const W = R.world, places = {};
   for (const [id, [x, z, hit, label]] of Object.entries(PLACES)) { const g = new THREE.Group(); g.position.set(x, 0, z); W.add(g); places[id] = { g, hit, label, on: 0 }; }
   // the Lord looks down through the clouds over the cathedral
-  const eye = lordEyeMesh(26, 14, 0); eye.position.set(1, 29, -48); W.add(eye);
+  const eye = lordEyeMesh(26, 14, 0); eye.position.set(1, 29, -48); eye.name = 'lord'; W.add(eye);
   // chimney smoke, and the well breathing
   const puffs = (g, x, y, z, color, n, rise, size, add) => {
     const s = Array.from({ length: n }, () => { const p = spr({ color, opacity: 0 }, add); g.add(p); return p; });

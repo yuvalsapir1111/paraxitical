@@ -28,7 +28,7 @@ export class BattleMoves {
     if (!LOOK25) return;
     const h = this.host.pos, Q = []; let most = this.strikers;
     for (const e of this.enemies) {
-      const ok = !e.dead && !(e.ally > 0) && !e.boss && !e.def?.ranged && !e.def?.flying && !e.grabbed && !e.airborne && !(e.stun > 0) && !(e.down > 0) && !(e.rise > 0) && !e.dummy && !this.fooled(e); // (whoever goes for Blink's shadow takes nobody's turn)
+      const ok = !e.dead && !(e.ally > 0) && !e.boss && !e.def?.ranged && !e.def?.flying && !e.grabbed && !e.airborne && !(e.stun > 0) && !(e.down > 0) && !(e.rise > 0) && !e.dummy && !e.scared && !this.fooled(e); // (whoever goes for Blink's shadow takes nobody's turn)
       if (!ok) { e.turn = e.mid = false; e.round = 0; continue; }
       if (e.act) { e.round = 0; if (e.turn) most--; continue; } // (busy with a trick: it keeps the turn it had)
       if (e.round && ((e.pos.x - h.x) * e.round > 1.5 || this.t > e.roundEnd)) { e.round = 0; e.lane = null; } // it is round (or could not get there)

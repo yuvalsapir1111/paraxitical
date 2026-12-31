@@ -11,7 +11,7 @@ export const MAX_BONES = 24;
 
 // placed by joint: three vec4 rows per bone, written each frame by updateMatrixWorld
 export const BONES_GLSL = `
-attribute vec4 aFx; // surface pattern, bone, outline thickness in 1/2000
+attribute vec4 aFx; // surface pattern, bone, outline thickness in 1/2000, how much blood it takes on (0..255)
 uniform vec4 uB[${MAX_BONES * 3}];
 vec3 boneP(vec3 p){ int b = int(aFx.y + 0.5) * 3; vec4 q = vec4(p, 1.0); return vec3(dot(uB[b], q), dot(uB[b+1], q), dot(uB[b+2], q)); }
 vec3 boneN(vec3 n){ int b = int(aFx.y + 0.5) * 3; vec3 r0 = uB[b].xyz, r1 = uB[b+1].xyz, r2 = uB[b+2].xyz;
@@ -54,11 +54,11 @@ function mergeParts(key, parts) {
   const idx = nv < 65536 ? new Uint16Array(ni) : new Uint32Array(ni), radius = new Float32Array(MAX_BONES);
   let v = 0, o = 0;
   for (const p of parts) {
-    const a = p.geo.attributes, n = a.position.count, P = a.position.array, I = p.geo.index.array, pat = a.aPat.array, th = Math.round(p.thick * 2000);
+    const a = p.geo.attributes, n = a.position.count, P = a.position.array, I = p.geo.index.array, pat = a.aPat.array, th = Math.round(p.thick * 2000), gore = Math.round((p.gore ?? 0.6) * 255);
     pos.set(P, v * 3); nor.set(bytes(a.normal, n, true), v * 4); col.set(bytes(a.color, n, false), v * 4);
     let r = radius[p.bone] ** 2;
     for (let i = 0; i < n; i++) {
-      const w = (v + i) * 4; fx[w] = pat[i]; fx[w + 1] = p.bone; fx[w + 2] = th;
+      const w = (v + i) * 4; fx[w] = pat[i]; fx[w + 1] = p.bone; fx[w + 2] = th; fx[w + 3] = gore;
       const d = P[i * 3] ** 2 + P[i * 3 + 1] ** 2 + P[i * 3 + 2] ** 2; if (d > r) r = d;
     }
     radius[p.bone] = Math.sqrt(r);

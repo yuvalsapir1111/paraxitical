@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { stat } from '../engine/stats.js';
-import { MISSION_TIERS, SHADE, STRONG, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, STRONG, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, SKIES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, RELIC, GEAR, SELLERS, UPGRADE, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
@@ -341,6 +341,13 @@ export class Game {
     if (o.boss) return ZONES[o.boss].lair;
     const P = this.zone().places, i = this._place = (this._place ?? Math.floor(R() * P.length)) + 1; return P[i % P.length];
   }
+  // the weather a job is fought in (js/world/weather.js): only a look. Never the one its arena had the last time (run.sky). A great one's lair and the opening have none
+  skyFor(place, o = {}) { return this.run.tutorial || o.boss || o.small ? 'clear' : pick((SKIES[place] || ['clear']).filter((s, _, L) => L.length < 2 || s !== this.run.sky?.[place])); }
+  skyNow(m, place) { // as it is fought. Another job may have been there since the map was made
+    if (m.boss || !SKIES[place]) return 'clear';
+    const last = (this.run.sky ||= {})[place]; let s = m.sky || 'clear'; if (s === last && m.sky) s = this.skyFor(place);
+    return (this.run.sky[place] = s);
+  }
   makeMissions() {
     const r = this.run, w = this.world, near = this.decree.steps[Math.min(r.decreeStep, this.decree.steps.length - 1)].boss;
     const out = [];
@@ -443,7 +450,7 @@ export class Game {
     const Z = r.tutorial ? null : this.zone(), text = o.text || pick(Z?.texts[type] || MISSION_TEXTS[type]);
     const title = o.name || titleFor(type, Z);
     return {
-      id: Math.random().toString(36).slice(2), place, land, type, typeLabel: T.label, title, text, difficulty: d,
+      id: Math.random().toString(36).slice(2), place, sky: this.skyFor(place, o), land, type, typeLabel: T.label, title, text, difficulty: d,
       dangerLo: Math.max(1, Math.round(d) - 1), dangerHi: Math.round(d) + 1,
       tier: o.decree ? "decree" : (o.tier || "medium"), tierLabel: TT.label, reward, xpBonus,
       waves, boss: o.boss || null, shade, decree: !!o.decree, years, satBase,

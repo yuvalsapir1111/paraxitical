@@ -42,6 +42,8 @@ function walk(b, dt, S) {
   if (b.weapon25 === 'bow') { T.rx = -s * 0.5; T.er = -0.5; T.lx = -0.35 + s * 0.12; T.el = -0.7; }
   T.iy = T.iz = 0;
 }
+// running for its life (coward.js): both hands over the head, the back bent
+function flee(S) { const s = Math.sin(S.u * Math.PI * 4); T.tx = 0.38; T.nx = -0.35; T.lx = -2.5 + s * 0.22; T.el = -1.1; T.lz = -0.35; T.rx = -2.5 - s * 0.22; T.er = -1.1; T.rz = 0.35; T.wx = 0; }
 function stand(b, S) {
   const t = S.t * 1.7 + S.seed, br = Math.sin(t), sh = Math.sin(t * 0.37);
   T.hy = -0.04 + br * 0.005; T.hf = sh * 0.03; T.hw = 0.24; T.hz = sh * 0.03; T.hx = 0.03;
@@ -151,7 +153,7 @@ export function livePose(b, dt, st) {
   for (const n of K) T[n] = 0;
   T.lx = aL.x; T.lz = aL.z; T.rx = aR.x; T.rz = aR.z; T.tx = tr.x; T.tz = tr.z; T.Lx = L.x; T.Rx = Rr.x; T.el = T.er = -0.35; T.kl = T.kr = 0.08; T.iy = b.inner.position.y; T.iz = b.inner.rotation.z;
   const lx = T.lx, lz = T.lz; let rate = 0; // 0: just as the game has it, at once
-  if (st.mode === 'walk' && S.v > 0.12) { walk(b, dt, S); rate = 16; }
+  if (st.mode === 'walk' && S.v > 0.12) { walk(b, dt, S); if (st.panic) flee(S); rate = 16; }
   else if (st.mode === 'walk' || st.mode === 'idle') { stand(b, S); rate = 9; } // (held back on the spot, it stands)
   else if (st.mode === 'attack') { if (st.t < S.last) S.swing++; S.last = st.t; attack(b, st.t, S); rate = 60; }
   else if (st.mode === 'act') { const p = st.pose; for (const n of K) T[n] = p[n] || 0; feet(b.sp25, p.fL ?? 0.17, p.yL || 0, p.fR ?? -0.17, p.yR || 0); rate = st.rate || 12; } // a scene poses it by hand (js/battle/harvest.js)

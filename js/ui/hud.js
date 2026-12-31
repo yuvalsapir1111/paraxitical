@@ -11,6 +11,11 @@ import { GLYPH } from './glyphs.js';
 import { signBadge } from './passives.js';
 import { $, esc, BRAND, pick } from './common.js';
 
+// the skull on the bar of a great one that changes (bossMark), in two halves
+const BOSS_MARK = `<div class="bb-m" id="bb-m"><svg viewBox="0 0 32 32">
+  <g class="l"><path d="M16 3C9 3 5 8 5 14.5C5 18.5 7 20.5 9 21.5V26H12.5V24H14.5V26H16L14.6 21 L17.4 16.5 L14.4 11 L16.8 7Z"/><ellipse cx="10.9" cy="14.6" rx="3" ry="3.4"/></g>
+  <g class="r"><path d="M16 3C23 3 27 8 27 14.5C27 18.5 25 20.5 23 21.5V26H19.5V24H17.5V26H16L14.6 21 L17.4 16.5 L14.4 11 L16.8 7Z"/><ellipse cx="21.1" cy="14.6" rx="3" ry="3.4"/></g></svg></div>`;
+
 export class UIHud {
   // ---------- battle HUD ----------
   battleHUD(battle) {
@@ -24,7 +29,7 @@ export class UIHud {
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
       <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord fades to nothing, and the run is over.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))}${this.goalPips()}</div><div class="hud-le" title="Life essence is the worm's own life, and its only money. At 0 the run is over."><span class="flame"></span><b id="h-le">0</b><small>YOUR LIFE</small></div></div>
       <div class="hud-sat"><div class="eye-icon">${eyeSVG(1)}</div><div class="sat-wrap"><div class="sat-label"><span>FAVOUR</span><small id="h-satn"></small></div><div class="segbar" id="h-seg">${'<i></i>'.repeat(12)}</div></div></div>
-      <div class="boss-bar hidden" id="bossbar"><img class="bb-img" id="bb-img" alt=""><div class="bn" id="bb-n"></div><div class="bt" id="bb-t"></div><div class="bar"><i id="bb-b" style="width:100%"></i></div></div>
+      <div class="boss-bar hidden" id="bossbar"><img class="bb-img" id="bb-img" alt=""><div class="bn" id="bb-n"></div><div class="bt" id="bb-t"></div><div class="bar"><i id="bb-b" style="width:100%"></i></div>${BOSS_MARK}</div>
       <div class="wave-text" id="wave"></div>
       <div class="lord-say" id="lordsay"></div>
       <div class="combo" id="combo"><div class="n" id="combo-n">3</div><div class="w">CARNAGE</div></div>
@@ -116,7 +121,15 @@ export class UIHud {
       el.classList.remove('fill'); void el.offsetWidth; el.classList.add('fill'); // its health fills up as the fight begins
     }
     $('#bb-b').style.width = `calc(${Math.max(0, frac) * 100}% - 2px)`;
+    this.bossMark(frac);
     if (frac <= 0) setTimeout(() => el.classList.add('hidden'), 1500);
+  }
+  // The skull at half of the bar: here a great one changes (js/battle/phase2.js). Its eyes light up as the moment comes near, and it cracks when
+  // it has come. A shade, and the one of the opening, stay as they are, so they have none
+  bossMark(frac = 1) {
+    const el = $('#bb-m'), B = this.app.battle, e = B?.bossActor; if (!el || !e?.boss) return;
+    const broke = !!(e.boss.turn || e.boss.second);
+    el.classList.toggle('on', broke || !!B.canTurn(e)); el.classList.toggle('near', !broke && frac < 0.6); el.classList.toggle('broke', broke);
   }
   // A painted card slides in from the side when a great one arrives.
   bossIntro(id) {
@@ -152,6 +165,7 @@ export class UIHud {
   bossStageEnd() {
     const hud = $('#hud'), s = hud?.querySelector('.boss-stage'); if (!s) return;
     hud.classList.remove('staged'); s.classList.remove('named', 'asked');
+    this.bossMark(); // (it changed behind the black bars: the skull cracks as the bar comes back)
     setTimeout(() => s.remove(), 600);
   }
   // Poster picture: the boss (shadowed if never met) or the mission's most common foe.

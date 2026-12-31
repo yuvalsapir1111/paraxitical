@@ -61,7 +61,7 @@ vec4 surface(vec3 p, vec3 n, int k){
   return r / (step(0.12, w.x) * w.x + step(0.12, w.y) * w.y + step(0.12, w.z) * w.z);
 }`;
 
-const flash0 = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 }, uHeat: { value: 0 } });
+const flash0 = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 }, uHeat: { value: 0 }, uGore: { value: 0 } });
 // One material for every modelled part.
 // opts.bones: the joint matrices of a fused body (js/sculpt/fuse.js), whose vertices are placed by their joint;
 // opts.u: flash, glow and age uniforms to share with another material
@@ -75,7 +75,7 @@ export function sculptMat(opts = {}) {
       .replace('#include <common>', `#include <common>
 ${opts.bones ? BONES_GLSL : 'attribute float aPat;'}
 varying float vPat; varying vec3 vObj; varying vec3 vObjN; varying mat3 vPart;
-uniform float uHeat; uniform float uNow; varying float vBlis;
+uniform float uHeat; uniform float uNow; varying float vBlis; uniform float uGore; varying float vGore;
 // Boil: blisters that swell on the body and burst, each in its own time (0..1)
 float blister(vec3 p, float size){
   vec3 q = p * size, c = floor(q); float h = fract(sin(dot(c, vec3(12.99, 78.23, 37.72))) * 43758.55), g = fract(h * 91.7);
@@ -86,7 +86,7 @@ float blister(vec3 p, float size){
       .replace('#include <beginnormal_vertex>', opts.bones ? 'vec3 objectNormal = boneN(normal);' : '#include <beginnormal_vertex>')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vObj = position; vObjN = normal;
-${opts.bones ? 'transformed = boneP(position); vPat = aFx.x; vPart = mat3(viewMatrix) * mat3(boneN(vec3(1,0,0)), boneN(vec3(0,1,0)), boneN(vec3(0,0,1)));' : 'vPat = aPat; vPart = mat3(normalize(normalMatrix * vec3(1,0,0)), normalize(normalMatrix * vec3(0,1,0)), normalize(normalMatrix * vec3(0,0,1)));'}`);
+${opts.bones ? 'transformed = boneP(position); vPat = aFx.x; vGore = uGore * aFx.w / 255.0; vPart = mat3(viewMatrix) * mat3(boneN(vec3(1,0,0)), boneN(vec3(0,1,0)), boneN(vec3(0,0,1)));' : 'vPat = aPat; vGore = uGore; vPart = mat3(normalize(normalMatrix * vec3(1,0,0)), normalize(normalMatrix * vec3(0,1,0)), normalize(normalMatrix * vec3(0,0,1)));'}`);
     // (after the place of the vertex is known: it is pushed out along its own normal)
     sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `vBlis = 0.0;
 if (uHeat > 0.01) { vBlis = max(blister(position, 7.0), 0.75 * blister(position + 3.7, 12.0)); transformed += objectNormal * vBlis * 0.085 * smoothstep(0.35, 0.95, uHeat); }
@@ -94,10 +94,15 @@ if (uHeat > 0.01) { vBlis = max(blister(position, 7.0), 0.75 * blister(position 
     if (opts.bones) sh.uniforms.uB = opts.bones;
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform float uFlash; uniform vec3 uFlashColor; uniform float uGlow; uniform vec3 uGlowColor; uniform float uAge; uniform float uHeat; uniform float uNow; varying float vBlis;
+uniform float uFlash; uniform vec3 uFlashColor; uniform float uGlow; uniform vec3 uGlowColor; uniform float uAge; uniform float uHeat; uniform float uNow; varying float vBlis; varying float vGore;
 varying float vPat; varying vec3 vObj; varying vec3 vObjN; varying mat3 vPart;
 ${SURFACE_GLSL}
-int kPat; vec4 sSurf;`)
+int kPat; vec4 sSurf; float sWet;
+// the blood of the fight (uGore): splashes that grow and run together
+float gH(vec3 p){ p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float gN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
+  return mix(mix(mix(gH(i), gH(i + e.yxx), f.x), mix(gH(i + e.xyx), gH(i + e.yyx), f.x), f.y), mix(mix(gH(i + e.xxy), gH(i + e.yxy), f.x), mix(gH(i + e.xyy), gH(i + e.yyy), f.x), f.y), f.z); }
+float splash(vec3 p, float g){ float n = 0.62 * gN(p * vec3(9.0, 6.0, 9.0)) + 0.38 * gN(p * vec3(27.0, 15.0, 27.0) + 5.0); return smoothstep(0.0, 0.1, n - 0.77 + g * 0.6); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
   kPat = clamp(int(vPat + 0.5), 0, 14); sSurf = surface(vObj, normalize(vObjN), kPat);
   diffuseColor.rgb *= pow(max(sSurf.w * 2.0, 0.0), 1.5);
@@ -106,9 +111,11 @@ int kPat; vec4 sSurf;`)
     else if (kPat == 5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l) * vec3(1.12, 1.04, 0.94), uAge * 0.55) * (1.0 - uAge * 0.5 * smoothstep(0.53, 0.42, sSurf.w));
     if (kPat == 5 && uAge > 0.02) { // and old wounds
       vec3 q = vObj * vec3(38.0, 31.0, 34.0); float sc = smoothstep(0.985, 1.0, sin(q.x + q.y * 0.7 + sin(q.z) * 1.4)) * smoothstep(0.55, 0.8, sin(q.x * 0.31 + 2.0) * sin(q.y * 0.27) * 0.5 + 0.5);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.09, 0.07), sc * uAge * 0.8); } }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(S_ROUGH[kPat] + (0.5 - sSurf.w) * 0.5, 0.12, 1.0);')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = S_METAL[kPat] * smoothstep(0.2, 0.5, sSurf.w);')
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.09, 0.07), sc * uAge * 0.8); } }
+  sWet = vGore > 0.01 ? splash(vObj, vGore) * (0.6 + 0.4 * vGore) : 0.0;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.095, 0.005, 0.005) * (0.55 + 0.9 * sSurf.w), sWet * 0.92);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(S_ROUGH[kPat] + (0.5 - sSurf.w) * 0.5, 0.12, 1.0); roughnessFactor = mix(roughnessFactor, 0.3, sWet * 0.8);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = S_METAL[kPat] * smoothstep(0.2, 0.5, sSurf.w) * (1.0 - 0.85 * sWet);')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal - vPart * sSurf.xyz * (S_BUMP[kPat] * 1.5));')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   { // what polished things mirror, without a mirror: candlelight on one side, fog on the other

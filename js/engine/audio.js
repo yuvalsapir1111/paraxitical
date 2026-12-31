@@ -391,6 +391,8 @@ const NEW = {
     if (!kind || !gate('voice', 260) || !has(kind)) return;
     play(kind, { vol: 0.42 * k, vary: 0.12, rate: kind === 'giant' ? 0.85 : 1, verb: 0.25 });
   },
+  // a foe who has lost his nerve (js/battle/coward.js): its own cry, small and high
+  whimper(kind) { if (!kind || !gate('whimper', 300) || !has(kind)) return; play(kind, { vol: 0.24, vary: 0.15, rate: 1.6, verb: 0.2 }); },
   smite() {
     if (!has('metalHeavy')) return C.thud(1.4);
     // the crack, the thunder roll under it, steel ringing in the hall

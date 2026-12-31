@@ -4,12 +4,14 @@ import { R, toon, inked, mulberry } from '../engine/render.js';
 import { grunge, stoneBlocks, cobbles, emblem, stainedGlass, wood, parchment, glow, lordEye } from '../engine/textures.js';
 import { ART } from '../art/art.js';
 import { GFX } from '../engine/gfx.js';
+import { SKIES } from '../game/data.js';
 import { mergeStatic, dropBatches, live } from './batch.js';
 import { claimGlows } from '../engine/swarm.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { placeGrown, loadSet, setNow, placeSet, lordEyeMesh } from './set25.js';
 import { setLand } from '../sculpt/dress25.js';
-import { hamletPlaces, raiseLabel } from './hamlet25.js';
+import { setWeather } from './weather.js';
+import { hamletPlaces, raiseLabel, townEye } from './hamlet25.js';
 
 const G = {};
 function geo() {
@@ -457,8 +459,8 @@ function outdoorProp(style, x, z, mat, rng, layer, p) {
 
 // ---------- The Blender sets (js/world/set25.js) ----------
 // Puts a set up; if it is still downloading, it appears when it lands (unless the player has moved on).
-function stage(kind, name, extra) {
-  clearWorld(); SCENE.kind = kind; SCENE.set = name; setLand(name);
+function stage(kind, name, extra, sky = 'clear') {
+  clearWorld(); setWeather(sky, !!SKIES[name] && !SKIES[name].includes('rain')); SCENE.kind = kind; SCENE.set = name; setLand(name);
   R.scene.background.setHex(0x0b0c10); R.scene.fog.color.setHex(0x1a2028); R.scene.fog.near = 60; R.scene.fog.far = 400;
   const up = () => placeSet(setNow(name));
   if (setNow(name)) up();
@@ -467,10 +469,10 @@ function stage(kind, name, extra) {
 }
 
 // ---------- Public: build the fight arena ----------
-// where a job is fought (js/game/data.js ZONES). A job from an older save has no place of its own: it is fought where its body is from
+// `sky` is the weather it is fought in (js/world/weather.js). Where a job is fought (js/game/data.js ZONES). A job from an older save has no place of its own: it is fought where its body is from
 export const placeOf = (mission, world) => mission.place || world.id;
-export function buildArena(world, place = world.id) {
-  if (LOOK25) return stage('arena', place);
+export function buildArena(world, place = world.id, sky = 'clear') {
+  if (LOOK25) return stage('arena', place, null, sky);
   geo(); clearWorld();
   SCENE.kind = 'arena';
   const p = world.palette;
@@ -537,6 +539,8 @@ function triPrism(w, h, d) { // a gable roof: a triangle w wide, h high, run d d
   const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath();
   const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g;
 }
+// how far the Lord's Eye over the town is open: the more of the great ones are dead, the wider (js/world/hamlet25.js)
+export function eyeOverTown(dead, from, seen, opens) { const e = LOOK25 && SCENE.kind === 'town3d' && R.world.children.find(o => o.name === 'lord'); if (e) townEye(e, dead, from, seen, opens); }
 // what the sellers have built stands in the town from then on; `fresh` is the step just paid for (App.townGrows)
 export function growTown(levels, fresh, seen) { if (!LOOK25 || SCENE.kind !== 'town3d') return; const mine = SCENE.places; raiseLabel(mine, levels); placeGrown(levels, () => SCENE.places === mine && !!mine, fresh, seen); }
 export function buildTown3D(world) {

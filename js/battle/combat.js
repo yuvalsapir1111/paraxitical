@@ -30,6 +30,7 @@ import { BattleGather } from './gather.js';
 import { BattleQuake } from './quake.js';
 import { BattlePhase2 } from './phase2.js';
 import { BattleTurnFilm } from './turnfilm.js';
+import { BattleCoward } from './coward.js';
 import { BattleInput } from './input.js';
 import { mixin } from '../engine/mixin.js';
 
@@ -271,6 +272,8 @@ export class Battle {
     this.pickAttackers();
     if (!this.gather) this.updateHost(dt);
     for (const e of this.enemies) this.updateEnemy(e, dt);
+    this.bloody(dt);
+    if (LOOK25) this.updateCoward(dt); if (this.stats.fled) this.enemies = this.enemies.filter(e => !e.fled);
     this.updateThralls(dt);
     this.updatePress();
     this.updateGrab(dt);
@@ -330,7 +333,7 @@ export class Battle {
     // a foe the host has chased for seconds without closing in is out of its reach (thrown past the wall, left hanging
     // after a grab...): skip it for a while, so the host never walks on the spot at the edge of the field
     const now = this.t;
-    const foes = this.enemies.filter(e => !e.dead && !(e.ally > 0) && !e.grabbed && !(e.entering > 0.3) && !(e.skipUntil > now) && !e.away && !e.boss?.turn); // (nobody strikes at what is out of reach)
+    const foes = this.enemies.filter(e => !e.dead && !(e.ally > 0) && !e.grabbed && !(e.entering > 0.3) && !(e.skipUntil > now) && !e.away && !e.boss?.turn && !e.spared); // (nobody strikes at what is out of reach, or at one who has given up: coward.js)
     let target = null, best = 1e9;
     for (const e of foes) {
       const d = flat(e.pos, h.pos) + (e.airborne ? 6 : 0) + (e.fly || e.def?.flying && e.pos.y > 2.4 ? 8 : 0);
@@ -393,7 +396,7 @@ export class Battle {
     const h = this.host, eff = this.eff, aim = this.backingOff();
     // whoever stands in the arc of the swing
     const targets = this.enemies.filter(e => {
-      if (e.dead || e.ally > 0 || e.grabbed || e.pos.y >= 2.5 || e.away || e.fly) return false;
+      if (e.dead || e.ally > 0 || e.grabbed || e.pos.y >= 2.5 || e.away || e.fly || e.spared) return false;
       if (e === aim) return true;
       const to = toward(h.pos, e.pos); return to.d < this.hostReach(e) + 0.6 && (to.d < 0.9 || to.x * h.hx + to.z * h.hz > 0.3);
     });
@@ -483,6 +486,8 @@ export class Battle {
       const s = activeSpikesNear(e.pos.x, e.pos.z, 0.9);
       if (s && this.t - (e.spikeHit || -9) > 1) { e.spikeHit = this.t; this.damage(e, 30 * this.spellMul(), { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' }); if (e.dead) return; }
     }
+
+    if (e.scared && !(e.ally > 0)) return this.cower(e, dt); // his nerve is gone (coward.js)
 
     // pick target
     let target;
@@ -664,6 +669,7 @@ export class Battle {
     dmg = this.turnBlow(e, dmg, o); // its shield, its shell, its stone (js/battle/foes.js)
     if (e.boss?.second) { const lim = e.hpMax * (e.boss.vulnerable > 0 ? 0.055 : 0.035); if (dmg > lim) dmg = lim + (dmg - lim) * 0.35; } // however strong the player has become, the second body does not fall in three blows
     if (e.boss && !e.boss.phase2 && e.hp - dmg < e.hpMax * 0.5 && this.canTurn(e)) dmg = Math.max(0, e.hp - e.hpMax * 0.5) + 0.01; // no blow is so hard that it skips the change
+    if (e.scared && dmg > 0) dmg = Math.max(dmg, e.hp + 1); // one touch is enough
     at(e.pos.x);
     e.hp -= dmg;
     if (o.source === 'spell' || o.cause === 'impact') this.game.ui.wormHit?.(dmg, false, Math.sign(o.dir?.x || 0)); // the worm feels what its gifts do
@@ -1115,7 +1121,7 @@ export class Battle {
 
   // ---------- animation ----------
   animateActor(a, dt) {
-    const st = { mode: a.mode, pose: a.pose, rate: a.rate, t: Math.max(0, a.attackT), speed: a.mode === 'walk' ? a.speed / 2.2 : 1, facing: a.facing, hx: a.hx, hz: a.hz };
+    const st = { mode: a.mode, pose: a.pose, rate: a.rate, panic: !!a.scared, t: Math.max(0, a.attackT), speed: a.mode === 'walk' ? a.speed / 2.2 : 1, facing: a.facing, hx: a.hx, hz: a.hz };
     // one-handed casting: the off hand reaches for the spell while the sword hand keeps fighting
     if (a === this.host && (a.mode === 'grip' || this.grab || this.hostCast > 0) && !a.dead && a.stun <= 0 && !a.pull) {
       const tgt = this.grab ? this.grab.actors[0].center : this.castAt || a.center;
@@ -1217,8 +1223,8 @@ export class Battle {
     for (const t of this.tethers) { t.rb.dispose(); t.core.dispose(); }
     for (const r of this.rocks) r.m.parent?.remove(r.m);
     if (this.cocoonMesh) this.cocoonMesh.parent?.remove(this.cocoonMesh);
-    this.endDecoy();
+    this.endDecoy(); this.clearDropped();
     R.spellLight.intensity = 0;
   }
 }
-mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleQuake, BattlePhase2, BattleTurnFilm, BattleInput);
+mixin(Battle, BattleMoves, BattleGrab, BattleSpells, BattleBlink, BattleThralls, BattleShield, BattleBosses, BattleFoes, BattleVermin, BattleEntrance, BattleHarvest, BattleGather, BattleQuake, BattlePhase2, BattleTurnFilm, BattleCoward, BattleInput);

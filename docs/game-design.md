@@ -1905,6 +1905,28 @@ Whole runs were played on paper (the game's own rules, 120 to 200 runs of each k
   page answers until it is bought, but the page can be closed), later once over the first next level that can be paid for. Then one line: "Every move has levels. Come back with more XP".
 - *Playtest:* does a strong player notice the harder jobs as a challenge or as a punishment? Does changing bodies feel like a choice?
 
+
+## December 31: the coward, blood, the Eye, the weather and the boss's mark (Yuval)
+
+- **The last small enemy loses his nerve** (`js/battle/coward.js`). In the last wave, when one light melee foe is all that is left and nobody
+  else is to come, he drops what he holds, shakes for about 1.7 seconds, and then runs for the edge with his hands over his head. The body lets him
+  be; whether he gets away is up to the worm. Every gift still works on him and one touch kills him, which is a normal kill. If he gets away the
+  fight is won all the same, but he is no kill and leaves no essence. Not big foes, shooters, flyers, elites or great ones; never in a boss
+  fight, in the opening or in earlier waves. If he is the last kill an open bet still needs, he stays and shakes, and after 7 seconds the body finishes it.
+- **Blood stays on the body.** The more it kills in a fight, the redder its weapon and arms, then its chest, then the rest, least the head. Full
+  after 16 kills. It follows the Gore setting: less on the middle one, none when off. The town and every new fight show the body clean
+  (one more number in the body's own program, `uGore` in `js/sculpt/look.js`, and no more drawing).
+- **The Eye over the town grows with the Lord** (`townEye` in `js/world/hamlet25.js`). No great one dead: half shut and dim. One: open, with a
+  little green round it. Two: wide open and larger, its green light on the clouds and the roofs. The first time back in town after a great
+  one it shuts for a moment and opens to its new size in about two seconds, once no page or scene covers it (`run.eye` remembers it). It blocks no clicks.
+- **Weather** (`js/world/weather.js`). An arena is as it was, or under thick fog, rain or a red dusk. It is only a look and changes nothing in
+  the fight. A job gets its weather when the map is made, and an arena never has the same one twice in a row (`run.sky`). Rain only under
+  open sky; the Cloister, the Sepulchre and the Cathedral get fog or red light instead, and what is red already gets no dusk (`SKIES` in `js/game/data.js`). The lairs of
+  the great ones, the opening and practice have none. The rain is one thing more to draw, about a third as much of it on Low; the rest are numbers that
+  the sets' program reads. The fog lies behind the fighters, so they are as easy to see.
+- **A mark on the boss's bar.** A small skull at half of the bar of every great one that changes there. Its eyes glow green once he is under
+  60%, and it cracks in two when he changes. A shade, which never changes, has none.
+
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
 

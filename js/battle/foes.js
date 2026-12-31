@@ -70,9 +70,10 @@ const THINGS = {
   link: () => [0, 1].map(i => { const m = part(new THREE.TorusGeometry(0.095, 0.032, 6, 14), mat('dull', 0xa58a6a), 1); m.scale.y = 1.5; m.position.y = i * 0.22 - 0.11; m.rotation.y = i * 1.3; return m; }),
   bone: () => [part(new THREE.CylinderGeometry(0.024, 0.03, 0.34, 7), mat('dull', 0xc4b48c), 1), ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => { const m = part(BALL, mat('dull', a > 0 ? 0xc4b48c : 0x8a3a30), 0.042); m.position.set(b * 0.03, a * 0.17, 0); return m; })],
   plate: () => [part(new THREE.CylinderGeometry(0.17, 0.11, 0.035, 20), mat('dull', 0xa87428), 1), part(new THREE.TorusGeometry(0.17, 0.018, 6, 24), mat('dull', 0xffd27a), 1), part(new THREE.TorusGeometry(0.085, 0.01, 6, 20), mat('dull', 0xe0aa50), 1)].map((m, i) => { m.rotation.x = i ? 0 : Math.PI / 2; return m; }),
+  knife: () => [part(new THREE.BoxGeometry(0.05, 0.3, 0.012), mat('dull', 0x8a7f74), 1), part(new THREE.CylinderGeometry(0.022, 0.026, 0.15, 7), mat('dull', 0x4b2f1d), 1), part(new THREE.BoxGeometry(0.11, 0.024, 0.03), mat('dull', 0x6b5f50), 1)].map((m, i) => { m.position.y = [0.17, -0.07, 0.01][i]; return m; }), // (only dropped: coward.js)
   grubs: () => Array.from({ length: 7 }, (_, i) => { const m = part(BALL, mat('dull', i % 3 ? 0xd8c8a4 : 0xb99a78), 1), a = i * 2.4; m.scale.set(0.034, 0.075, 0.034); m.position.set(Math.cos(a) * 0.07, (i % 3 - 1) * 0.06, Math.sin(a) * 0.05); m.rotation.set(a, 0, a * 1.7); return m; }),
 }, MADE = {};
-const thing = (id) => (MADE[id] ||= new THREE.Group().add(...THINGS[id]())).clone();
+export const thing = (id) => (MADE[id] ||= new THREE.Group().add(...THINGS[id]())).clone();
 const part = (geo, m0, size) => { const m = new THREE.Mesh(geo, m0); m.scale.setScalar(size); return m; };
 
 export class BattleFoes {

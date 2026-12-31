@@ -307,13 +307,16 @@ export function dress25(body, kind, { weapon, shield, boss, gear, skin, bulk } =
     body.shield = s;
   }
   body.dims = { ...body.dims, legLen: sp.hipY * FIT, torsoH: 0.55 };
+  // the blood of a fight lies thickest on what strikes, then on the chest, least on the head (Battle.bloody)
+  const RED = new Map([[body.handR, 1], [body.elR, 0.95], [body.elL, 0.9], [body.armR, 0.78], [body.armL, 0.72], [body.torso, 0.6], [body.hips, 0.48], [body.head, 0.26]]);
+  for (const p of parts) p.gore = p.id.startsWith('w:') ? 1 : RED.get(p.joint) ?? 0.4;
   // one mesh for the lot, added last so its joints are placed before it; its flash is this body's own
   const f = new FusedBody(kind + tint + '|' + parts.map(p => p.id).join(','), parts, body.u25 = flashUniforms());
   body.root.add(f); body.mats.push(f.material); body.fused = [f];
   return true;
 }
 
-const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 }, uHeat: { value: 0 } });
+const flashUniforms = () => ({ uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color(0xffffff) }, uGlow: { value: 0 }, uGlowColor: { value: new THREE.Color(0x7dff8a) }, uAge: { value: 0 }, uHeat: { value: 0 }, uGore: { value: 0 } });
 // a part of the body (with everything below it) is about to be cut off: it takes its share of the sculpt along
 export function release25(body, piece) {
   for (const f of [...body.fused || []]) { const g = f.release(piece); if (g) body.fused.push(g); }
