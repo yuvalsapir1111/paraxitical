@@ -8,6 +8,7 @@ Sound effects in this folder: all CC0 (public domain) except abbot_*.ogg (see th
 - EZduzziteh (opengameart.org): "Squish Sounds Effects". CC0.  squish*
 - Independent.nu (opengameart.org): "8 wet squish, slurp impacts". CC0.  splat*
 - rubberduck (opengameart.org): "25 CC0 mud sfx". CC0.  mud*
+- Kresiek The Furry (opengameart.org): "AMB Rain Loop 2". CC0.  rain.ogg (stereo, 16 seconds cut to a loop, without its low rumble) - https://opengameart.org/content/amb-rain-loop-2
 
 - Freesound (freesound.org), each one CC0 (checked on its page). Not required by CC0, but credited:
   bone_0.ogg: "Hard Candy / Bone Crunch" by clif_creates - https://freesound.org/people/clif_creates/sounds/392883/

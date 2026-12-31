@@ -1922,7 +1922,7 @@ Whole runs were played on paper (the game's own rules, 120 to 200 runs of each k
 - **Weather** (`js/world/weather.js`). An arena is as it was, or under thick fog, rain or a red dusk. It is only a look and changes nothing in
   the fight. A job gets its weather when the map is made, and an arena never has the same one twice in a row (`run.sky`). Rain only under
   open sky; the Cloister, the Sepulchre and the Cathedral get fog or red light instead, and what is red already gets no dusk (`SKIES` in `js/game/data.js`). The lairs of
-  the great ones, the opening and practice have none. The rain is one thing more to draw, about a third as much of it on Low; the rest are numbers that
+  the great ones, the opening and practice have none. The rain has a very quiet sound, far under the music (`RAIN` in `js/engine/audio.js`). The rain is one thing more to draw, about a third as much of it on Low; the rest are numbers that
   the sets' program reads. The fog lies behind the fighters, so they are as easy to see.
 - **A mark on the boss's bar.** A small skull at half of the bar of every great one that changes there. Its eyes glow green once he is under
   60%, and it cracks in two when he changes. A shade, which never changes, has none.

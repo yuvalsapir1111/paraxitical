@@ -443,6 +443,20 @@ else for (const k of Object.keys(NEW)) if (!SFX[k]) SFX[k] = () => {};
 // the title screen's background fight is silent: while it runs (AUDIO.hush > 0) every effect is skipped
 for (const k of Object.keys(SFX)) { const f = SFX[k]; if (typeof f === 'function') SFX[k] = function (...a) { if (AUDIO.hush > 0) return; return f.apply(this, a); }; }
 
+// ---------- the rain over an arena (js/world/weather.js): one quiet loop far under the music, fetched when it rains for the first time ----------
+const RAIN = { vol: 0.085, wet: false, buf: null, src: null, gain: null };
+export function rainSound(on) {
+  RAIN.wet = on; if (!ctx || SFX_CLASSIC) return;
+  if (!on) { if (RAIN.src) { RAIN.gain.gain.cancelScheduledValues(now()); RAIN.gain.gain.setTargetAtTime(0, now(), 0.25); RAIN.src.stop(now() + 1.5); RAIN.src = null; } return; }
+  if (RAIN.src) return;
+  RAIN.buf ||= fetch('assets/sfx/rain.ogg').then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).catch(() => (RAIN.buf = null)); // (it rains without a sound, and the next rain asks again)
+  RAIN.buf.then(buf => {
+    if (!buf || !RAIN.wet || RAIN.src) return;
+    const src = RAIN.src = ctx.createBufferSource(), g = RAIN.gain = ctx.createGain(); src.buffer = buf; src.loop = true;
+    g.gain.value = 0; g.gain.setTargetAtTime(RAIN.vol, now(), 1); src.connect(g); g.connect(sfxBus); src.start(0, Math.random() * buf.duration);
+  });
+}
+
 // ---------- Music: which song belongs where (they are played by music.js) ----------
 // vol: how loud against the effects. The Rival has no song of its own yet, so it takes the fight's, from its loudest part.
 const MUSIC = {

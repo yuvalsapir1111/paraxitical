@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { GFX } from '../engine/gfx.js';
+import { rainSound } from '../engine/audio.js';
 import { U } from '../sculpt/look.js';
 
 const v4 = (x = 0, y = 0, z = 0, w = 0) => ({ value: new THREE.Vector4(x, y, z, w) }), T = { value: 0 };
@@ -27,7 +28,7 @@ export function setWeather(kind = 'clear', inside = false) {
   WX.uTint.value.setRGB(...L.tint); WX.uWxAir.value.fromArray(L.air); WX.uFog.value.fromArray(L.fog); WX.uWet.value.set(L.wet[0], GFX.low ? 0 : L.wet[1]); WX.uSkyC.value.fromArray(L.sky); WX.uSkyF.value.fromArray(L.haze);
   if (inside && now === 'fog') { WX.uWxAir.value.w = 0.6; WX.uFog.value.set(0.3, 4, 2.3); } // (a hall is not deep: its fog has to begin nearer)
   U.uCold.value.setRGB(...E[0]); R.moonLight?.color.setHex(E[1]); R.hemi?.color.setHex(E[2]);
-  if (now === 'clear') return;
+  rainSound(now === 'rain'); if (now === 'clear') return;
   if (now === 'rain') { RAIN ||= rain(); RAIN.geometry.instanceCount = GFX.low ? 170 : 520; R.world.add(RAIN); }
   R.animated.push((t) => { T.value = t % 1000; });
 }
