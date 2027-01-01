@@ -7,7 +7,8 @@
 .cr-buy .flame { zoom: 1.4; margin-left: 6px; }
 .cr-buy b { font: 700 27px var(--f-head); letter-spacing: 0.02em; }
 .cr-buy.on { filter: none; }
-.cr-buy:active { transform: translate(-50%, 3px); }
+/* (:not(:disabled) as in base.css, or its press wins: the button then jumped half its width to the right, and a click on its left half was lost) */
+.cr-buy:active:not(:disabled) { transform: translate(-50%, 3px); }
 .cr-buy.poor { filter: brightness(0.7); } .cr-buy.poor.on { filter: brightness(0.95); }
 .cr-buy.poor b { color: #ff7a62; } .cr-buy.poor .flame { filter: grayscale(1) brightness(0.8); }
 .cr-back { position: absolute; left: 28px; bottom: 30px; font-size: 24px; padding: 8px 20px; }

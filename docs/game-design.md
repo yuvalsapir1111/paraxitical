@@ -1701,7 +1701,7 @@ The number is the health the body lost for every 100 health the foes lost, so lo
 | Smite | 320 | 280 | 22 | 20 | 75 to 110 damage (was 55 to 85), 3.2 m wide at level 1 (2.8), back in 12 s (14) |
 | Sever | 280 | 320 | 9 | 9 | The strongest one, and it cost less than Smite |
 | Boil | 300 | 340 | 23 | 15 | Back in 7 s (10) |
-| Summon Thrall | 450 | 530 | 15 | 12 | They hit 60% harder at every level, back in 17 s (20) |
+| Summon Thrall | 450 | 530 | 15 | 12 | They hit 60% harder at every level, back in 25 s (20 until December 30, 17 for one day: they were almost always there; December 31, Ofek) |
 
 - **Rend comes only after Ground** (Ofek): a heavy foe has to be grounded before it can be lifted and torn. Sever follows Rend, so it is one step deeper too.
 - **The other branch is Blink, then Leech, then Smite** (Ofek). So the tree has two ways out of Grasp: Ground, which opens Rend and Vortex, and Blink. A saved run keeps what it already has.
@@ -1738,7 +1738,7 @@ A new player should look at three bodies and say within seconds which one they w
   Puppet turned one foe, so it was worth nothing against a lone Great One.
 - **Who they are:** the last three bodies the worm wore in this run, long dead, green-eyed and glowing. A young worm that has worn fewer
   gets nameless dead. They are not the foes just killed.
-- **How long:** 10 s, 12 s, 14 s by tier, with 20 s to recharge, so there is always a gap without them. Tier 2 makes them hit 25% harder. At tier 3
+- **How long:** 10 s, 12 s, 14 s by tier, with 25 s to recharge (20 until December 30), so there is always a gap without them. Tier 2 makes them hit 25% harder. At tier 3
   they burst when their time ends: 25 damage within 2.6 m, on foes only. Drawing it again sends the old three back under, so there are never more than three.
 - **The player can't hurt them.** They live in a list of their own (`battle.thralls`), never among the foes: no gift, throw, click, keg, spike or
   meteor of the player's touches them. Foes and enemy arrows can kill them. They stop with everything else while a Great One walks in, and leave when it dies.
