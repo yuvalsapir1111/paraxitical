@@ -235,7 +235,7 @@ export class Game {
     const move = (2.6 + grace * 0.12) * (mods.haste ? 1.3 : 1) * Math.max(0.5, 1 + gs('move'));
     const dmgTaken = Math.max(0.4, 1 - 0.1 * (up.scar || 0) - gs('guard'));
     return {
-      thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'),
+      thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'), ward: Math.min(0.5, gs('ward')), bane: gs('bane'),
       dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: Math.max(1, 1 + Math.floor(might * am / 9) + (up.banner || 0) + gs('cleave')),
       sunder: gs('sunder') > 0, gift: gs('gift'), drag: gs('drag'), shield: GEAR[this.gearOf(h).shield] || null,
       dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')) * (1 - Math.min(0.5, gs('quick'))) * (this.hasRelic('mothWing') ? 1 - RELIC.mothWing : 1),
@@ -322,8 +322,8 @@ export class Game {
       fight(blows + 0.05 * shots * sum(w.filter(f => f.far), f => f.dps), sum(w, f => f.hp), w.length, sum(w, f => f.blow) / w.length);
     }
     if (m.boss && BOSSES[m.boss]) { // a great one shrugs off most gifts and never waits its turn: its health counts many times over
-      const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08), bk = m.bossK || 1;
-      fight(d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) / d.cd, d.hp * kb * bk * 13.3, 20, d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1), 0.5 / 13.3);
+      const d = BOSSES[m.boss], kb = TUNE.difficulty * TUNE.enemyStats * (1 + r.year / RULES.runYears * 0.9) * (0.85 + m.difficulty * 0.08), bk = m.bossK || 1, own = 1 - worm.dps / Math.max(0.1, dps), hit = d.dmg * (0.6 + 0.4 * kb) * (m.bossDmg || 1) * (1 - e.ward); // (the Templar's arms)
+      fight(hit / d.cd, d.hp * kb * bk * 13.3 / (1 + e.bane * own), 20, hit, 0.5 / 13.3);
     }
     const ratio = peak <= 0 ? 9 : 1 / peak;
     const level = ratio >= READY.safe ? 'safe' : ratio >= READY.fight ? 'fight' : 'deadly';
@@ -494,7 +494,7 @@ export class Game {
   // the pot each floor pays into, for a climb that stands on the floor `from`. relic: which one. When none is left, its floor pays double essence
   towerPrize(n, from = this.run.tower?.floor ?? this.towerFrom()) {
     const E = TOWER.relicEvery, at = n % E === 0, relic = at && this.towerRelics()[n / E - Math.floor(from / E) - 1] || null;
-    return { le: Math.round(25 + n * 14) * (at && !relic ? 2 : 1), xp: Math.round(8 + n * 4), relic };
+    return { le: Math.round(TOWER.le[0] + n * TOWER.le[1]) * (at && !relic ? 2 : 1), xp: Math.round(8 + n * 4), relic };
   }
   // the next relic on the way up: { relic, floor }, or null
   towerGoal(from = this.run.tower?.floor ?? this.towerFrom()) { const E = TOWER.relicEvery, floor = (Math.floor(from / E) + 1) * E, relic = floor <= TOWER.floors && this.towerRelics()[0]; return relic ? { relic, floor } : null; }
@@ -509,7 +509,7 @@ export class Game {
       if (p.relic) { t.relics.push(p.relic); rep.relic = p.relic; }
       t.floor = mission.tower;
       t.hpFrac = Math.min(1, battle.host.hp / battle.host.hpMax + 0.2); // a breath between floors
-      this.passYears(1);
+      this.towerYear();
       if (h.age >= h.lifespan) { rep.hostDied = true; rep.cause = 'age'; }
     } else { rep.hostDied = true; rep.cause = 'battle'; }
     if (rep.hostDied) { rep.lost = { ...t }; r.tower = null; rep.lost.meal = this.endHost(rep.cause); r.towerShutUntil = r.year + Game.TOWER_SHUT; rep.shut = Game.TOWER_SHUT; }
@@ -518,13 +518,15 @@ export class Game {
     this.saveRun();
     return rep;
   }
+  // a year in the Tower takes no favour: who goes in to get ready for a great one still finds it when they come out
+  towerYear() { const r = this.run, sat = r.sat, base = r.favBase; this.passYears(1); r.sat = sat; r.favBase = base; }
   cashOutTower() {
     const r = this.run, t = r.tower;
     if (!t) return null;
     r.le += t.le; r.xp += t.xp; r.xpTotal += t.xp;
     r.relics = [...(r.relics || []), ...t.relics];
+    t.opened = [...this.towerGear(t.floor), ...this.towerCharms(t.floor)]; // (before towerAt moves: it asks what was open until now)
     r.towerAt = t.floor >= TOWER.floors ? 0 : Math.max(this.towerFrom(), t.floor);
-    t.opened = this.towerCharms(t.floor);
     r.tower = null;
     this.saveRun();
     return t;
@@ -920,14 +922,26 @@ export class Game {
   gearShut(id) {
     const it = GEAR[id], boss = this.gearLocked(id); if (!it) return null;
     if (it.lv > this.sellerLv(this.sellerOf(it.slot))) return { lv: it.lv };
-    if (it.tower && !this.meta.charms?.includes(id) && !(this.run.towerAt >= it.tower)) return { tower: it.tower };
+    if (it.tower && !(it.slot === 'charm' && this.meta.charms?.includes(id)) && !(this.towerTop() >= it.tower)) return { tower: it.tower };
     return boss ? { boss } : null;
   }
   // the special charms: whoever comes down alive from high enough finds them at the Apothecary from then on (December 30, Yuval). Returns the new ones
   towerCharms(floor) {
-    const own = this.meta.charms = this.meta.charms || [], out = Object.keys(GEAR).filter(id => GEAR[id].tower && GEAR[id].tower <= floor && !own.includes(id));
+    const own = this.meta.charms = this.meta.charms || [], out = Object.keys(GEAR).filter(id => GEAR[id].slot === 'charm' && GEAR[id].tower && GEAR[id].tower <= floor && !own.includes(id));
     if (out.length) { own.push(...out); this.saveMeta(); } return out;
   }
+  // the Templar's arms: sold from the floor the worm has come down from alive in this run. towerGear opens what a climb to `floor` has earned and returns the new ones
+  towerTop() { return Math.max(this.run.towerTop || 0, this.run.towerAt || 0); } // (towerAt starts over at the top)
+  towerGear(floor) {
+    const was = this.towerTop(); this.run.towerTop = Math.max(was, floor);
+    return Object.keys(GEAR).filter(id => GEAR[id].slot !== 'charm' && GEAR[id].tower > was && GEAR[id].tower <= floor).sort((a, b) => GEAR[a].tower - GEAR[b].tower);
+  }
+  // the next piece on the way up from `from`: { id, floor }, or null
+  towerNext(from = this.run.tower?.floor ?? this.towerFrom()) { const top = Math.max(this.towerTop(), from), id = Object.keys(GEAR).filter(k => GEAR[k].tower > top && GEAR[k].slot !== 'charm').sort((a, b) => GEAR[a].tower - GEAR[b].tower)[0]; return id ? { id, floor: GEAR[id].tower } : null; }
+  // what there is to climb for from the floor `from`, the nearest first: a piece of the Templar's arms { id, floor } and a relic { relic, floor }
+  towerAims(from = this.run.tower?.floor ?? this.towerFrom()) { return [this.towerNext(from), this.towerGoal(from)].filter(Boolean).sort((a, b) => a.floor - b.floor); }
+  // a great one this body is not ready for: the next of the Templar's arms, or null (the job's page shows the way to it)
+  towerHelp(m) { return m.decree && m.boss && !this.run.tutorial && this.isOpen('tower') && this.towerOpen() && this.readiness(m).level !== 'safe' ? this.towerNext(this.towerFrom()) : null; }
   // ---------- the sellers, built up with life essence. It is kept in the profile, not in the run ----------
   sellerOf(slot) { return Object.keys(SELLERS).find(k => SELLERS[k].slots.includes(slot)); }
   sellerLv(s) { return this.meta.sellers?.[s] || 0; }

@@ -308,7 +308,7 @@ It is worn on the left arm beside any weapon, the big ones too, and dies with th
 | Piece | Price | What it does | Sold |
 |---|---|---|---|
 | Barrel Lid | 120 | Stops the first blow of every wave | from the start |
-| Templar Shield | 400 | Stops a blow, ready again after 8 s | from the start |
+| Templar Shield | 400 | Stops a blow, ready again after 8 s, and guards from bosses | the Tower, floor 3 |
 | Bell Shield | 1200 | Stops a blow, ready again after 6 s, and the clang stuns foes nearby | after the first great one |
 | Flagellant's Flail | 600 | Ignores armour, gilding, the Reliquary Beetle's shell and the shields of the Helmsman and the Gatekeeper; +25% damage, swings 10% slower | after the first great one |
 | Hollow Staff | 700 | Gifts hurt 20% more; the body's own blows 15% less | after the first great one |
@@ -336,7 +336,7 @@ more than eight in one tab turn over like a page (the weapons).
 | Raven Mantle | 380 | Faster blows and steps, light | from the start |
 | Executioner's Harness | 900 | +35% damage and faster blows, no armour at all, light | Armourer ◆◆ |
 | Wolf Hide | 200 | Faster steps and blows, light | from the start |
-| Templar Cuisses | 650 | The most health and armour on the legs, heavy | Armourer ◆ |
+| Templar Cuisses | 650 | The most health and armour on the legs, guards from bosses, heavy | the Tower, floor 7 |
 | Butcher's Boots | 380 | Heals a little with every hit | from the start |
 | Drowned Mirror | 600 | A shield that stops no blows: every 3 s it sends a shot back at whoever shot it, 2.5 times as hard | Armourer ◆◆ |
 | Wormwood, Quicksilver | 40 | Potions: gifts hurt 25% more; gifts recharge 20% faster | Apothecary ◆, ◆◆ |
@@ -1958,6 +1958,33 @@ Attack Speed moves much less (about 5% from first to last). The Bone Splint halv
     about 20% less, and about 10% less with this.
   - The Abbot, played by a bot, 8 fights each (a small number): a strong body ended with 58% of its health before, 63% with the stages alone, 58% now. An average body won 1, 3 and 2 of 8.
 - *Playtest:* is a cheap old body ever worth it? Are the worlds of short lives too good now?
+
+## January 1: a reason to go into the Tower (Ofek)
+
+Players said there is no reason to use the Tower: it is enough to go on with the story. Three real players each tried it once, left after one to three floors and never came back. So now it is
+**the place to get ready in when the story gets hard**. Nobody has to reach its top.
+
+- **The Templar's arms are sold only to whoever has come down alive from their floor** (`tower` in `GEAR`, `Game.towerGear`, `run.towerTop`): the Shield from floor 3, the Plate from 5, the Cuisses from 7, the
+  Great Helm from 9, the Longsword from 10. They cost what they did. They are opened **again in every run**; the three charms stay open for good, as before.
+- **They are made for the great ones** (`ward`, `bane`): each of the four pieces of armour takes 12% off a great one's blows (48% for all four), the sword hurts it 25% more. The shop says "Guards from bosses".
+- **Dying in the Tower did not change**: the body dies, the prize is lost and the Tower closes for 5 years. Letting the body live was tried and left out for now (Ofek).
+- **It pays more essence**: 40 + 18 for each floor (was 25 + 14, `TOWER.le`). XP did not change.
+- **A year in the Tower takes no favour** (`towerYear`). Before, getting ready there could close the way to a great one that was already open.
+- **The Bell Abbot of The Three Traitors is tougher**: health ×1.4 (was ×1.1), damage ×1.45 (was ×1.2). The Colossus did not change: for a body without the Templar's arms he already is a wall.
+- **The job's page of a great one shows the way**: when this body isn't ready for it, the next piece and a button to the Tower (`Game.towerHelp`). The door shows the next piece beside the next relic, and where on the
+  Tower each piece hangs; the town's sign and the Climb picture name whatever is nearest (`towerAims`).
+- **Measured by a bot** that goes to a great one as soon as it can, as people do (fast games: what each fight costs is drawn from about 580 real fights the bot played, so these are estimates): see the table.
+
+  | Won the run | Before, no Tower | Before, with | Now, no Tower | Now, with |
+  |---|---|---|---|---|
+  | Weak (150 games a cell) | 35% | 40% | 34% | 48% |
+  | Middling (130) | 73% | 87% | 66% | 93% |
+  | Good (90) | 96% | 100% | 96% | 97% |
+
+- **Four complete games with real fights** (a middling bot, the armour still at 15% a piece, and a body that lived through a lost climb): the two that used the Tower lost no fight against a great one; the two that didn't lost 12 and 17 of them before they won.
+  Both bodies in the Templar's arms left the Abbot almost unhurt, so he may be too easy for them.
+
+- *Playtest:* do people go back into the Tower after losing to a great one? Is the Abbot fair without it?
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
