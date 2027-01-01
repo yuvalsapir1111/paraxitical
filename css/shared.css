@@ -27,11 +27,20 @@
 .legend .lg > svg.gl { width: 22px; height: 22px; color: var(--bone2); }
 .legend .arw.good { color: var(--glow); } .legend .arw.bad { color: #ff6a5a; }
 /* age on dark panels */
-.lifeline.dark { color: var(--bone); margin: 4px 0 0; min-width: 220px; }
+.lifeline.dark { color: var(--bone); margin: 4px 0 0; min-width: 300px; }
 .lifeline.dark .la svg.gl { width: 20px; height: 22px; color: var(--bone2); }
 .lifeline.dark .lb { border-color: var(--line); }
 .lifeline.dark .lb i { background: rgba(5, 6, 5, 0.85); }
 .lifeline.dark .ld { color: #e07070; }
+/* the stage of a body's life (js/ui/stage.js): a candle that burns lower, and its name. ink: on parchment */
+.lstage { --c: #ffd873; display: inline-flex; align-items: center; gap: 0.3em; padding: 0.12em 0.55em 0.12em 0.35em; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); border-radius: 4px; background: rgba(8, 6, 4, 0.72); color: var(--c); font: 700 0.95em/1.15 var(--f-head); letter-spacing: 0.04em; white-space: nowrap; }
+.lstage svg { width: 0.85em !important; height: 1.35em !important; flex: none; } .lstage b { font: inherit; color: inherit; min-width: 0; } .s-elder, .lstage.s-elder { --c: #f0a45e; } .s-withered, .lstage.s-withered { --c: #dc9a9a; }
+.lstage.ink { background: #1c130c; } .lstage.new { animation: stNew 1.1s ease-out; } @keyframes stNew { 0% { transform: scale(0.4); } 35% { transform: scale(1.35); box-shadow: 0 0 26px var(--c); } 100% { transform: none; } }
+.lifeline .lstage { font-size: 13px; }
+/* the road of a life: three plates at 20, 40 and 60 */
+.st-road { display: flex; align-items: center; } .st-stop { --c: #ffd873; position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.15em; opacity: 0.4; transition: opacity 0.4s, transform 0.4s cubic-bezier(0.2, 1.8, 0.4, 1); } .st-stop u { text-decoration: none; font: 700 1.05em/1 var(--f-head); color: #fff; } .st-stop em { font: 700 0.95em/1.1 var(--f-head); color: #9be89b; } .st-stop:is(.s-elder, .s-withered) em { color: #ff8a70; } .st-stop .lstage { font-size: 1.1em; }
+.st-stop.on { opacity: 1; transform: scale(1.18); } .st-stop.on .lstage { box-shadow: 0 0 24px color-mix(in srgb, var(--c) 65%, transparent); } .st-stop.past { opacity: 0.55; } .st-way { width: 5.5em; height: 0.3em; margin: 0 1em; border-radius: 9px; background: rgba(255, 255, 255, 0.14); overflow: hidden; } .st-way > i { display: block; height: 100%; width: 0; background: #ffc45a; }
+.how .st-road { justify-content: center; margin: 14px 0 4px; font-size: 19px; } .how .st-stop { opacity: 1; } .how .st-way > i { width: 100%; opacity: 0.6; }
 .lifeline.late .lb { animation: lateAge 1.2s ease-in-out infinite alternate; }
 @keyframes lateAge { to { box-shadow: 0 0 10px rgba(220, 50, 50, 0.8); } }
 .hc-cls svg.gl { width: 18px; height: 18px; display: inline-block; vertical-align: -3px; color: var(--gold2); }

@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { stat } from '../engine/stats.js';
-import { MISSION_TIERS, SHADE, STRONG, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, SKIES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, STRONG, HARDER, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, stageOf, OLDER, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, SKIES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, RELIC, GEAR, SELLERS, UPGRADE, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, VOWS, ELITE, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
@@ -127,8 +127,9 @@ export class Game {
   offerWorlds() { return shuffle(WORLDS).slice(0, 3).map(w => ({ id: w.id, cost: this.roughPrice(w) })); }
   // what a body of this world costs on average (17: the three numbers of an average body together, before what the world is better or worse at)
   roughPrice(w) {
-    const life = (w.life[0] + w.life[1]) / 2, age = (16 + Math.min(40, life * 0.55)) / 2;
-    return Math.round(bodyPrice(17 + Object.values(w.like).reduce((a, n) => a + n, 0) / 2, life - age) / 10) * 10;
+    const life = (w.life[0] + w.life[1]) / 2, points = 17 + Object.values(w.like).reduce((a, n) => a + n, 0) / 2, last = life - OLDER.left;
+    const price = (age) => bodyPrice(points, life - age, age), young = price((20 + Math.min(39, Math.max(22, life * 0.55))) / 2), old = last >= 40 ? OLDER.share : 0;
+    return Math.round((young * (1 - old) + (old && price((40 + last) / 2) * old)) / 10) * 10;
   }
 
   // ---------- host candidates ----------
@@ -142,8 +143,9 @@ export class Game {
       // (6 to 13 until December 29: the one more is what the special traits were worth to a body on average)
       for (const k of STAT_KEYS) stats[k] = clamp(randi(7, 14) + (tend[k] || 0) + (w.like[k] ? w.like[k] + randi(-1, 1) : 0), 3, 20);
       const lifespan = randi(w.life[0], w.life[1]);
-      const age = randi(16, Math.min(40, Math.floor(lifespan * 0.55)));
-      const cost = bodyPrice(STAT_KEYS.reduce((a, k) => a + mark(stats[k]), 0), lifespan - age);
+      const old = lifespan - OLDER.left >= 40 && Math.random() < OLDER.share;
+      const age = old ? randi(40, lifespan - OLDER.left) : randi(20, Math.min(39, Math.max(22, Math.floor(lifespan * 0.55))));
+      const cost = bodyPrice(STAT_KEYS.reduce((a, k) => a + mark(stats[k]), 0), lifespan - age, age);
       const types = Object.keys(MISSION_TYPES);
       const best = pick(types); let worst = pick(types); while (worst === best) worst = pick(types);
 
@@ -213,33 +215,28 @@ export class Game {
   }
 
   // ---------- effective host numbers ----------
+  // the stage of its life (STAGES in data.js). What age takes away is halved by a bone splint, and eased by gear; what the prime gives is not
   ageMul(h = this.host) {
-    const r = h.age / h.lifespan;
-    if (r < 0.22) return 0.85 + r * 0.68;
-    if (r < 0.62) return 1;
-    const decline = (r - 0.62) * 1.25 * (h.upgrades.splint ? 0.5 : 1) * (1 - Math.min(0.5, this.gearStat('ageSlow', h)));
-    return Math.max(0.45, 1 - decline);
+    const m = stageOf(h.age).mul; if (m >= 1) return m;
+    return 1 - (1 - m) * (h.upgrades?.splint ? 0.5 : 1) * (1 - Math.min(0.5, this.gearStat('ageSlow', h)));
   }
-  agePhase() {
-    const r = this.host.age / this.host.lifespan;
-    return r < 0.22 ? 'Youth' : r < 0.62 ? 'Prime' : r < 0.85 ? 'Decline' : 'Dotage';
-  }
-  hostEffective() {
-    const h = this.host, s = h.stats, up = h.upgrades, mods = this.parasiteMods();
-    const am = this.ageMul();
+  hostEffective(h = this.host) {
+    const s = h.stats, up = h.upgrades, mods = this.parasiteMods();
+    const am = this.ageMul(h);
     const hs = mods.hostStats || 1;
-    const might = s.might * am * hs, vigor = s.vigor * am * hs, grace = s.grace * (0.5 + am * 0.5) * hs;
+    const might = s.might * hs, vigor = s.vigor * hs, grace = s.grace * (0.5 + am * 0.5) * hs;
     const gs = (k) => this.gearStat(k, h); // what the host is wearing (and drank), see GEAR in data.js
-    let dmg = (7 + might * 1.25) * (1 + 0.15 * (up.blade || 0) + gs('dmg')) * (mods.melee || 1);
+    let dmg = am * (7 + might * 1.25) * // (the stage counts on the whole of both, so that the percent written on it is what the body really gains or loses)
+      (1 + 0.15 * (up.blade || 0) + gs('dmg')) * (mods.melee || 1);
     const arms = 1 + PASSIVES.strongArms.each * this.passive('strongArms'); dmg *= arms;
-    let hpMax = (55 + vigor * 8.5) * (1 + 0.15 * (up.mail || 0) + gs('hp')) * (1 + PASSIVES.toughBody.each * this.passive('toughBody')) * (mods.hostHp || 1);
+    let hpMax = am * (55 + vigor * 8.5) * (1 + 0.15 * (up.mail || 0) + gs('hp')) * (1 + PASSIVES.toughBody.each * this.passive('toughBody')) * (mods.hostHp || 1);
     if (this.run.relics?.includes("ashHeart")) hpMax *= 1.15;
     let atkSpeed = (0.75 + grace * 0.035) * Math.max(0.3, 1 + 0.15 * (up.draught || 0) + gs('atk')) * (mods.haste || 1);
     const move = (2.6 + grace * 0.12) * (mods.haste ? 1.3 : 1) * Math.max(0.5, 1 + gs('move'));
     const dmgTaken = Math.max(0.4, 1 - 0.1 * (up.scar || 0) - gs('guard'));
     return {
       thorns: 0.25 * (up.thorns || 0) + gs('thorns'), lifesteal: 0.05 * (up.cup || 0) + gs('lifesteal'),
-      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: Math.max(1, 1 + Math.floor(might / 9) + (up.banner || 0) + gs('cleave')),
+      dmg, dmgBoost: (1 + 0.15 * (up.blade || 0) + gs('dmg')) * arms, hpMax: Math.round(hpMax), atkSpeed, move, range: 1.7 + gs('reach'), crit: 0.12 * hs + (this.run.relics?.includes('rivalEye') ? 0.08 : 0) + gs('crit'), cleave: Math.max(1, 1 + Math.floor(might * am / 9) + (up.banner || 0) + gs('cleave')),
       sunder: gs('sunder') > 0, gift: gs('gift'), drag: gs('drag'), shield: GEAR[this.gearOf(h).shield] || null,
       dmgTaken, cdMul: (h.archetype === "monk" ? 0.75 : 1) * (1 - PASSIVES.quickSpells.each * this.passive('quickSpells')) * (1 - Math.min(0.5, gs('quick'))) * (this.hasRelic('mothWing') ? 1 - RELIC.mothWing : 1),
       ...Object.fromEntries(['down', 'nail', 'feed', 'haste', 'peal'].map(k => [k, gs(k)])), hurl: (1 + gs('hurl')) * (this.hasRelic('gallowsHand') ? 1 + RELIC.gallowsHand : 1),
@@ -368,7 +365,7 @@ export class Game {
     if (step && this.bossGoal().ready && this.gate('decree')) {
       out.push(this.makeMission({ decree: true, step, boss: step.boss, name: step.name, text: step.text, difficulty: this.decreeDanger() }));
     }
-    for (const m of out) this.growFor(m);
+    for (const m of out) { this.growFor(m); this.hardenFor(m); }
     return out;
   }
   // a job, or a great one, for a body that has grown strong (STRONG in data.js). It is weighed when the board is laid out
@@ -386,6 +383,11 @@ export class Game {
       n++;
     }
     m.grown = n; m.reward = Math.round(m.reward * (1 + S.pay * n)); m.xpBonus = Math.round(m.xpBonus * (1 + S.pay * n));
+  }
+  // after the first great one its foes (not the great one itself) are a little tougher (HARDER in data.js)
+  hardenFor(m) {
+    if (this.run.tutorial || this.run.decreeStep < HARDER.from || m.tier === 'easy') return;
+    m.hpMul *= 1 + HARDER.hp; m.dmgMul *= 1 + HARDER.dmg;
   }
   decreeDanger() { const r = this.run; return 3 + r.decreeStep * 1.5 + (1 + r.year / RULES.yearStep) * 0.4; } // how dangerous the next great one's own mission is
   // The way to the next great one. Favour is counted from the death of the last one, and at least BOSS_JOBS jobs must be won

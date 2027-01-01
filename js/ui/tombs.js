@@ -5,7 +5,8 @@ import { R, addShake } from '../engine/render.js';
 import { blood, possessFx, ring, dustFx } from '../engine/fx.js';
 import { SFX } from '../engine/audio.js';
 import { makeHostBody } from '../battle/actors.js';
-import { WORLDS } from '../game/data.js';
+import { WORLDS, stageOf } from '../game/data.js';
+import { stageGives } from './stage.js';
 import { mark } from './glyphs.js';
 import { V, clamp, ease, ROWS, GOLD, BONE, sign, cut, fires, darkAir, blot, stone, openRoom, choose, Crawler } from './crypt.js';
 
@@ -41,7 +42,9 @@ export class UITombs {
       b.root.rotation.z = Math.PI / 2; for (const e of b.eyes) e.visible = false; for (let n = 0; n < 40; n++) b.animate(0.05, { mode: 'act', facing: 1, rate: 30, pose: REST }); b.yaw.rotation.y = LAID;
       for (const [cx, cz, s] of [[-1.2, 0.5, 1], [-1.02, 0.56, 0.72], [1.24, 0.52, 0.85]]) { const c = stone('stub', x + cx, 1.23, cz); c.scale.y = s; S.g.add(c); F.push([x + cx, 1.23 + 0.2 * s, cz, 0.42]); }
       const p = sign(2.5, 0.8, (c, w) => ROWS.forEach(([key, word], n) => { const v = mark(h.stats[key]), top = v === best(key), X = w / 2 + [-0.86, -0.17, 0.68][n]; cut(c, v, X, 0.31, top ? 0.52 : 0.44, top ? GOLD : BONE); cut(c, word, X, 0.685, 0.122, top ? GOLD : BONE); }));
-      const y = sign(2.5, 0.17, (c, w, hh) => cut(c, `Age ${h.age}   ·   Dies at ${h.lifespan}`, w / 2, hh / 2, 0.14));
+      const y = sign(2.5, 0.17, (c, w, hh) => { // the stage of its life in its own colour, its age, and the age it dies at
+        const s = stageOf(h.age), word = `${s.name} ${stageGives(s)}`, rest = `  ·  Age ${h.age}  ·  Dies at ${h.lifespan}`, z = 0.126; c.font = `700 ${z}px Cinzel`; const a = c.measureText(word).width, b = c.measureText(rest).width, x = (w - a - b) / 2;
+        c.textAlign = 'left'; cut(c, word, x, hh / 2, z, s.color); cut(c, rest, x + a, hh / 2, z); c.textAlign = 'center'; });
       p.position.set(x, 0.65, 0.5); y.position.set(x, 1.15, 0.72); S.g.add(p, y); signs.push([p, y]);
       return S.lamp([x - 0.6, 5.6, 3.4], [x, 0.9, 0], 0.42, 14);
     });

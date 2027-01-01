@@ -1,6 +1,7 @@
 // PARAXITICAL — UI, after a fight and after a run: the payout, favour bar, and the end of the run.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, PARASITES, PARASITE_ORDER, DECREES } from '../game/data.js';
+import { RULES, PARASITES, PARASITE_ORDER, DECREES, stageOf } from '../game/data.js';
+import { stageTag } from './stage.js';
 import { eyeSVG, wormPic, SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
@@ -47,7 +48,7 @@ export class UIResults {
     const rows = [
       row(coin < 0 ? 'fire neg' : 'fire', '<span class="flame"></span>', sign(coin)),
       row('xp', GLYPH.xp, sign(rep.xp || 0), '<em>XP</em>'),
-      aged ? row('age', GLYPH.hourglass, from, `<div class="pr-life"><i style="width:${from / h.lifespan * 100}%"></i></div>${GLYPH.skull}`) : '',
+      aged ? row('age', GLYPH.hourglass, from, `<div class="pr-life"><i style="width:${from / h.lifespan * 100}%"></i></div>${GLYPH.skull}${stageTag(from, 'ink')}`) : '',
       st && !early ? row('fav', eyeSVG(1), sign(rep.satGain || 0), `<div class="pr-fav"><i class="new" style="width:${pct(favFrom)}"></i><i style="width:${pct(favFrom)}"></i></div>${ART.has('boss_' + st.boss) ? `<img src="${ART.get('boss_' + st.boss)}" alt="">` : ''}`) : '',
     ].filter(Boolean);
     // a bet that was won comes in three strengths, by what it multiplies: 1, 2, 3. Until the reel lands nothing on the board says how it went
@@ -80,7 +81,7 @@ export class UIResults {
     };
     // what moves in a row once it stands there: the body a little older, the favour a little fuller
     const live = (q) => {
-      if (q.matches('.age')) { q.querySelector('b').textContent = h.age; q.querySelector('.pr-life i').style.width = Math.min(100, h.age / h.lifespan * 100) + '%'; q.classList.add('tick'); }
+      if (q.matches('.age')) { if (stageOf(from) !== stageOf(h.age)) { q.querySelector('.lstage').outerHTML = stageTag(h.age, 'ink new'); SFX.thud?.(0.8); } q.querySelector('b').textContent = h.age; q.querySelector('.pr-life i').style.width = Math.min(100, h.age / h.lifespan * 100) + '%'; q.classList.add('tick'); }
       if (q.matches('.fav')) { q.querySelector('.new').style.width = pct(favTo); q.classList.toggle('full', full); if (full) el.classList.add('told'); }
     };
     const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); el.classList.remove('secret'); if (big) { wrap.classList.add('burst'); el.classList.add('paying', 'paid'); const num = el.querySelector('.po-ret .po-num'); cancelAnimationFrame(num.countRaf); num.textContent = back; hurry?.(); } if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };

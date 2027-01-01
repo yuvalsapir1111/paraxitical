@@ -3,6 +3,7 @@
 // screen, Settings, How to Play, the top plaques); setup, lessons, tower, chart, town, panels, hud, trail and
 // results add the rest.
 import { TUNE, RULES, SPELLS, SPELL_ORDER } from '../game/data.js';
+import { stageRoad } from './stage.js';
 import { SPELL_ICON } from './icons.js';
 import { SFX, AUDIO, setVolume } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
@@ -225,6 +226,7 @@ export class UI {
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame how">
       <button class="btn close" data-act="closeOver">✕</button><h2>How to play</h2>
       <div class="how-row">${tiles}</div>
+      ${stageRoad()}
       <button class="btn green big" data-act="replayOpening">▶ Play the tutorial</button>
       <div class="section-h">Powers</div><div class="how-gs">${gifts}</div></div></div>`;
   }

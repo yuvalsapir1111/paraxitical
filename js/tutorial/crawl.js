@@ -12,6 +12,7 @@ import { BATTLE_ZOOM, LOOK25 } from '../sculpt/flag.js';
 import { LANE } from '../battle/parts.js';
 import { WormBody } from './wormbody.js';
 import { GLYPH, STAT_WORD, mark } from '../ui/glyphs.js';
+import { stageTag } from '../ui/stage.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -93,7 +94,7 @@ export function startCrawl(app, o) {
 const SHOWN = ['might', 'vigor', 'grace'];
 function tagFor(C, b) {
   const s = b.data.stats, most = Math.max(...SHOWN.map(k => s[k] - (k === 'grace' ? 0 : 3))), left = b.data.lifespan - b.data.age, el = b.tag = document.createElement('button'); el.className = 'body-tag';
-  el.innerHTML = `<b>${b.data.title}</b>${SHOWN.map(k => `<span class="${s[k] - (k === 'grace' ? 0 : 3) === most ? 'best' : ''}">${GLYPH[k]}<em>${STAT_WORD[k][0]}</em><i><u style="width:${mark(s[k]) * 10}%"></u></i><q>${mark(s[k])}</q></span>`).join('')}<small>${GLYPH.hourglass}<q>${left}</q> years left</small>`;
+  el.innerHTML = `<b>${b.data.title}</b>${SHOWN.map(k => `<span class="${s[k] - (k === 'grace' ? 0 : 3) === most ? 'best' : ''}">${GLYPH[k]}<em>${STAT_WORD[k][0]}</em><i><u style="width:${mark(s[k]) * 10}%"></u></i><q>${mark(s[k])}</q></span>`).join('')}<div class="bt-stage">${stageTag(b.data.age)}</div><small>${GLYPH.hourglass}<q>${left}</q> years left</small>`;
   el.addEventListener('pointerdown', (e) => { e.stopPropagation(); choose(C, b); }); el.addEventListener('pointerenter', () => { C.over = b; }); el.addEventListener('pointerleave', () => { if (C.over === b) C.over = null; });
   document.body.appendChild(el); C.dom.push(el);
 }

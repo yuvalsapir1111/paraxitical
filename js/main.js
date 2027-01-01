@@ -409,7 +409,7 @@ class App {
         const cause = { battle: 'FELL IN BATTLE', age: 'DIED OF OLD AGE' }[rep.cause] || 'DIED';
         this.ui.clear(); this.ui.lordSpeech(rep.cause === 'age' ? [pick(LORD.hostDied)] : [`${hostName.toUpperCase()} ${cause}.`, pick(LORD.hostDied)], () => this.chart());
       }
-      else if (this.game.run.slow && rep.won && rep.years && !this.game.meta.seenTips.bodyTale) { this.game.meta.seenTips.bodyTale = true; this.game.saveMeta(); this.ui.clear(); this.ui.bodyTale(() => this.town()); } // (told once)
+      else if (this.game.run.slow && rep.won && rep.years && !this.game.meta.seenTips.gearTale && !this.game.meta.seenTips.bodyTale) { this.game.meta.seenTips.gearTale = true; this.game.saveMeta(); this.ui.clear(); this.ui.lifeTale(() => this.town()); } // (told once: who skipped the lessons has not seen it at the shop)
       else this.town();
     };
     const board = () => { this.ui.results(rep, after); this.tellUnlocks(2); };

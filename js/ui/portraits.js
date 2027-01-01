@@ -1,5 +1,6 @@
 // PARAXITICAL — portraits of hosts, photographed from their actual 3D bodies: a tintype by candlelight.
 // The painted portraits stand in until the sculpted body has arrived (and are the classic look's own).
+import { ageLook } from '../game/data.js';
 import * as THREE from 'three';
 import { R } from '../engine/render.js';
 import { makeHostBody, makeBossBody } from '../battle/actors.js';
@@ -50,8 +51,8 @@ export function portrait(host, world, parasite = null, full = false) {
   body.animate(0.016, { mode: 'idle', facing: 1 });
   body.yaw.rotation.y = -0.45;
   // age: older hosts stoop and pale
-  const r = host.age / host.lifespan;
-  if (r > 0.6) { body.torso.rotation.x = 0.25 * (r - 0.6) / 0.4 + (body.o.hunch ? 0.45 : 0); body.skin.color.lerp(new THREE.Color(0xd8d4cc), (r - 0.6)); }
+  const r = ageLook(host.age || 0);
+  if (r > 0.1) { body.torso.rotation.x = 0.25 * r + (body.o.hunch ? 0.45 : 0); body.skin.color.lerp(new THREE.Color(0xd8d4cc), r * 0.4); }
   scene.add(body.root);
   const s = body.scale;
   if (full === 'face') { body.root.updateMatrixWorld(true); const h = body.head.getWorldPosition(new THREE.Vector3()), y = h.y + 0.1 * s; cam.position.set(h.x + 0.1, y + 0.02, h.z + (LOOK25 ? 1.45 : 2.6)); cam.lookAt(h.x, y, h.z); }

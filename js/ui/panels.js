@@ -1,12 +1,13 @@
 // PARAXITICAL — UI, the town panels: the jobs and their contracts, the shops, the host and worm sheets, the goal track, leaving.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, STAT_KEYS, SPELLS, THROW, PASSIVES, UPGRADES, MISSION_TYPES, SKILL_TREE } from '../game/data.js';
+import { RULES, STAT_KEYS, stageOf, SPELLS, THROW, PASSIVES, UPGRADES, MISSION_TYPES, SKILL_TREE } from '../game/data.js';
 import { spellClip, rollClip } from './spellscenes.js';
 import { SPELL_ICON } from './icons.js';
 import { portrait } from './portraits.js';
 import { SFX, preloadMusic } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { TRAINING, GEAR, GEAR_SLOTS, GEAR_WORDS, SELLERS, WEIGHT, UPGRADE } from '../game/data.js';
+import { stageTag } from './stage.js';
 import { showHost } from './shopview.js';
 import { GLYPH } from './glyphs.js';
 import { GEAR_ICON } from './gearicons.js';
@@ -233,9 +234,9 @@ export class UIPanels {
     const does = { might: [GLYPH.might, Math.round(eff.dmg), 'damage'], vigor: [GLYPH.vigor, Math.round(eff.hpMax), 'health'], grace: [GLYPH.speed, eff.atkSpeed.toFixed(2), 'hits / sec'] };
     const stats = STAT_KEYS.map(k => `<div class="bd-stat">${statFlask(k, h.stats[k])}<div class="bd-does"><i>${does[k][0]}</i><b>${does[k][1]}</b><span>${does[k][2]}</span></div></div>`).join('');
     const ups = Object.keys(h.upgrades).filter(k => h.upgrades[k]).map(k => `${UPGRADES[k].name} ${'◆'.repeat(h.upgrades[k])}`).join(', ');
-    this.panel(`<div class="ar-sign"><b>${esc(h.name)}</b><span>${h.title} of ${w.name}, yours since year ${Math.floor(h.possessedYear)}</span></div>
+    this.panel(`<div class="ar-sign"><b>${esc(h.name)}</b><span>${h.title} of ${w.name}, yours since year ${Math.floor(h.possessedYear)} ${stageTag(h.age)}</span></div>
       <div class="bd-rack">${hang('weapon')}${worn.shield ? hang('shield') : ''}${worn.charm ? hang('charm') : ''}</div><div class="ar-niche"><div class="ar-doll" style="filter:${this.ageFilter(h)}"></div></div><div class="bd-rack r">${['head', 'shoulders', 'chest', 'legs', 'feet'].map(hang).join('')}</div>
-      ${lifeCandle(h.age, h.lifespan, `${h.age} years old, ${g.agePhase().toLowerCase()}. Dies of old age at ${h.lifespan}`)}
+      ${lifeCandle(h.age, h.lifespan, `${h.age} years old, ${stageOf(h.age).name.toLowerCase()}. Dies of old age at ${h.lifespan}`)}
       <div class="bd-side"><div class="bd-stats"><div class="bd-shelf"></div>${stats}</div>
         <div class="bd-page"><p>${esc(h.past)}</p><p><i>“${esc(h.omen)}”</i></p>${ups ? `<p>${ups}</p>` : ''}
           <div class="bd-facts"><span data-tip="Missions this body is good at give 10% more favour"><i class="ar-up"></i>${MISSION_TYPES[h.affinity.best].label} <b>+10%</b></span><span>${GLYPH.skull}<b>${h.kills}</b> slain</span><span>${GLYPH.glory}<b>${h.missions}</b> mission${h.missions === 1 ? '' : 's'}</span></div></div></div><i class="ar-candle"></i>`);

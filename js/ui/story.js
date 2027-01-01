@@ -3,15 +3,19 @@
 // own words, a few fights into the first run, and the three again every time one of them dies and its worm goes home.
 // They go on from the opening film (js/tutorial/film.js) and look like it: the Eye, the green threads, the light in the chest that beats like a heart.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { RULES, BOSSES } from '../game/data.js';
+import { RULES, BOSSES, STAGES } from '../game/data.js';
 import { eyeSVG } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { ART } from '../art/art.js';
 import { bossPortrait, eyePicture, portrait, wormStrip } from './portraits.js';
 import { lifeCandle } from './bodypage.js';
-import { GLYPH } from './glyphs.js';
+import { GLYPH, STAT_WORD } from './glyphs.js';
+import { stageRoad } from './stage.js';
 import { esc, gearPic, TAP } from './common.js';
 import { MOUSE } from '../tutorial/coach.js';
+
+// the stone over a body that lived to this age
+const TOMB = (age) => `<svg viewBox="0 0 200 250" aria-hidden="true"><defs><linearGradient id="gtStone" x1="0" x2="1"><stop offset="0" stop-color="#3b3833"/><stop offset="0.35" stop-color="#8b857a"/><stop offset="1" stop-color="#2c2925"/></linearGradient></defs><path d="M28 240 V86 C28 30 64 10 100 10 C136 10 172 30 172 86 V240 Z" fill="url(#gtStone)" stroke="#14110e" stroke-width="4"/><path d="M42 232 V88 C42 42 72 25 100 25 C128 25 158 42 158 88 V232" fill="none" stroke="#1d1a17" stroke-opacity="0.55" stroke-width="3"/><path d="M130 14 L118 52 L131 74 L120 98" fill="none" stroke="#1d1a17" stroke-width="3"/><path d="M8 240 Q40 224 70 236 T140 234 T194 242 V250 H8 Z" fill="#1c1712"/><path d="M92 52 H108 V68 H124 V82 H108 V122 H92 V82 H76 V68 H92 Z" fill="#211d19"/><text x="100" y="172" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="27" fill="#15110e">20 – ${age}</text></svg>`;
 
 // the Lord's Eye over a scene, with its faces: open, shut by pain, still sore from it, and wide open with rage
 const lordsEye = () => {
@@ -146,64 +150,58 @@ export class UIStory {
     for (let i = 0; i < 3; i++) at(say + 1 + i * 0.87, () => SFX.heartbeat(0.8));
     at(say + 2.6, () => this.askTap(el)); wait(1.2);
   }
-  // ---------- a body is a candle ----------
-  // once, after the first job: the body has grown older, its candle burns down to the end, and the worm crawls on into the next one
-  bodyTale(done) {
+  // ---------- a whole life, and the gear in it ----------
+  // once, at the door of the first shop (js/ui/town.js openTab): a body of 20 buys a maul, then a plate, then a helmet, while its candle burns. At 40
+  // it is an Elder and its numbers drop a little, at 60 it is Withered and they drop more, then the candle is out: body and gear turn to ash, a
+  // tombstone rises, and the worm crawls on into a bare body of 20 with an empty purse (December 27 and 28; the stages since January 1, Ofek).
+  // The body shown lives to 70, so that all three stages are seen; the numbers are the player's own body's, without its gear
+  lifeTale(done) {
     this.stopStory();
-    const g = this.game, h = g.host, span = h.lifespan, from = Math.max(0, h.age - 2), pic = (x) => portrait(x, g.world, null, true);
-    const old = { ...h, name: h.name + ' old', age: span - 1 }, next = { ...h, name: 'the next one', archetype: h.archetype === 'butcher' ? 'guard' : 'butcher', look: 2, weapon: 'cleaver', gear: {}, age: 20 };
-    const el = document.createElement('div'); el.className = 'tale';
-    el.innerHTML = `<div class="tl-body one"><img class="young" src="${pic(h)}" alt=""><img class="aged" src="${pic(old)}" alt=""><div class="tl-candle"></div></div><div class="tl-body two"><img src="${pic(next)}" alt=""><div class="tl-candle"></div></div>
-      <i class="tl-worm" style="background-image:url(${wormStrip(this.game.run?.parasite)})"></i><div class="tl-line"></div><div class="ob-tap">${TAP}</div>`;
-    document.body.appendChild(el); el.style.setProperty('--k', innerHeight * 0.6 / 740);
-    const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), q = (s) => el.querySelector(s), one = q('.one'), two = q('.two'), line = q('.tl-line'), wax = one.querySelector('.tl-candle');
-    const say = (t) => { line.textContent = t; line.classList.remove('in'); void line.offsetWidth; line.classList.add('in'); };
-    let left = false; const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 420); done && done(); };
-    let shown = -1; const show = (v) => { v = Math.round(v); if (v !== shown) { shown = v; wax.innerHTML = lifeCandle(v, span, ''); one.style.setProperty('--old', Math.max(0, (v / span - 0.45) / 0.55)); } };
-    const burn = (a, b, sec, then) => { const t0 = performance.now(), f = () => { if (left || !el.isConnected) return; const k = Math.min(1, (performance.now() - t0) / 1000 / sec); show(a + (b - a) * k); if (k < 1) requestAnimationFrame(f); else then?.(); }; f(); };
-    show(from); two.querySelector('.tl-candle').innerHTML = lifeCandle(20, span, '');
-    at(0.5, () => { say('EVERY FIGHT, YOUR BODY GROWS OLD.'); burn(from, h.age, 0.7); SFX.tick(); });
-    at(2.4, () => burn(h.age, span, 1.8, () => { one.classList.add('dead'); SFX.hostDeath?.(); }));
-    at(4.8, () => { say('YOU TAKE A NEW ONE.'); el.classList.add('crawl'); SFX.squelch?.(0.8); }); at(5.6, () => SFX.squelch?.(0.6));
-    at(6.7, () => { two.classList.add('mine'); SFX.possess(); }); at(7.6, () => this.askTap(el));
-    const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1000) leave(); });
-  }
-  // ---------- gear dies with its body ----------
-  // once, at the door of the first shop (js/ui/town.js openTab), told like the candle above: the whole purse goes into a maul, a plate and a helmet, the
-  // candle burns out, and all of it turns to ash with the body. The worm crawls on into a bare one, with nothing left to buy it anything (December 28, Ofek)
-  gearTale(done) {
-    this.stopStory();
-    const g = this.game, h = g.host, span = h.lifespan, GOODS = [['weapon', 'maul'], ['chest', 'templarPlate'], ['head', 'greatHelm']], N = GOODS.length, full = Math.max(150, Math.round(g.run.le));
-    const wear = (n) => portrait({ ...h, name: `${h.name} in ${n}`, gear: Object.fromEntries(GOODS.slice(0, n)) }, g.world, null, true), bare = { ...h, name: 'the next bare one', archetype: h.archetype === 'butcher' ? 'guard' : 'butcher', look: 2, weapon: 'cleaver', gear: {}, age: 20 };
+    const g = this.game, h = g.host, span = 70, GOODS = [['weapon', 'maul'], ['chest', 'templarPlate'], ['head', 'greatHelm']], N = GOODS.length, full = Math.max(150, Math.round(g.run.le));
+    const wear = (n, age) => portrait({ ...h, name: `${h.name} in ${n}`, age, gear: Object.fromEntries(GOODS.slice(0, n)) }, g.world, null, true), bare = { ...h, name: 'the next bare one', archetype: h.archetype === 'butcher' ? 'guard' : 'butcher', look: 2, weapon: 'cleaver', gear: {}, age: 20 };
+    const nums = STAGES.map(s => { const e = g.hostEffective({ ...h, age: s.from, gear: { weapon: 'rustSword' }, upgrades: {} }); return [Math.round(e.dmg), Math.round(e.hpMax), e.atkSpeed.toFixed(2)]; });
     const slots = `<div class="gt-slots">${GOODS.map(([, id]) => `<i>${gearPic(id)}</i>`).join('')}</div>`, el = document.createElement('div'); el.className = 'tale goods';
-    el.innerHTML = `<div class="tl-body one"><div class="gt-wear"><img class="on" src="${wear(0)}" alt="">${'<img alt="">'.repeat(N)}</div><div class="tl-candle"></div>${slots}</div>
+    // (what is worn and how old it is: bare, a maul, a plate, then the same plate at 40, a helmet, all of it at 60)
+    const LOOKS = [[0, 20], [1, 20], [2, 20], [2, 46], [3, 46], [3, 66]];
+    el.innerHTML = `<div class="tl-body one"><div class="gt-wear"><img class="on" src="${wear(0, 20)}" alt="">${'<img alt="">'.repeat(LOOKS.length - 1)}</div><div class="gt-tomb">${TOMB(span)}</div><div class="tl-candle"></div>${slots}</div>
       <div class="tl-body two"><img alt=""><div class="tl-candle"></div>${slots}</div><i class="tl-worm"></i>
-      <div class="gt-purse plaque"><span class="flame"></span><b>${full}</b></div><div class="tl-line"></div><div class="ob-tap">${TAP}</div>`;
-    document.body.appendChild(el); el.style.setProperty('--k', Math.min(innerHeight * 0.6 / 740, innerWidth * 0.08 / 170));
-    const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), q = (x) => el.querySelector(x), one = q('.one'), two = q('.two'), line = q('.tl-line'), purse = q('.gt-purse'), num = purse.querySelector('b'), wax = q('.one .tl-candle'), looks = [...el.querySelectorAll('.gt-wear img')], shelf = [...one.querySelectorAll('.gt-slots i')];
+      <div class="gt-nums">${['might', 'vigor', 'grace'].map((k, i) => `<div>${GLYPH[k]}<span>${STAT_WORD[k][0]}</span><b>${nums[0][i]}</b></div>`).join('')}</div>
+      <div class="gt-purse plaque"><span class="flame"></span><b>${full}</b></div>${stageRoad()}<div class="tl-line"></div><div class="ob-tap">${TAP}</div>`;
+    document.body.appendChild(el); el.style.setProperty('--k', Math.min(innerHeight * 0.54 / 740, innerWidth * 0.08 / 170));
+    const S = this._story = { el, timers: [] }, at = (t, f) => S.timers.push(setTimeout(f, t * 1000)), q = (x) => el.querySelector(x), one = q('.one'), two = q('.two'), line = q('.tl-line'), purse = q('.gt-purse'), num = purse.querySelector('b'), wax = q('.one .tl-candle'), looks = [...el.querySelectorAll('.gt-wear img')], shelf = [...one.querySelectorAll('.gt-slots i')], stops = [...el.querySelectorAll('.st-stop')], ways = [...el.querySelectorAll('.st-way > i')], cells = [...el.querySelectorAll('.gt-nums b')];
     const again = (x, c) => { x.classList.remove(c); void x.offsetWidth; x.classList.add(c); }, say = (t) => { line.textContent = t; again(line, 'in'); }, mid = (x) => { const b = x.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
     let left = false; const leave = () => { if (left) return; left = true; this.stopTimers(S); el.classList.add('out'); setTimeout(() => this.stopStory(S), 420); done && done(); };
     const run = (sec, f, then) => { const t0 = performance.now(), F = () => { if (left || !el.isConnected) return; const k = Math.min(1, (performance.now() - t0) / 1000 / sec); f(k); if (k < 1) requestAnimationFrame(F); else then?.(); }; F(); };
-    let shown = -1; const burn = (v) => { v = Math.round(v); if (v !== shown) { shown = v; wax.innerHTML = lifeCandle(v, span, ''); } };
-    burn(h.age); two.querySelector('.tl-candle').innerHTML = lifeCandle(20, span, '');
+    let shown = -1; const burn = (v) => { v = Math.round(v); if (v === shown) return; shown = v; wax.innerHTML = lifeCandle(v, span, ''); ways.forEach((w, i) => { w.style.width = Math.max(0, Math.min(1, (v - STAGES[i].from) / 20)) * 100 + '%'; }); };
+    const look = (n) => looks.forEach((m, i) => m.classList.toggle('on', i === n));
+    // it comes to the next stage of its life: the plate lights up, and every number falls to what it is from now on
+    const stage = (i) => { stops.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('past', n < i); }); cells.forEach((c, n) => { c.textContent = nums[i][n]; if (i) again(c.parentNode, 'fell'); else c.parentNode.classList.remove('fell'); }); };
+    burn(20); stage(0); two.querySelector('.tl-candle').innerHTML = lifeCandle(20, span, '');
     // (the other pictures are taken one at a time while the first is looked at: all at once the door would stick for most of a second)
-    [...GOODS.map((_, i) => () => { looks[i + 1].src = wear(i + 1); }), () => { two.querySelector('img').src = portrait(bare, g.world, null, true); }, () => { q('.tl-worm').style.backgroundImage = `url(${wormStrip(g.run?.parasite)})`; }].forEach((f, i) => at(0.12 + i * 0.13, f));
-    // the fire of the purse becomes gear, piece by piece
-    shelf.forEach((slot, i) => {
-      at(1.1 + i * 0.75, () => {
-        const f = document.createElement('i'), [x0, y0] = mid(purse.firstChild), [x, y] = mid(slot); f.className = 'flame gt-fly'; el.append(f); SFX.pour?.(0.5);
+    [...LOOKS.slice(1).map(([n, age], i) => () => { looks[i + 1].src = wear(n, age); }), () => { two.querySelector('img').src = portrait(bare, g.world, null, true); }, () => { q('.tl-worm').style.backgroundImage = `url(${wormStrip(g.run?.parasite)})`; }].forEach((f, i) => at(0.12 + i * 0.13, f));
+    // the fire of the purse becomes a piece of gear
+    const buy = (t, i, n) => {
+      at(t, () => {
+        const f = document.createElement('i'), [x0, y0] = mid(purse.firstChild), [x, y] = mid(shelf[i]); f.className = 'flame gt-fly'; el.append(f); SFX.pour?.(0.5);
         f.animate([{ transform: `translate(${x0}px, ${y0}px) scale(3)` }, { transform: `translate(${(x0 + x) / 2 + 40}px, ${Math.min(y0, y) - 30}px) scale(3.4)`, offset: 0.4 }, { transform: `translate(${x}px, ${y}px) scale(2)` }], { duration: 420, easing: 'ease-in', fill: 'both' }).onfinish = () => f.remove();
         run(0.4, (k) => { num.textContent = Math.round(full * (1 - (i + k) / N)); });
       });
-      at(1.52 + i * 0.75, () => { slot.classList.add('has'); looks.forEach((m, n) => m.classList.toggle('on', n === i + 1)); SFX.clink?.(); SFX.thunk?.(); again(one, 'new'); if (i === N - 1) purse.classList.add('empty'); });
-    });
-    at(3.8, () => { say('YOUR GEAR DIES WITH YOUR BODY.'); run(1.5, (k) => burn(h.age + (span - h.age) * k), () => {
-      one.classList.add('dead', 'ash'); SFX.hostDeath?.(); // the body, and all that hung on it
+      at(t + 0.42, () => { shelf[i].classList.add('has'); look(n); SFX.clink?.(); SFX.thunk?.(); again(one, 'new'); if (i === N - 1) purse.classList.add('empty'); });
+    };
+    const years = (t, a, b, sec) => at(t, () => run(sec, (k) => burn(a + (b - a) * k)));
+    at(0.5, () => { say('EVERY FIGHT, YOUR BODY GROWS OLD.'); SFX.tick(); });
+    buy(1.1, 0, 1); years(1.9, 20, 40, 2); buy(2.5, 1, 2);
+    at(3.9, () => { say('AT 40 IT GROWS WEAKER.'); stage(1); look(3); SFX.thud?.(0.8); });
+    years(5.6, 40, 60, 2); buy(6.1, 2, 4);
+    at(7.6, () => { say('AT 60 IT WITHERS.'); stage(2); look(5); SFX.thud?.(1); });
+    at(9.3, () => run(1.2, (k) => burn(60 + (span - 60) * k), () => {
+      one.classList.add('dead', 'ash'); stops[2].classList.remove('on'); el.classList.add('over'); SFX.hostDeath?.(); // the body, and all that hung on it
       for (const x of [one.querySelector('.gt-wear'), ...shelf]) for (let n = x === one.firstChild ? 34 : 9; n--;) { const p = document.createElement('i'); p.className = 'gt-ash'; p.style.cssText = `left:${10 + Math.random() * 80}%;top:${15 + Math.random() * 80}%;--x:${(Math.random() * 9 - 2).toFixed(1)}vh;--y:${(-6 - Math.random() * 16).toFixed(1)}vh;animation-delay:${(Math.random() * 1.1).toFixed(2)}s`; x.append(p); }
-    }); });
-    at(7.2, () => { el.classList.add('crawl'); SFX.squelch?.(0.8); }); at(8, () => SFX.squelch?.(0.6));
-    at(9.1, () => { two.classList.add('mine'); SFX.possess(); }); at(9.6, () => { say("DON'T SPEND IT ALL."); again(purse, 'no'); SFX.deny(); });
-    at(10.4, () => this.askTap(el));
+    }));
+    at(11, () => say('YOUR GEAR DIES WITH YOUR BODY.')); at(11.7, () => { one.classList.add('buried'); SFX.slam?.(0.6); });
+    at(13.4, () => { el.classList.add('crawl'); SFX.squelch?.(0.8); }); at(14.2, () => SFX.squelch?.(0.6));
+    at(15.3, () => { two.classList.add('mine'); SFX.possess(); ways.forEach(w => { w.style.width = 0; }); stage(0); }); at(15.9, () => { say("DON'T SPEND IT ALL."); again(purse, 'no'); SFX.deny(); });
+    at(16.7, () => this.askTap(el));
     const born = performance.now(); el.addEventListener('click', () => { if (performance.now() - born > 1000) leave(); });
   }
   // one big word in the middle of the fight, gone in a moment

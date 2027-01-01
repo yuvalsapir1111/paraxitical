@@ -1,7 +1,7 @@
 // PARAXITICAL — UI, the gallery of bodies at the end of a run: every host the worm wore, how each one ended, and the same
 // thing as one picture to save or paste into a chat.
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { DECREES } from '../game/data.js';
+import { DECREES, ageLook } from '../game/data.js';
 import { ART } from '../art/art.js';
 import { SFX } from '../engine/audio.js';
 import { eyeSVG } from './icons.js';
@@ -18,7 +18,7 @@ const archOf = (b) => b.archetype || { 'the bell-ringer': 'ringer', 'the hedge-w
 const face = (b) => ART.get('portrait_' + archOf(b)) || '';
 const rode = (b) => Math.max(0, Math.floor(b.to) - Math.floor(b.from));
 // years on a body grey it, like everywhere else in the game
-const greyed = (b) => { const k = Math.min(1, Math.max(0, (b.age / (b.lifespan || 80) - 0.45) / 0.55)); return `grayscale(${(k * 0.85).toFixed(2)}) sepia(${(k * 0.45).toFixed(2)}) brightness(${(1 - k * 0.15).toFixed(2)})`; };
+const greyed = (b) => { const k = ageLook(b.age); return `grayscale(${(k * 0.85).toFixed(2)}) sepia(${(k * 0.45).toFixed(2)}) brightness(${(1 - k * 0.15).toFixed(2)})`; };
 const plural = (n, w) => `${n} ${n === 1 ? w[0] : w[1]}`;
 
 export class UIGallery {
