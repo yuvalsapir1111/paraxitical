@@ -367,7 +367,7 @@ export const SPELLS = {
   sever:  { name: 'Sever',  gesture: 'Slash',               cd: 9,  icon: '⟋', desc: 'Cut every foe on a line.',       tiers: ['Cut', 'Double cut', 'Burning cut'] },
   boil:   { name: 'Boil',   gesture: 'Click fast',          cd: 7,  icon: '✺', desc: 'Click a foe until it pops. The healthier it is, the more clicks.',      tiers: ['Boil', 'Boil spreads', 'Pops hit all'] },
   smite:  { name: 'Smite',  gesture: 'Draw a zigzag',       cd: 12, icon: 'ϟ', desc: 'The Eye\'s green lightning blasts foes apart and throws the rest into the air.', tiers: ['Strike', 'Wider strike, longer stun', 'Three strikes'] },
-  puppet: { name: 'Summon Thrall', short: 'Thrall', gesture: 'Draw a spiral', cd: 17, icon: '꩜', desc: 'Your old bodies rise and fight beside you. Draw it anywhere. You can\'t hurt them.', tiers: ['3 thralls for 10s', '12s, they hit harder', '14s, they burst at the end'] },
+  puppet: { name: 'Summon Thrall', short: 'Thrall', gesture: 'Draw a spiral', cd: 25, icon: '꩜', desc: 'Your old bodies rise and fight beside you. Draw it anywhere. You can\'t hurt them.', tiers: ['3 thralls for 10s', '12s, they hit harder', '14s, they burst at the end'] },
   blink:  { name: 'Blink',  gesture: 'Draw a V',            cd: 15, icon: 'V', desc: 'Stand somewhere else at once: at the tip of the V. Your shadow stays behind, and the foes nearer to it than to you strike it instead.', tiers: ['A shadow for 2s', 'The shadow stays 2.5s', 'The shadow bursts'] },
 };
 // Grasp's Throw path, once a gift of its own (Hurl, until December 27). run.throwLv 0..3; 0 = the throw every worm has.
