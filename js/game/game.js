@@ -1,6 +1,6 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { stat } from '../engine/stats.js';
-import { MISSION_TIERS, SHADE, STRONG, HARDER, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, stageOf, OLDER, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, SKIES, MISSION_TEXTS,
+import { MISSION_TIERS, SHADE, STRONG, HARDER, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, stageOf, YOUNG, OLDER, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, SKIES, MISSION_TEXTS,
   BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, RELIC, GEAR, SELLERS, UPGRADE, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, VOWS, ELITE, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
@@ -128,7 +128,7 @@ export class Game {
   // what a body of this world costs on average (17: the three numbers of an average body together, before what the world is better or worse at)
   roughPrice(w) {
     const life = (w.life[0] + w.life[1]) / 2, points = 17 + Object.values(w.like).reduce((a, n) => a + n, 0) / 2, last = life - OLDER.left;
-    const price = (age) => bodyPrice(points, life - age, age), young = price((20 + Math.min(39, Math.max(22, life * 0.55))) / 2), old = last >= 40 ? OLDER.share : 0;
+    const price = (age) => bodyPrice(points, life - age, age), young = price((YOUNG.from + YOUNG.to) / 2), old = last >= 40 ? OLDER.share : 0;
     return Math.round((young * (1 - old) + (old && price((40 + last) / 2) * old)) / 10) * 10;
   }
 
@@ -144,7 +144,7 @@ export class Game {
       for (const k of STAT_KEYS) stats[k] = clamp(randi(7, 14) + (tend[k] || 0) + (w.like[k] ? w.like[k] + randi(-1, 1) : 0), 3, 20);
       const lifespan = randi(w.life[0], w.life[1]);
       const old = lifespan - OLDER.left >= 40 && Math.random() < OLDER.share;
-      const age = old ? randi(40, lifespan - OLDER.left) : randi(20, Math.min(39, Math.max(22, Math.floor(lifespan * 0.55))));
+      const age = old ? randi(40, lifespan - OLDER.left) : randi(YOUNG.from, YOUNG.to);
       const cost = bodyPrice(STAT_KEYS.reduce((a, k) => a + mark(stats[k]), 0), lifespan - age, age);
       const types = Object.keys(MISSION_TYPES);
       const best = pick(types); let worst = pick(types); while (worst === best) worst = pick(types);
@@ -186,12 +186,12 @@ export class Game {
     return c;
   }
   // the opening's first body: the swarm breaks it for good. No foe of the opening wears anything like its wide hat
-  openingBody() { return this.scriptedBody('gravedigger', { age: 20, lifespan: 54, cost: 0, stats: { might: 15, vigor: 16 } }); }
+  openingBody() { return this.scriptedBody('gravedigger', { age: 20, lifespan: 70, cost: 0, stats: { might: 15, vigor: 16 } }); }
   // the three the mage throws down in its place: the player takes one, and the real run begins with it (js/tutorial/giant.js). As young as the
   // first, and each worth the same as it was (blows x health within 3%): what one has more of, it has less of something else
   newBodies() {
     return [['butcher', { might: 17, vigor: 14 }, 'axe'], ['guard', { might: 13, vigor: 18 }, 'sword'], ['squire', { might: 13, vigor: 15, grace: 13 }, 'spear']]
-      .map(([kind, stats, weapon]) => { const c = this.scriptedBody(kind, { age: 20, lifespan: 54, cost: 0, stats, weapon }); this.gearOf(c); return c; });
+      .map(([kind, stats, weapon]) => { const c = this.scriptedBody(kind, { age: 20, lifespan: 70, cost: 0, stats, weapon }); this.gearOf(c); return c; });
   }
 
   // Last chance (December 18 playtest: a player was stuck with too little essence for any body): when no body on offer is
