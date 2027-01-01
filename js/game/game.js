@@ -1,7 +1,7 @@
 // PARAXITICAL — run logic: worlds, hosts, missions, wagers, aging, the Decree, unlocks, saves.
 import { stat } from '../engine/stats.js';
 import { MISSION_TIERS, SHADE, STRONG, ATTRITION, TUNE, RULES, WORLDS, STAT_KEYS, mark, bodyPrice, NAMES_FIRST, NAMES_LAST, OMENS, ENEMIES, PEOPLE, foesOf, landAt, MISSION_TYPES, ZONES, SKIES, MISSION_TEXTS,
-  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, RELIC, GEAR, SELLERS, UPGRADE, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, BOONS, CROWD } from './data.js';
+  BOSS_MISSION_TEXTS, BOSSES, SPELLS, THROW, TOME_SPELLS, PASSIVES, OLD_PASSIVES, UPGRADES, PARASITES, DECREES, tierPrice, SKILL_TREE, TOWER, RELICS, RELIC, GEAR, SELLERS, UPGRADE, STARTER_WEAPON, CONTRACT_STYLES, CONTRACT_KINDS, VOWS, ELITE, BOONS, CROWD } from './data.js';
 
 const R = Math.random;
 // readiness thresholds on Game.readiness().ratio: green at or above safe, amber at or above fight, else red
@@ -118,7 +118,7 @@ export class Game {
   gate(what) {
     const r = this.run;
     if (r.tutorial) return false; // no bets and no great ones in the opening
-    // contracts come after a few plain fights, one kind at a time: a Request, then the hard one, then the elite (December 24)
+    // contracts come after a few plain fights, one kind at a time: a Request, then the hard one and the vow (December 24)
     const at = { wager: 0, sacrifice: 2, covenant: 4 }[what];
     return at == null || r.missionsDone >= TUNE.contractsAt + at;
   }
@@ -308,7 +308,7 @@ export class Game {
     const H = Game.heavyScale(this.heavyK());
     const foe = (t) => { const d = ENEMIES[t], hv = d.weight === 'heavy'; return { far: d.ranged || d.flying, hp: d.hp * k * (m.hpMul || 1) * (hv ? H.hp : 1) / (1 - (d.armor || 0) * (hv ? H.armor : 1) * (e.sunder ? 0 : 0.5)), blow: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1), dps: d.dmg * (0.8 + 0.35 * k) * (m.dmgMul || 1) * (hv ? H.dmg : 1) / d.cd }; };
     const waves = m.waves.map(w => w.map(foe)), sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
-    if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * CONTRACT_KINDS.elite.hpMul, blow: f.blow * CONTRACT_KINDS.elite.dmgMul, dps: f.dps * CONTRACT_KINDS.elite.dmgMul }); }
+    if (m.elite) { const f = foe(m.elite); waves[Math.max(0, m.waves.length - 1)]?.push({ far: f.far, hp: f.hp * ELITE.hpMul, blow: f.blow * ELITE.dmgMul, dps: f.dps * ELITE.dmgMul }); }
     const dodge = this.host.archetype === 'hunter' ? 0.75 : 1;
     const taken = 1.13 * TUNE.blows / 0.75 * e.dmgTaken * (1 - Math.min(0.5, (e.lifesteal + e.feed) * 3)) * dodge * worm.through / Math.max(0.1, dps) / e.hpMax;
     // wounds carry over between waves, so the whole mission adds up; on a job of attrition the worm's kills close some
@@ -530,8 +530,8 @@ export class Game {
 
   // ---------- wager contracts ----------
   // Before a fight the Lord offers a few contracts. Each costs a fixed stake and asks for something the worm can do now:
-  // a kind of kill with a spell it owns, enough foes in the mission to do it, or one elite foe to put down.
-  // Harder cards (more kills, an elite) cost more and pay more. Cards open as the hamlet's tutorial opens them.
+  // a kind of kill with a spell it owns, enough foes in the mission to do it, or a vow about how the gifts are used.
+  // Harder cards (more kills, a vow) cost more and pay more. Cards open as the hamlet's tutorial opens them.
   makeContracts(m) {
     if (!this.gate('wager') || !m || m.decree && m.boss) return [];
     const r = this.run, owned = (s) => (r.spells[s] || 0) > 0;
@@ -551,14 +551,26 @@ export class Game {
     styleCard('style');
     if (this.gate('sacrifice')) styleCard('hard');
     if (this.gate('covenant') || this.gate('sacrifice') && !m.boss) {
-      // the elite is the strongest foe the mission already sends, made far stronger, in the last wave
-      const type = strongest(m.waves.flat());
-      out.push(card('elite', { elite: type, text: `Kill an elite ${ENEMIES[type].name}`, icon: 'elite' }));
+      const v = this.makeVow(foes, widest); if (v) out.push(card('vow', v));
     }
     return out;
   }
-  // the reward the contract pays when it is met (stake back + profit); 0 when broken
-  contractMet(c, battle) { return !!c && !!battle.result?.win && (c.elite ? !!battle.contract?.eliteDead : (battle.contract?.got || 0) >= c.n); }
+  // the vow: one that this worm can keep in this fight, or none (VOWS in js/game/data.js; kept or broken in js/battle/combat.js)
+  makeVow(foes, widest) {
+    const r = this.run, mine = VOWS.killers.filter(s => r.spells[s] > 0), pool = [];
+    if (mine.length >= 3) {
+      // one of the two gifts it has used the most; before it has used any, the ones it put the most into
+      const used = (s) => (r.casts?.[s] || 0) * 10 + r.spells[s], s = pick(mine.slice().sort((a, b) => used(b) - used(a)).slice(0, 2));
+      pool.push({ vow: 'without', spell: s, icon: s, text: `Win without using ${SPELLS[s].short || SPELLS[s].name}` });
+      const n = Math.min(VOWS.kinds.max, mine.length, foes - 1);
+      if (n >= VOWS.kinds.min) pool.push({ vow: 'kinds', n, icons: mine.slice(0, 3), text: `Kill with ${n} different gifts` });
+    }
+    const n = Math.min(VOWS.burst.max, Math.floor(widest / 2)); // (they don't all stand in reach at once)
+    if (n >= VOWS.burst.min) pool.push({ vow: 'burst', n, text: `Kill ${n} foes within ${VOWS.burst.secs} seconds` });
+    return pool.length ? pick(pool) : null;
+  }
+  // was the bet won? (stake back + profit)
+  contractMet(c, battle) { const b = battle.contract; return !!c && !!battle.result?.win && (c.vow === 'without' ? !b?.broken : (b?.got || 0) >= c.n); }
 
   // ---------- mission results ----------
   // Applies the outcome; returns a report for the results screen.

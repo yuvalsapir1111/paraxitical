@@ -325,8 +325,7 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .ccard.none { width: 120px; display: flex; flex-direction: column; justify-content: center; }
 .cc-k { font-family: var(--f-head); letter-spacing: 0.1em; font-size: 15px; color: var(--gold2); text-transform: uppercase; }
 .ccard.k-hard .cc-k { color: #e09a5a; }
-.ccard.k-elite .cc-k { color: #ff6a5a; }
-.ccard.k-elite { background: linear-gradient(#3a1a14, #1a0c0a); }
+.cc-no { position: relative; display: inline-block; height: 100%; } .cc-no::after { content: ''; position: absolute; left: -12%; right: -12%; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: #e0483a; box-shadow: 0 0 0 1.5px #16110c; transform: rotate(-45deg); }
 .cc-ic { height: 34px; margin: 4px auto; color: var(--bone); }
 .cc-ic svg { height: 100%; width: auto; }
 .cc-t { color: var(--bone); font-size: 17px; line-height: 1.25; min-height: 2.5em; }
@@ -336,7 +335,7 @@ body.portrait .armoury .panel { zoom: 0.72; }
 .ccard .sneed { font-size: 14px; }
 .hc-c { color: var(--bone); }
 .hc-c b { color: #f0d080; }
-.hc-c.met { color: var(--glow); }
+.hc-c.met { color: var(--glow); } .hc-c.broken { color: #e0685a; }
 .hc-c svg { width: 16px; height: 16px; vertical-align: -3px; }
 /* ---------- readiness: danger for this host ---------- */
 .pready { align-self: center; margin: 2px 0 4px; padding: 2px 12px; border-radius: 10px; font-family: var(--f-head); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #f4ecd8; }

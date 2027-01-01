@@ -36,19 +36,19 @@ export class BattleSpells {
       if (e.boss) {
         if (e.boss.id === 'rivalParasite' && e.bossBusy) {
           e.bossBusy = false; e.boss.castT = 0; e.stun = 3; e.boss.vulnerable = 3;
-          this.damage(e, 120 * this.spellMul(), { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
+          this.damage(e, 120 * this.spellMul(), { cause: 'impact', gift: 'ground', dir: V(0, -1, 0), source: 'spell' });
           floatText(e.center.add(V(0, 2.5, 0)), 'INTERRUPTED', 'green big');
         } else if (!e.boss.turn && this.bringDown(e)) { // out of the air (js/battle/phase2.js)
-          this.damage(e, 45 * this.spellMul(), { cause: 'ground', dir: V(0, -1, 0), source: 'spell' });
+          this.damage(e, 45 * this.spellMul(), { cause: 'ground', gift: 'ground', dir: V(0, -1, 0), source: 'spell' });
         } else {
-          this.damage(e, 30 * this.spellMul(), { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
+          this.damage(e, 30 * this.spellMul(), { cause: 'impact', gift: 'ground', dir: V(0, -1, 0), source: 'spell' });
           e.stun = Math.max(e.stun, 0.6);
         }
       } else if (wasAir) {
         e.airborne = true;
         e.vel.set(e.vel.x * 0.3, -45, 0);
       } else {
-        this.damage(e, 18 * this.spellMul(), { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
+        this.damage(e, 18 * this.spellMul(), { cause: 'impact', gift: 'ground', dir: V(0, -1, 0), source: 'spell' });
         if (!e.dead) { const N = 1 + this.eff.nail; /* the Grave Nail */ e.pinT = 2.6 * N; e.stomps = 0; e.stun = (e.weight === 'heavy' ? 2.6 : 1.8) * N; e.down = e.light ? 2.6 * N : 0; if (e.down) e.fall = 1; e.attackT = -1; if (!this.noTips) floatText(e.center.add(V(0, 1.2, 0)), 'PINNED: STOMP AGAIN', 'green'); }
       }
       if (LOOK25) bellDrop(e, 0); else ring(V(e.pos.x, 0.1, e.pos.z), 0x9dffb0, 3.5, 0.45);
@@ -57,7 +57,7 @@ export class BattleSpells {
       blood(V(e.pos.x, 0.2, e.pos.z), 14, V(0, 1, 0), 5, 1.4);
       if (tier >= 2) {
         spikes(V(e.pos.x, 0, e.pos.z), tier >= 3 ? 9 : 6, 2.2, tier >= 3 ? 6 : 1.1);
-        for (const o of this.enemies) if (o !== e && !o.dead && !o.grabbed && flat(o.pos, e.pos) < 2.4) this.damage(o, 25 * this.spellMul(), { cause: 'spikes', dir: V(0, 1, 0), source: 'spell' });
+        for (const o of this.enemies) if (o !== e && !o.dead && !o.grabbed && flat(o.pos, e.pos) < 2.4) this.damage(o, 25 * this.spellMul(), { cause: 'spikes', gift: 'ground', dir: V(0, 1, 0), source: 'spell' });
         if (tier >= 3) this.spikeField = 6;
       }
     }
@@ -73,7 +73,7 @@ export class BattleSpells {
     const tier = this.spellTier('ground') || 1;
     const dmg = (12 + n * 4) * (tier >= 2 ? 1.25 : 1) * this.spellMul();
     this.castFlourish(e.center);
-    this.damage(e, dmg, { cause: 'impact', dir: V(0, -1, 0), source: 'spell' });
+    this.damage(e, dmg, { cause: 'impact', gift: 'ground', dir: V(0, -1, 0), source: 'spell' });
     if (!e.dead) {
       e.down = Math.max(e.down, e.light ? Math.min(e.pinT, 1.2) : 0); e.stun = Math.max(e.stun, Math.min(e.pinT, 1.2)); e.attackT = -1;
       if (n >= 3 && Math.random() < 0.5 * TUNE.gore) { const l = e.body.nextLimb(); if (l) e.body.sever(l, V((Math.random() - 0.5) * 8, 6, 1), 14); }

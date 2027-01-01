@@ -277,8 +277,7 @@ class App {
   // a first run's FIGHT button before the Mission Board has opened: the easiest job, straight away
   quickFight() { const ms = this.ui.missions || this.game.makeMissions(); this.ui.missions = null; this.embark(ms.find(m => m.tier === 'easy') || ms[0], null); }
 
-  // contract: a wager card from the mission board (or null). It costs its stake up front; the fight itself is not made harder,
-  // except that an elite contract adds one elite foe to the last wave.
+  // contract: a wager card from the mission board (or null). It costs its stake up front; the fight itself is not made harder.
   // fights wait for the painted enemies: a fight that starts before they load builds the 3D bodies for good
   whenArt(fn) {
     if (LOOK25 || PUPPET.ready || this._artGaveUp) return fn();
@@ -307,7 +306,6 @@ class App {
     const lesson = g.run.tutorial ? mission.lesson || 0 : 0; // one of the opening's two fights (js/tutorial/opening.js)
     if (typeof contract === 'number' || (contract && contract.stake > g.run.le)) contract = null;
     const stake = contract?.stake || 0;
-    if (contract?.elite) mission = { ...mission, elite: contract.elite };
     this.leBefore = g.run.le;
     if (stake > 0) { SFX.thunk(); SFX.pour(1.2); } // the stake hits the table
     g.run.le -= stake;
@@ -321,7 +319,7 @@ class App {
     const b = this.battle = new Battle(g, mission);
     if (!lesson) b.canStage = () => !this.giant && !this.training && canWither(b, 'fall');
     this.battle.stake = stake;
-    this.battle.contract = contract ? { ...contract, got: 0, eliteDead: false } : null;
+    this.battle.contract = contract ? { ...contract, got: 0, broken: false } : null;
     this.mission = mission; this.stake = stake; this.contract = contract;
     this.ui.battleHUD(this.battle);
     this.setMusic(mission.boss || 'battle'); // a great one's own song, from the first wave on (December 29, Yuval; before, it waited for the roar)

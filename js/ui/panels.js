@@ -32,9 +32,9 @@ export class UIPanels {
     // the danger in skulls: easy 1, medium 2, hard 3, a great one 4 (December 30, Yuval; before, one for each point of difficulty, up to 10, and they stuck out of the card)
     const skulls = (m) => { const n = m.decree ? 4 : { easy: 1, medium: 2, hard: 3 }[m.tier] || 2; return Array.from({ length: 4 }, (_, i) => `<i class="${i < n ? 'on' : ''}">${GLYPH.skull}</i>`).join(''); };
     const fit = (m) => g.host.affinity.best === m.type ? '<span class="chip good" title="This body is made for this kind of job: +10% favour">▲</span>' : '';
-    // danger for THIS host: green / amber / red, recomputed when an elite contract adds a foe
+    // danger for THIS host: green / amber / red
     const RD = { safe: ['You\'ll manage', 'rd-safe'], fight: ['A real fight', 'rd-fight'], deadly: ['Likely death', 'rd-deadly'] };
-    const rdHtml = (i) => { const c = i === sel ? offers[i][pick] : null, k = g.readiness(c?.elite ? { ...ms[i], elite: c.elite } : ms[i]); return `<div class="pready ${RD[k.level][1]}" title="How dangerous this is for you: the worm\'s gifts, then the body and its gear">${RD[k.level][0]}</div>`; };
+    const rdHtml = (i) => { const k = g.readiness(ms[i]); return `<div class="pready ${RD[k.level][1]}" title="How dangerous this is for you: the worm\'s gifts, then the body and its gear">${RD[k.level][0]}</div>`; };
     const paid = (cls, icon, v, tip) => v ? `<div title="${tip}"><span class="ic ${cls}">${icon}</span><b>${v}</b></div>` : '';
     const { room, step: great } = g.bossGoal(), favOf = (m) => m.decree ? m.satBase : Math.min(m.satBase, Math.round(room)); // jobs pay favour only up to the great one's cap
     const pay = (m) => paid('age', GLYPH.hourglass, m.years, 'Years this job takes: the body ages') + paid('ess', GLYPH.essence, Math.round(m.reward ?? m.plunder * 1.5), 'Life essence')
@@ -58,9 +58,9 @@ export class UIPanels {
     const fight = () => { const m = ms[sel], k = m.shade ? 'hard_shade' : 'hard_job'; if (m.tier !== 'hard' || !once(k)) return go(); this.warnHard(m, g.readiness(m).level, go); };
     const board = () => { sel = pick = -1; this.missionMap({ ms, skulls, fit, pay, rd: rdHtml, lock: lock() }); };
     // one job: its poster, and the Lord's bets on it
-    const CICON = { elite: GLYPH.boss, ...SPELL_ICON };
+    const cIcon = (c) => c.vow === 'without' ? `<span class="cc-no">${SPELL_ICON[c.spell]}</span>` : c.vow === 'kinds' ? c.icons.map(s => SPELL_ICON[s]).join('') : c.vow ? GLYPH.skull.repeat(3) : SPELL_ICON[c.icon] || GLYPH.stake;
     const cards = () => `<div class="ccard none ${pick < 0 ? 'on' : ''}" data-act="cpick" data-arg="-1"><div class="cc-ic">${GLYPH.might}</div><div class="cc-t">No bet</div></div>` + offers[sel].map((c, i) => `<div class="ccard k-${c.kind} ${pick === i ? 'on' : ''} ${g.run.le < c.stake ? 'poor' : ''}" data-act="cpick" data-arg="${i}">
-        <div class="cc-ic">${CICON[c.icon] || GLYPH.stake}</div><div class="cc-t">${esc(c.text)}</div>
+        <div class="cc-ic">${cIcon(c)}</div><div class="cc-t">${esc(c.text)}</div>
         <div class="cc-p"><span class="cc-pay" title="Paid now, and gone if you don't do it">Pay <span class="flame"></span><b>${c.stake}</b></span><span class="cc-win" title="If you do it and win the fight">Get <span class="flame"></span><b>${c.stake + c.profit}</b></span></div><div class="cc-fav" title="The Lord's favour for this fight, if you do it">${GLYPH.favour}×${c.fav} favour</div></div>`).join('');
     // the body will die of old age at the end of this job: said before it sets out, with the way to another body (December 27)
     const lastJob = (m) => { if (!g.lastJob(m)) return ''; const h = g.host, y = g.yearsOf(m);
@@ -73,7 +73,7 @@ export class UIPanels {
     this.act('cpick', (i) => { i = +i; const c = offers[sel][i]; if (c && g.run.le < c.stake) return SFX.deny(); if (i !== pick) (c ? SFX.coin : SFX.tick)(); pick = i;
       this.over.querySelector('.contracts').innerHTML = cards(); const el = this.over.querySelector('.pready'); if (el) el.outerHTML = rdHtml(sel); });
     this.act('embark', fight);
-    const help = () => this.explainContracts(offers[sel].find(c => c.kind !== 'elite') || offers[sel][0]);
+    const help = () => this.explainContracts(offers[sel].find(c => c.cause) || offers[sel][0]);
     this.act('contractHelp', help);
     board();
   }
@@ -82,7 +82,7 @@ export class UIPanels {
   // numbers without a word next to them told nobody anything)
   explainContracts(c) {
     document.querySelector('.contract-how')?.remove();
-    const F = '<span class="flame"></span>', ex = c && c.kind !== 'elite' ? c : { stake: 40, profit: 60, fav: 1.5, text: 'Slam 3 foes to death', icon: 'grasp' };
+    const F = '<span class="flame"></span>', ex = c?.cause ? c : { stake: 40, profit: 60, fav: 1.5, text: 'Slam 3 foes to death', icon: 'grasp' };
     const el = document.createElement('div'); el.className = 'tut-skip-ask contract-how';
     el.innerHTML = `<div class="tsa frame"><div class="tsa-t">Want to bet?</div>
       <div class="cw-steps">

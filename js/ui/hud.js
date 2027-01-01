@@ -22,7 +22,7 @@ export class UIHud {
     this.clear();
     const g = this.game;
     const img = portrait(g.host, g.world, g.run.parasite, 'face');
-    const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => this.spellSlot(s)).join('');
+    const spells = SPELL_ORDER.filter(s => g.run.spells[s] || g.devAllSpells).map(s => this.spellSlot(s, battle.contract?.vow === 'without' && battle.contract.spell === s ? 'barred' : '')).join(''); // (barred: the bet is to win without it)
     this.root.innerHTML = `<div class="screen pass ${g.run.tutorial ? `op op-${g.run.missionsDone + 1}` : `${g.isOpen('ledger') ? '' : 'op slow'} ${g.countsFavour() ? '' : 'nofav'}`}" id="hud">
       <div class="hud-host"><div class="hud-portrait"><img src="${img}" style="filter:${this.ageFilter(g.host)}"></div>
         <div class="bars">
@@ -46,10 +46,10 @@ export class UIHud {
   spellSlot(s, cls = '') { return `<div class="spell ${cls}" id="sp-${s}"><div class="dia">${SPELL_ICON[s]}<div class="cdv"></div></div><div class="cdn"></div><div class="sl">${SPELLS[s].short || SPELLS[s].name}</div></div>`; }
 
   contractLine(c) {
-    const met = c.elite ? c.eliteDead : c.got >= c.n;
-    return `<span class="hc-c ${met ? 'met' : ''}">${GLYPH.stake} ${esc(c.text)} ${c.elite ? (met ? '✓' : '') : `<b>${c.got} / ${c.n}</b>`} · <span class="flame"></span>${c.stake}</span>`;
+    const met = c.n && c.got >= c.n;
+    return `<span class="hc-c ${met ? 'met' : c.broken ? 'broken' : ''}">${GLYPH.stake} ${esc(c.text)} ${c.n ? `<b>${c.got} / ${c.n}</b>` : c.broken ? '✕' : ''} · <span class="flame"></span>${c.stake}</span>`;
   }
-  contractHUD(c) { const el = $('#h-contract'); if (el) el.innerHTML = this.contractLine(c); }
+  contractHUD(c) { const el = $('#h-contract'); if (el) el.innerHTML = this.contractLine(c); if (c.broken) document.querySelector('.spell.barred')?.classList.remove('barred'); }
 
   hud(b) {
     const H = this.hudEl;
