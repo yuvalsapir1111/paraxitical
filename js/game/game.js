@@ -54,7 +54,6 @@ export class Game {
     this.saveRun = this.saveMeta = () => {};
     for (const k of [RUN_KEY, META_KEY, 'hostbound_log']) localStorage.removeItem(k);
   }
-  savedHost() { try { return JSON.parse(localStorage.getItem(RUN_KEY))?.host || null; } catch (e) { return null; } } // (whose body waits under Continue)
   hasSavedRun() { return !!localStorage.getItem(RUN_KEY); }
   loadRun() {
     try {

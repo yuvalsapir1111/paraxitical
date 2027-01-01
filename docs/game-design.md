@@ -1950,7 +1950,7 @@ Attack Speed moves much less (about 5% from first to last). The Bone Splint halv
 - **The lesson** (`lifeTale` in `js/ui/story.js`) shows a whole life in one scene, in place of the two there were (`bodyTale`, `gearTale`). The body in it lives to 70, so that all three stages are seen,
   and the numbers are the player's own body's.
 - **Where the stage is seen** (`stageTag` in `js/ui/stage.js`, a candle that burns lower in each): on the tombs and the tags when a body is chosen, in town, on the body's page, in a fight,
-  on the results (the plate jumps when a new stage begins), under Continue, and in How to Play. A body looks old by its age too, not by how near its end is.
+  on the results (the plate jumps when a new stage begins), and in How to Play. Not on the main menu's Continue (Ofek). A body looks old by its age too, not by how near its end is.
 - **The fights give a part of it back (Ofek):** the stages alone made the game easier, as bodies are stronger for most of their lives. Once the first great one is dead, every foe of a medium or
   hard job and of a great one's own job has 5% more health and a 5% harder blow (`HARDER` in `js/game/data.js`, `Game.hardenFor`), added after `STRONG` so that it is not swallowed by it. Easy jobs,
   everything before the first great one, the Tower and the Colossus himself did not change. The Bell Abbot of The Three Traitors has 10% more health and his damage went from ×1.1 to ×1.2.
