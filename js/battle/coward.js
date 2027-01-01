@@ -33,7 +33,7 @@ export class BattleCoward {
     const left = this.enemies.filter(e => !e.dead && !(e.ally > 0)), e = left[0]; if (left.length !== 1) return null;
     return e.light && !e.elite && !e.boss && !e.dummy && !e.def?.ranged && !e.def?.flying ? e : null;
   }
-  betNeeds() { const c = this.contract; return !!c?.cause && c.got === c.n - 1; } // he is the last chance to win it
+  betNeeds() { const c = this.contract; return !!c?.n && c.vow !== 'burst' && c.got === c.n - 1; } // he is the last chance to win it
 
   updateCoward(dt) {
     for (const d of this.dropped || []) this.fallDown(d, dt);

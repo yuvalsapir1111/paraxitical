@@ -36,6 +36,9 @@
 .spell.low .dia { opacity: 0.45; }
 .spell .sl { font-family: var(--f-head); font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; text-shadow: 0 2px 4px #000; white-space: nowrap; }
 .spell.ready .sl { color: var(--glow); }
+/* the gift a bet forbids: a red line across it, until it is used and the bet is lost */
+.spell.barred .dia { border-color: #e0483a; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.6), 0 0 14px rgba(224, 72, 58, 0.5); } .spell.barred .sl { color: #e0685a; }
+.spell.barred .dia::after { content: ''; position: absolute; z-index: 1; left: 50%; top: -25%; bottom: -25%; width: 4px; margin-left: -2px; background: #e0483a; box-shadow: 0 0 0 1.5px #0a0c0b; transform: rotate(0deg); }
 .spell .cost { position: absolute; top: -12px; right: -14px; font-family: var(--f-head); font-size: 11px; color: var(--glow); }
 .hud-brand { position: absolute; left: 20px; bottom: 16px; pointer-events: none; }
 .hud-brand .brand-img { height: 50px; opacity: 0.8; }

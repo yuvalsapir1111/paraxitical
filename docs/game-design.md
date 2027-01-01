@@ -207,15 +207,13 @@ stronger along two paths. They are bought apart, in any order, and both can be m
 ### The wager: contracts
 
 **Design (agreed)** - A wager is a **contract**: the player bets essence on a challenge inside the
-fight, not just on winning it. Examples: a number of style kills, or an elite enemy added to the fight that must be killed.
+fight, not just on winning it. Every bet is about the worm's own gifts: a number of style kills, or a vow about how the gifts are used.
 The bet changes how the player plays that fight.
 
 - **Challenges must be realistic.** A contract only asks for what this player can do right now. It uses
   spells they own, and foes and objects that actually appear in this mission. (No "kill with Smite" before Smite is
   learned, and no "throw a Templar" without Ground.)
 - **Host and worm are one.** Any kill counts toward a contract, whether the host's blade made it or a spell did.
-  An **elite** contract is about danger: the elite is a much stronger foe, and the risk is that it kills
-  your host. Kill it and win the mission, and the contract is won.
 - **Style contracts** are specific requests about *how* to kill, for example "kill 3 foes by flinging
   other foes into them". If the mission is won but the request isn't met, **the stake is lost**. Surviving
   alone doesn't win a style contract.
@@ -233,7 +231,7 @@ The bet changes how the player plays that fight.
 - **Contract cards.** Before a mission, the Lord offers a few contracts of varying difficulty. A harder
   contract costs a bigger stake and pays more. The player picks one (or none). There's no separate amount to choose.
 - *(Proposed)* Bets no longer add generic extra foes or scale enemy stats. The contract supplies the
-  difficulty (an elite, or a demanding request).
+  difficulty (a vow, or a demanding request).
 
 **Built** - The stake slider and its tiers are gone (`makeContracts`/`contractMet` in `js/game/game.js`, `CONTRACT_STYLES` and
 `CONTRACT_KINDS` in `js/game/data.js`, cards in `panelMissions`, counting in `contractKill` in `js/battle/combat.js`).
@@ -243,14 +241,19 @@ The bet changes how the player plays that fight.
   - **Request** (once 3 fights of the run are behind the player; `contractsAt` in the Dev Tool's sliders): a style kill. Stake is 35% of the mission's
     essence reward (min 15). Pays stake +60% and favour ×1.5.
   - **Hard request** (2 fights later): the same kind of request with more kills. Stake 70% (min 30). Pays +100% and favour ×2.
-  - **Elite** (4 fights after the first Request): the mission's toughest foe type joins the last wave as an elite (×3.2 health, ×1.5 damage,
-    bigger, red eyes, red halo). Stake 100% (min 45). Pays +140% and favour ×2.5.
+  - **Vow** (with the Hard request; `makeVow`, `VOWS`): one of three, about how the gifts are used. Stake 70% (min 30). Pays +100% and favour ×2, like the Hard request.
+    - *Win without using a gift*: one of the two gifts this worm has used the most in this run (`run.casts`). Needs at least 3 gifts that kill.
+      The gift still works in the fight, with a red line across it: using it once loses the bet, so it is there for whoever would rather live.
+    - *Kill with 3 or 4 different gifts*: needs as many gifts that kill. The body's own blade doesn't count.
+    - *Kill 3 or 4 foes within 2 seconds*: never more than half of the widest wave.
+  - *(Until January 1, 2027 the third card was an **Elite**: a much stronger foe in the last wave, +140% and favour ×2.5. Dropped by Ofek after a playtest:
+    far too much essence for how easy it was. The elite foe itself still guards the Tower's relic floors, `ELITE` in `js/game/data.js`.)*
 - **Realistic:**
   - A request is offered only when its spells are owned.
   - Hurl requests also need a wave with at least 2 foes.
   - The count is a share of the mission's foes and never more than all of them minus one. A Request asks for 4 at most,
     a Hard request for 7 at most.
-- **No generic extra foes and no stat scaling** from betting any more. Only the elite adds a foe.
+- **No generic extra foes and no stat scaling** from betting any more.
 - In the fight, the bottom-right line tracks the contract ("Slam 4 foes to death 2 / 4"). Each counted kill shows
   "2 / 4", then "BET WON".
 - **A won fight with an unmet contract loses the stake.** The payout screen reads "Bet Lost", the reel lands on ×0.
@@ -391,7 +394,7 @@ this host's stats, owned spells and gear. Today's `power()` counts only spells, 
 **Built** - `Game.readiness(m)` in `js/game/game.js` runs a rough duel on paper. For each wave it compares how long the host
 lasts (health, armour, lifesteal against the three hardest-hitting foes) with how long the host takes to clear the wave.
 Clearing speed counts damage, swing speed, cleave and crit, times a spell factor: +0.4 per owned spell, +0.15 per tier and
-a little per passive. The worst wave decides the result. Bosses count at 80% health, and an elite contract adds its elite.
+a little per passive. The worst wave decides the result. Bosses count at 80% health, and the Tower's elite is added to its wave.
 - Thresholds (`READY` in `js/game/game.js`): a ratio of 1.4 or more shows green "You'll manage". 0.65 or more shows amber
   "A real fight". Below that shows red "Likely death".
 - A line under the posters gives advice:
@@ -891,6 +894,10 @@ The sculpts are in `tools/foes`.
 bends down and spits out eight of them (twelve in his second half). They run at the body and bite. Any strike near them kills them, and so
 does a click on one. After about six seconds those that live run back, climb into a mouth and are eaten: each gives him 1.7% of his health
 (`VERMIN`). He still eats the dead, as before.
+
+**The Flesh Colossus is a real fight now (January 1, 2027, Ofek).** A playtester beat the second great one with 82% of the body's health left. In The Three Traitors his health
+went from ×1.2 to ×1.7 and his damage from ×1.25 to ×2.4 (`hp`, `dmg` of his step in `DECREES`, `js/game/data.js`). In ten or so fights played by a bot (a small number), a strong body ended with
+about 90% of its health before and 10 to 50% after; an average one with 50 to 60% before and 10 to 60% after, and some of them now die. His shades, and the other campaigns, are as they were.
 
 ### Battle props
 

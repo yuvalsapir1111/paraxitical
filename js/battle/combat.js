@@ -7,7 +7,7 @@ import { LOOK25 } from '../sculpt/flag.js';
 import { handRune, kill } from '../engine/spellfx/kit.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
-import { TUNE, RULES, CROWD, ENEMIES, BOSSES, landAt, SPELLS, THROW, CONTRACT_KINDS, ATTRITION, SHADE, PEAL } from '../game/data.js';
+import { TUNE, RULES, CROWD, ENEMIES, BOSSES, landAt, SPELLS, THROW, ELITE, VOWS, GIFT_OF, ATTRITION, SHADE, PEAL } from '../game/data.js';
 import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
 import { fightHurt } from '../engine/stats.js';
 const at = (x) => sfxAt(x, R.camX || 0);
@@ -121,12 +121,12 @@ export class Battle {
     const st = this.enemyStats(type, extra.hpMul || 1);
     const body = makeEnemyBody(type, this.world, extra.body || {});
     const x = LOOK25 ? side * (ARENA + 0.8 + Math.random() * 1.2) : side * (ARENA - 0.5 - Math.random() * 1.5); // through the gold doors at the sides
-    if (extra.elite) { body.inner.scale.multiplyScalar(1.22); body.scale *= 1.22; st.dmg *= CONTRACT_KINDS.elite.dmgMul; }
+    if (extra.elite) { body.inner.scale.multiplyScalar(1.22); body.scale *= 1.22; st.dmg *= ELITE.dmgMul; }
     const a = new Actor(body, { x, z: LOOK25 ? LANE : (Math.random() - 0.5) * 3, facing: -side, team: 'enemy', kind: type, def: d, ...st, weight: d.weight, armor: st.armor ?? d.armor });
     a.entering = LOOK25 ? 1.1 : 0.6;
     if (extra.rise) this.riseFrom(a);
     if (extra.elite) {
-      // the contract's elite: bigger, much tougher, red-eyed, with a blood-red halo so it can't be missed
+      // the Tower's elite: bigger, much tougher, red-eyed, with a blood-red halo so it can't be missed
       a.elite = true; body.setEyes('red');
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0xff3030, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
       halo.scale.set(3.2, 3.6, 1); halo.position.set(0, 1.2, -0.2); body.root.add(halo); a.eliteHalo = halo;
@@ -200,7 +200,7 @@ export class Battle {
       this.spawnQueue.push({ t, type, side, rise: LOOK25 && !gentle && !ENEMIES[type].flying && Math.random() < 0.3 }); // some climb out of the ground behind the fight
       t += gentle ? 0.45 + Math.random() * 0.35 : 0.28 + Math.random() * 0.3;
     });
-    if (this.mission.elite && this.waveIdx === this.waves.length - 1) this.spawnQueue.push({ t: t + 0.8, type: this.mission.elite, side: 1, elite: true }); // the contract's elite joins the last wave
+    if (this.mission.elite && this.waveIdx === this.waves.length - 1) this.spawnQueue.push({ t: t + 0.8, type: this.mission.elite, side: 1, elite: true }); // the Tower's elite joins the last wave
   }
 
   // ---------- main update ----------
@@ -255,7 +255,7 @@ export class Battle {
         if (s.t <= 0) {
           this.spawnQueue.splice(i, 1);
           if (s.boss) { this.bossEntrance(s.boss); return; }
-          else { const a = this.spawnEnemy(s.type, s.side, s.elite ? { elite: true, hpMul: CONTRACT_KINDS.elite.hpMul } : { rise: s.rise }); if (s.hard && a) a.dmg *= s.hard; }
+          else { const a = this.spawnEnemy(s.type, s.side, s.elite ? { elite: true, hpMul: ELITE.hpMul } : { rise: s.rise }); if (s.hard && a) a.dmg *= s.hard; }
         }
       }
     }
@@ -763,7 +763,7 @@ export class Battle {
       const le = Math.round((d.plunder || 1) * 1.5 * (this.cls === "gravedigger" ? 1.5 : 1)) + RULES.lePerKill + (this.mods.killLE || 0); // plunder is now life essence
       this.stats.le += le; this.slew(e, le);
       if (creative) { this.stats.creative++; this.stats.style += 1; }
-      this.contractKill(e, cause);
+      this.contractKill(e, cause, false, o.gift);
       if (this.mission.attrition && !(e.ally > 0) && (creative || o.source === 'enemy')) this.mend(); // killed by a gift, or by a thrall
       if ((o.source === 'spell' || (!o.source && (cause === 'rend' || cause === 'sever' || cause === 'boil'))) && !(e.ally > 0)) this.giftKill(e);
       if (this.mods.killHeal && !this.host.dead) this.host.hp = Math.min(this.host.hpMax, this.host.hp + this.mods.killHeal);
@@ -1154,6 +1154,7 @@ export class Battle {
     return (TUNE.cooldowns ?? 1) * (this.eff.cdMul || 1) * (own || 1);
   }
   startCd(id, sec = SPELLS[id].cd) {
+    this.giftUsed(id);
     if (this.game.devNoCd) return;
     const t = sec * this.cdMul(id);
     this.cds[id] = t; this.cdMax[id] = Math.max(t, 0.01);
@@ -1173,17 +1174,34 @@ export class Battle {
   // ---------- contracts ----------
   // a count went up that may have woken a new parasite: it is told at that very blow
   earned() { this.game.checkUnlocks(); if (this.run.unlockNews?.length) this.game.ui.app?.tellUnlocks(); }
-  contractKill(e, cause, caught = false) {
-    const c = this.contract; if (!c) return;
-    if (cause === 'vortex' && !caught) return; // the Vortex contract counts foes caught, not killed
+  // every cast passes here once: what this worm leans on (the next bet may forbid it), and a bet to win without this gift is broken by it
+  giftUsed(id) {
+    const r = this.run, c = this.contract; (r.casts = r.casts || {})[id] = (r.casts[id] || 0) + 1;
+    if (c?.vow !== 'without' || c.spell !== id || c.broken) return;
+    c.broken = true; floatText(this.host.center.add(V(0, 1.8, 0)), 'BET LOST', 'red big'); SFX.deny?.();
+    this.game.ui.contractHUD?.(c);
+  }
+  contractKill(e, cause, caught = false, gift = GIFT_OF[cause]) {
     if (e.eliteHalo) e.eliteHalo.visible = false;
-    if (c.elite && e.elite && !caught) { c.eliteDead = true; floatText(e.center.add(V(0, 1.6, 0)), 'BET WON', 'green'); SFX.coin?.(); }
+    const c = this.contract; if (!c) return;
+    if (c.vow) return caught ? null : this.vowKill(c, e, gift);
+    if (cause === 'vortex' && !caught) return; // the Vortex contract counts foes caught, not killed
     // 'pinned': any kill of a foe still pinned by Ground, however it dies. A slam also counts the foes that die under the one slammed
-    else if (c.cause && (c.cause === cause || (c.cause === 'impact' && cause === 'crash') || (c.cause === 'pinned' && e.pinT > 0 && !caught)) && c.got < c.n) {
+    if (c.cause && (c.cause === cause || (c.cause === 'impact' && cause === 'crash') || (c.cause === 'pinned' && e.pinT > 0 && !caught)) && c.got < c.n) {
       c.got++;
       floatText(e.center.add(V(0, 1.6, 0)), c.got >= c.n ? 'BET WON' : `${c.got} / ${c.n}`, 'green');
       if (c.got >= c.n) SFX.coin?.();
     } else return;
+    this.game.ui.contractHUD?.(c);
+  }
+  vowKill(c, e, gift) {
+    if (!c.n || c.got >= c.n) return;
+    const was = c.got;
+    if (c.vow === 'kinds') { const S = c.gifts = c.gifts || new Set(); if (gift) S.add(gift); c.got = S.size; }
+    else { c.times = (c.times || []).filter(t => this.t - t <= VOWS.burst.secs); c.times.push(this.t); c.got = Math.max(c.got, c.times.length); } // (the best so far)
+    if (c.got === was) return;
+    if (c.got >= c.n) SFX.coin?.();
+    if (c.got >= c.n || c.vow === 'kinds') floatText(e.center.add(V(0, 1.6, 0)), c.got >= c.n ? 'BET WON' : `${c.got} / ${c.n}`, 'green');
     this.game.ui.contractHUD?.(c);
   }
 

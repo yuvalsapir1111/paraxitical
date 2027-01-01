@@ -13,7 +13,7 @@ export const TUNE = {
   cooldowns: 1,       // multiplier on spell cooldowns
   aging: 1,           // years per mission multiplier
   wagerMult: 1,       // multiplier on wager payouts
-  contractsAt: 3,     // fights finished before the Lord offers contracts (the hard kind 2 fights later, the elite 4)
+  contractsAt: 3,     // fights finished before the Lord offers contracts (the hard kind 2 fights later, and the vow)
   blows: 0.75,        // how hard blows land on the body (the player has no dodge: this is what one gave, a blow in four)
   xpGain: 1,
   gameSpeed: 1,
@@ -491,7 +491,7 @@ export const DECREES = [
     won: 'The Lord has his whole soul back, and you are the herald of the new world that is to come.', lost: 'his traitor children still hold his soul',
     steps: [
       { sat: 90, cap: 120,  boss: 'motherHooks',   name: 'The Mother of Hooks', kin: 'THE FIRST TRAITOR', text: 'The Lord\'s first daughter, drowned and changed. Rip his soul out of her heart.' },
-      { sat: 200, cap: 250, hp: 1.2, dmg: 1.25, boss: 'choirColossus', name: 'The Flesh Colossus', kin: 'THE SECOND TRAITOR', text: 'The Lord\'s frailest son. He swallowed a whole monastery. Cut the heart out of it.' },
+      { sat: 200, cap: 250, hp: 1.7, dmg: 2.4, boss: 'choirColossus', name: 'The Flesh Colossus', kin: 'THE SECOND TRAITOR', text: 'The Lord\'s frailest son. He swallowed a whole monastery. Cut the heart out of it.' },
       { sat: 260, cap: 320, dmg: 1.1, boss: 'bellAbbot',     name: 'The Bell Abbot', kin: 'THE LAST TRAITOR', text: 'The Lord\'s favourite son, who calls himself a god. Tear out his heart.' },
     ],
   },
@@ -686,8 +686,15 @@ export const CONTRACT_STYLES = [
 export const CONTRACT_KINDS = {
   style:   { name: 'Request', stake: 0.35, win: 0.6, fav: 1.5, frac: 0.25, min: 15, max: 4 },
   hard:    { name: 'Hard request', stake: 0.7, win: 1.0, fav: 2, frac: 0.45, min: 30, max: 7 },
-  elite:   { name: 'Elite', stake: 1.0, win: 1.4, fav: 2.5, hpMul: 3.2, dmgMul: 1.5, min: 45 },
+  vow:     { name: 'Vow', stake: 0.7, win: 1.0, fav: 2, min: 30 }, // about how the gifts are used: VOWS below
 };
+// The third card (January 1, Ofek: the elite foe paid far too much for how easy it was). Each vow is about the worm's own gifts:
+// without: a gift it leans on stays unused. kinds: kills by that many different gifts. burst: that many foes dead within `secs`.
+export const VOWS = { killers: ['grasp', 'rend', 'ground', 'vortex', 'leech', 'sever', 'boil', 'smite', 'puppet'], kinds: { min: 3, max: 4 }, burst: { secs: 2, min: 3, max: 4 } };
+// whose kill it was: the gift behind each cause (a blow of Ground says so itself, `gift` in js/battle/spells.js)
+export const GIFT_OF = { impact: 'grasp', crash: 'grasp', ground: 'ground', spikes: 'ground', rend: 'rend', sever: 'sever', vortex: 'vortex', boil: 'boil', leech: 'leech', smite: 'smite', puppet: 'puppet', blink: 'blink' };
+// the elite foe that guards the Tower's relic floors before the first great one is beaten
+export const ELITE = { hpMul: 3.2, dmgMul: 1.5 };
 
 // ---------- The Lord's boons: each time favour crosses RULES.boonEvery, the Lord offers three and the worm picks one ----------
 // kinds: relic (one of RELICS the run lacks), essence (a windfall), xp (worm XP). Stolen Years, which made the body younger, is gone (December 30, Ofek)
