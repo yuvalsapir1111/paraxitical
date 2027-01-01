@@ -4,7 +4,7 @@ import { SPELLS, TRAINING } from '../game/data.js';
 import { SPELL_ICON } from './icons.js';
 import { SFX } from '../engine/audio.js';
 import { towerLesson } from './towerlesson.js';
-import { TOWER, RELICS, GEAR } from '../game/data.js';
+import { TOWER, RELICS, GEAR, GEAR_WORDS, SELLERS } from '../game/data.js';
 import { GLYPH } from './glyphs.js';
 import { esc, TAP, gestureSVG, countTo, gearPic } from './common.js';
 import { mealLine } from './passives.js';
@@ -12,17 +12,19 @@ import { drawnRight } from '../battle/strokes.js';
 
 export class UITower {
   // ---------- the Tower ----------
+  // one thing that waits up there, a piece of the Templar's arms or a relic: its picture, its name and the one line of what it is for
+  aimOf(a) { const G = a.relic ? RELICS[a.relic] : GEAR[a.id]; return { pic: a.relic ? GLYPH[G.icon] || GLYPH.relic : gearPic(a.id), name: esc(G.name), says: a.relic ? esc(G.desc) : GEAR_WORDS[G.stats.ward ? 'ward' : 'bane'] }; }
   // The Tower's door: the bet, shown. The floors light up by themselves (or under the pointer), and beside them grow the prize and
   // the years it costs; below, what is left of both when the body leaves alive, and when it dies.
   // practice: the page as the practice climb shows it, from floor 1 and without the lesson. Gives back show(n), which lights n floors
   panelTower(practice = false) {
     const g = this.game, h = g.host, N = TOWER.floors, E = TOWER.relicEvery, span = h.lifespan, SHUT = g.constructor.TOWER_SHUT, base = practice ? 0 : g.towerFrom(); // base: the floors already climbed, which pay nothing now
     const pot = [{ le: 0, xp: 0, rel: 0 }]; for (let n = 1; n <= N; n++) { const p = n > base ? g.towerPrize(n, base) : { le: 0, xp: 0 }, q = pot[n - 1]; pot.push({ le: q.le + p.le, xp: q.xp + p.xp, rel: q.rel + (p.relic ? 1 : 0) }); }
-    const goal = g.towerGoal(base), G = goal && RELICS[goal.relic]; // the reason to climb: the next relic, by name, and what it does
+    const aims = g.towerAims(base), goal = aims.find(a => a.relic), top = g.towerTop(), arms = Object.keys(GEAR).filter(id => GEAR[id].tower > top && GEAR[id].slot !== 'charm'); // aims: the reasons to climb, by name. arms: what of the Templar's is still up there
     this.panel(`<h2 class="tr-h">The Tower<button class="btn tr-how" data-act="towerHelp" data-tip="Practice" aria-label="Practice">▶</button></h2>
-      <div class="tr-tower"><i class="tr-roof"></i>${Array.from({ length: N }, (_, i) => N - i).map(n => `<div class="tr-f ${n % E ? '' : 'rel'} ${goal?.floor === n ? 'goal' : ''}" data-n="${n}"><i></i>${n % E ? '' : `<b>${GLYPH.relic}</b>`}</div>`).join('')}<i class="tr-door"></i><div class="tr-me">${GLYPH.up}<b></b></div></div>
+      <div class="tr-tower"><i class="tr-roof"></i>${Array.from({ length: N }, (_, i) => N - i).map(n => `<div class="tr-f ${n % E ? '' : 'rel'} ${goal?.floor === n ? 'goal' : ''}" data-n="${n}"><i></i>${n % E ? '' : `<b>${GLYPH.relic}</b>`}${arms.filter(id => GEAR[id].tower === n).map(id => `<span class="tr-arm" data-tip="${esc(GEAR[id].name)}">${gearPic(id)}</span>`).join('')}</div>`).join('')}<i class="tr-door"></i><div class="tr-me">${GLYPH.up}<b></b></div></div>
       <div class="tr-side">
-        ${G ? `<div class="tr-why"><i>${GLYPH[G.icon] || GLYPH.relic}</i><div><b>${esc(G.name)}</b><span>${esc(G.desc)}</span></div><em>Floor ${goal.floor}</em></div>` : ''}
+        ${aims.length ? `<div class="tr-whys">${aims.map(a => { const A = this.aimOf(a); return `<div class="tr-why ${a.id ? 'arm' : ''}" data-f="${a.floor}"><i>${A.pic}</i><div><b>${A.name}</b><span>${A.says}</span><em>Floor ${a.floor}</em></div></div>`; }).join('')}</div>` : ''}
         <div class="tr-pot"><span class="tr-l">Your prize</span><div data-tip="Essence: your life and your money"><i class="e">${GLYPH.essence}</i><b class="p-le">0</b><small>essence</small></div><div data-tip="XP: for learning new gifts, your powers"><i class="x">${GLYPH.xp}</i><b class="p-xp">0</b><small>XP</small></div><div class="p-rel" data-tip="Relic: a power that stays until this run ends"></div></div>
         <div class="tr-age" data-tip="At the skull the body dies of old age"><span class="tr-l">${GLYPH.hourglass} Age</span><div class="tr-bar"><i></i><u></u><em>${GLYPH.skull}</em></div><b class="a-n"></b></div>
         <div class="tr-out"><div class="ok"><b>Leave</b><span>${GLYPH.essence}<b class="p-le">0</b> ✓</span></div>
@@ -34,8 +36,8 @@ export class UITower {
     const show = (n) => {
       const p = pot[n], q = pot[at]; at = n;
       el.querySelectorAll('.tr-f').forEach(f => { f.classList.toggle('lit', +f.dataset.n <= n); f.classList.toggle('past', +f.dataset.n <= base); f.classList.toggle('at', +f.dataset.n === n); });
-      el.querySelectorAll('.p-le').forEach(e => countTo(e, q.le, p.le, 380)); countTo($t('.p-xp'), q.xp, p.xp, 380); if (p.rel !== q.rel) $t('.p-rel').innerHTML = `<i class="r">${GLYPH.relic}</i>`.repeat(p.rel);
-      $t('.tr-bar i').style.width = age + '%'; $t('.tr-bar u').style.left = age + '%'; $t('.tr-bar u').style.width = Math.min(100 - age, (n - base) / span * 100) + '%'; $t('.a-n').innerHTML = `${h.age} <em>→</em> ${h.age + n - base}`; $t('.tr-age').classList.toggle('bad', h.age + n >= span * 0.92); $t('.tr-why')?.classList.toggle('won', n >= goal.floor);
+      el.querySelectorAll('.p-le').forEach(e => countTo(e, q.le, p.le, 380)); countTo($t('.p-xp'), q.xp, p.xp, 380); $t('.p-rel').innerHTML = `<i class="r">${GLYPH.relic}</i>`.repeat(p.rel) + arms.filter(id => GEAR[id].tower <= n).map(gearPic).join('');
+      $t('.tr-bar i').style.width = age + '%'; $t('.tr-bar u').style.left = age + '%'; $t('.tr-bar u').style.width = Math.min(100 - age, (n - base) / span * 100) + '%'; $t('.a-n').innerHTML = `${h.age} <em>→</em> ${h.age + n - base}`; $t('.tr-age').classList.toggle('bad', h.age + n - base >= span * 0.92); el.querySelectorAll('.tr-why').forEach(e => e.classList.toggle('won', n >= +e.dataset.f));
       const f = $t(`.tr-f[data-n="${Math.max(1, n)}"]`); $t('.tr-me').style.top = f.offsetTop + f.offsetHeight / 2 + 'px'; $t('.tr-me b').textContent = n;
     };
     // up to the second relic and back down to the first, once; then it waits
@@ -61,13 +63,13 @@ export class UITower {
   // after a floor: the choice, as two pictures out of the film: what each does with the prize
   // P: { t, age } of the practice climb, in place of the run's own
   towerBreak(rep, onClimb, onCash, P = null) {
-    const g = this.game, t = P?.t || g.run.tower, h = g.host, age = P?.age ?? h.age, next = t.floor + 1, p = g.towerPrize(next, t.floor), boss = next % TOWER.relicEvery === 0 ? (g.towerBosses().length ? 'BOSS' : 'ELITE') : '', old = !P && g.lastJob({ tower: next, years: 1 }), goal = P ? null : g.towerGoal(t.floor), far = goal && goal.floor - t.floor;
+    const g = this.game, t = P?.t || g.run.tower, h = g.host, age = P?.age ?? h.age, next = t.floor + 1, p = g.towerPrize(next, t.floor), boss = next % TOWER.relicEvery === 0 ? (g.towerBosses().length ? 'BOSS' : 'ELITE') : '', old = !P && g.lastJob({ tower: next, years: 1 }), goal = P ? null : g.towerAims(t.floor)[0], far = goal && goal.floor - t.floor, aim = goal && this.aimOf(goal);
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame tower-panel">
       <h2>${GLYPH.tower} Floor ${t.floor} won</h2>
       <div class="tb-prize"><span>Your prize</span><div class="tp-i ess" data-tip="Essence: your life and your money">${GLYPH.essence}<b>${t.le}</b><small>essence</small></div><div class="tp-i xp" data-tip="XP: for learning new gifts, your powers">${GLYPH.xp}<b>${t.xp}</b><small>XP</small></div>${t.relics.map(k => this.relicChip(k)).join('')}</div>
       <div class="tb-ways">
         <button class="tb-way ok" data-act="tCash"><i class="tb-pic"></i><strong>Leave</strong><em>${GLYPH.essence}${t.le} ✓</em></button>
-        <button class="tb-way no" data-act="tClimb"><i class="tb-pic"></i><strong>Climb${boss ? `<b class="t-boss">${GLYPH.boss}${boss}</b>` : ''}</strong>${old ? `<span class="tb-old">${GLYPH.hourglass} Too old: it will die</span>` : `<em class="win">${GLYPH.essence}+${p.le}</em>`}${goal && !old ? `<span class="tb-rel" data-tip="${esc(RELICS[goal.relic].desc)}">${GLYPH[RELICS[goal.relic].icon] || GLYPH.relic}<b>${esc(RELICS[goal.relic].name)}</b>${far > 1 ? `in ${far} floors` : 'now'}</span>` : ''}<em class="lose">${GLYPH.skull} <s>${GLYPH.essence}${t.le}</s></em></button>
+        <button class="tb-way no" data-act="tClimb"><i class="tb-pic"></i><strong>Climb${boss ? `<b class="t-boss">${GLYPH.boss}${boss}</b>` : ''}</strong>${old ? `<span class="tb-old">${GLYPH.hourglass} Too old: it will die</span>` : `<em class="win">${GLYPH.essence}+${p.le}</em>`}${goal && !old ? `<span class="tb-rel" data-tip="${aim.says}">${aim.pic}<b>${aim.name}</b>${far > 1 ? `in ${far} floors` : 'now'}</span>` : ''}<em class="lose">${GLYPH.skull} <s>${GLYPH.essence}${t.le}</s></em></button>
       </div>
       <div class="tb-body"><div class="t-hp" data-tip="Wounds stay. Only a little heals between floors"><span>${GLYPH.vigor}</span><div class="bar"><i style="width:${Math.round(t.hpFrac * 100)}%"></i></div></div><div class="t-hp"><span>${GLYPH.hourglass}</span><small>Age</small><b>${age}</b><small>of ~${h.lifespan}</small></div></div>
     </div></div>`;
@@ -78,7 +80,7 @@ export class UITower {
     this.over.innerHTML = `<div class="lord tcard-wrap" data-act="tEnd"><div class="tcard">
       <div class="tc-t">${won ? 'YOU CARRY IT DOWN' : 'THE TOWER KEEPS IT ALL'}</div>
       <div class="tc-row ${won ? '' : 'lost'}"><div class="tc-i">${GLYPH.tower}<b>${t.floor}</b><span>floors</span></div><div class="tc-i ess">${GLYPH.essence}<b>${won ? '+' : '✕ '}${t.le}</b><span>essence</span></div><div class="tc-i">${GLYPH.xp}<b>${won ? '+' : '✕ '}${t.xp}</b><span>XP</span></div>${t.relics.map(k => `<div class="tc-i fav">${GLYPH[RELICS[k].icon] || GLYPH.relic}<b>${won ? '' : '✕ '}${esc(RELICS[k].name)}</b><span>${esc(RELICS[k].desc)}</span></div>`).join('')}</div>
-      ${t.opened?.length ? `<div class="tc-row charms">${t.opened.map(id => `<div class="tc-i">${gearPic(id)}<b>${esc(GEAR[id].name)}</b><span>now at the Apothecary</span></div>`).join('')}</div>` : ''}
+      ${t.opened?.length ? `<div class="tc-row charms">${t.opened.map(id => `<div class="tc-i">${gearPic(id)}<b>${esc(GEAR[id].name)}</b><span>now at ${SELLERS[this.game.sellerOf(GEAR[id].slot)].name.replace('The', 'the')}</span></div>`).join('')}</div>` : ''}
     ${won ? '' : `<div class="tw-shut">${GLYPH.lock}${GLYPH.tower}<b>5</b>${GLYPH.hourglass}</div>${mealLine(t.meal)}`}</div><div class="lord-hint">${TAP}</div></div>`;
     this.act('tEnd', () => { this.over.innerHTML = ''; done(); });
   }

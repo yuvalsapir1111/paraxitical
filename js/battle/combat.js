@@ -411,6 +411,7 @@ export class Battle {
       if (crit) dmg *= 2;
       if (eff.down && !e.boss && (e.down > 0 || e.pinT > 0)) dmg *= 1 + eff.down; // the Gravedigger's Spade
       if (i === 0) this._lastCrit = crit;
+      if (eff.bane && e.boss) dmg *= 1 + eff.bane; // the Templar's sword
       if (!eff.sunder) dmg *= 1 - e.armor;
       this.damage(e, dmg, { cause: 'melee', dir: V(h.hx, 0.3, h.hz), crit, source: 'host' });
       // how hard this body hits shows on every blow: upgrades and weapons make the flash bigger, hotter and sparkier
@@ -586,6 +587,7 @@ export class Battle {
     if (this.cls === "guard" && !this.shieldUsed && !slow) { this.shieldUsed = true; floatText(h.center.add(V(0, 0.8, 0)), "BLOCKED", "green"); SFX.clink(); return; }
     if (this.eff.shield && !slow && !(dmg = this.shieldBlow(dmg, src))) return;
     dmg *= this.eff.dmgTaken * TUNE.blows * (LOOK25 && !src?.boss ? CROWD.blows : 1);
+    if (this.eff.ward && (src ? src.boss : this.mission.boss)) dmg *= 1 - this.eff.ward; // the Templar's armour, against a great one
     h.hp -= dmg; fightHurt(h, dmg, src);
     if (this.eff.thorns && src && src.team === 'enemy' && !src.dead && src !== h) { this.damage(src, dmg * this.eff.thorns, { cause: 'melee', dir: V(Math.sign(src.pos.x - h.pos.x) || 1, 0.3, 0), source: 'host' }); }
     h.body.setFlash(0.8, 0xff3030);
