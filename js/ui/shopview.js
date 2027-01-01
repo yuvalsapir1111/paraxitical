@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GFX } from '../engine/gfx.js';
 import { makeHostBody } from '../battle/actors.js';
-import { GEAR } from '../game/data.js';
+import { GEAR, ageLook } from '../game/data.js';
 
 const W = GFX.low ? 300 : 400, H = W * 1.4;
 let V = null; // { renderer, scene, cam, canvas }
@@ -54,8 +54,7 @@ export function showHost(el, host, world, parasite, wear, opts = {}) {
     // a stand-in of the host with the picked outfit; the real host is untouched
     const dummy = { ...host, gear: { ...wear }, weapon: kind };
     const body = makeHostBody(dummy, world, parasite);
-    const r = host.age / host.lifespan; // old bodies pale, as in the portrait
-    if (r > 0.6 && body.skin?.color) body.skin.color.lerp(new THREE.Color(0xd8d4cc), r - 0.6);
+    if (body.skin?.color) body.skin.color.lerp(new THREE.Color(0xd8d4cc), ageLook(host.age || 0) * 0.4); // old bodies pale, as in the portrait
     V.scene.add(body.root);
     const s = body.scale || 1;
     // painted frames stand taller and carry their weapon high: frame them a little wider than the puppet

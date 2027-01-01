@@ -64,51 +64,65 @@ export const mark = (v) => Math.max(1, Math.min(10, Math.round(v / 2)));
 // What a body costs (December 30, Ofek): only what is written on it. Every point of its three numbers and every year it has left, so a body
 // that is better never costs less. less: keeps the average price, and how far prices spread, what they were when a world and a dice roll set them
 export const BODY_PRICE = { point: 20, year: 5, less: 325, min: 60 };
-export const bodyPrice = (points, years) => Math.max(BODY_PRICE.min, Math.round(BODY_PRICE.point * points + BODY_PRICE.year * years - BODY_PRICE.less));
+export const bodyPrice = (points, years, age) => Math.max(BODY_PRICE.min, Math.round(BODY_PRICE.point * points * stageOf(age).mul / STAGES[0].mul + BODY_PRICE.year * years - BODY_PRICE.less));
+
+// ---------- the three stages of a body's life (January 1, Ofek) ----------
+// Always the same ages for every body: from 20, from 40, from 60. mul: what its Power and Health are worth then; its Attack Speed moves much less.
+// Its price weighs its three numbers the same way (bodyPrice), so a body in its prime costs more than an old one with the same numbers
+export const STAGES = [
+  { id: 'prime', name: 'Prime', from: 20, mul: 1.1, ages: '20 to 40', color: '#ffd873' },
+  { id: 'elder', name: 'Elder', from: 40, mul: 0.95, ages: '40 to 60', color: '#e09a5a' },
+  { id: 'withered', name: 'Withered', from: 60, mul: 0.85, ages: '60 and up', color: '#c98a8a' },
+];
+export const stageOf = (age) => STAGES[age >= STAGES[2].from ? 2 : age >= STAGES[1].from ? 1 : 0];
+// a body for sale is most often young; this share of those that live long enough is past 40 already, with at least `left` years to go
+export const OLDER = { share: 0.25, left: 14 };
+// how old a body looks, 0 to 1: young until the end of its prime, and worn out a little after 60
+export const ageLook = (age) => Math.min(1, Math.max(0, (age - 34) / 32));
 
 // ---------- Worlds ----------
 // like: what its bodies are better and worse at (added to each body's stats, and shown on its gate). life: the ages they die at, first and last
-// (about a fifth shorter since December 30, Ofek: a run goes through more bodies)
+// (about a fifth shorter since December 30, Ofek: a run goes through more bodies. 2 years more since January 1, when the youngest body became 20 and not 16)
 // palette: sky top, sky bottom, fog, ground, stone, accent (moon / light)
 export const WORLDS = [
   {
-    id: 'oruth', name: 'Oruth', epithet: 'The Bell-Cities', like: { might: 4 }, life: [47, 64], tier: 2,
+    id: 'oruth', name: 'Oruth', epithet: 'The Bell-Cities', like: { might: 4 }, life: [49, 66], tier: 2,
     palette: { skyTop: 0x0b0f0e, skyBot: 0x26302c, fog: 0x1b2420, ground: 0x2f3532, stone: 0x4a5250, accent: 0x9fd3a8, cloth: 0x5a2020 },
     style: 'spires', boss: 'bellAbbot',
     lore: 'Towers of black bells ring every hour for a god that is not yours.',
   },
   {
-    id: 'vhal', name: 'Vhal Marrow', epithet: 'The Bone Marshes', like: { vigor: 4 }, life: [34, 47], tier: 1,
+    id: 'vhal', name: 'Vhal Marrow', epithet: 'The Bone Marshes', like: { vigor: 4 }, life: [36, 49], tier: 1,
     palette: { skyTop: 0x080b0a, skyBot: 0x1f2b22, fog: 0x18241c, ground: 0x263023, stone: 0x3a4436, accent: 0x7fbf8a, cloth: 0x3e5b4a },
     style: 'marsh', boss: 'motherHooks',
     lore: 'Stilt-villages over black water, where the drowned are fished up and eaten.',
   },
   {
-    id: 'celest', name: 'Celestine Rot', epithet: 'The Rotting Choir', like: { vigor: -3 }, life: [61, 82], tier: 3,
+    id: 'celest', name: 'Celestine Rot', epithet: 'The Rotting Choir', like: { vigor: -3 }, life: [63, 84], tier: 3,
     palette: { skyTop: 0x0d0c10, skyBot: 0x2b2830, fog: 0x221f26, ground: 0x302c33, stone: 0x56505a, accent: 0xc9c2b0, cloth: 0x6b1a1a },
     style: 'cathedral', boss: 'choirColossus',
     lore: 'An ancient choir sings without breath. Its singers rot but never stop.',
   },
   {
-    id: 'kharn', name: 'Kharn Ash', epithet: 'The Iron Steppe', like: { might: 4, grace: 4 }, life: [33, 45], tier: 2,
+    id: 'kharn', name: 'Kharn Ash', epithet: 'The Iron Steppe', like: { might: 4, grace: 4 }, life: [35, 47], tier: 2,
     palette: { skyTop: 0x100b0a, skyBot: 0x3a2622, fog: 0x2a1c18, ground: 0x33282a, stone: 0x4d4040, accent: 0xd06a4a, cloth: 0x8e1b1b },
     style: 'steppe', boss: 'rivalParasite',
     lore: 'Ash-plains of horse-lords who burn their dead and their living.',
   },
   {
-    id: 'ysmere', name: 'Ysmere', epithet: 'The Drowned Abbeys', like: { grace: -3 }, life: [58, 77], tier: 3,
+    id: 'ysmere', name: 'Ysmere', epithet: 'The Drowned Abbeys', like: { grace: -3 }, life: [60, 79], tier: 3,
     palette: { skyTop: 0x070b0d, skyBot: 0x1c2a2e, fog: 0x15222a, ground: 0x223036, stone: 0x3d4b52, accent: 0x8fc7c0, cloth: 0x2a3e44 },
     style: 'abbey', boss: 'motherHooks',
     lore: 'Abbeys half sunk in a grey sea. The monks breathe water now.',
   },
   {
-    id: 'gallow', name: 'Gallow Reach', epithet: 'The Hanging Woods', like: { vigor: 4, grace: 4 }, life: [41, 57], tier: 1,
+    id: 'gallow', name: 'Gallow Reach', epithet: 'The Hanging Woods', like: { vigor: 4, grace: 4 }, life: [43, 59], tier: 1,
     palette: { skyTop: 0x0a0c09, skyBot: 0x262b1f, fog: 0x1d2118, ground: 0x2a2e22, stone: 0x434838, accent: 0xb5c46a, cloth: 0x4b3a20 },
     style: 'woods', boss: 'choirColossus',
     lore: 'Every tree bears a hanged man. Some of them still kick.',
   },
   {
-    id: 'sepulch', name: 'Sepulchra', epithet: 'The City of Tombs', like: { vigor: -3 }, life: [56, 75], tier: 2,
+    id: 'sepulch', name: 'Sepulchra', epithet: 'The City of Tombs', like: { vigor: -3 }, life: [58, 77], tier: 2,
     palette: { skyTop: 0x0c0a0c, skyBot: 0x2a2228, fog: 0x1f1a1e, ground: 0x2d282a, stone: 0x544a4e, accent: 0xd89a9a, cloth: 0x5a2030 },
     style: 'tombs', boss: 'bellAbbot',
     lore: 'A city where the dead outnumber the living a thousand to one, and vote.',
@@ -248,6 +262,9 @@ export const SHADE = { pay: 0.6 };
 // It grows step by step: one more foe in a wave (`foes` a wave at most), then every foe a little tougher and harder (`hp`, `dmg` a step). most: steps
 // pay: how much more essence and XP a step brings
 export const STRONG = { from: 1, medium: 2, hard: 3, decree: 1.3, share: 0.4, foes: 2, hp: 0.04, dmg: 0.05, most: 10, pay: 0.03 };
+// A body in its prime is a tenth stronger than bodies were before January 1 (STAGES), so once `from` great ones are dead every foe of a medium job, a hard one
+// and a great one's own is a little tougher. Added after STRONG has looked at the job: added before it, STRONG would only have grown less. Never easy jobs
+export const HARDER = { from: 1, hp: 0.05, dmg: 0.05 };
 // Hard jobs wear the body down instead of out-hitting it: nothing heals between waves, and only the worm mends the wounds.
 // mend: the share of full health each foe gives back when a gift (or a thrall) kills it, not the body's own blade
 export const ATTRITION = { mend: 0.03 };
@@ -492,7 +509,7 @@ export const DECREES = [
     steps: [
       { sat: 90, cap: 120,  boss: 'motherHooks',   name: 'The Mother of Hooks', kin: 'THE FIRST TRAITOR', text: 'The Lord\'s first daughter, drowned and changed. Rip his soul out of her heart.' },
       { sat: 200, cap: 250, hp: 1.7, dmg: 2.4, boss: 'choirColossus', name: 'The Flesh Colossus', kin: 'THE SECOND TRAITOR', text: 'The Lord\'s frailest son. He swallowed a whole monastery. Cut the heart out of it.' },
-      { sat: 260, cap: 320, dmg: 1.1, boss: 'bellAbbot',     name: 'The Bell Abbot', kin: 'THE LAST TRAITOR', text: 'The Lord\'s favourite son, who calls himself a god. Tear out his heart.' },
+      { sat: 260, cap: 320, hp: 1.1, dmg: 1.2, boss: 'bellAbbot',     name: 'The Bell Abbot', kin: 'THE LAST TRAITOR', text: 'The Lord\'s favourite son, who calls himself a god. Tear out his heart.' },
     ],
   },
   {

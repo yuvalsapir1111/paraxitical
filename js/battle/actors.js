@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { R, toon, inked } from '../engine/render.js';
 import { addGib, blood, organs, guts } from '../engine/fx.js';
-import { TUNE } from '../game/data.js';
+import { TUNE, ageLook } from '../game/data.js';
 import { LOOK25 } from '../sculpt/flag.js';
 import { emblem, rag } from '../engine/textures.js';
 import { dressBody, PUPPET } from '../art/puppet.js';
@@ -609,7 +609,7 @@ export function makeHostBody(host, world, parasite) {
   });
   // frame-by-frame painting when the art exists (docs/host-art-spec.md), otherwise the cut-out puppet
   // every bought piece shows; a class body (js/sculpt/hosts.js) keeps the skin of its portrait
-  if (has25('host')) { const k = hostKind(host); dress25(b, k, { weapon: host.weapon, gear: host.gear, skin: k === 'host' ? b.o.skin : undefined, bulk: b.o.bulk }); if (b.u25) b.u25.uAge.value = Math.max(0, Math.min(1, ((host.age || 0) / (host.lifespan || 60) - 0.4) / 0.55)); } // the years show on it
+  if (has25('host')) { const k = hostKind(host); dress25(b, k, { weapon: host.weapon, gear: host.gear, skin: k === 'host' ? b.o.skin : undefined, bulk: b.o.bulk }); if (b.u25) b.u25.uAge.value = ageLook(host.age || 0); } // the years show on it
   else if (dressHostFrames(b, host)) { const an = b.animate.bind(b); b.animate = (dt, st) => { an(dt, st); animateFrames(b, dt, st); }; }
   else { dressBody(b, 'host'); dressPuppetGear(b, host); }
   return b;

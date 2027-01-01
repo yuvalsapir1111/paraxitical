@@ -1195,7 +1195,7 @@ it ends when the player has bought the first one, Ground, with XP that is just e
 | Fight 1 | The body fights alone for 4.5 seconds and kills nobody. The world all but stops: a mouse is drawn on a foe with its button held down, then the way to a second foe. Six foes, two at a time | HOLD, THROW!, AGAIN! |
 | The giant and the mage | The player fights a swarm that can't be held, falls for good, and is saved by a mage who lends them three of the highest powers, one after the other, and throws them three new bodies: a click takes one. A little over a minute, see [below the table](#the-opening-for-everyone-dec-25) | THE MOTHER OF HOOKS. USE MY POWER. DRAW A Z! SMITE. DRAW A CIRCLE! VORTEX. SLASH! SEVER. THAT BODY IS DEAD. TAKE A NEW ONE. WHO ARE YOU? THE EYE SENT ME. ONE DAY, YOU WILL BE AS STRONG AS ME. BUT NOW... GO. KILL THE WORMS OF YOUR THREE TRAITOR BROTHERS. |
 | Fight 2 | At once, in the same body: four foes gather, too many for one throw, and the mouse is drawn on a powder keg: one throw of it ends all four (December 27, `kegBeat`). Their fire flies into the purse | HOLD, THROW! |
-| Weapons | One place is lit in town. At the door of the first shop, once: a body buys all it can, its candle burns down, and body and gear turn to ash together; the worm crawls into a new one, bare, with an empty purse (`gearTale`, December 28, Ofek). Then a hand shows two clicks | WEAPONS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
+| Weapons | One place is lit in town. At the door of the first shop, once: a whole life. A body of 20 buys gear while its candle burns; at 40 it is an Elder and its numbers drop, at 60 it is Withered and they drop more; then body and gear turn to ash, a tombstone rises, and the worm crawls into a new one of 20, bare, with an empty purse (`lifeTale`, January 1, Ofek). Then a hand shows two clicks | WEAPONS. EVERY FIGHT, YOUR BODY GROWS OLD. AT 40 IT GROWS WEAKER. AT 60 IT WITHERS. YOUR GEAR DIES WITH YOUR BODY. DON'T SPEND IT ALL. |
 | The goal | The three traitors in front of the Eye, which fills the sky: they come out of the dark one by one, a green light beating in each chest, and the Eye turns to rage (December 28, Ofek: pictures of the film's own shot in layers, `assets/story`; no lightning in them and no threads to the Eye). It waits for a click | KILL THE 3 TRAITORS. RIP MY SOUL OUT OF THEIR HEARTS |
 | The first power | One place is lit in town, the Cathedral, and there is no FIGHT until it has been used. The worm has 90 XP, exactly the price of Ground; the rest of the tree is dark, and a hand points at the price. Closing the page changes nothing: the Cathedral is still the only place. Then the window every new gift gets: it can be drawn there, and two buttons, Practice or Not now. Whatever the answer, the tutorial is over (December 28, Ofek, `openingPower`, `learned`) | BUY YOUR FIRST POWER. YOU HAVE 90 XP. BUY. NOW YOU: SWIPE DOWN. PRACTICE. NOT NOW |
 | The town | One button is lit and it starts the first real fight | FIGHT |
@@ -1299,9 +1299,7 @@ pay in `Game.OPENING`), `js/tutorial/crawl.js` (the worm on the floor), `js/tuto
   screen counts favour (`Game.countsFavour`). Below 200 essence the purse in town turns red.
 - **Nothing that explains closes by itself** (December 28): the candle, the gear, the Lord's years and KILL THE 3 TRAITORS wait for a click, like the picture cards since
   December 22. When everything has been said, the hand in the corner beats.
-- **A body is a candle** (`bodyTale`, December 27): once, after the first job, the body's candle burns down to the end, and the worm (the same 3D worm
-  as in the crawl) goes on into the next one. EVERY FIGHT, YOUR BODY GROWS OLD. YOU TAKE A NEW ONE.
-- **Gear dies with the body** (`gearTale`, December 28): the same kind of scene, once, before the first shop opens. It waits for a click.
+- **A body is a candle, and its gear dies with it:** one scene since January 1 (`lifeTale`), see [the three stages](#january-1-the-three-stages-of-a-bodys-life-ofek). It waits for a click.
 - **No choice screens first.** Play goes straight to the worm. The world and body screens come later in the run, and from the
   second run on they come first, as before.
 - **Guidance:** one arrow over one building; only the places the step needs are open. The shops can be walked past: the Fight button is there.
@@ -1907,7 +1905,7 @@ Whole runs were played on paper (the game's own rules, 120 to 200 runs of each k
   (`readiness`: body, gear and worm) says how strong the player is for this very job. What is over a fair fight is caught up with by 40%, in up to ten steps: up to two more foes in each
   wave, then every foe 4% tougher and 5% harder a step. Each step pays 3% more essence and XP. A great one grows only for a body far above it.
   - Played out, a strong body's lowest health on a medium job: land 2 from 75% to 58%, land 3 from 53% to 45%. It lost 1 or 2 of 15 to 18 such jobs, and none before.
-  - A weak body gets exactly the same jobs as before.
+  - A weak body gets exactly the same jobs as before. *(Since January 1 every body meets foes 5% tougher there, see [the three stages](#january-1-the-three-stages-of-a-bodys-life-ofek).)*
 - **An arrow shows that a move can be made stronger**, in a first run only (`Game.upgradeToShow`): first over Throw, as soon as there are 40 XP and no new gift to learn (nothing else on the
   page answers until it is bought, but the page can be closed), later once over the first next level that can be paid for. Then one line: "Every move has levels. Come back with more XP".
 - *Playtest:* does a strong player notice the harder jobs as a challenge or as a punishment? Does changing bodies feel like a choice?
@@ -1933,6 +1931,33 @@ Whole runs were played on paper (the game's own rules, 120 to 200 runs of each k
   the sets' program reads. The fog lies behind the fighters, so they are as easy to see.
 - **A mark on the boss's bar.** A small skull at half of the bar of every great one that changes there. Its eyes glow green once he is under
   60%, and it cracks in two when he changes. A shade, which never changes, has none.
+
+## January 1: the three stages of a body's life (Ofek)
+Before, a body grew weaker by how much of its own life was behind it, and nothing said so. Now the ages are the same for every body (`STAGES` in `js/game/data.js`):
+
+| Stage | Ages | Power and Health |
+| --- | --- | --- |
+| **Prime** | 20 to 40 | +10% |
+| **Elder** | 40 to 60 | −5% |
+| **Withered** | 60 and up | −15% |
+
+Attack Speed moves much less (about 5% from first to last). The Bone Splint halves what age takes, Bone-Splint Greaves ease it, and neither touches what the prime gives.
+- **The price counts it:** the body's three numbers are weighed by its stage, and the years it has left are added as before. With the same numbers and years, an Elder costs about 45
+  less than a body in its prime, and a Withered one about 75 less. What a body in its prime costs did not change.
+- **Older bodies are for sale:** where people live long enough, one body in four is past 40, always with at least 14 years left. The youngest is 20 (it was 16), and every world's people
+  live 2 years longer to make up for it.
+- **A short life is a strong one:** in Vhal Marrow and Kharn Ash most bodies die in their prime or soon after it. In Celestine Rot they live through all three stages.
+- **The lesson** (`lifeTale` in `js/ui/story.js`) shows a whole life in one scene, in place of the two there were (`bodyTale`, `gearTale`). The body in it lives to 70, so that all three stages are seen,
+  and the numbers are the player's own body's.
+- **Where the stage is seen** (`stageTag` in `js/ui/stage.js`, a candle that burns lower in each): on the tombs and the tags when a body is chosen, in town, on the body's page, in a fight,
+  on the results (the plate jumps when a new stage begins), under Continue, and in How to Play. A body looks old by its age too, not by how near its end is.
+- **The fights give a part of it back (Ofek):** the stages alone made the game easier, as bodies are stronger for most of their lives. Once the first great one is dead, every foe of a medium or
+  hard job and of a great one's own job has 5% more health and a 5% harder blow (`HARDER` in `js/game/data.js`, `Game.hardenFor`), added after `STRONG` so that it is not swallowed by it. Easy jobs,
+  everything before the first great one, the Tower and the Colossus himself did not change. The Bell Abbot of The Three Traitors has 10% more health and his damage went from ×1.1 to ×1.2.
+  - By the game's own danger number, over whole lives of 40, 57 and 72 years: a medium job costs a body 11 to 14% less than before January 1 with the stages alone, and 2 to 5% less with this; a hard one
+    about 20% less, and about 10% less with this.
+  - The Abbot, played by a bot, 8 fights each (a small number): a strong body ended with 58% of its health before, 63% with the stages alone, 58% now. An average body won 1, 3 and 2 of 8.
+- *Playtest:* is a cheap old body ever worth it? Are the worlds of short lives too good now?
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).

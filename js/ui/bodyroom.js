@@ -6,7 +6,8 @@ import { R } from '../engine/render.js';
 import { makeHostBody } from '../battle/actors.js';
 import { partMesh } from '../sculpt/look.js';
 import { lifeCandle } from '../sculpt/crypt.js';
-import { GEAR, PARASITES } from '../game/data.js';
+import { GEAR, PARASITES, stageOf } from '../game/data.js';
+import { stageGives } from './stage.js';
 import { V, clamp, GOLD, BONE, sign, cut, fires, halo, darkAir, blot, stone, openRoom, wormPicture } from './crypt.js';
 
 const BODY = -3.15, LIFE = 3.35, K = 1.72, DIM = '#c2b48f'; // where the body and its candle stand, and how large the body is
@@ -36,13 +37,17 @@ export class UIBodyRoom {
 
     // what it does in a fight, each with its thing beside it
     const rows = [[Math.round(eff.dmg), 'Power', 'damage a hit', 'power'], [Math.round(eff.hpMax), 'Health', '', 'health'], [eff.atkSpeed.toFixed(2), 'Attack Speed', 'hits a second', 'speed']]; if (armour > 0) rows.push([armour + '%', 'Armour', 'damage blocked', 'armour']);
-    const top = kind ? 1.3 : 0.98, H = rows.length > 3 ? 0.78 : 0.95, rowY = (i) => top + H * (i + 0.5), small = rows.length > 3 ? 0.8 : 1;
+    const stage = stageOf(h.age), sy = kind ? 1.22 : 0.74, top = kind ? 1.6 : 1.14, H = rows.length > 3 ? 0.7 : 0.9, rowY = (i) => top + H * (i + 0.5), small = rows.length > 3 ? 0.8 : 1;
     const text = sign(TW, TH, (q, W) => {
       cut(q, h.name, W / 2, 0.34, Math.min(0.3, 5.4 / h.name.length));
       if (kind) { // which worm is in it, and its picture
         const a = 'Parasite Type: ', z = 0.175, P = 0.72; q.font = `700 ${z}px Cinzel`; const wa = q.measureText(a).width, wb = q.measureText(kind).width, x = W / 2 - (wa + wb + P + 0.06) / 2, pic = wormPicture(worm);
         q.textAlign = 'left'; cut(q, a, x, 0.82, z, DIM); cut(q, kind, x + wa, 0.82, z, '#93e6a0'); q.textAlign = 'center';
         if (pic) { q.shadowColor = '#000'; q.shadowBlur = 16; q.drawImage(pic, x + wa + wb + 0.06, 0.8 - P / 2, P, P); q.shadowBlur = 0; }
+      }
+      { // the stage of its life, and what it does to the numbers under it
+        const a = stage.name, b = `  ${stageGives(stage)} power and health`, z = 0.2, y = 0.155; q.font = `700 ${z}px Cinzel`; const wa = q.measureText(a).width; q.font = `600 ${y}px Cinzel`; const x = (W - wa - q.measureText(b).width) / 2;
+        q.textAlign = 'left'; cut(q, a, x, sy, z, stage.color); cut(q, b, x + wa, sy + 0.015, y, DIM, 600); q.textAlign = 'center';
       }
       rule(q, top - 0.1);
       rows.forEach(([v, word, unit], i) => { const y = rowY(i); q.textAlign = 'right'; cut(q, v, 1.95, y, 0.6, GOLD); q.textAlign = 'left'; cut(q, word, 2.86, y - (unit ? 0.13 : 0), 0.235); if (unit) cut(q, unit, 2.86, y + 0.17, 0.165, DIM, 600); q.textAlign = 'center'; });

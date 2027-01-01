@@ -184,7 +184,7 @@ body.crawl-hot #gl { cursor: pointer; }
 .body-tag b { display: block; text-align: center; font-size: 1.22em; margin-bottom: 0.3em; color: #fff2d0; } .body-tag span { display: grid; grid-template-columns: 1.3em 4.3em 1fr 1.2em; align-items: center; gap: 0.32em; margin-top: 0.22em; }
 .body-tag svg { width: 1.3em; height: 1.3em; display: block; } .body-tag em { font-style: normal; font-size: 0.9em; } .body-tag i { height: 0.62em; background: #000; border: 1px solid #5c4c30; } .body-tag u { display: block; height: 100%; background: #97875f; }
 .body-tag q { quotes: none; text-align: right; font-size: 1.12em; color: #fff; letter-spacing: 0; } .body-tag .best q { color: inherit; }
-.body-tag small { display: flex; justify-content: center; align-items: center; gap: 0.35em; margin-top: 0.45em; padding-top: 0.4em; border-top: 1px solid #5c4c30; font-size: 0.95em; white-space: nowrap; color: #b8e6c0; }
+.body-tag .bt-stage { text-align: center; margin-top: 0.45em; } .body-tag .lstage b { display: inline; font-size: 1em; margin: 0; color: inherit; } .body-tag small { display: flex; justify-content: center; align-items: center; gap: 0.35em; margin-top: 0.45em; padding-top: 0.4em; border-top: 1px solid #5c4c30; font-size: 0.95em; white-space: nowrap; color: #b8e6c0; }
 @media (max-width: 560px) { .body-tag { font-size: 10.5px; } .body-tag i { visibility: hidden; } }
 .body-tag .best { color: #ffd873; } .body-tag .best u { background: linear-gradient(#ffe48c, #c8902c); }
 .body-tag:is(.hot, .mine) { border-color: var(--glow); box-shadow: 0 0 0 1px #000, 0 0 30px rgba(125, 255, 154, 0.55); scale: 1.05; } .body-tag.hot::after, .body-tag.mine::after { border-top-color: var(--glow); }

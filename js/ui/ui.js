@@ -3,6 +3,7 @@
 // screen, Settings, How to Play, the top plaques); setup, lessons, tower, chart, town, panels, hud, trail and
 // results add the rest.
 import { TUNE, RULES, SPELLS, SPELL_ORDER } from '../game/data.js';
+import { stageTag, stageRoad } from './stage.js';
 import { SPELL_ICON } from './icons.js';
 import { SFX, AUDIO, setVolume } from '../engine/audio.js';
 import { GLYPH } from './glyphs.js';
@@ -103,7 +104,7 @@ export class UI {
   title() {
     this.clear();
     const g = this.game;
-    const cont = g.hasSavedRun();
+    const cont = g.hasSavedRun(), body = cont && g.savedHost();
     this.act('continue', () => this.app.continueRun());
     this.act('new', () => this.runSetup());
     this.act('how', () => this.howToPlay());
@@ -124,7 +125,7 @@ export class UI {
           <div class="logo-sub">a parasite's gamble</div>
           <div class="orn" style="width:100%"><span class="diamond"></span></div>
           <div class="title-menu">
-            ${cont ? `<button class="btn big green" data-act="continue">▶ Continue</button>` : ''}
+            ${cont ? `<button class="btn big green" data-act="continue">▶ Continue${body?.age ? `<small>${stageTag(body.age)}Age ${body.age}</small>` : ''}</button>` : ''}
             <button class="btn big ${cont ? '' : 'green nudge'}" data-act="new">${cont ? '' : '▶ '}New Game</button>
             <button class="btn" data-act="how">How to Play</button>
             <button class="btn" data-act="settings">Settings</button>
@@ -225,6 +226,7 @@ export class UI {
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame how">
       <button class="btn close" data-act="closeOver">✕</button><h2>How to play</h2>
       <div class="how-row">${tiles}</div>
+      ${stageRoad()}
       <button class="btn green big" data-act="replayOpening">▶ Play the tutorial</button>
       <div class="section-h">Powers</div><div class="how-gs">${gifts}</div></div></div>`;
   }

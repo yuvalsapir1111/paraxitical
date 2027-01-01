@@ -1,7 +1,7 @@
 // PARAXITICAL — UI, choosing where to go and whom to possess: the star chart, vessel selection, age bars.
 // The cards here are the classic look's; in the reliquary look it is a place: three gates (gates.js), then three tombs (tombs.js).
 // These methods are part of the UI class (js/ui/ui.js joins them in with mixin).
-import { WORLDS, STAT_KEYS } from '../game/data.js';
+import { WORLDS, STAT_KEYS, ageLook } from '../game/data.js';
 import { planetSVG, vinesSVG, spiresSVG } from './icons.js';
 import { portrait } from './portraits.js';
 import { ART } from '../art/art.js';
@@ -9,6 +9,7 @@ import { CLASSES } from '../game/data.js';
 import { GLYPH, STAT_WORD, tile, level, beard, lifeLevel } from './glyphs.js';
 import { esc, BRAND } from './common.js';
 import { LOOK25 } from '../sculpt/flag.js';
+import { stageTag, stageStrip } from './stage.js';
 
 // what the people of a world are like: more or less than others of each number
 const likeTiles = (w) => STAT_KEYS.filter(k => w.like[k]).map(k => tile(GLYPH[k], w.like[k] > 0 ? 2 : -2, { cls: 'k-' + k, key: k })).join('');
@@ -70,7 +71,7 @@ export class UIChart {
           <div class="vinfo parchment">
             <div class="vhead"><div class="vt" title="${esc(h.title)}">${esc(h.name)}</div><div class="vcost" title="Essence to possess this body">${GLYPH.essence}${h.cost}</div></div>
             <div class="gtiles">${stats + life}</div>
-            <div class="lifeline" title="Age ${h.age}, dies of old age at ${L}"><span class="la">${GLYPH.hourglass}${h.age}</span><div class="lb"><i style="width:${spent}%"></i></div><span class="ld">†${L}</span></div>
+            <div class="lifeline" title="Age ${h.age}, dies of old age at ${L}">${stageTag(h.age, 'ink')}<span class="la">${GLYPH.hourglass}${h.age}</span><div class="lb" style="background:${stageStrip(L)}"><i style="width:${spent}%"></i></div><span class="ld">†${L}</span></div>
           </div>
         </div>`;
     };
@@ -107,7 +108,7 @@ export class UIChart {
       return `<div class="vcard" data-act="selc" data-arg="${i}">
         <div class="vportrait"><div class="halo"></div><div class="spires">${spiresSVG()}</div><img src="${portrait(h, WORLDS.find(w => w.id === h.worldId))}" alt=""></div>
         <div class="vinfo parchment"><div class="vhead"><div class="vt">${esc(h.title)}</div><div class="vcost" title="Life essence to take this body">${GLYPH.essence}${h.cost}</div></div>
-          ${bars}<div class="vs-left">${GLYPH.hourglass}<b>${left}</b> years left</div></div></div>`;
+          ${bars}<div class="vs-left">${GLYPH.hourglass}<b>${left}</b> years left ${stageTag(h.age, 'ink')}</div></div></div>`;
     };
     this.root.innerHTML = `<div class="vessel first-pick"><div class="vines">${vinesSVG()}</div>
       <div class="topbar"><div class="brand">${BRAND}</div><div id="v-plaques">${this.plaques()}</div></div>
@@ -130,9 +131,9 @@ export class UIChart {
 
   // ---------- age, drawn ----------
   // a body greys and yellows as it nears its end
-  ageFilter(h) { const k = Math.min(1, Math.max(0, (h.age / h.lifespan - 0.45) / 0.55)); return `grayscale(${(k * 0.85).toFixed(2)}) sepia(${(k * 0.45).toFixed(2)}) brightness(${(1 - k * 0.15).toFixed(2)})`; }
+  ageFilter(h) { const k = ageLook(h.age); return `grayscale(${(k * 0.85).toFixed(2)}) sepia(${(k * 0.45).toFixed(2)}) brightness(${(1 - k * 0.15).toFixed(2)})`; }
   ageBar(h) {
     const L = h.lifespan, spent = Math.min(100, h.age / L * 100);
-    return `<div class="lifeline dark ${spent > 80 ? 'late' : ''}" title="Age ${h.age}. Dies of old age at ${L}."><span class="la">${beard(L)}${h.age}</span><div class="lb"><i style="width:${spent}%"></i></div><span class="ld">†${L}</span></div>`;
+    return `<div class="lifeline dark ${spent > 80 ? 'late' : ''}" title="Age ${h.age}. Dies of old age at ${L}.">${stageTag(h.age)}<span class="la">${h.age}</span><div class="lb" style="background:${stageStrip(L)}"><i style="width:${spent}%"></i></div><span class="ld">†${L}</span></div>`;
   }
 }
