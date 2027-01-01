@@ -1724,7 +1724,7 @@ A new player should look at three bodies and say within seconds which one they w
   Luck and Will are gone. So are the special traits, the plague and its Tonic, and what was left of the advisors.
 - **As hard as before, on average.** What Luck, Will and the traits did on average went into the other numbers: over thousands of rolled bodies damage, toughness,
   price and the number of jobs in a body are the same within about 2%. Extreme bodies, very weak or very strong, are rarer. A year costs 10 essence, whatever the body.
-- **The price is what is written on the body (December 30, Ofek):** 20 essence for every point of its three numbers, 5 for every year it has left, less 325, and never
+- **The price is what is written on the body (December 30, Ofek):** 20 essence for every point of its three numbers, 5 for every year it has left, less 387 (325 until [January 1](#january-1-longer-lives-ofek)), and never
   under 60 (`BODY_PRICE`, `bodyPrice` in `js/game/data.js`). A body that is better never costs less. Before, the world set most of it, a dice roll moved it by up to 100, and
   Attack Speed and the years hardly counted: a body at least as good in everything was the cheaper one 27 times in 100. The average (241) and the spread stayed. The world's
   gate shows what its bodies cost on average (`roughPrice`). What the Eye Swarm and Long Life add to a body stays free.
@@ -1947,6 +1947,7 @@ Attack Speed moves much less (about 5% from first to last). The Bone Splint halv
   less than a body in its prime, and a Withered one about 75 less. What a body in its prime costs did not change.
 - **Older bodies are for sale:** where people live long enough, one body in four is past 40, always with at least 14 years left. The youngest is 20 (it was 16), and every world's people
   live 2 years longer to make up for it.
+- (The ages of death and the share of older bodies changed later that day: see [longer lives](#january-1-longer-lives-ofek).)
 - **A short life is a strong one:** in Vhal Marrow and Kharn Ash most bodies die in their prime or soon after it. In Celestine Rot they live through all three stages.
 - **The lesson** (`lifeTale` in `js/ui/story.js`) shows a whole life in one scene, in place of the two there were (`bodyTale`, `gearTale`). The body in it lives to 70, so that all three stages are seen,
   and the numbers are the player's own body's.
@@ -1986,6 +1987,33 @@ Players said there is no reason to use the Tower: it is enough to go on with the
   Both bodies in the Templar's arms left the Abbot almost unhurt, so he may be too easy for them.
 
 - *Playtest:* do people go back into the Tower after losing to a great one? Is the Abbot fair without it?
+
+## January 1: longer lives (Ofek)
+So that the last stage of a life is seen too, bodies live to **70 on average** (it was 57), and start at **28** (also 28 before, but with more of them past 30).
+
+| World | Die at | Before |
+| --- | --- | --- |
+| Kharn Ash | 57 to 67 | 35 to 47 |
+| Vhal Marrow | 58 to 69 | 36 to 49 |
+| Gallow Reach | 61 to 75 | 43 to 59 |
+| Oruth | 63 to 79 | 49 to 66 |
+| Sepulchra | 66 to 82 | 58 to 77 |
+| Ysmere | 67 to 84 | 60 to 79 |
+| Celestine Rot | 69 to 87 | 63 to 84 |
+
+- **Every world can reach 60** now, so the worlds are nearer to each other than they were. Their order did not change, and the life icon is judged against the new ages (`lifeLevel`).
+- **A body for sale is 20 to 30** (`YOUNG`), and 15 in 100 are past 40 (`OLDER`, it was 25 in 100). The opening's bodies die at 70 (it was 54).
+- **The average price stays** (about 180): a body has about 42 years left and not 30, so what is taken off the price went from 325 to 387. What a year of life costs did not change.
+- **This goes back on "Bodies live about a fifth shorter" of December 30**: a strong player goes through fewer bodies.
+- **Measured by a bot** (fast games, 90 to 150 a cell, so a few points are chance). In brackets, before:
+
+  | | Won, no Tower | Won, with | Games where a body reached 60, no Tower | with |
+  |---|---|---|---|---|
+  | Weak | 36% (43) | 49% (53) | 34% (24) | 39% (22) |
+  | Middling | 68% (76) | 96% (89) | 60% (19) | 74% (18) |
+  | Good | 100% (96) | 100% (99) | 71% (37) | 90% (38) |
+
+- *Playtest:* most bodies still die in a fight long before 60. Is the last stage seen often enough?
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
