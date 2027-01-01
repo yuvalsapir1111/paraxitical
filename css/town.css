@@ -224,8 +224,7 @@
   background: radial-gradient(ellipse 60% 75% at 34% 45%, rgba(255, 166, 84, 0.27), transparent 70%), radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.72)), var(--t-wood); background-size: auto, auto, 100% 100%; }
 body.portrait .armoury .panel { zoom: 0.72; }
 .armoury .panel::after { display: none; } /* iron on the corners of the frame */
-.armoury .panel::before { content: ''; inset: -20px; pointer-events: none; z-index: 2; background: var(--t-iron) 0 0 / 340px; filter: brightness(1.5);
-  clip-path: polygon(0 0, 130px 0, 118px 22px, 22px 22px, 22px 118px, 0 130px, 0 calc(100% - 130px), 22px calc(100% - 118px), 22px calc(100% - 22px), 118px calc(100% - 22px), 130px 100%, 0 100%, 0 0, 100% 0, 100% 130px, calc(100% - 22px) 118px, calc(100% - 22px) 22px, calc(100% - 118px) 22px, calc(100% - 130px) 0, 100% 0, 100% 100%, calc(100% - 130px) 100%, calc(100% - 118px) calc(100% - 22px), calc(100% - 22px) calc(100% - 22px), calc(100% - 22px) calc(100% - 118px), 100% calc(100% - 130px), 100% 0, 0 0); }
+.armoury .panel::before { content: ''; inset: -20px; pointer-events: none; z-index: 2; box-sizing: border-box; border: 130px solid transparent; border-image: url(../assets/ui/tex/corners.webp) 260; } /* a picture of the four corners only. Never one sheet of iron with its middle cut out (clip-path): some graphics cards drew the sheet whole, over the goods */
 .armoury .btn.close { top: 26px; right: 30px; z-index: 5; font-size: 20px; padding: 10px 16px; }
 .ar-sign { position: absolute; left: 50px; top: -34px; padding: 20px 46px 18px; background: var(--t-iron); background-size: 420px; box-shadow: var(--rim), var(--drop); border-radius: 4px; transform-origin: 50% -40px; animation: arSwing 2.6s ease-out; z-index: 4; }
 .ar-sign b { font: 600 34px var(--f-head); letter-spacing: 0.2em; text-transform: uppercase; color: #e9cf96; text-shadow: 0 2px 2px #000, 0 -1px 0 rgba(255, 240, 200, 0.35); }

@@ -289,7 +289,8 @@ mission. (The Tonic, which cured Plague-Touched, left with the traits on Decembe
 on carries a wax seal, and the body stands in a stone niche wearing what is picked. The pictures are photographs of the same 3D models
 the body wears (`assets/ui/gear`). After changing a model, or adding a piece, take them again with `tools/menu-art/` (serve the project and open
 `/tools/menu-art/`; a click on a picture saves it). The wood, iron, vellum, hide and stone the menus are made of come from there too (`assets/ui/tex`,
-the `--t-…` names in `css/base.css`).
+the `--t-…` names in `css/base.css`). The iron corners of the shop's frame are a picture of their own (`corners.webp`), not a whole sheet of iron with its middle cut out:
+one player's computer drew that sheet whole, over the goods (January 1).
 - **What a piece does is a number (December 30, Ofek):** under each price, how much the piece adds to Power, Health, Attack Speed and Armour or takes from them (green or red),
   and under the host the same with words. They are the numbers of the body's own page, worked out on the body that is worn (`Game.gearGives`), against nothing in that place.
   A special effect (Stronger gifts, Blocks blows) is a word, with its share in percent where it has one. Before, there were only arrows with words.
