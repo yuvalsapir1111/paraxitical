@@ -2,6 +2,7 @@
 //   shot   how a shooter or a flyer shoots (SHOTS, and the shot... methods)
 //   skill  a trick of its own: now and then, in place of a blow (SKILL, and the do... methods). Shown first, struck later: whoever is
 //          grabbed, thrown, stunned or grounded in between never gets to it
+//   own    a second one, for a foe that stands in front and may strike (January 2, Yuval: "more special and different attacks for the ordinary foes")
 //   trait  something about it that is always so (turnBlow, foeBlow, foeDies)
 // Everything here hurts through hurtHost and damage, like any other blow. These methods are part of the Battle class (combat.js joins them in).
 import * as THREE from 'three';
@@ -31,6 +32,11 @@ const OPEN = { hy: -0.1, hf: -0.04, tx: -0.08, nx: -0.05, lx: -1.3, el: -0.5, lz
 const LOW = { hy: -0.26, hf: 0.05, hx: 0.2, tx: 0.7, nx: -0.6, lx: -0.5, el: -1.2, lz: -0.2, rx: -0.5, er: -1.2, rz: 0.2, fL: 0.34, fR: -0.34 };
 export const SPEW = { hy: -0.08, hf: 0.08, tx: 0.34, nx: -0.35, lx: 0.5, el: -0.35, lz: -0.75, rx: 0.5, er: -0.35, rz: 0.75, fL: 0.1, fR: -0.1 }, FEED = { hy: -0.04, tx: 0.18, nx: 0.18, lx: -1.15, el: -0.5, lz: -0.45, rx: -1.15, er: -0.5, rz: 0.45, fL: 0.08, fR: -0.08 }; // (the Colossus)
 
+const WHIRL = { hy: -0.06, hw: 0.1, tx: -0.08, nx: -0.1, lx: -0.9, el: -0.8, lz: -0.5, rx: -2.9, er: -0.25, rz: 0.15, fL: 0.26, fR: -0.26 }, GNAW = { hy: -0.1, hf: 0.16, hx: 0.12, tx: 0.5, nx: -0.45, lx: -1.5, el: -0.7, lz: 0.1, rx: -1.5, er: -0.7, rz: -0.1, fL: 0.3, fR: -0.3 }, TEAR = { ...GNAW, tx: 0.3, nx: 0.25, ny: 0.5 };
+const GLORY = { hy: 0.02, tx: -0.28, nx: -0.4, lx: -1.5, el: -0.15, lz: -1.25, rx: -1.5, er: -0.15, rz: 1.25, fL: 0.12, fR: -0.12 }, SHEARS = { hy: -0.16, hf: -0.1, tx: -0.05, nx: -0.15, lx: -1.5, el: -0.5, lz: -1.5, rx: -1.5, er: -0.5, rz: 1.5, fL: 0.3, fR: -0.3 }, SNIP = { hy: -0.18, hf: 0.22, hx: 0.1, tx: 0.35, nx: -0.3, lx: -1.5, el: 0, lz: 0.55, rx: -1.5, er: 0, rz: -0.55, fL: 0.46, fR: -0.3 };
+const NOD0 = { hy: -0.08, hf: -0.1, tx: -0.45, nx: -0.45, lx: -1.9, el: -1.7, lz: -0.5, rx: -1.9, er: -1.7, rz: 0.5, fL: 0.2, fR: -0.24 }, NOD1 = { hy: -0.16, hf: 0.14, tx: 0.6, nx: 0.45, lx: -1.5, el: -1.7, lz: -0.5, rx: -1.5, er: -1.7, rz: 0.5, fL: 0.36, fR: -0.26 };
+const ROLL0 = { hy: -0.16, hw: -0.55, tx: 0.2, ty: -0.8, ny: 0.7, rx: -0.5, er: -1.0, rz: 0.3, lx: 1.1, el: -0.2, lz: -0.3, fL: 0.3, fR: -0.28 }, ROLL1 = { hy: -0.2, hf: 0.12, hw: 0.3, tx: 0.35, ty: 0.45, nx: -0.3, ny: -0.3, rx: 0.4, er: -0.8, rz: 0.4, lx: -1.3, el: -0.05, fL: 0.42, fR: -0.28 };
+
 export const SHOTS = { cannon: [AIM, KICK], bile: [SING0, SING1], coals: [SWING0, SWING1], spark: [CALL, CAST], dust: [REAR, CAST], lead: [SPIT0, SPIT1], horn: [HORN0, HORN1], psalm: null };
 
 // hit: when it strikes, t: when it is over (s). near, far: from how far. cd: seconds to the next one. turn: only one whose turn it is to strike.
@@ -43,17 +49,25 @@ const SKILL = {
   litany:   { a: CHANT, b: CHANT, hit: 0.8, t: 2.3, near: 0, far: 2.3, cd: 8, turn: true, dmg: 0.3 },
   net:      { a: SWING0, b: SWING1, hit: 0.65, t: 1.15, near: 2.2, far: 7, cd: 9, alone: 6 },
   lash:     { a: SWING0, b: HOLD, hit: 0.5, t: 1.0, near: 1.9, far: 3.8, cd: 5, alone: 1.5, dmg: 1 },
-  anchor:   { a: OVER, b: SLAM, hit: 0.9, t: 1.6, near: 1.4, far: 4.4, cd: 7, dmg: 1.15 },
+  anchor:   { a: OVER, b: SLAM, hit: 0.9, t: 1.6, near: 1.4, far: 4.4, cd: 7, dmg: 1.0 },
   grip:     { a: OPEN, b: HOLD, hit: 0.6, t: 2.5, near: 0, far: 2.5, cd: 10, turn: true, dmg: 0.3 },
-  bash:     { a: COIL, b: BASH, hit: 0.5, t: 1.05, near: 0, far: 2.4, cd: 6.5, turn: true, dmg: 0.8 },
+  bash:     { a: COIL, b: BASH, hit: 0.5, t: 1.05, near: 0, far: 2.4, cd: 6.5, turn: true, dmg: 0.7 },
   ram:      { a: LOW, b: LOW, hit: 0.75, t: 2.3, near: 3, far: 9, cd: 8, dmg: 1.3, pass: true },
   cross:    { a: OVER, b: SLAM, hit: 0.35, t: 0.95, near: 1.6, far: 10, cd: 99, dmg: 2.2, pass: true, once: 0.45 }, // once: only its first blow, and only so many of them
-  quake:    { a: OVER, b: SLAM, hit: 0.95, t: 1.7, near: 0, far: 4.8, cd: 7, dmg: 1.1 },
+  quake:    { a: OVER, b: SLAM, hit: 0.95, t: 1.7, near: 0, far: 4.8, cd: 7, dmg: 0.95 },
   feathers: { a: REAR, b: CAST, hit: 0.75, t: 1.6, near: 0, far: 10, cd: 9, dmg: 0.55 },
-  stomp:    { a: OVER, b: SLAM, hit: 1.05, t: 1.9, near: 0, far: 2.8, cd: 7.5, turn: true, dmg: 1.2 },
+  whirl:    { a: WHIRL, b: SLAM, hit: 1.0, t: 1.65, near: 0, far: 2.9, cd: 5, turn: true, soon: true, dmg: 1.1 },
+  spew:     { a: SPIT0, b: SPIT1, hit: 0.65, t: 1.55, near: 0, far: 2.7, cd: 5.5, turn: true, soon: true, dmg: 0.22 },
+  gnaw:     { a: LOW, b: GNAW, hit: 0.5, t: 2.4, near: 0, far: 3.8, cd: 6, turn: true, soon: true, dmg: 0.4 },
+  glory:    { a: GLORY, b: GLORY, hit: 0.9, t: 1.4, near: 0, far: 2.5, cd: 6.5, turn: true, soon: true, alone: 4, as: 'daze', dmg: 0.5 },
+  wheel:    { a: ROLL0, b: ROLL1, hit: 0.6, t: 2.4, near: 0, far: 6, cd: 7.5, alone: 3, dmg: 0.75 },
+  scissor:  { a: SHEARS, b: SNIP, hit: 0.6, t: 1.1, near: 0, far: 2.9, cd: 4.5, turn: true, soon: true, dmg: 1.35 },
+  toll:     { a: NOD0, b: NOD1, hit: 0.65, t: 1.15, near: 0, far: 2.2, cd: 6, turn: true, soon: true, alone: 4, as: 'daze', dmg: 0.45 },
+  stomp:    { a: OVER, b: SLAM, hit: 1.05, t: 1.9, near: 0, far: 2.8, cd: 7.5, turn: true, dmg: 1.0 },
 };
 
-// ---------- the few shapes that fly ----------
+// ---------- the few shapes that fly, or roll ----------
+const BLOW_SOUND = { chain: () => SFX.clink(), whip: () => SFX.squelch(0.7), pinch: () => SFX.crunch(0.4), gnash: () => SFX.squelch(0.5), butt: () => SFX.thud(0.5), clang: () => SFX.bell(0.25), wheel: () => SFX.thud(0.5), gate: () => SFX.clink(), heave: () => SFX.clink() };
 let NET = null; const BALL = new THREE.SphereGeometry(1, 10, 8), RINGS = new THREE.TorusGeometry(1, 0.05, 6, 36), LUMP = new THREE.IcosahedronGeometry(1, 0);
 // solid: a thing that glows by itself, cloth: seen from both sides, light: only light, dull: lit like everything else
 const MATS = new Map(), SHEET = { transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, forceSinglePass: true };
@@ -75,6 +89,10 @@ const THINGS = {
 }, MADE = {};
 export const thing = (id) => (MADE[id] ||= new THREE.Group().add(...THINGS[id]())).clone();
 const part = (geo, m0, size) => { const m = new THREE.Mesh(geo, m0); m.scale.setScalar(size); return m; };
+
+const ONCE = {}, once = (k, make) => (ONCE[k] ||= make()).clone();
+const ironBall = () => once('ball', () => { const g = new THREE.Group(), iron = mat('dull', 0x4a4440), tip = mat('dull', 0x8a8076); g.add(part(BALL, iron, 0.17)); for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0.7, -0.7, 0], [-0.7, -0.7, 0]]) { const m = part(new THREE.ConeGeometry(0.035, 0.1, 5), tip, 1), d = V(x, y, z).normalize(); m.position.copy(d).multiplyScalar(0.19); m.quaternion.setFromUnitVectors(V(0, 1, 0), d); g.add(m); } return g; });
+const shipWheel = () => once('wheel', () => { const g = new THREE.Group(), wood = mat('light', 0x2f7f9c), brass = mat('light', 0x5fb0d8); g.add(part(new THREE.TorusGeometry(0.42, 0.05, 7, 26), wood, 1), part(new THREE.TorusGeometry(0.42, 0.018, 5, 26), brass, 1)); g.children[1].position.z = 0.05; const hub = part(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12), brass, 1); hub.rotation.x = Math.PI / 2; g.add(hub); for (let i = 0; i < 4; i++) { const m = part(new THREE.CylinderGeometry(0.026, 0.026, 1.24, 6), wood, 1); m.rotation.z = i * Math.PI / 4; g.add(m); } return g; });
 
 export class BattleFoes {
   // ---------- once a frame ----------
@@ -193,33 +211,37 @@ export class BattleFoes {
   // true: it is busy with one, or has just begun
   trick(e, target, to, dt) {
     if (e.act) { this.runAct(e, to, dt); return true; }
-    const K = SKILL[e.def.skill]; if (!K || !this.tricky || target !== this.host || e.ally > 0 || e.elite && K.once) return false;
+    if (!this.tricky || target !== this.host || e.ally > 0) return false;
+    return (!!e.def.own && this.tryTrick(e, e.def.own, to, dt)) || (!!e.def.skill && this.tryTrick(e, e.def.skill, to, dt));
+  }
+  tryTrick(e, id, to, dt) {
+    const K = SKILL[id], cds = e.skillCds ||= {}, used = e.used ||= {}; if (e.elite && K.once) return false;
     if (K.once) { e.first ??= Math.random() < K.once; if (!e.first) return false; }
-    if (K.uses && (e.used || 0) >= K.uses) return false;
-    e.skillCd = (e.skillCd ?? (K.once ? 0 : K.cd * rnd(0.3, 0.7))) - dt;
-    if (e.skillCd > 0 || to.d < K.near || to.d > K.far || e.entering > 0 || e.round || K.turn && !this.mayStrike(e) || K.wait && (this.mayStrike(e) || !e.body.elR || !e.body.attached.armR) || !this.hostOpen() || this.host.stun > 0) return false;
-    const last = this.lastTrick ||= {}, as = K.as || e.def.skill; if (this.t < (last.any ?? 0) || this.t < (last[as] ?? 0)) return false; // one thing at a time, so it can be seen coming
+    if (K.uses && (used[id] || 0) >= K.uses) return false;
+    cds[id] = (cds[id] ?? (K.once ? 0 : K.cd * (K.soon ? rnd(0, 0.3) : K.wait ? rnd(0.3, 0.7) : rnd(0.1, 0.5)))) - dt; // (soon: most of them die young, and would never get to it)
+    if (cds[id] > 0 || to.d < K.near || to.d > K.far || e.entering > 0 || e.round || K.turn && !this.mayStrike(e) || K.wait && (this.mayStrike(e) || !e.body.elR || !e.body.attached.armR) || !this.hostOpen() || this.host.stun > 0) return false;
+    const last = this.lastTrick ||= {}, as = K.as || id; if (this.t < (last.any ?? 0) || this.t < (last[as] ?? 0)) return false; // one thing at a time, so it can be seen coming
     last.any = this.t + 0.8; last[as] = this.t + (K.alone || 0);
-    e.skillCd = K.cd * rnd(0.8, 1.3); e.act = { K, t: 0, done: false, x: this.host.pos.x }; e.first = false; if (K.wait) this.takeUp(e, e.act);
+    cds[id] = K.cd * rnd(0.8, 1.3); used[id] = (used[id] || 0) + 1; e.act = { K, id, t: 0, done: false, x: this.host.pos.x }; e.first = false; if (K.wait) this.takeUp(e, e.act);
     this.warnBlow(e); at(e.pos.x); if (Math.random() < 0.6) SFX.voice?.(e.def.voice, 0.8);
-    this['begin_' + e.def.skill]?.(e, e.act); return true;
+    this['begin_' + id]?.(e, e.act, to); return true;
   }
   runAct(e, to, dt) {
     const A = e.act, K = A.K; A.t += dt; e.mode = 'act'; e.pose = A.t < K.hit ? K.a : K.b; e.rate = A.t < K.hit ? 8 : A.t < K.hit + 0.2 ? 30 : 5;
-    this['run_' + e.def.skill]?.(e, A, to, dt); if (e.act !== A) return;
-    if (!A.done && A.t >= K.hit) { A.done = true; at(e.pos.x); A.K.wait ? this.hurl(e, A) : this['do_' + e.def.skill]?.(e, A, to); }
+    this['run_' + A.id]?.(e, A, to, dt); if (e.act !== A) return;
+    if (!A.done && A.t >= K.hit) { A.done = true; at(e.pos.x); A.K.wait ? this.hurl(e, A) : this['do_' + A.id]?.(e, A, to); }
     if (e.act === A && A.t >= K.t) this.endAct(e);
   }
-  endAct(e) { const A = e.act; e.act = null; if (A.thing) { A.thing.removeFromParent(); A.thing = null; } e.attackCd = Math.max(e.attackCd, e.cd * 0.6); this['end_' + e.def.skill]?.(e, A); }
+  endAct(e) { const A = e.act; e.act = null; if (A.thing) { A.thing.removeFromParent(); A.thing = null; } e.attackCd = Math.max(e.attackCd, e.cd * 0.6); this['end_' + A.id]?.(e, A); }
   actDmg(e) { return e.dmg * e.act.K.dmg; }
   slam(e, x, k = 1) { groundShockFx(V(x, 0, LANE), k); addShake(0.35 * k); SFX.slam(); decal(x, LANE, 0.8); this.squash?.(x, 1.2); }
 
   // Those who wait for their turn throw what they have: a broken link of the Shackled's chain, a bone the Half-Eaten Monk has gnawed, a handful of
   // the Maggot Novice's own, a golden plate of the Gilded Saint. It is held up over the shoulder first, twice in a life, and a shield stops it
-  takeUp(e, A) { const b = e.body; e.used = (e.used || 0) + 1; const m = A.thing = thing(e.def.skill); m.scale.setScalar(1.25); m.position.set(0, -0.1, 0.05); b.handR.add(m); sprite('star', this.muzzle(e), { size: 0.6, color: 0xffd0a0, life: 0.3 }); }
+  takeUp(e, A) { const b = e.body, m = A.thing = thing(A.id); m.scale.setScalar(1.25); m.position.set(0, -0.1, 0.05); b.handR.add(m); sprite('star', this.muzzle(e), { size: 0.6, color: 0xffd0a0, life: 0.3 }); }
   hurl(e, A) {
     if (!A.thing) return; // (that arm is gone)
-    const id = e.def.skill, m = thing(id), from = this.muzzle(e), bug = e.dmg * 0.12; A.thing.removeFromParent(); A.thing = null; m.scale.setScalar(1.25); SFX.swing(0.8);
+    const id = A.id, m = thing(id), from = this.muzzle(e), bug = e.dmg * 0.12; A.thing.removeFromParent(); A.thing = null; m.scale.setScalar(1.25); SFX.swing(0.8);
     this.lob(e, this.host, m, { from, v: 8.5, g: 11, dmg: this.actDmg(e), turn: id === 'plate' ? 16 : 11,
       trail: id === 'grubs' ? null : (p) => { if (Math.random() < 0.4) sprite('puff', p, { size: 0.16, color: id === 'plate' ? GOLD : STONE, add: id === 'plate', opacity: 0.35, life: 0.25 }); },
       land: (x, y, hit) => {
@@ -273,7 +295,7 @@ export class BattleFoes {
     h.stun = Math.max(h.stun || 0, 0.12); h.attackT = -1;
     if ((A.bite = (A.bite ?? 0.55) - dt) <= 0) { A.bite = 0.55; this.hurtHost(this.actDmg(e), e, true); SFX.crunch(0.35); }
   }
-  // Helmsman and Gatekeeper: the wheel, or the gate, in the face
+  // the Gatekeeper: the gate, in the face
   do_bash(e, A, to) { if (to.d > 2.6) return; this.hurtHost(this.actDmg(e), e); this.knockHost(e, 1.3); SFX.thud(0.9); SFX.clink(); addShake(0.2); this.later(0.3, () => this.stunHost(0.45, 'STAGGERED')); }
   // Reliquary Beetle: head down, and straight through its own
   run_ram(e, A, to, dt) {
@@ -312,6 +334,72 @@ export class BattleFoes {
   // the Stone Saint: no hurry, and nowhere to stand
   do_stomp(e, A, to) { this.slam(e, e.pos.x + to.x, 1.5); ring(V(e.pos.x, 0.1, LANE), STONE, 3, 0.4); if (this.strikeAt(e.pos.x, 3, this.actDmg(e), e)) this.stunHost(0.7, 'STAGGERED'); }
 
+  // ---------- the second tricks (own): up close, by whoever's turn it is to strike ----------
+  maw(e) { return e.body.attached.head ? e.body.head.getWorldPosition(V()).add(V(e.hx * 0.18, 0.08, 0.15)) : e.center; }
+  // the Shackled: the ball on his chain goes round over his head, faster and faster, and then comes down
+  begin_whirl(e, A) { A.ball = ironBall(); R.fx.add(A.ball); A.rope = new Chain(); }
+  run_whirl(e, A, to, dt) {
+    const hit = A.K.hit, drop = hit - 0.13, top = e.center.add(V(0, 1.15, 0)), p = A.ball.position, sp = (t) => 5 * t + 11 * t * t;
+    const round = (t) => V(top.x + Math.cos(sp(t)) * 1.05 * e.hx, top.y + Math.sin(sp(t)) * 0.12, LANE + Math.sin(sp(t)) * 0.65);
+    if (A.t < drop) { p.copy(round(A.t)); const n = Math.floor(sp(A.t) / 6.283); if (n !== A.n) { A.n = n; SFX.swing(0.6 + n * 0.15); } A.x = e.pos.x + to.x * clamp(to.d, 1.3, 2.3); if (Math.random() < dt * 40) sprite('puff', p, { size: 0.25, color: STONE, add: false, opacity: 0.3, life: 0.2, grow: 0.5 }); }
+    else if (A.t < hit) p.lerpVectors(round(drop), V(A.x, 0.2, LANE + 0.1), (A.t - drop) / 0.13);
+    else if (A.t > hit + 0.3) p.lerp(this.muzzle(e, 0.3).setY(0.4), Math.min(1, dt * 7));
+    A.ball.rotation.z += dt * 9; const h = this.muzzle(e, 0.35), pts = []; for (let i = 0; i < 12; i++) { const q = h.clone().lerp(p, i / 11); q.y -= Math.sin(i / 11 * Math.PI) * 0.06; pts.push(q); } A.rope.set(pts);
+  }
+  do_whirl(e, A) { this.slam(e, A.x, 0.8); dustFx(V(A.x, 0, LANE), 4, 1.3); if (this.strikeAt(A.x, 1, this.actDmg(e), e)) { this.knockHost(e, 0.6); this.slowHost(1.2); } }
+  end_whirl(e, A) { A.ball?.removeFromParent(); A.rope?.dispose(); }
+  // the Maggot Novice: everything that lives in it, out of the mouth
+  begin_spew() { SFX.squelch(0.8); }
+  run_spew(e, A, to, dt) {
+    if (!A.done) { if (Math.random() < dt * 14) sprite('puff', this.maw(e), { size: 0.2, color: BILE, add: false, opacity: 0.5, life: 0.3, vel: V(0, -0.8, 0) }); return; }
+    if (A.t > A.K.hit + 0.6 || (A.next = (A.next ?? 0) - dt) > 0) return; A.next = 0.075; A.n = (A.n || 0) + 1; if (A.n % 2) SFX.squelch(0.5);
+    const from = this.maw(e), to2 = V(from.x + e.hx * rnd(0.9, 2.5), rnd(0.1, 1), LANE), grub = A.n % 2 === 0, m = grub ? part(BALL, mat('dull', 0xd8c8a4), 1) : part(BALL, mat('dull', BILE), rnd(0.06, 0.1)); if (grub) m.scale.set(0.045, 0.1, 0.045);
+    for (let i = 0; i < 2; i++) sprite('splat', from, { size: rnd(0.2, 0.4), color: i ? BILE : 0x8a6a30, add: false, opacity: 0.75, life: 0.35, grow: 1, vel: V(e.hx * rnd(3, 6), rnd(-1.5, 0.6), 0), gravity: 7 });
+    const bug = A.n === 4; this.lob(e, this.host, m, { from, to: to2, v: 7, g: 9, dmg: this.actDmg(e), turn: 9, land: (x) => { sprite('splat', V(x, 0.2, 0.3), { size: rnd(0.3, 0.5), color: BILE, add: false, opacity: 0.7, life: 0.4 }); if (bug) { this.patch(x, { kind: 'bile', r: 0.9, secs: 2.6, dps: e.dmg * 0.25, slow: 0.5 }); floorFx('splat', V(x, 0, 0.2), { size: 2, color: BILE, add: false, life: 3, opacity: 0.8 }); this.addBug(V(x, 0.2, LANE), V(rnd(-1, 1), 2, 0), { size: 0.26, life: 3, dmg: e.dmg * 0.1 }); } } });
+  }
+  // the Half-Eaten Monk: a leap at the throat, and three bites that make him whole again. A gift tears him off
+  run_gnaw(e, A, to, dt) {
+    if (A.t < A.K.hit) return;
+    if (!A.held) { // the leap
+      if (A.t > A.K.hit + 0.45) return this.endAct(e);
+      e.pose = HOLD; e.go(to.x, 0, Math.min(Math.max(0, to.d - 0.75), 9 * dt)); if (to.d > 1.15) return;
+      A.held = true; A.bites = 0; A.next = 0.12; SFX.thud(0.4); floatText(this.host.center.add(V(0, 1.2, 0)), 'IT BITES', 'red'); return;
+    }
+    if (this.host.dead || to.d > 1.9) return this.endAct(e);
+    e.pose = A.next > 0.24 ? TEAR : GNAW; e.rate = 22; if (to.d > 0.95) e.go(to.x, 0, 2 * dt);
+    if ((A.next -= dt) > 0) return; if (A.bites++ >= 3) return this.endAct(e);
+    A.next = 0.42; this.hurtHost(this.actDmg(e), e); SFX.crunch(0.45); SFX.squelch(0.6); blood(this.host.center.add(V(0, 0.35, 0.3)), 9, V(-e.hx, 0.5, 0), 4, 0.8);
+    const n = Math.min(e.hpMax - e.hp, e.dmg * 0.8); if (n > 0.5) { e.hp += n; floatText(e.center.add(V(0, 0.9, 0)), '+' + Math.max(1, Math.round(n)), 'red'); }
+  }
+  // the Gilded Saint: his halo burns, and whoever looks at it sees nothing else
+  run_glory(e, A, to, dt) { if (A.done || Math.random() > dt * 26) return; const a = rnd(0, 6.28), c = this.maw(e).add(V(-e.hx * 0.25, 0.15, 0)); sprite('glow', V(c.x + Math.cos(a) * 1.1, c.y + Math.sin(a) * 1.1, 0.2), { size: 0.3 + A.t * 0.4, color: GOLD, life: 0.3, opacity: 0.8, vel: V(-Math.cos(a) * 3.4, -Math.sin(a) * 3.4, 0) }); }
+  do_glory(e) {
+    const c = this.maw(e); SFX.bell(0.3); SFX.clink(); sprite('flash', c, { size: 2.2, color: 0xffe6a8, life: 0.14, fadeIn: 0.01 }); sprite('burst', c, { size: 2.6, opacity: 0.7, color: GOLD, life: 0.4, grow: 0.6, fadeIn: 0.01 });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + 0.2; line(c, c.clone().add(V(Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0)), i % 2 ? GOLD : 0xfff4d0, 0.05, 0.25); } ring(V(e.pos.x, 0.08, LANE), GOLD, 2.6, 0.4);
+    if (this.strikeAt(e.pos.x, 2.5, this.actDmg(e), e)) { this.host.body.setFlash(1, 0xfff0c0); this.stunHost(0.7, 'BLINDED'); }
+  }
+  // the Helmsman: his own wheel is chained to his arm, but the ghost of his drowned ship's rolls out over the ground and comes home. Strike him down in between, and it is gone
+  begin_wheel(e) { ring(V(e.pos.x, 0.08, LANE), COLD, 1.2, 0.5); }
+  do_wheel(e, A, to) { A.way = to.x; A.far = clamp(to.d + 1.8, 3.2, 6.5); A.wheel = shipWheel(); R.fx.add(A.wheel); A.x0 = e.pos.x; SFX.swing(1); SFX.clink(); }
+  run_wheel(e, A, to, dt) {
+    if (!A.wheel) return; const u = (A.t - A.K.hit) / 1.5; if (u >= 1) { this.endAct(e); return; }
+    const out = Math.sin(Math.min(1, u) * Math.PI), x = clamp(A.x0 + A.way * (0.6 + A.far * out), -ARENA, ARENA), dx = x - (A.px ?? x), back = u > 0.5; A.px = x; // (out, slower and slower, and home again)
+    A.wheel.position.set(x, 0.62, LANE + 0.25); A.wheel.rotation.z -= dx / 0.6; if (Math.random() < dt * 30) sprite('glow', V(x + rnd(-0.3, 0.3), rnd(0.1, 1), LANE + 0.2), { size: rnd(0.3, 0.6), color: COLD, life: 0.35, opacity: 0.4, vel: V(0, 0.5, 0) }); if (Math.random() < dt * 9) dustFx(V(x, 0, LANE), 1, 0.7); if (A.back !== back) { A.back = back; A.struck = false; if (back) SFX.swing(0.7); }
+    if (!A.struck && Math.abs(x - this.host.pos.x) < 0.65) { A.struck = true; at(x); this.hurtHost(this.actDmg(e), e); SFX.thud(0.7); SFX.crunch(0.4); if (this.hostOpen()) { const h = this.host; h.attackT = -1; h.pull = { x: clamp(h.pos.x + Math.sign(dx || A.way) * 0.7, -ARENA + 0.6, ARENA - 0.6), z: LANE, t: 0.22 }; } }
+  }
+  end_wheel(e, A) { if (A.wheel && (A.t - A.K.hit) / 1.5 < 0.95) sprite('burst', A.wheel.position, { size: 1.6, color: COLD, life: 0.3, fadeIn: 0.01 }); A.wheel?.removeFromParent(); }
+  // the Praying Mantis: both blades wide open, one step in, and shut
+  run_scissor(e, A, to, dt) { if (!A.done && A.t > 0.3 && to.d > 1.35) e.go(to.x, 0, 4.2 * dt); if (!A.done && !A.glint && A.t > 0.3) { A.glint = true; for (const s of [-1, 1]) sprite('star', e.center.add(V(e.hx * 0.3, 0.5, s * 0.5)), { size: 0.7, color: 0xffe0c0, life: 0.25 }); SFX.sever?.(); } }
+  do_scissor(e, A, to) {
+    const c = V(e.pos.x + to.x * Math.min(to.d, 1.6), this.host.center.y + 0.15, 0.7); SFX.swing(1.2); for (const s of [1, -1]) line(V(c.x - 0.8, c.y - 0.75 * s, c.z), V(c.x + 0.8, c.y + 0.75 * s, c.z), 0xffe6d0, 0.09, 0.2);
+    if (to.d < 2.1) { this.hurtHost(this.actDmg(e), e); SFX.crunch(0.7); blood(this.host.center, 16, V(to.x, 0.6, 0), 6, 1); this.host.body.recoil?.(to.x, 0.9); }
+  }
+  // the Bell-Head: both fists on his own bell
+  do_toll(e) {
+    const c = this.maw(e); SFX.bell(0.7); addShake(0.15); for (let i = 0; i < 3; i++) this.later(i * 0.1, () => ring(c, GOLD, 2.3, 0.4, false));
+    if (this.strikeAt(e.pos.x, 2.4, this.actDmg(e), e)) this.stunHost(0.55, 'DEAFENED');
+  }
+
   // ---------- what is always so ----------
   // a blow on its way to a foe: what gets through its shield, its shell, its gilding or its stone
   turnBlow(e, dmg, o) {
@@ -332,7 +420,8 @@ export class BattleFoes {
   }
   // its plain blow has landed on the body
   foeBlow(e) {
-    const d = e.def; if (!d || !this.tricky || e.boss) return;
+    const d = e.def; if (!d || e.boss) return;
+    BLOW_SOUND[d.blow]?.(); if (!this.tricky) return;
     if (d.trait === 'tangle' && Math.random() < 0.4) this.slowHost(1.3); // its chain catches the legs
     else if (d.trait === 'feed' && e.hp < e.hpMax) { const n = Math.min(e.hpMax - e.hp, e.dmg * 1.2); e.hp += n; blood(this.host.center, 6, V(-e.hx, 0.4, 0), 4, 0.7); floatText(e.center.add(V(0, 0.9, 0)), '+' + Math.max(1, Math.round(n)), 'red'); SFX.chomp?.(); }
     else if (d.skill === 'feathers' && Math.random() < 0.4) this.knockHost(e, 0.9); // the whole wing

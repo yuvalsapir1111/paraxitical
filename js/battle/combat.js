@@ -528,7 +528,7 @@ export class Battle {
       return;
     }
     e.attackCd -= dt;
-    if (def.skill && this.trick(e, target, to, dt)) return;
+    if ((def.skill || def.own) && this.trick(e, target, to, dt)) return;
     // flyers hover out of reach and spit; now and then they swoop low to sting, and can be hit
     if (def.flying) {
       e.mode = 'idle';
@@ -1237,6 +1237,7 @@ export class Battle {
     this.clearThralls(); this.clearVermin();
     for (const p of this.props || []) p.remove();
     this.host.remove(); for (const a of this.fallen || []) a.remove(); // (fallen: the bodies nobody lives in, js/tutorial/giant.js)
+    for (const e of this.enemies) if (e.act) this.endAct(e); // (what it had in the air goes with it)
     for (const a of this.arrows) a.m.parent?.remove(a.m);
     for (const v of this.vortexes) kill(v.g);
     for (const c of this.chains) c.rb.dispose();

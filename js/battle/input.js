@@ -9,8 +9,10 @@ import { LOOK25 } from '../sculpt/flag.js';
 import { BOIL } from '../game/data.js';
 import { classifyStroke, distSeg } from './strokes.js';
 
-// when a press on a foe becomes a lift: ms the button has stayed down, and px the mouse may stir meanwhile
-const LIFT = { wait: 160, still: 14 };
+// when a press on a foe becomes a lift, in ms and px. A hand that rests on the foe (`rest`: it trembles no more than that) lifts it after `soon`; one that
+// stirs may be starting to draw, or to click for Boil, and has until `wait` to move further than `still`. And a hand that ran a little further
+// (`slid`) but then stopped on the same foe for `stop` was no drawing either (January 2, Yuval: a lift took half a second, or never came)
+const LIFT = { soon: 115, rest: 5, wait: 160, still: 14, slid: 60, stop: 90 };
 
 export class BattleInput {
   // ---------- input ----------
@@ -30,7 +32,7 @@ export class BattleInput {
     P.stroke = [{ x: sx, y: sy, t: performance.now() }];
     if (this.bugs && P.world.y < 1) this.squash(P.world.x, 0.5); // the Colossus's vermin can be crushed by hand
     P.downT = performance.now();
-    P.rev = []; P.lastDirX = 0; P.extremeX = sx; P.graspDenied = false; P.sawE = null; P.sawed = false; P.fromE = null;
+    P.rev = []; P.lastDirX = 0; P.extremeX = sx; P.graspDenied = false; P.sawE = null; P.sawed = P.slidOff = false; P.fromE = P.restAt = null;
     // grab hold of your own vortex and stir it
     const vx = this.vortexes.find(v => { const c = worldToScreen(v.pos), u = pxPerUnit(v.pos); return Math.hypot(sx - c.x, (sy - c.y) * (LOOK25 ? 1.8 : 1)) < v.radius * 0.8 * u; });
     if (vx) { const c = worldToScreen(vx.pos); P.mode = 'stir'; P.stirV = vx; P.stirA = Math.atan2(c.y - sy, sx - c.x); P.stirAcc = 0; this.hostCast = 0.6; this.castAt = vx.pos.clone(); return; }
@@ -87,7 +89,13 @@ export class BattleInput {
   updatePress() {
     const P = this.pointer;
     if (P.heavyE && P.down && performance.now() - P.downT > 160) this.sayHeavy();
-    if (P.mode === 'press' && P.down && ++P.pressN > 2 && performance.now() - P.downT > LIFT.wait) this.liftNow(P.pressE);
+    if (!P.down) return; const now = performance.now(), s = P.stroke?.[0], far = s ? Math.hypot(P.x - s.x, P.y - s.y) : 0;
+    if (P.mode === 'press' && ++P.pressN > 2 && now - P.downT > (far <= LIFT.rest && !(this.clicks.n > 1 && this.has('boil')) ? LIFT.soon : LIFT.wait)) this.liftNow(P.pressE);
+    else if (P.mode === 'stroke' && P.fromE) { // it slid off its first place: has it stopped, still on the foe?
+      if (!P.restAt || Math.hypot(P.x - P.restAt.x, P.y - P.restAt.y) > 3) P.restAt = { x: P.x, y: P.y, t: now };
+      if (P.sawed || P.stroke.some(q => Math.hypot(q.x - s.x, q.y - s.y) > LIFT.slid)) P.slidOff = true;
+      else if (!P.slidOff && now - P.restAt.t > LIFT.stop && this.canLift() && !P.fromE.dead) { const e = P.fromE; this.game.ui.trailEnd(P.stroke); P.fromE = null; this.liftNow(e); }
+    }
   }
   sayHeavy() {
     const P = this.pointer, e = P.heavyE; P.heavyE = null;

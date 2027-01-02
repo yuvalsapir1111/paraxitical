@@ -63,7 +63,7 @@ export class BattleGrab {
     for (const a of actors) { a.grabbed = true; a.weakToss = false; a.spent = false; a.slamArm = false; a.airborne = false; a.attackT = -1; a.down = 0; a.vel.set(0, 0, 0); a.fall = 0; }
     const tendrils = actors.map(() => [new Ribbon(22, 0.07), new Ribbon(22, 0.04), new Ribbon(22, 0.03)]).flat();
     if (LOOK25) for (const a of actors) cage(a);
-    this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z, did: new Set() };
+    this.grab = { actors, offsets, tendrils, t: 0, z: e.pos.z, did: new Set(), from: { x: this.pointer.x, y: this.pointer.y }, hang: 1 };
     this.replane();
     this.spawnRocks(e.center);
     for (const a of actors) graspStartFx(a.center.clone().setZ(a.pos.z + 0.8), a.pos);
@@ -79,11 +79,13 @@ export class BattleGrab {
     this.replane(); // the camera moves while a body is held
     const target = this.pointer.world.clone();
     target.y = Math.max(target.y, 0.6);
+    // it leaves the floor at once, before the hand has moved, so that the grip is seen; the further the hand goes, the less of this is left, and then it hangs just where the hand is
+    if (g.hang > 0) { g.hang = Math.min(g.hang, 1 - Math.hypot(this.pointer.x - g.from.x, this.pointer.y - g.from.y) / 90); target.y += Math.max(0, g.hang) * 0.75; }
     for (let i = 0; i < g.actors.length; i++) {
       const a = g.actors[i];
       if (!a.grabbed) continue;
       const tp = target.clone().add(g.offsets[i]); tp.y -= 1.0 * a.scale;
-      const k = a.weight === 'heavy' ? 7 : 12;
+      const k = a.weight === 'heavy' ? 7 : g.t < 0.2 ? 14 : 12; // (quick off the floor)
       a.vel.set((tp.x - a.pos.x) * k, (tp.y - a.pos.y) * k, LOOK25 ? 0 : (a.pos.z * 0.9 - a.pos.z) * k);
       a.pos.addScaledVector(a.vel, dt);
       a.pos.x = clamp(a.pos.x, -ARENA, ARENA);

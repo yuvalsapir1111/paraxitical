@@ -863,31 +863,31 @@ The sculpts are in `tools/foes`.
 
 | The Drowned Shore | Role | What it does |
 |---|---|---|
-| Shackled | soldier | Its chain can catch the legs: the body is slower for a moment. Waiting, it throws a broken link of it. |
+| Shackled | soldier | Its chain can catch the legs: the body is slower for a moment. Waiting, it throws a broken link of it. In front, it whirls the ball on its chain over its head and brings it down: a hard, slowing blow. |
 | Netted | soldier | Throws its net: whoever is caught can't move for a second. |
 | Cannoneer | shooter | A cannonball that bursts, and hurts other foes too. |
 | Drowned Preacher | fast | Whips a tentacle from 3 m and pulls the body in. |
 | Anchor-Hand | big | Brings the anchor down; its chain drags the body to him. |
 | Boatswain | big | His claw holds the body until a gift strikes him. |
-| Helmsman | tough | Blocks blades with the ship's wheel, and knocks the body back with it. |
+| Helmsman | tough | Blocks blades with the ship's wheel. The ghost of his drowned ship's wheel rolls out over the ground and back to him, and strikes both ways; strike him down in between and it is gone. |
 | Sister Medusa | flyer | Marks a place on the ground and strikes it with a cold spark, which slows. |
 
 | The Swallowed Abbey | Role | What it does |
 |---|---|---|
-| Maggot Novice | soldier | Bursts when it dies: three grubs bite until they are stepped on, or die by themselves. Waiting, it throws a handful of maggots: a weak hit, and two of them bite. |
-| Half-Eaten Monk | soldier | Heals by what it bites off. Waiting, it throws a gnawed bone. |
+| Maggot Novice | soldier | Bursts when it dies: three grubs bite until they are stepped on, or die by themselves. Waiting, it throws a handful of maggots: a weak hit, and two of them bite. In front, it throws up a stream of bile and maggots, and leaves a puddle. |
+| Half-Eaten Monk | soldier | Heals by what it bites off. Waiting, it throws a gnawed bone. In front, he leaps at the body and bites three times, healing with each; a gift tears him off. |
 | Three Throats | shooter | Three globs of bile, which leave puddles that hurt and slow. |
-| Praying Mantis | fast | Waits, then leaps about 4 m. |
+| Praying Mantis | fast | Waits, then leaps about 4 m. Opens both blades wide, steps in and shuts them like shears. |
 | Reliquary Beetle | big | Its shell turns blades from the front; charges through its own people, and is dazed if it misses. |
 | Two Deacons | tough | Strikes twice. Below half its health it goes into a frenzy. The litany: arms up, a song, then four light blows, left and right, that drive the body back. |
 | Moth Abbess | flyer | A cloud of dust that hurts and slows. It never covers the player's view. |
 
 | The See of the False God | Role | What it does |
 |---|---|---|
-| Gilded Saint | soldier | The first blow with a blade only cracks its gilding. Waiting, it throws a golden plate. |
+| Gilded Saint | soldier | The first blow with a blade only cracks its gilding. Waiting, it throws a golden plate. In front, his halo flares: whoever stands close is blinded for 0.7 s. |
 | Coal Deacon | shooter | Swings burning coals out of his censer; they keep burning on the ground. |
 | Psalm Bowman | shooter | Every third shot is three arrows. |
-| Bell-Head | fast | A cross on its back. About half of them open the fight by running in with it and smashing it down, more than twice as hard. |
+| Bell-Head | fast | A cross on its back. About half of them open the fight by running in with it and smashing it down, more than twice as hard. Later it beats on its own bell, and the sound deafens whoever is close for half a second. |
 | Unholy Templar | big | Splits the ground in front of him. |
 | Fallen Seraph | big | Five burning feathers fall round the body, each place shown before. Its wing knocks back. |
 | Stone Saint | tough | Blades only chip it; a crash cracks it. It stomps, and the ground shakes. |
@@ -2031,6 +2031,16 @@ Nothing here changes difficulty, damage, prices or timing.
 - **A fight's song builds up with its waves** (`riseMusic` and `RISE` in `js/engine/audio.js`): the first wave is softer and less bright, every wave opens it more, and the last one plays it as loud and full as before.
   It is never louder than it was. A fight of one wave, the opening, the practice yards and the great ones' own songs play in full from the start.
 - *Playtest:* is the build-up noticed, and is the first wave too quiet?
+
+## January 2: every foe strikes in its own way, and a quicker Grasp (Yuval)
+- **Grasp lifts in 0.2 s** (it took 0.4 s or more). Before, a grip began after 0.17 s, but the body stayed on the floor until the mouse moved, and a press that slid more than 14 px never became a grip at all.
+  Now a hand that rests on a foe grips it after 0.12 s, the body leaves the floor by itself and is up at 0.2 s, and a press that slid a little and then stopped on the foe (`slid`, `stop`) is a grip too.
+  A hand that is already moving still has 0.16 s to become a drawing, and so has the second click of Boil: *Grasp only when it is meant* (December 30) holds as before. Numbers: `LIFT` in `js/battle/input.js`.
+- **Seven new tricks** for the foes met most (`own` in `ENEMIES`, `SKILL` in `js/battle/foes.js`; the tables of the three peoples say what each does). Those who had only something to throw while they waited now have a trick
+  for when they stand in front, and the Helmsman no longer shares one with the Gatekeeper. A foe's first trick comes sooner, since most of them die young.
+- **Every foe on foot has a plain blow of its own** (`BLOW` in `js/battle/motion.js`), some with a sound of their own: the Beetle tosses its horn, the Boatswain shuts his claw, the Seraph turns and the wing comes round. Only the look: every blow lands when it did.
+- **Measured** in the same 24 fights of each land with nobody at the mouse: about 5.4 tricks in a fight instead of 3.2, and the body loses about as much as before (the tricks of the strongest were made 10 to 15% weaker for it).
+- *Playtest:* is it told at a glance who does what, and is anything caught by a drawing that was not meant as a grip?
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).
