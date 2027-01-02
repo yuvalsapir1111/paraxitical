@@ -108,6 +108,15 @@ function placeTags(C) {
   const push = Math.max(0, half - X[0]) || Math.min(0, innerWidth - half - X.at(-1));
   L.forEach(({ b, p }, i) => { const x = X[i] + push, s = b.tag.style; s.left = x + 'px'; s.top = p.y + 'px'; s.setProperty('--at', clamp(p.x - x, 22 - C.tagW / 2, C.tagW / 2 - 22) + 'px'); });
 }
+// On each of them a mouse that clicks where it stands, with a ring that closes in and opens: all three alike and together, so no body is
+// favoured and nothing looks like a drag (January 2, Omer and Ofek). They are there from the first moment until one is clicked
+function placeTaps(C) {
+  if (!C.pick || C.phase !== 'free') return;
+  for (const b of C.bodies) {
+    if (!b.tap) { b.tap = document.createElement('div'); b.tap.className = 'crawl-tap'; b.tap.innerHTML = `<i></i>${MOUSE}`; document.body.appendChild(b.tap); C.dom.push(b.tap); }
+    const p = worldToScreen(chest(b.a), { x: 0, y: 0 }); b.tap.style.transform = `translate(${p.x}px, ${p.y}px)`;
+  }
+}
 function choose(C, b) { if (C.phase !== 'free' || C.target) return; C.target = b; SFX.good?.(); ring(chest(b.a).setY(0.08), 0x9dffb0, 3.4, 0.6); document.body.classList.add('picked'); b.tag?.classList.add('mine'); }
 export function newWorm(x, z, dir, skin) { return new FloorWorm(x, z, dir, skin); }
 
@@ -159,7 +168,7 @@ export function updateCrawl(app, dt) {
   const beat = (Math.sin(C.t * 3.4) + 1) / 2;
   C.beacons.forEach((s, i) => { const b = C.bodies[i], on = C.phase === 'free' && !b.falling; s.material.opacity += ((on ? (b === C.hot ? 0.8 : 0.2 + beat * 0.35) * GLOW : 0) - s.material.opacity) * Math.min(1, dt * 6); s.position.x = chest(b.a).x; });
   C.onFrame?.(dt, C);
-  placeTags(C);
+  placeTags(C); placeTaps(C);
 
   if (C.phase === 'free') {
     const hot = C.target || C.over || bodyUnder(C, M.x, M.y);
@@ -209,14 +218,16 @@ export function updateCrawl(app, dt) {
 // the worm that already sits in a finished body (its tail shows at the neck) stays hidden until this one has crawled in
 export function wormShown(body, on) { if (body.wormTail && body.wormTail !== body.torso && body.wormTail !== body.head) body.wormTail.visible = on; for (const o of body.wormParts || []) o.visible = on; }
 
-// no words: if the worm gets no nearer for a while, or waits beside the body, a ghost of a mouse pointer runs from it to the body and clicks
+const MOUSE = '<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg>';
+// one body, no words: if the worm gets no nearer for a while, or waits beside the body, a ghost of a mouse pointer runs from it to the body and clicks
 function guide(C, W, near, dt) {
+  if (C.pick) return; // (three bodies have a mouse each: placeTaps)
   const d = chest(near.a).distanceTo(W.pos);
   if (d < C.best - 0.6) { C.best = d; C.idle = 0; } else C.idle += dt;
   if (C.idle < (C.ghosted ? 3.4 : C.by ? 0.7 : 1.8) || C.target || C.locked) return;
   C.idle = 0; C.ghosted = true;
   const a = worldToScreen(W.pos.clone()), b = worldToScreen(chest(near.a)), el = document.createElement('div');
-  el.className = 'crawl-ghost'; el.innerHTML = `<svg viewBox="-2 -2 18 24"><path d="M0 0 L0 15 L4 11 L7 18 L10 16.5 L7 10 L12 10 Z"/></svg><i></i>`;
+  el.className = 'crawl-ghost'; el.innerHTML = `${MOUSE}<i></i>`;
   document.body.appendChild(el); C.dom.push(el); C.ghost?.remove(); C.ghost = el;
   const at = (p) => `translate(${p.x}px, ${p.y}px)`;
   el.animate([{ transform: at(a), opacity: 0 }, { transform: at(a), opacity: 1, offset: 0.15 }, { transform: at(b), opacity: 1, offset: 0.75 }, { transform: at(b), opacity: 0 }], { duration: 1700, iterations: 2, easing: 'ease-in-out' }).onfinish = () => el.remove();
