@@ -689,29 +689,32 @@ export const STARTER_WEAPON = { sword: 'rustSword', axe: 'woodAxe', spear: 'oldS
 
 // ---------- Wager contracts: the Lord offers a few bets on how a fight goes ----------
 // A style contract asks for kills of one cause; it is offered only once its spells are owned.
-// per: how many of the mission's foes the request may ask for (kept low so it is always possible).
+// reach: the share of a fight's foes that die this way when the whole fight goes into it (measured over 184 fights, January 2, 2027: docs/game-design.md),
+// so that no card asks for more than can be done. lift: the foe is held in the hand first, so a heavy one counts for half
 export const CONTRACT_STYLES = [
-  { id: 'slam',   cause: 'impact', needs: ['grasp'],          text: (n) => `Slam ${n} foes to death`, verb: 'slammed', icon: 'grasp' },
-  { id: 'fling',  cause: 'crash',  needs: ['grasp'], throwLv: 1, text: (n) => `Kill ${n} foes by flinging other foes into them`, verb: 'crushed', icon: 'throw', minWave: 2 },
+  { id: 'slam',    cause: 'impact',  reach: 0.50, lift: true, needs: ['grasp'], text: (n) => `Slam ${n} foes to death`, verb: 'slammed', icon: 'grasp' },
+  { id: 'fling',   cause: 'crash',   reach: 0.17, lift: true, needs: ['grasp'], throwLv: 1, text: (n) => `Kill ${n} foes by flinging other foes into them`, verb: 'crushed', icon: 'throw', minWave: 2 },
   // (was "Kill N foes on bone spikes", offered with plain Ground before Bone spikes are learned: December 22, Y. Meushar)
-  { id: 'pin',    cause: 'pinned', needs: ['ground'],         text: (n) => `Kill ${n} pinned foes (Ground them, then finish them)`, verb: 'pinned', icon: 'ground' },
-  { id: 'rend',   cause: 'rend',   needs: ['rend'],           text: (n) => `Tear ${n} foes apart`, verb: 'torn', icon: 'rend' },
-  { id: 'sever',  cause: 'sever',  needs: ['sever'],          text: (n) => `Cut ${n} foes in half`, verb: 'cut', icon: 'sever' },
-  { id: 'vortex', cause: 'vortex', needs: ['vortex'],         text: (n) => `Catch ${n} foes in the Vortex`, verb: 'caught', icon: 'vortex' },
-  { id: 'boil',   cause: 'boil',   needs: ['boil'],           text: (n) => `Boil ${n} foes until they burst`, verb: 'boiled', icon: 'boil' },
-  { id: 'leech',  cause: 'leech',  needs: ['leech'],          text: (n) => `Drain ${n} foes dry`, verb: 'drained', icon: 'leech' },
-  { id: 'smite',  cause: 'smite',  needs: ['smite'],          text: (n) => `Smite ${n} foes`, verb: 'smitten', icon: 'smite' },
-  { id: 'puppet', cause: 'puppet', needs: ['puppet'],         text: (n) => `Let your thralls kill ${n} foes`, verb: 'thralled', icon: 'puppet' },
+  { id: 'pin',     cause: 'pinned',  reach: 0.30,             needs: ['ground'], text: (n) => `Kill ${n} pinned foes (Ground them, then finish them)`, verb: 'pinned', icon: 'ground' },
+  { id: 'rend',    cause: 'rend',    reach: 0.55, lift: true, needs: ['rend'], text: (n) => `Tear ${n} foes apart`, verb: 'torn', icon: 'rend' },
+  { id: 'sever',   cause: 'sever',   reach: 0.80,             needs: ['sever'], text: (n) => `Cut ${n} foes in half`, verb: 'cut', icon: 'sever' },
+  { id: 'vortex',  cause: 'vortex',  reach: 0.60,             needs: ['vortex'], text: (n) => `Catch ${n} foes in the Vortex`, verb: 'caught', icon: 'vortex' },
+  { id: 'boil',    cause: 'boil',    reach: 0.40,             needs: ['boil'], text: (n) => `Boil ${n} foes until they burst`, verb: 'boiled', icon: 'boil' },
+  { id: 'leech',   cause: 'leech',   reach: 0.14,             needs: ['leech'], text: (n) => `Drain ${n} foes dry`, verb: 'drained', icon: 'leech' },
+  { id: 'smite',   cause: 'smite',   reach: 0.45,             needs: ['smite'], text: (n) => `Smite ${n} foes`, verb: 'smitten', icon: 'smite' },
+  { id: 'puppet',  cause: 'puppet',  reach: 0.30,             needs: ['puppet'], text: (n) => `Let your thralls kill ${n} foes`, verb: 'thralled', icon: 'puppet' },
 ];
 // three kinds of card. stake: share of the mission's essence reward; win: profit on top of the stake; fav: favour multiplier
+// ask: how much of what can be done (reach) it asks for; top: never more than this share of all the foes; least: with fewer than that it is not offered
 export const CONTRACT_KINDS = {
-  style:   { name: 'Request', stake: 0.35, win: 0.6, fav: 1.5, frac: 0.25, min: 15, max: 4 },
-  hard:    { name: 'Hard request', stake: 0.7, win: 1.0, fav: 2, frac: 0.45, min: 30, max: 7 },
+  style:   { name: 'Request', stake: 0.35, win: 0.6, fav: 1.5, ask: 0.35, top: 0.3, least: 2, min: 15, max: 4 },
+  hard:    { name: 'Hard request', stake: 0.7, win: 1.0, fav: 2, ask: 0.55, top: 0.35, least: 3, min: 30, max: 7 },
   vow:     { name: 'Vow', stake: 0.7, win: 1.0, fav: 2, min: 30 }, // about how the gifts are used: VOWS below
 };
 // The third card (January 1, Ofek: the elite foe paid far too much for how easy it was). Each vow is about the worm's own gifts:
 // without: a gift it leans on stays unused. kinds: kills by that many different gifts. burst: that many foes dead within `secs`.
-export const VOWS = { killers: ['grasp', 'rend', 'ground', 'vortex', 'leech', 'sever', 'boil', 'smite', 'puppet'], kinds: { min: 3, max: 4 }, burst: { secs: 2, min: 3, max: 4 } };
+// (kinds: the 4th only with `spare` more gifts to choose from, and never fewer than `foes` foes for each. burst: the 4th only with a gift that kills a crowd)
+export const VOWS = { killers: ['grasp', 'rend', 'ground', 'vortex', 'leech', 'sever', 'boil', 'smite', 'puppet'], kinds: { min: 3, max: 4, spare: 3, foes: 2.5 }, burst: { secs: 2, min: 3, max: 4, crowd: ['sever', 'smite'] } };
 // whose kill it was: the gift behind each cause (a blow of Ground says so itself, `gift` in js/battle/spells.js)
 export const GIFT_OF = { impact: 'grasp', crash: 'grasp', ground: 'ground', spikes: 'ground', rend: 'rend', sever: 'sever', vortex: 'vortex', boil: 'boil', leech: 'leech', smite: 'smite', puppet: 'puppet', blink: 'blink' };
 // the elite foe that guards the Tower's relic floors before the first great one is beaten

@@ -468,7 +468,15 @@ const MUSIC = {
   motherHooks: { song: 'mother', vol: 1.1 }, choirColossus: { song: 'colossus', vol: 1.1 }, bellAbbot: { song: 'abbot', vol: 1.1 }, // (+3 dB on December 30)
   rivalParasite: { song: 'battle', vol: 1.1, cue: 3 },
 };
-const music = { mode: null, song: null, left: {}, fights: 0 };
+const music = { mode: null, song: null, left: {}, fights: 0, rise: 1 };
+// A fight's song builds up with its waves: k 0 (the first wave: softer and less bright) to 1 (the last: the whole song, as loud as it ever is).
+// Not the low-pass of a body near death (setMuffle): that one has to keep its meaning. A great one's own song plays in full from the start
+const RISE = { soft: 0.78, dark: -9, from: 1800, time: 0.7 }; // the first wave's loudness, how many dB its highs are down above `from` Hz, how slowly it opens
+const riseTo = (p, v) => p.setTargetAtTime(v, ctx.currentTime, RISE.time);
+export function riseMusic(k) {
+  music.rise = Math.max(0, Math.min(1, k));
+  if (music.up && music.mode === 'battle') { riseTo(music.up.g.gain, RISE.soft + (1 - RISE.soft) * music.rise); riseTo(music.up.f.gain, RISE.dark * (1 - music.rise)); }
+}
 export function playMusic(mode) {
   if (!ctx) return; if (music.mode === mode) return void music.gain.gain.setTargetAtTime(music.vol, ctx.currentTime, 0.02); // (it plays already: back to its full strength, if it was held low)
   stopMusic();
@@ -478,6 +486,11 @@ export function playMusic(mode) {
   const g = ctx.createGain(); g.gain.value = M.vol; g.connect(musicBus); music.gain = g; music.vol = M.vol;
   let to = g;
   if (M.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = M.lp; f.connect(g); to = f; }
+  music.up = null;
+  if (mode === 'battle') {
+    const f = ctx.createBiquadFilter(), up = ctx.createGain(); f.type = 'highshelf'; f.frequency.value = RISE.from; f.gain.value = RISE.dark * (1 - music.rise); up.gain.value = RISE.soft + (1 - RISE.soft) * music.rise;
+    f.connect(up); up.connect(g); to = f; music.up = { f, g: up };
+  }
   // menu and town go on from where they were left, but a new life in town starts its song from the top; each fight starts
   // from another part of its song
   if (mode === 'town' && music.from === 'menu') music.left.town = null;

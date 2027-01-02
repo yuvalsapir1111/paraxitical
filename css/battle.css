@@ -58,6 +58,7 @@
 .boss-bar .bt { font-style: italic; font-size: 13px; color: var(--bone2); margin-bottom: 4px; }
 .boss-bar .bar { height: 16px; }
 .boss-bar .bar > i { background: linear-gradient(180deg, #c84040, #6e1010); }
+.boss-bar .bar > .lag { background: #e8d0b0; opacity: 0.75; transition: width 0.7s 0.45s; }
 /* the skull at half of it, where a great one changes: its eyes light up under 60%, and it cracks when the change has come */
 .bb-m { position: absolute; left: 50%; bottom: 8px; width: 30px; height: 30px; margin: 0 0 -15px -15px; display: none; }
 .bb-m.on { display: block; }
@@ -191,7 +192,7 @@ body.worm-cursor .btn, body.worm-cursor button, body.worm-cursor [data-act] { cu
 .boss-stage.named .bs-n { animation: bsSlam 0.5s cubic-bezier(.15, 1.5, .4, 1); }
 @keyframes bsSlam { 0% { transform: scale(1.9); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; } }
 .bs-t { font-style: italic; font-size: 27px; color: var(--bone); text-shadow: 0 2px 8px #000; }
-.boss-bar.fill #bb-b { animation: bbFill 0.9s ease-out; }
+.boss-bar.fill #bb-b, .boss-bar.fill #bb-lag { animation: bbFill 0.9s ease-out; }
 @keyframes bbFill { from { width: 0; } }
 /* the souls of the dead come to the hand (js/battle/gather.js): the essence is counted over the palm */
 #hud > :not(.soul-count):not(.wave-text) { transition: opacity 0.4s; }

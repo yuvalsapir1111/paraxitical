@@ -187,8 +187,17 @@ export function resize() {
   R.renderer.setSize(w, h, false);
   if (R.composer) { R.composer._pixelRatio = R.renderer.getPixelRatio(); R.composer.setSize(w, h); }
   R.camera.aspect = w / h;
+  lens();
+}
+// A window of a browser is wider for its height than the full screen (about 2.04 to 1, and 1.78): the fight used to lose an eighth of its
+// width in full screen, and foes at the edge with it. Up to WIDE a fight shows the same width in any window, so bodies keep their size in
+// pixels and full screen adds sky and floor. A composed close-up (R.shot) keeps its own frame.
+const WIDE = 2.04, SHOT_WIDE = 1.6;
+function lens() {
+  const w = window.innerWidth, h = window.innerHeight;
+  R.lensShot = !!R.shot;
   if (R.view === 'box' || R.shot) { // narrow windows get a wider lens, so the fight still fits
-    const half = Math.tan(BOX.fov * Math.PI / 360) * Math.min(1.9, Math.max(1, 1.6 / R.camera.aspect));
+    const half = Math.tan(BOX.fov * Math.PI / 360) * Math.min(1.9, Math.max(1, (R.shot ? SHOT_WIDE : WIDE) / R.camera.aspect));
     R.camera.fov = Math.atan(half) * 360 / Math.PI;
   } else {
     const targetWidth = 38, dist = 44;
@@ -228,6 +237,7 @@ export function updateCamera(dt) {
   kick.x += kick.vx * kd; kick.y += kick.vy * kd;
   R.punch += (R.punchTarget - R.punch) * Math.min(1, dt * 2.5);
   const jx = sx + kick.x, jy = sy + kick.y;
+  if (!!R.shot !== R.lensShot) lens(); // (a cut in the middle of a fight, and back)
   if (R.shot) {
     const { pos, look } = R.shot, k = 1 - R.punch * 0.5;
     R.camera.position.set(look[0] + (pos[0] - look[0]) * k + jx * 0.2, look[1] + (pos[1] - look[1]) * k + jy * 0.2, look[2] + (pos[2] - look[2]) * k);
