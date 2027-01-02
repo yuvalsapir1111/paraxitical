@@ -200,6 +200,13 @@ body.picked .body-tag { pointer-events: none; } body.picked .body-tag:not(.mine)
 .crawl-ghost { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; opacity: 0; }
 .crawl-ghost svg { width: 40px; height: 52px; fill: #fff; stroke: #0c140e; stroke-width: 1.2; filter: drop-shadow(0 0 10px rgba(157, 255, 176, 0.9)); }
 .crawl-ghost i { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border: 3px solid var(--glow); border-radius: 50%; animation: cgTap 0.85s ease-out infinite; }
+/* the choice of three: a mouse that clicks on each body, all of them together */
+.crawl-tap { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; transition: opacity 0.25s; }
+.crawl-tap svg { position: absolute; left: 0; top: 0; width: 46px; height: 60px; fill: #fff; stroke: #0c140e; stroke-width: 1.2; filter: drop-shadow(0 0 10px rgba(157, 255, 176, 0.9)); transform-origin: 0 0; animation: ctPress 1.1s ease-in-out infinite; }
+.crawl-tap i { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border: 4px solid var(--glow); border-radius: 50%; box-shadow: 0 0 12px rgba(157, 255, 176, 0.6); animation: ctRing 1.1s ease-in-out infinite; }
+@keyframes ctPress { 0%, 100% { transform: scale(1.12); } 50% { transform: scale(0.82); } }
+@keyframes ctRing { 0%, 100% { transform: scale(1.15); opacity: 0.55; } 50% { transform: scale(0.5); opacity: 1; } }
+body.picked .crawl-tap { opacity: 0; }
 @keyframes cgTap { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 
 /* the weight over a foe too heavy to lift */

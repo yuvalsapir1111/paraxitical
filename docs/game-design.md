@@ -1226,7 +1226,7 @@ it ends when the player has bought the first one, Ground, with XP that is just e
   the field clean, and three others fall out of the sky: "Take a new one" (December 27, Ofek; Omer agreed). Over each hangs a tag with who it
   was, Power, Health and Speed as a bar and a number from 1 to 10, its best one in gold, and how many years it has left. The tags never cover each
   other, however narrow the window (`placeTags`). The mouse stays visible; one click on a body or its tag, and the worm
-  crawls into it by itself. Nobody clicks for two seconds: a ghost of a pointer shows it. (6) The Lord's big Eye opens behind
+  crawls into it by itself. On each of the three a mouse clicks where it stands, with a ring that closes in and opens, all together: no body is favoured and nothing looks like a drag (January 2, Omer and Ofek). (6) The Lord's big Eye opens behind
   him, before the trees, so that nothing cuts it, and he answers in four short lines, one at a time, with time to hear and read each (about 14 seconds): the Eye sent
   him, one day you will be as strong as he is, but now... go and kill the worms of the three traitor brothers. Then he is gone in a flash. (The small Eye that hung over
   his head is gone: December 27, Ofek.)
