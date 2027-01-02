@@ -505,7 +505,7 @@ export class Game {
     r.stats.kills += st.kills; h.kills += st.kills; this.best(st);
     if (won) {
       const p = this.towerPrize(mission.tower);
-      t.le += p.le + st.le; t.xp += p.xp + Math.round(st.xp * TUNE.xpGain);
+      t.le += p.le + st.le; rep.prize = p.le; t.xp += p.xp + Math.round(st.xp * TUNE.xpGain);
       if (p.relic) { t.relics.push(p.relic); rep.relic = p.relic; }
       t.floor = mission.tower;
       t.hpFrac = Math.min(1, battle.host.hp / battle.host.hpMax + 0.2); // a breath between floors
@@ -715,6 +715,7 @@ export class Game {
     r.sat = Math.max(0, r.sat - decay);
     if (r.favBase > r.sat) r.favBase = r.sat;
     if (rep) {
+      rep.keep = cost; // (shown on the board, or the sum would not add up: js/ui/results.js)
       rep.lines.push([`${years} year${years === 1 ? " passes" : "s pass"}`, `${h.name} is now ${h.age}`]);
       rep.lines.push(['Upkeep to ride the host', `-${cost} LE`]);
     }

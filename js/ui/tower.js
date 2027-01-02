@@ -63,16 +63,18 @@ export class UITower {
   // after a floor: the choice, as two pictures out of the film: what each does with the prize
   // P: { t, age } of the practice climb, in place of the run's own
   towerBreak(rep, onClimb, onCash, P = null) {
-    const g = this.game, t = P?.t || g.run.tower, h = g.host, age = P?.age ?? h.age, next = t.floor + 1, p = g.towerPrize(next, t.floor), boss = next % TOWER.relicEvery === 0 ? (g.towerBosses().length ? 'BOSS' : 'ELITE') : '', old = !P && g.lastJob({ tower: next, years: 1 }), goal = P ? null : g.towerAims(t.floor)[0], far = goal && goal.floor - t.floor, aim = goal && this.aimOf(goal);
+    const g = this.game, t = P?.t || g.run.tower, h = g.host, age = P?.age ?? h.age, next = t.floor + 1, p = g.towerPrize(next, t.floor), boss = next % TOWER.relicEvery === 0 ? (g.towerBosses().length ? 'BOSS' : 'ELITE') : '', old = !P && g.lastJob({ tower: next, years: 1 }), goal = P ? null : g.towerAims(t.floor)[0], far = goal && goal.floor - t.floor, aim = goal && this.aimOf(goal), prize = rep?.prize || 0;
     this.over.innerHTML = `<div class="panel-wrap"><div class="panel frame tower-panel">
       <h2>${GLYPH.tower} Floor ${t.floor} won</h2>
-      <div class="tb-prize"><span>Your prize</span><div class="tp-i ess" data-tip="Essence: your life and your money">${GLYPH.essence}<b>${t.le}</b><small>essence</small></div><div class="tp-i xp" data-tip="XP: for learning new gifts, your powers">${GLYPH.xp}<b>${t.xp}</b><small>XP</small></div>${t.relics.map(k => this.relicChip(k)).join('')}</div>
+      <div class="tb-prize"><span>Your prize</span><div class="tp-i ess" data-tip="Essence: your life and your money">${GLYPH.essence}<b>${t.le - prize}</b><small>essence</small>${prize ? `<u class="tb-plus">+${prize}</u>` : ''}</div><div class="tp-i xp" data-tip="XP: for learning new gifts, your powers">${GLYPH.xp}<b>${t.xp}</b><small>XP</small></div>${t.relics.map(k => this.relicChip(k)).join('')}</div>
       <div class="tb-ways">
         <button class="tb-way ok" data-act="tCash"><i class="tb-pic"></i><strong>Leave</strong><em>${GLYPH.essence}${t.le} ✓</em></button>
         <button class="tb-way no" data-act="tClimb"><i class="tb-pic"></i><strong>Climb${boss ? `<b class="t-boss">${GLYPH.boss}${boss}</b>` : ''}</strong>${old ? `<span class="tb-old">${GLYPH.hourglass} Too old: it will die</span>` : `<em class="win">${GLYPH.essence}+${p.le}</em>`}${goal && !old ? `<span class="tb-rel" data-tip="${aim.says}">${aim.pic}<b>${aim.name}</b>${far > 1 ? `in ${far} floors` : 'now'}</span>` : ''}<em class="lose">${GLYPH.skull} <s>${GLYPH.essence}${t.le}</s></em></button>
       </div>
       <div class="tb-body"><div class="t-hp" data-tip="Wounds stay. Only a little heals between floors"><span>${GLYPH.vigor}</span><div class="bar"><i style="width:${Math.round(t.hpFrac * 100)}%"></i></div></div><div class="t-hp"><span>${GLYPH.hourglass}</span><small>Age</small><b>${age}</b><small>of ~${h.lifespan}</small></div></div>
     </div></div>`;
+    // the pot opens on the number the hand closed on (js/battle/gather.js), and the floor's prize is added to it in sight
+    if (prize) setTimeout(() => { const q = this.over.querySelector('.tb-prize .ess'); if (!q) return; q.classList.add('paid'); SFX.coin?.(); countTo(q.querySelector('b'), t.le - prize, t.le, 450); }, 700);
     this.act('tClimb', () => { this.over.innerHTML = ''; onClimb(); });
     this.act('tCash', () => { this.over.innerHTML = ''; onCash(); });
   }

@@ -688,7 +688,7 @@ Playtesters asked for hit upgrades to show. Sprite effects from Kenney's free Pa
 - **The souls of the dead (December 27, `js/battle/gather.js`):** a won fight ends with the body raising its free hand. A blue-green
   soul with a hollow face peels out of every corpse, hangs over it, drifts across the field and is drawn into the palm. Each one adds
   what that foe was worth to a life essence counter over the hand, on a note higher than the last, and they come quicker and quicker.
-  With the last one the hand closes in a burst of light, and the victory board follows (it adds the job's own pay).
+  With the last one the hand closes in a burst of light, and the victory board follows, which opens on the same number and adds the rest to it (see *The souls and the board agree*, January 2).
   - 4 to 6 seconds. A click, Space, Enter or Esc makes the rest rush in; the first second ignores clicks left over from the fight.
   - More than 18 dead (12 on Low graphics) share souls. In the Tower the counter is the Tower's pot. In the opening's second fight
     the souls are the purse for the first weapon.
@@ -2041,6 +2041,15 @@ Nothing here changes difficulty, damage, prices or timing.
 - **Every foe on foot has a plain blow of its own** (`BLOW` in `js/battle/motion.js`), some with a sound of their own: the Beetle tosses its horn, the Boatswain shuts his claw, the Seraph turns and the wing comes round. Only the look: every blow lands when it did.
 - **Measured** in the same 24 fights of each land with nobody at the mouse: about 5.4 tricks in a fight instead of 3.2, and the body loses about as much as before (the tricks of the strongest were made 10 to 15% weaker for it).
 - *Playtest:* is it told at a glance who does what, and is anything caught by a drawing that was not meant as a grip?
+
+## January 2: the souls and the board agree (Omer's card, Yuval's go-ahead)
+The hand closed on +150 and the board then said +350, with no word about the difference. Nothing was miscounted: the hand counts only what the dead were worth,
+and the board showed one sum of everything. Now it shows what the sum is made of (`sums` in `js/ui/results.js`).
+- The fire's row opens on the number the hand closed on, and the rest is added to it in sight. A line under it stays: "26 souls, +121 job, −40 for 4 years of life". The bet, Last Meal and Second Chance are named there too, when there are any.
+  After a bet that was won the row opens with everything but the bet, which its own drops bring in.
+- **The body's upkeep** (about 10 essence a year, taken when a job is won) was never shown anywhere. It is on that line now. The amount did not change.
+- **In the Tower** the pot opens on the hand's number too, and the floor's prize is added to it.
+- No price, pay or reward was changed.
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).

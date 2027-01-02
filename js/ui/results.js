@@ -45,8 +45,12 @@ export class UIResults {
     const next = !st || r.decreeStep >= D.steps.length || !full ? '' : G.jobs ? `<b>${esc(st.name)}</b> still hides: win ${G.jobs} more ${G.jobs > 1 ? 'jobs' : 'job'}` : `<b>GREAT ONE UNLOCKED:</b> ${esc(st.name)}. Find it on the map.`;
     const enough = rep.favFull && r.decreeStep < D.steps.length ? `The Lord's favour is full. Kill <b>${esc(st.name)}</b> to earn more.` : ''; // the cap (DECREES in js/game/data.js)
     const row = (c, icon, v, x = '') => `<div class="pr ${c}">${icon}<b>${v}</b>${x}</div>`, coin = Math.round(rep.coin ?? rep.leDelta ?? 0);
+    // what the fire is made of. The board opens on the very number the hand closed on (js/battle/gather.js), and the rest is added to it in sight: the job's pay, the bet, what the body took to live through those years, whatever else was paid or spent
+    const souls = Math.round(rep.harvest || 0), job = Math.round(rep.reward || 0), bet = tier ? (rep.profit || 0) : broken ? -stake : 0, body = Math.round(rep.meal || 0), keep = -Math.round(rep.keep || 0), chance = coin - souls - job - bet - body - keep;
+    const sums = won ? [[souls, 'souls'], [job, 'job'], [bet, 'bet'], [body, 'old body'], [keep, `for ${rep.years} ${rep.years === 1 ? 'year' : 'years'} of life`], [chance, chance < 0 ? 'Second Chance' : 'more']].filter(([v]) => v) : [], split = sums.length > 1;
+    const late = (i, name) => (tier && stake ? name === 'bet' : i > 0) ? 'late' : ''; // (a bet that was won has drops of its own to bring it in)
     const rows = [
-      row(coin < 0 ? 'fire neg' : 'fire', '<span class="flame"></span>', sign(coin)),
+      row(coin < 0 ? 'fire neg' : 'fire', '<span class="flame"></span>', sign(split ? sums[0][0] : coin)) + (split ? `<div class="pr-of">${sums.map(([v, name], i) => `<span class="${late(i, name)}"><b>${i ? sign(v) : v}</b> ${name}</span>`).join('')}</div>` : ''),
       row('xp', GLYPH.xp, sign(rep.xp || 0), '<em>XP</em>'),
       aged ? row('age', GLYPH.hourglass, from, `<div class="pr-life"><i style="width:${from / h.lifespan * 100}%"></i></div>${GLYPH.skull}${stageTag(from, 'ink')}`) : '',
       st && !early ? row('fav', eyeSVG(1), sign(rep.satGain || 0), `<div class="pr-fav"><i class="new" style="width:${pct(favFrom)}"></i><i style="width:${pct(favFrom)}"></i></div>${ART.has('boss_' + st.boss) ? `<img src="${ART.get('boss_' + st.boss)}" alt="">` : ''}`) : '',
@@ -66,6 +70,7 @@ export class UIResults {
       <div class="acts"><button class="btn big ${won ? 'green' : ''}" data-act="cont">${rep.runEnd ? 'The end' : rep.hostDied ? '✚ New body' : '⌂ Home'}</button></div></div></div>`;
     const wrap = this.root.firstElementChild, el = wrap.querySelector('.payout'), reel = el.querySelector('.po-strip'), R = [...el.querySelectorAll('.pr')], T = [];
     const at = (ms, f) => T.push(setTimeout(f, ms)), stop = () => T.forEach(clearTimeout), landed = `translateY(${-(strip.length - 1)}em)`;
+    const of = el.querySelector('.pr-of'), sum0 = R[0].querySelector('b'), whole = () => { if (!split) return; cancelAnimationFrame(sum0.countRaf); sum0.textContent = sign(coin); of.classList.add('in', 'all'); };
     this.act('cont', () => { stop(); cont(); });
     // the win pays out (December 30, Omer): "Returned" counts up, drops of essence burst out of the reel over the whole screen, and every one of them is sucked into the essence sign of the first row,
     // whose number grows from what the fight paid without the bet to all of it
@@ -73,18 +78,18 @@ export class UIResults {
     const pay0 = () => {
       const num = el.querySelector('.po-ret .po-num'), row0 = R[0], sum = row0.querySelector('b'), sign0 = row0.querySelector('.flame');
       num.textContent = stake; el.classList.add('paying'); countTo(num, stake, back, 900); at(950, () => el.classList.add('paid'));
-      sum.textContent = sign(coin0); at(250, () => land(row0, 0));
+      sum.textContent = sign(coin0); at(250, () => { land(row0, 0); of?.classList.add('in'); });
       let pull = null;
       hurry = suckDrops({ wrap, from: el.querySelector('.po-win'), to: sign0, n: 14 + big * 14, spread: 0.7 + big * 0.1,
         onIn: (k) => { sum.textContent = sign(coin0 + (coin - coin0) * k); SFX.soulIn(k, k === 1); pull?.cancel(); pull = sign0.animate([{ transform: `scale(${1.3 + k * 0.3})` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); },
-        onAll: () => { row0.classList.add('fed'); } });
+        onAll: () => { row0.classList.add('fed'); of?.classList.add('all'); } });
     };
     // what moves in a row once it stands there: the body a little older, the favour a little fuller
     const live = (q) => {
       if (q.matches('.age')) { if (stageOf(from) !== stageOf(h.age)) { q.querySelector('.lstage').outerHTML = stageTag(h.age, 'ink new'); SFX.thud?.(0.8); } q.querySelector('b').textContent = h.age; q.querySelector('.pr-life i').style.width = Math.min(100, h.age / h.lifespan * 100) + '%'; q.classList.add('tick'); }
       if (q.matches('.fav')) { q.querySelector('.new').style.width = pct(favTo); q.classList.toggle('full', full); if (full) el.classList.add('told'); }
     };
-    const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); el.classList.remove('secret'); if (big) { wrap.classList.add('burst'); el.classList.add('paying', 'paid'); const num = el.querySelector('.po-ret .po-num'); cancelAnimationFrame(num.countRaf); num.textContent = back; hurry?.(); } if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } };
+    const settle = this.settleResults = () => { stop(); el.classList.remove('spinning'); el.classList.add('spun', 'counted'); el.classList.remove('secret'); if (big) { wrap.classList.add('burst'); el.classList.add('paying', 'paid'); const num = el.querySelector('.po-ret .po-num'); cancelAnimationFrame(num.countRaf); num.textContent = back; hurry?.(); } if (reel) { reel.style.transition = 'none'; reel.style.transform = landed; } for (const q of R) { q.classList.add('in'); live(q); } whole(); };
     wrap.addEventListener('pointerdown', (e) => { if (!e.target.closest('[data-act]')) this.settleResults(); });
     // ---- the sequence ----
     const calmer = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,7 +101,7 @@ export class UIResults {
         const n = strip.length - 1; for (let i = 1; i <= n; i++) { const k = i / n; at(2100 * (1 - Math.pow(1 - k, 1 / 3.2)), () => SFX.tick(0.6 + k)); } // ticks that slow down with the strip
       });
       at(2550, () => { el.classList.remove('spinning'); el.classList.add('spun'); el.classList.remove('secret');
-        if (big) { wrap.classList.add('flash', 'burst'); SFX.slam(); SFX.jackpot(big, false); if (!calmer) pay0(); else el.classList.add('paying', 'paid'); }
+        if (big) { wrap.classList.add('flash', 'burst'); SFX.slam(); SFX.jackpot(big, false); if (!calmer) pay0(); else { el.classList.add('paying', 'paid'); whole(); } }
         else if (won && !broken) { SFX.jackpot(1); wrap.classList.add('flash'); } });
       t0 = big && !calmer ? 4650 : 3000; // (the first row stands since the reel landed: the others wait for the last drop)
     }
@@ -104,16 +109,18 @@ export class UIResults {
     const land = (q, i) => {
       if (q.classList.contains('in')) return;
       q.classList.add('in'); SFX.thunk(); if (i < 2 && won) SFX.coin?.();
+      if (q === R[0] && split && !big) { of.classList.add('in'); setTimeout(() => { if (of.classList.contains('all') || !el.isConnected) return; of.classList.add('all'); SFX.coin?.(); countTo(sum0, sums[0][0], coin, 450, sign); }, 600); }
       if (q.matches('.age, .fav')) at(500, () => { live(q); if (q.matches('.fav') && full) { SFX.lord?.(); } else SFX.tick(); });
     };
-    const play = (from, t) => { R.slice(from).forEach((q, i) => at(t + i * 750, () => land(q, from + i))); at(t + (R.length - from) * 750 + 350, () => el.classList.add('counted')); };
+    const more = split && !big ? 650 : 0; // (the first number has to be read before the rest is added to it)
+    const play = (from, t) => { R.slice(from).forEach((q, i) => at(t + i * 750 + (i && !from ? more : 0), () => land(q, from + i))); at(t + (R.length - from) * 750 + 350 + (from ? 0 : more), () => el.classList.add('counted')); };
     // a new player's first victory (Yuval, December 27): the board stops at the fire and at the XP and says what each of them is. A click goes on
     // Later, on its own, the favour: its row is the last one, so the plate stands above it
     const pay = calm && !stake && !g.meta.skipLessons && !seen.payout;
     if (!pay && !tellFav) return play(0, t0);
     const at0 = pay ? 0 : R.length - 1, plates = pay ? PAY_TOLD : [FAV_TOLD];
     if (pay) { seen.payout = true; g.saveMeta(); }
-    R.slice(0, at0).forEach((q, i) => at(t0 + i * 750, () => land(q, i))); t0 += at0 * 750;
+    R.slice(0, at0).forEach((q, i) => at(t0 + i * 750 + (i ? more : 0), () => land(q, i))); t0 += at0 * 750 + (at0 ? more : 0);
     el.classList.add('teaching'); this.heldNotes = []; // (what was unlocked is told after it)
     let step = -1, since = 0;
     const teach = () => {
