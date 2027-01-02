@@ -8,7 +8,7 @@ import { handRune, kill } from '../engine/spellfx/kit.js';
 import { blood, decal, guts, organs, ring, line, floatText, activeSpikesNear, hitFx, hurtFx, dustFx, kegFx, fuseFx, bloodSpray, bloodMist, bloodPool, metalSparkFx, hurlTrailFx, stepDustFx, groundShockFx, bossDeathFx, ambientFx, castSigilFx, hurlImpactFx } from '../engine/fx.js';
 import { makeEnemyBody, makeHostBody, makeBossBody } from './actors.js';
 import { TUNE, RULES, CROWD, ENEMIES, BOSSES, landAt, SPELLS, THROW, ELITE, VOWS, GIFT_OF, ATTRITION, SHADE, PEAL } from '../game/data.js';
-import { SFX, sfxAt, setMuffle } from '../engine/audio.js';
+import { SFX, sfxAt, setMuffle, riseMusic } from '../engine/audio.js';
 import { fightHurt } from '../engine/stats.js';
 const at = (x) => sfxAt(x, R.camX || 0);
 import { glow } from '../engine/textures.js';
@@ -189,6 +189,7 @@ export class Battle {
       return;
     }
     const list = this.waves[this.waveIdx];
+    riseMusic(this.waves.length < 2 ? 1 : this.waveIdx / (this.waves.length - 1)); // the song builds up to the last wave
     if (this.waveIdx > 0) SFX.wave?.();
     this.game.ui.waveText(`WAVE ${this.waveIdx + 1} / ${this.waves.length + (this.mission.boss ? 1 : 0)}`);
     if (this.waveIdx === 0 && this.mission.attrition) this.game.ui.hint('<b>LONG FIGHT</b><br>Kill with your gifts to heal', 5);

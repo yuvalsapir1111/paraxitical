@@ -29,7 +29,7 @@ export class UIHud {
           <div class="bar-row"><span class="hv">${GLYPH.vigor}</span><span id="h-hp">0 / 0</span></div><div class="bar hp"><i class="lag" id="h-lag"></i><i id="h-hpb"></i></div>${this.ageBar(g.host)}</div></div>
       <div class="hud-center"><div id="wpips" class="wpips"></div><div class="hud-year" title="Every job spends years. At 0 the Lord fades to nothing, and the run is over.">${GLYPH.hourglass}${Math.max(0, RULES.runYears - Math.floor(g.run.year))}${this.goalPips()}</div><div class="hud-le" title="Life essence is the worm's own life, and its only money. At 0 the run is over."><span class="flame"></span><b id="h-le">0</b><small>YOUR LIFE</small></div></div>
       <div class="hud-sat"><div class="eye-icon">${eyeSVG(1)}</div><div class="sat-wrap"><div class="sat-label"><span>FAVOUR</span><small id="h-satn"></small></div><div class="segbar" id="h-seg">${'<i></i>'.repeat(12)}</div></div></div>
-      <div class="boss-bar hidden" id="bossbar"><img class="bb-img" id="bb-img" alt=""><div class="bn" id="bb-n"></div><div class="bt" id="bb-t"></div><div class="bar"><i id="bb-b" style="width:100%"></i></div>${BOSS_MARK}</div>
+      <div class="boss-bar hidden" id="bossbar"><img class="bb-img" id="bb-img" alt=""><div class="bn" id="bb-n"></div><div class="bt" id="bb-t"></div><div class="bar"><i class="lag" id="bb-lag" style="width:100%"></i><i id="bb-b" style="width:100%"></i></div>${BOSS_MARK}</div>
       <div class="wave-text" id="wave"></div>
       <div class="lord-say" id="lordsay"></div>
       <div class="combo" id="combo"><div class="n" id="combo-n">3</div><div class="w">CARNAGE</div></div>
@@ -120,7 +120,7 @@ export class UIHud {
       if (id && card) this.bossIntro(id);
       el.classList.remove('fill'); void el.offsetWidth; el.classList.add('fill'); // its health fills up as the fight begins
     }
-    $('#bb-b').style.width = `calc(${Math.max(0, frac) * 100}% - 2px)`;
+    $('#bb-b').style.width = $('#bb-lag').style.width = `calc(${Math.max(0, frac) * 100}% - 2px)`; // (what was just lost stays pale for a moment, then drains)
     this.bossMark(frac);
     if (frac <= 0) setTimeout(() => el.classList.add('hidden'), 1500);
   }

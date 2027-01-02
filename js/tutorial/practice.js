@@ -6,7 +6,7 @@ import { buildArena } from '../world/scenes.js';
 import { clearFX } from '../engine/fx.js';
 import { Battle } from '../battle/combat.js';
 import { PUPPET } from '../art/puppet.js';
-import { SFX } from '../engine/audio.js';
+import { SFX, riseMusic } from '../engine/audio.js';
 import { SPELL_ORDER, TRAINING, trainName, PEOPLE, landAt } from '../game/data.js';
 import { SPELL_ICON } from '../ui/icons.js';
 
@@ -58,7 +58,7 @@ export class AppPractice {
     document.body.classList.add('practice');
     for (const el of document.querySelectorAll('[id^="sp-"]')) if (!allow.has(el.id.slice(3))) el.classList.add('tr-off');
     document.getElementById('wpips')?.replaceChildren();
-    this.setMusic('battle');
+    riseMusic(1); this.setMusic('battle');
     this.training = { spell, T, n: 0, t: 0, quietT: 0, spawnT: 0, done, laterShown: true, ended: false };
     this.ui.trainingBar(spell, 0, T.goal, true, this.setPos());
     this.ui.act('trainLater', () => this.endTraining(false));

@@ -244,15 +244,22 @@ The bet changes how the player plays that fight.
   - **Vow** (with the Hard request; `makeVow`, `VOWS`): one of three, about how the gifts are used. Stake 70% (min 30). Pays +100% and favour ×2, like the Hard request.
     - *Win without using a gift*: one of the two gifts this worm has used the most in this run (`run.casts`). Needs at least 3 gifts that kill.
       The gift still works in the fight, with a red line across it: using it once loses the bet, so it is there for whoever would rather live.
-    - *Kill with 3 or 4 different gifts*: needs as many gifts that kill. The body's own blade doesn't count.
-    - *Kill 3 or 4 foes within 2 seconds*: never more than half of the widest wave.
+    - *Kill with 3 or 4 different gifts*: needs as many gifts that kill, and at least 8 foes (10 for 4 gifts). 4 only once the worm has 7 such gifts. The body's own blade doesn't count.
+    - *Kill 3 or 4 foes within 2 seconds*: never more than half of the widest wave. 4 only with Sever or Smite, which kill a crowd.
   - *(Until January 1, 2027 the third card was an **Elite**: a much stronger foe in the last wave, +140% and favour ×2.5. Dropped by Ofek after a playtest:
     far too much essence for how easy it was. The elite foe itself still guards the Tower's relic floors, `ELITE` in `js/game/data.js`.)*
 - **Realistic:**
   - A request is offered only when its spells are owned.
   - Hurl requests also need a wave with at least 2 foes.
-  - The count is a share of the mission's foes and never more than all of them minus one. A Request asks for 4 at most,
-    a Hard request for 7 at most.
+  - **The count is measured, not guessed (January 2, 2027, Ofek: a bet wanted 6 kills with one gift where about 8 foes stood; the old rule asked for 6 of 13, and for 3 of 4 in a small job).** Each gift has its own `reach` in
+    `CONTRACT_STYLES`: the share of a fight's foes that die by it when the whole fight goes into it. A Request asks for about a third of that (2 to 4),
+    a Hard request for a little over half of it (3 to 7), and never for more than 30% / 35% of all the foes. A card that can't be done in this fight is not offered,
+    so a very small job may have no bet, or only a vow. Heavy foes count for half where the foe is held in the hand first (slam, fling, rend).
+  - Measured over 184 simulated fights, by a player who used only that gift and could not die, with gifts of the first tier. Share of the foes killed: Sever 80%, Vortex (caught) 60%, Rend 55%,
+    Slam 50%, Smite 45%, Boil 40%, Ground 30%, Thrall 30%, Fling 17%, Leech 14%. Until then every gift was asked for 25% and 45%.
+    The same player could do 81% of the old Requests and 60% of the old Hard ones; of the new ones 98% and all.
+    Then it played 130 new fights with the cards the game really offers: all 110 requests were won, and 16 of 20 vows (kinds and burst).
+  - What a bet costs and pays has not changed. Hard requests are easier to win now: *playtest* whether they pay too much.
 - **No generic extra foes and no stat scaling** from betting any more.
 - In the fight, the bottom-right line tracks the contract ("Slam 4 foes to death 2 / 4"). Each counted kill shows
   "2 / 4", then "BET WON".
@@ -1451,7 +1458,7 @@ The drone, choir and war drums that the code used to play are gone. Six finished
 |---|---|
 | Title, choice of world and body | Main menu theme; goes on from where it was left |
 | Town | City theme; goes on from where it was left |
-| Every fight, the practice yard, the Tower | "Flesh Is a Leash"; each fight starts from another of four places in it |
+| Every fight, the practice yard, the Tower | "Flesh Is a Leash"; each fight starts from another of four places in it, and it builds up with the waves (January 2) |
 | Mother of Hooks, Flesh Colossus, Bell Abbot | A song each, from the first wave of their fight on; low while they walk in, and back with the roar (December 29, Yuval; before, it started with the roar) |
 | The Rival | No song yet: the fight's, from its loudest part |
 | The run is lost | The menu theme, slowly rising and muffled, as if from under the ground |
@@ -2014,6 +2021,16 @@ So that the last stage of a life is seen too, bodies live to **70 on average** (
   | Good | 100% (96) | 100% (99) | 71% (37) | 90% (38) |
 
 - *Playtest:* most bodies still die in a fight long before 60. Is the last stage seen often enough?
+
+## January 2: how a fight looks and sounds (Ofek)
+Nothing here changes difficulty, damage, prices or timing.
+- **Full screen shows as much of the fight as a window does** (`WIDE` and `lens` in `js/engine/render.js`; Omer's card of December 31). A browser window is wider for its height than the
+  full screen, so full screen used to cut about 13% off the width of the field (14.5 in place of 16.7 steps on a 16:9 screen), and foes at the edges with it. Now the width is the same in both: bodies keep their size,
+  and full screen adds sky and floor. Close-ups, the crypt and the town are framed as before.
+- **A great one's bar keeps a pale mark of what it just lost**, which drains after half a second, like the body's own bar.
+- **A fight's song builds up with its waves** (`riseMusic` and `RISE` in `js/engine/audio.js`): the first wave is softer and less bright, every wave opens it more, and the last one plays it as loud and full as before.
+  It is never louder than it was. A fight of one wave, the opening, the practice yards and the great ones' own songs play in full from the start.
+- *Playtest:* is the build-up noticed, and is the first wave too quiet?
 
 ## Open questions and playtests
 - **The 3-minute tutorial** (built on December 25, see [the opening for everyone](#the-opening-for-everyone-dec-25); still to be tested with three new players) - the next big goal: the whole first-run tutorial in 2 to 3 minutes, teaching only three things (you are the worm; grab a foe and fling it; win, get paid, the body ages). Everything else is taught the first time it appears. The plan may simplify mechanics: grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only. Decided (16.12): A + B + C (grab-and-fling as one verb, more forgiving gestures, cooldowns shown by the icon only); click-to-cast waits for a playtest; the saviour scene is cut to about 15 s (the full one moves to the menu); the whole town opens after the tutorial; Hurl is folded into Grasp. See [tutorial-3min-plan.md](tutorial-3min-plan.md).

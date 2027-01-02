@@ -544,12 +544,14 @@ export class Game {
     const reward = Math.round(m.reward ?? m.plunder * 1.5);
     const price = (k) => Math.max(CONTRACT_KINDS[k].min, Math.round(reward * CONTRACT_KINDS[k].stake / 5) * 5);
     const card = (kind, extra) => { const K = CONTRACT_KINDS[kind], stake = price(kind); return { kind, name: K.name, stake, profit: Math.round(stake * K.win), fav: K.fav, ...extra }; };
+    // how many kills a card may ask for in this fight; 0: too few foes for it, so it is not offered (January 2, Ofek: it could ask for 6 of 13, or 3 of 4)
+    const big = m.waves.flat().filter(t => ENEMIES[t]?.weight === 'heavy').length;
+    const count = (c, kind) => { const K = CONTRACT_KINDS[kind], f = c.lift ? foes - big / 2 : foes, can = f * c.reach;
+      const n = Math.min(K.max, Math.round(f * K.top), Math.max(K.least, Math.round(can * K.ask))); return n >= K.least && n <= can * 0.8 ? n : 0; };
     const out = [], used = new Set();
     const styleCard = (kind) => {
-      const pool = styles.filter(c => !used.has(c.id)); if (!pool.length) return;
-      const c = pick(pool); used.add(c.id);
-      const K = CONTRACT_KINDS[kind], n = Math.min(K.max, foes - 1, Math.max(kind === 'hard' ? 3 : 2, Math.round(foes * K.frac)));
-      if (n < 2) return;
+      const pool = styles.filter(c => !used.has(c.id) && count(c, kind)); if (!pool.length) return;
+      const c = pick(pool), n = count(c, kind); used.add(c.id);
       out.push(card(kind, { style: c.id, cause: c.cause, n, text: c.text(n), verb: c.verb, icon: c.icon }));
     };
     styleCard('style');
@@ -566,10 +568,10 @@ export class Game {
       // one of the two gifts it has used the most; before it has used any, the ones it put the most into
       const used = (s) => (r.casts?.[s] || 0) * 10 + r.spells[s], s = pick(mine.slice().sort((a, b) => used(b) - used(a)).slice(0, 2));
       pool.push({ vow: 'without', spell: s, icon: s, text: `Win without using ${SPELLS[s].short || SPELLS[s].name}` });
-      const n = Math.min(VOWS.kinds.max, mine.length, foes - 1);
-      if (n >= VOWS.kinds.min) pool.push({ vow: 'kinds', n, icons: mine.slice(0, 3), text: `Kill with ${n} different gifts` });
+      const K = VOWS.kinds, n = Math.max(K.min, Math.min(K.max, mine.length - K.spare, Math.floor(foes / K.foes)));
+      if (foes >= n * K.foes) pool.push({ vow: 'kinds', n, icons: mine.slice(0, 3), text: `Kill with ${n} different gifts` });
     }
-    const n = Math.min(VOWS.burst.max, Math.floor(widest / 2)); // (they don't all stand in reach at once)
+    const n = Math.min(VOWS.burst.crowd.some(s => r.spells[s] > 0) ? VOWS.burst.max : VOWS.burst.min, Math.floor(widest / 2)); // (they don't all stand in reach at once)
     if (n >= VOWS.burst.min) pool.push({ vow: 'burst', n, text: `Kill ${n} foes within ${VOWS.burst.secs} seconds` });
     return pool.length ? pick(pool) : null;
   }
